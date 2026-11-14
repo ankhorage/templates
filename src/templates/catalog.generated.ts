@@ -7,6 +7,7 @@ import createAppManifest5 from './categories/games/grossmeister/createAppManifes
 import createAppManifest6 from './categories/lifestyle/stillpath/createAppManifest';
 import createAppManifest7 from './categories/social-community/chat/createAppManifest';
 import createAppManifest8 from './categories/utilities-tools/minimal-application/createAppManifest';
+import createAppManifest9 from './categories/social-community/social-media-manager/createAppManifest';
 
 import type { TemplateDefinition } from './catalog';
 
@@ -64,5 +65,11 @@ export const TEMPLATE_DEFINITIONS: readonly TemplateDefinition[] = [
     slug: 'minimal-application',
     sourceRoot: 'src/templates/categories/utilities-tools/minimal-application',
     createAppManifest: createAppManifest8,
+  },
+  {
+    category: 'social_community',
+    slug: 'social-media-manager',
+    sourceRoot: 'src/templates/categories/social-community/social-media-manager',
+    createAppManifest: createAppManifest9,
   },
 ];

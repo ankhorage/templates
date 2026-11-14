@@ -24,6 +24,7 @@ test('a fresh packed consumer materializes published template artifacts', () => 
     assertPublishedFlowContractsAreConsumable(consumer);
     assertPublicMaterializationApiIsConsumable(consumer);
     assertReaderManifestIsExposed(consumer);
+    assertSocialMediaManagerWorkflowIsExposed(consumer);
     assertGrossMeisterBoardBindingsAreExposed(consumer);
     assertReaderCoverIsMaterialized(consumer);
   } finally {
@@ -67,6 +68,26 @@ function assertPublicMaterializationApiIsConsumable(
       readFileSync(join(consumer.consumerDirectory, 'packed-revision', 'ankh.config.json'), 'utf8'),
     ),
   ).toMatchObject({ metadata: { name: 'Packed Revision' } });
+}
+
+function assertSocialMediaManagerWorkflowIsExposed(
+  consumer: ReturnType<typeof createPackedConsumer>,
+): void {
+  const inspectOutput = run(
+    'bun',
+    [
+      'node_modules/@ankhorage/templates/dist/cli/standalone.js',
+      'inspect',
+      'social_community/social-media-manager',
+    ],
+    consumer.consumerDirectory,
+  );
+  const inspected = JSON.parse(inspectOutput) as { readonly manifest: unknown };
+  const serializedManifest = JSON.stringify(inspected.manifest);
+  expect(serializedManifest).toContain('FlowCanvas unavailable');
+  expect(serializedManifest).toContain('composer-save-draft');
+  expect(serializedManifest).toContain('schedule-confirm');
+  expect(serializedManifest).toContain('state.set');
 }
 
 function assertPublishedFlowContractsAreConsumable(
