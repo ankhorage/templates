@@ -1,10 +1,11 @@
-import type {
-  AppManifest,
-  BindingExpression,
-  ComponentDataBindingRegistry,
-  EventBinding,
-  ScreenSpec,
-  UiNode,
+import {
+  DEFAULT_AUTH_FLOW,
+  type AppManifest,
+  type BindingExpression,
+  type ComponentDataBindingRegistry,
+  type EventBinding,
+  type ScreenSpec,
+  type UiNode,
 } from '@ankhorage/contracts';
 import { createZefixPublicRestApi } from '@ankhorage/data-sources';
 
@@ -544,6 +545,18 @@ const manifest = {
         // Supabase provides the required backend for Vault; Zefix results are never persisted.
         database: { provider: 'supabase', tier: 'dev' },
         secretStore: { provider: 'supabase-vault' },
+        auth: {
+          provider: 'supabase',
+          scope: 'global',
+          flow: { ...DEFAULT_AUTH_FLOW },
+          signIn: { identifiers: ['email'] },
+          signUp: {
+            requiredFields: ['email', 'password'],
+            optionalFields: ['firstName', 'lastName'],
+            signUpPolicy: 'autoSignIn',
+          },
+          profile: { fields: ['email', 'firstName', 'lastName'] },
+        },
       },
     },
     modules: {},

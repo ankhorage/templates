@@ -39,7 +39,7 @@ test('Acquisition registers one portable draft manifest with its bundled design 
   expect(JSON.parse(JSON.stringify(manifest))).toEqual(manifest);
 });
 
-test('Acquisition consumes the published Zefix descriptor without Zefix result persistence or embedded secrets', () => {
+test('Acquisition uses the canonical Supabase Auth and Vault configuration without embedding Zefix secrets', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
   const vendor = manifest.infra.apis?.zefix;
 
@@ -51,10 +51,28 @@ test('Acquisition consumes the published Zefix descriptor without Zefix result p
     },
     database: { provider: 'supabase', tier: 'dev' },
     secretStore: { provider: 'supabase-vault' },
+    auth: {
+      provider: 'supabase',
+      scope: 'global',
+      flow: {
+        signInRoute: 'sign-in',
+        signUpRoute: 'sign-up',
+        signOutRoute: 'sign-out',
+        forgotPasswordRoute: 'forgot-password',
+        postSignInRoute: '/',
+        unauthorizedRoute: 'sign-in',
+      },
+      signIn: { identifiers: ['email'] },
+      signUp: {
+        requiredFields: ['email', 'password'],
+        optionalFields: ['firstName', 'lastName'],
+        signUpPolicy: 'autoSignIn',
+      },
+      profile: { fields: ['email', 'firstName', 'lastName'] },
+    },
   });
   expect(manifest.infra.environments.local).not.toHaveProperty('graphDatabase');
   expect(manifest.infra.environments.local).not.toHaveProperty('objectStorage');
-  expect(manifest.infra.environments.local).not.toHaveProperty('auth');
   expect(vendor).toEqual(createZefixPublicRestApi());
   const serialized = JSON.stringify(manifest);
   expect(serialized).not.toContain('ZEFIX_USERNAME');
