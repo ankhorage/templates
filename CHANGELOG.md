@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.7.9
+
+### Patch Changes
+
+- b26ef44: Update dependencies: `@ankhorage/contracts`, `@ankhorage/doctor`, `@ankhorage/navigator`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
 ## 12.7.8
 
 ### Patch Changes
