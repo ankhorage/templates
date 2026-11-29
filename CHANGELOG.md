@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.7.8
+
+### Patch Changes
+
+- fa99dbc: Configure the Acquisition template with the canonical Supabase Auth flow so trusted broker calls use the application's session.
+
 ## 12.7.7
 
 ### Patch Changes
