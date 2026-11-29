@@ -9,10 +9,10 @@
   "module": "./dist/index.js",
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.7",
-    "@ankhorage/devtools": "^2.11.3",
+    "@ankhorage/devtools": "^2.12.2",
     "@ankhorage/doctor": "^0.15.21",
     "@ankhorage/paradox": "^0.6.1",
-    "@types/bun": "^1.4.2",
+    "@types/bun": "^1.4.5",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -108,7 +108,7 @@
     "vault"
   ],
   "license": "MIT",
-  "packageManager": "bun@1.4.2",
+  "packageManager": "bun@1.4.5",
   "publishConfig": {
     "access": "public"
   },
