@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.7.12
+
+### Patch Changes
+
+- fa44fb8: Update dependencies: `@ankhorage/contracts`.
+
 ## 12.7.11
 
 ### Patch Changes
