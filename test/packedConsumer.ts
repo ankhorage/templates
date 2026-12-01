@@ -15,6 +15,8 @@ import { basename, join } from 'node:path';
 
 import { expect, test } from 'bun:test';
 
+import { assertPublicMaterializationApiIsConsumable } from './publicMaterializationPackedConsumerAssertions';
+import { assertSocialMediaManagerWorkflowIsExposed } from './socialMediaManagerPackedConsumerAssertions';
 const packageRoot = process.cwd();
 
 test('a fresh packed consumer materializes published template artifacts', () => {
@@ -22,9 +24,15 @@ test('a fresh packed consumer materializes published template artifacts', () => 
 
   try {
     assertPublishedFlowContractsAreConsumable(consumer);
-    assertPublicMaterializationApiIsConsumable(consumer);
+    assertPublicMaterializationApiIsConsumable({
+      consumerDirectory: consumer.consumerDirectory,
+      run,
+    });
     assertReaderManifestIsExposed(consumer);
-    assertSocialMediaManagerWorkflowIsExposed(consumer);
+    assertSocialMediaManagerWorkflowIsExposed({
+      consumerDirectory: consumer.consumerDirectory,
+      run,
+    });
     assertGrossMeisterBoardBindingsAreExposed(consumer);
     assertReaderCoverIsMaterialized(consumer);
   } finally {
@@ -46,48 +54,6 @@ function createPackedConsumer(packageDirectory: string) {
   );
   materializePackedConsumer(packageDirectory, consumerDirectory, tarballPath);
   return { temporaryRoot, consumerDirectory };
-}
-
-function assertPublicMaterializationApiIsConsumable(
-  consumer: ReturnType<typeof createPackedConsumer>,
-): void {
-  writeFileSync(
-    join(consumer.consumerDirectory, 'materialize-revision.mjs'),
-    [
-      "import { materializeTemplateRevision, resolveTemplate } from '@ankhorage/templates';",
-      "const template = { category: 'utilities_tools', slug: 'minimal-application' };",
-      'const manifest = resolveTemplate(template.category, template.slug).createAppManifest();',
-      "manifest.metadata.name = 'Packed Revision';",
-      "await materializeTemplateRevision({ cwd: process.cwd(), projectSlug: 'packed-revision', template, manifest });",
-    ].join('\n'),
-  );
-  run('bun', ['materialize-revision.mjs'], consumer.consumerDirectory);
-
-  expect(
-    JSON.parse(
-      readFileSync(join(consumer.consumerDirectory, 'packed-revision', 'ankh.config.json'), 'utf8'),
-    ),
-  ).toMatchObject({ metadata: { name: 'Packed Revision' } });
-}
-
-function assertSocialMediaManagerWorkflowIsExposed(
-  consumer: ReturnType<typeof createPackedConsumer>,
-): void {
-  const inspectOutput = run(
-    'bun',
-    [
-      'node_modules/@ankhorage/templates/dist/cli/standalone.js',
-      'inspect',
-      'social_community/social-media-manager',
-    ],
-    consumer.consumerDirectory,
-  );
-  const inspected = JSON.parse(inspectOutput) as { readonly manifest: unknown };
-  const serializedManifest = JSON.stringify(inspected.manifest);
-  expect(serializedManifest).toContain('FlowCanvas unavailable');
-  expect(serializedManifest).toContain('composer-save-draft');
-  expect(serializedManifest).toContain('schedule-confirm');
-  expect(serializedManifest).toContain('state.set');
 }
 
 function assertPublishedFlowContractsAreConsumable(
