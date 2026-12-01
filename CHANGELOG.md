@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.7.18
+
+### Patch Changes
+
+- 8b10ae0: Update dependencies: `@ankhorage/doctor`, `@ankhorage/navigator`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
 ## 12.7.17
 
 ### Patch Changes
