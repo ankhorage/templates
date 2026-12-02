@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.7.38
+
+### Patch Changes
+
+- 6a54a9e: Update dependencies: `@ankhorage/contracts`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
 ## 12.7.37
 
 ### Patch Changes
