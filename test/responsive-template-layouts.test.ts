@@ -36,6 +36,7 @@ test('every published template plans navigation at every supported responsive si
 const expectedWidths = {
   'business_productivity/acquisition': {
     acquisition: 'wide',
+    'sign-in': 'default',
     'company-detail-wetzikon-technik': 'default',
     'company-detail-alpenblick-digital': 'default',
     'company-detail-seeblick-architektur': 'default',
