@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.8.1
+
+### Patch Changes
+
+- 8fc0615: Update dependencies: `@ankhorage/runtime`.
+
 ## 12.8.0
 
 ### Minor Changes
