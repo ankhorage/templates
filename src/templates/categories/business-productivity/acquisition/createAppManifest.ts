@@ -5,7 +5,6 @@ import {
   type AuthProfileSpec,
   type AuthScope,
   type AuthSignInSpec,
-  type AuthSignUpSpec,
   type BindingExpression,
   type ComponentDataBindingRegistry,
   type EventBinding,
@@ -14,24 +13,38 @@ import {
 } from '@ankhorage/contracts';
 import { createZefixPublicRestApi } from '@ankhorage/data-sources';
 
-/** Provider-neutral sign-in, sign-up and profile policy shared by every environment. */
+/** Provider-neutral sign-in and profile policy shared by every environment; there is no public sign-up. */
 const ACQUISITION_AUTH: {
   readonly scope: AuthScope;
   readonly flow: AuthFlowConfig;
   readonly signIn: AuthSignInSpec;
-  readonly signUp: AuthSignUpSpec;
   readonly profile: AuthProfileSpec;
 } = {
   scope: 'global',
-  flow: { ...DEFAULT_AUTH_FLOW },
-  signIn: { identifiers: ['email'] },
-  signUp: {
-    requiredFields: ['email', 'password'],
-    optionalFields: ['firstName', 'lastName'],
-    signUpPolicy: 'autoSignIn',
+  flow: {
+    signInRoute: DEFAULT_AUTH_FLOW.signInRoute,
+    signOutRoute: DEFAULT_AUTH_FLOW.signOutRoute,
+    forgotPasswordRoute: DEFAULT_AUTH_FLOW.forgotPasswordRoute,
+    postSignInRoute: DEFAULT_AUTH_FLOW.postSignInRoute,
+    unauthorizedRoute: DEFAULT_AUTH_FLOW.unauthorizedRoute,
   },
+  signIn: { identifiers: ['email'] },
   profile: { fields: ['email', 'firstName', 'lastName'] },
 };
+
+/*** Select one Neon branch database; each environment owns separate data and Neon Auth state. */
+function neonDatabase(branch: 'development' | 'production') {
+  return {
+    provider: 'neon',
+    project: {
+      name: 'acquisition',
+      regionId: 'aws-eu-central-1',
+      credentials: { source: 'control-plane', name: 'neon' },
+    },
+    branch: { name: branch },
+    database: { name: 'acquisition' },
+  } as const;
+}
 
 /*** Return the one portable, draft-stage Acquisition app manifest. */
 export default function createAppManifest(): AppManifest {
@@ -566,10 +579,9 @@ const manifest = {
           compute: { provider: 'local' },
           runtime: { provider: 'minikube' },
         },
-        // Supabase provides the required backend for Vault; Zefix results are never persisted.
-        database: { provider: 'supabase', tier: 'dev' },
-        secretStore: { provider: 'supabase-vault' },
-        auth: { provider: 'supabase', ...ACQUISITION_AUTH },
+        // Development uses its own Neon branch database and Neon Auth environment; Zefix results are never persisted.
+        database: neonDatabase('development'),
+        auth: { provider: 'neon', ...ACQUISITION_AUTH },
       },
       // Compute-free Cloudflare Workers hosting; Neon owns PostgreSQL and Auth. Secret values are
       // control-plane credential references only and never appear in the manifest.
@@ -579,24 +591,19 @@ const manifest = {
             provider: 'workers',
             credentials: { source: 'control-plane', name: 'cloudflare' },
             compatibilityDate: '2026-11-01',
-            assets: { directory: 'dist' },
+            assets: { directory: 'dist/web' },
             apiRoutes: ['/api/*'],
             secrets: {
               DATABASE_URL: { source: 'control-plane', name: 'neon-database-url' },
               ZEFIX_CREDENTIALS: { source: 'control-plane', name: 'zefix-credentials' },
+              ANKH_AUTH_ALLOWED_SUBJECTS: {
+                source: 'control-plane',
+                name: 'acquisition-allowed-subjects',
+              },
             },
           },
         },
-        database: {
-          provider: 'neon',
-          project: {
-            name: 'acquisition',
-            regionId: 'aws-eu-central-1',
-            credentials: { source: 'control-plane', name: 'neon' },
-          },
-          branch: { name: 'production' },
-          database: { name: 'acquisition' },
-        },
+        database: neonDatabase('production'),
         auth: { provider: 'neon', ...ACQUISITION_AUTH },
       },
     },

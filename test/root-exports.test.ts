@@ -168,8 +168,8 @@ test('every published template uses the environment-aware infrastructure contrac
     });
     if (template.slug === 'acquisition') {
       expect(local.objectStorage).toBeUndefined();
-      expect(local.database).toEqual({ provider: 'supabase', tier: 'dev' });
-      expect(local.secretStore).toEqual({ provider: 'supabase-vault' });
+      expect(local.database).toMatchObject({ provider: 'neon', branch: { name: 'development' } });
+      expect(local.secretStore).toBeUndefined();
     } else {
       expect(local.objectStorage).toEqual({ provider: 'supabase', buckets: { media: true } });
     }

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { isAppManifest } from '@ankhorage/contracts';
+import type { InfraAuthSpec } from '@ankhorage/contracts/infra';
 import { createZefixPublicRestApi } from '@ankhorage/data-sources';
 import { createNavigatorPlan } from '@ankhorage/navigator';
 import { expect, test } from 'bun:test';
@@ -39,45 +40,48 @@ test('Acquisition registers one portable draft manifest with its bundled design 
   expect(JSON.parse(JSON.stringify(manifest))).toEqual(manifest);
 });
 
-test('Acquisition uses the canonical Supabase Auth and Vault configuration without embedding Zefix secrets', () => {
+test('Acquisition uses separate Neon development and production databases and Neon Auth without Vault or public sign-up', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
   const vendor = manifest.infra.apis?.zefix;
-
-  expect(manifest.state).toEqual({ provider: 'legend', persistence: false });
-  expect(manifest.infra.environments.local).toEqual({
-    deployment: {
-      compute: { provider: 'local' },
-      runtime: { provider: 'minikube' },
-    },
-    database: { provider: 'supabase', tier: 'dev' },
-    secretStore: { provider: 'supabase-vault' },
-    auth: {
-      provider: 'supabase',
-      scope: 'global',
-      flow: {
-        signInRoute: 'sign-in',
-        signUpRoute: 'sign-up',
-        signOutRoute: 'sign-out',
-        forgotPasswordRoute: 'forgot-password',
-        postSignInRoute: '/',
-        unauthorizedRoute: 'sign-in',
-      },
-      signIn: { identifiers: ['email'] },
-      signUp: {
-        requiredFields: ['email', 'password'],
-        optionalFields: ['firstName', 'lastName'],
-        signUpPolicy: 'autoSignIn',
-      },
-      profile: { fields: ['email', 'firstName', 'lastName'] },
-    },
+  const { local, production } = manifest.infra.environments;
+  expect(local.deployment).toEqual({
+    compute: { provider: 'local' },
+    runtime: { provider: 'minikube' },
   });
-  expect(manifest.infra.environments.local).not.toHaveProperty('graphDatabase');
-  expect(manifest.infra.environments.local).not.toHaveProperty('objectStorage');
+  expect(local.database).toMatchObject({
+    provider: 'neon',
+    branch: { name: 'development' },
+    database: { name: 'acquisition' },
+  });
+  expect(production?.database).toMatchObject({
+    provider: 'neon',
+    branch: { name: 'production' },
+    database: { name: 'acquisition' },
+  });
+  const expectedAuth: InfraAuthSpec = {
+    provider: 'neon',
+    scope: 'global',
+    flow: {
+      signInRoute: 'sign-in',
+      signOutRoute: 'sign-out',
+      forgotPasswordRoute: 'forgot-password',
+      postSignInRoute: '/',
+      unauthorizedRoute: 'sign-in',
+    },
+    signIn: { identifiers: ['email'] },
+    profile: { fields: ['email', 'firstName', 'lastName'] },
+  };
+  expect(local.auth).toEqual(expectedAuth);
+  expect(production?.auth).toEqual(expectedAuth);
+  expect(local).not.toHaveProperty('secretStore');
+  expect(local).not.toHaveProperty('graphDatabase');
+  expect(local).not.toHaveProperty('objectStorage');
   expect(vendor).toEqual(createZefixPublicRestApi());
   const serialized = JSON.stringify(manifest);
+  expect(serialized).not.toContain('supabase');
+  expect(serialized).not.toContain('signUp');
   expect(serialized).not.toContain('ZEFIX_USERNAME');
   expect(serialized).not.toContain('ZEFIX_PASSWORD');
-  expect(serialized).not.toContain('neo4j-password');
   expect(serialized).not.toContain('neo4j');
   expect(isAppManifest(JSON.parse(serialized))).toBe(true);
 });
@@ -91,11 +95,15 @@ test('Acquisition declares a Workers and Neon production environment with creden
       provider: 'workers',
       credentials: { source: 'control-plane', name: 'cloudflare' },
       compatibilityDate: '2026-11-01',
-      assets: { directory: 'dist' },
+      assets: { directory: 'dist/web' },
       apiRoutes: ['/api/*'],
       secrets: {
         DATABASE_URL: { source: 'control-plane', name: 'neon-database-url' },
         ZEFIX_CREDENTIALS: { source: 'control-plane', name: 'zefix-credentials' },
+        ANKH_AUTH_ALLOWED_SUBJECTS: {
+          source: 'control-plane',
+          name: 'acquisition-allowed-subjects',
+        },
       },
     },
   });
@@ -104,7 +112,6 @@ test('Acquisition declares a Workers and Neon production environment with creden
     branch: { name: 'production' },
     database: { name: 'acquisition' },
   });
-  expect(production?.auth).toMatchObject({ provider: 'neon', scope: 'global' });
   expect(production).not.toHaveProperty('secretStore');
   expect(isAppManifest(JSON.parse(JSON.stringify(manifest)))).toBe(true);
 });
