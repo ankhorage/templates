@@ -141,6 +141,6 @@
     "@ankhorage/navigator": "^3.8.1",
     "@ankhorage/runtime": "^5.7.9",
     "@ankhorage/utility": "^1.11.0",
-    "@ankhorage/zora": "^28.6.5"
+    "@ankhorage/zora": "^28.6.6"
   }
 }
