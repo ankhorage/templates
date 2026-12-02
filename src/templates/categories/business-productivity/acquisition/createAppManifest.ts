@@ -1,6 +1,11 @@
 import {
   DEFAULT_AUTH_FLOW,
   type AppManifest,
+  type AuthFlowConfig,
+  type AuthProfileSpec,
+  type AuthScope,
+  type AuthSignInSpec,
+  type AuthSignUpSpec,
   type BindingExpression,
   type ComponentDataBindingRegistry,
   type EventBinding,
@@ -8,6 +13,25 @@ import {
   type UiNode,
 } from '@ankhorage/contracts';
 import { createZefixPublicRestApi } from '@ankhorage/data-sources';
+
+/** Provider-neutral sign-in, sign-up and profile policy shared by every environment. */
+const ACQUISITION_AUTH: {
+  readonly scope: AuthScope;
+  readonly flow: AuthFlowConfig;
+  readonly signIn: AuthSignInSpec;
+  readonly signUp: AuthSignUpSpec;
+  readonly profile: AuthProfileSpec;
+} = {
+  scope: 'global',
+  flow: { ...DEFAULT_AUTH_FLOW },
+  signIn: { identifiers: ['email'] },
+  signUp: {
+    requiredFields: ['email', 'password'],
+    optionalFields: ['firstName', 'lastName'],
+    signUpPolicy: 'autoSignIn',
+  },
+  profile: { fields: ['email', 'firstName', 'lastName'] },
+};
 
 /*** Return the one portable, draft-stage Acquisition app manifest. */
 export default function createAppManifest(): AppManifest {
@@ -545,18 +569,35 @@ const manifest = {
         // Supabase provides the required backend for Vault; Zefix results are never persisted.
         database: { provider: 'supabase', tier: 'dev' },
         secretStore: { provider: 'supabase-vault' },
-        auth: {
-          provider: 'supabase',
-          scope: 'global',
-          flow: { ...DEFAULT_AUTH_FLOW },
-          signIn: { identifiers: ['email'] },
-          signUp: {
-            requiredFields: ['email', 'password'],
-            optionalFields: ['firstName', 'lastName'],
-            signUpPolicy: 'autoSignIn',
+        auth: { provider: 'supabase', ...ACQUISITION_AUTH },
+      },
+      // Compute-free Cloudflare Workers hosting; Neon owns PostgreSQL and Auth. Secret values are
+      // control-plane credential references only and never appear in the manifest.
+      production: {
+        deployment: {
+          runtime: {
+            provider: 'workers',
+            credentials: { source: 'control-plane', name: 'cloudflare' },
+            compatibilityDate: '2026-11-01',
+            assets: { directory: 'dist' },
+            apiRoutes: ['/api/*'],
+            secrets: {
+              DATABASE_URL: { source: 'control-plane', name: 'neon-database-url' },
+              ZEFIX_CREDENTIALS: { source: 'control-plane', name: 'zefix-credentials' },
+            },
           },
-          profile: { fields: ['email', 'firstName', 'lastName'] },
         },
+        database: {
+          provider: 'neon',
+          project: {
+            name: 'acquisition',
+            regionId: 'aws-eu-central-1',
+            credentials: { source: 'control-plane', name: 'neon' },
+          },
+          branch: { name: 'production' },
+          database: { name: 'acquisition' },
+        },
+        auth: { provider: 'neon', ...ACQUISITION_AUTH },
       },
     },
     modules: {},

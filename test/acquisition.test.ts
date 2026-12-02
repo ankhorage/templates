@@ -82,6 +82,33 @@ test('Acquisition uses the canonical Supabase Auth and Vault configuration witho
   expect(isAppManifest(JSON.parse(serialized))).toBe(true);
 });
 
+test('Acquisition declares a Workers and Neon production environment with credential references only', () => {
+  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const { production } = manifest.infra.environments;
+
+  expect(production?.deployment).toEqual({
+    runtime: {
+      provider: 'workers',
+      credentials: { source: 'control-plane', name: 'cloudflare' },
+      compatibilityDate: '2026-11-01',
+      assets: { directory: 'dist' },
+      apiRoutes: ['/api/*'],
+      secrets: {
+        DATABASE_URL: { source: 'control-plane', name: 'neon-database-url' },
+        ZEFIX_CREDENTIALS: { source: 'control-plane', name: 'zefix-credentials' },
+      },
+    },
+  });
+  expect(production?.database).toMatchObject({
+    provider: 'neon',
+    branch: { name: 'production' },
+    database: { name: 'acquisition' },
+  });
+  expect(production?.auth).toMatchObject({ provider: 'neon', scope: 'global' });
+  expect(production).not.toHaveProperty('secretStore');
+  expect(isAppManifest(JSON.parse(JSON.stringify(manifest)))).toBe(true);
+});
+
 test('Acquisition materializes its canonical ankh.config.json and bundled SVG unchanged', async () => {
   const root = mkdtempSync(join(tmpdir(), 'acquisition-template-'));
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
