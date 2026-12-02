@@ -126,17 +126,17 @@ validation:
     - "ZORA #1292"
     - "Infra #197: portable graphDatabase selection is not yet supported"
     - "Trusted server-side Zefix API execution is missing; Templates must not add a REST executor."
-    - "A project-scoped Supabase Vault credential resolver is missing; the manifest retains only the zefix-credentials reference."
+    - "Zefix credentials are resolved server-side from the control-plane reference zefix-credentials; the manifest holds no secret payload."
     - "A manifest-visible operation error state is missing; result fallback is not a user-rendered failure state."
     - "Reactive selected-company detail projection is missing from the published Runtime/Navigator boundary."
-    - "Authenticated generated-application acceptance is missing; canonical Supabase auth currently gates the Acquisition routes."
+    - "Authenticated generated-application acceptance is missing; Neon Auth, without public sign-up, currently gates the Acquisition routes."
 findings: []
 risks:
   - "No authenticated desktop or native rendered application acceptance has been run."
 openDecisions: []
 userNotes:
   - "Neo4j is the user-approved graph persistence provider for Acquisition; the Neo4j selection is pending a released graphDatabase Infra contract."
-  - "Supabase Vault is the selected Secret Store; vendor credential ref zefix-credentials is declared but contains no secret payload. Neo4j credentials will use a distinct project-scoped Vault reference once graphDatabase is supported."
+  - "Development and production use separate Neon databases and Neon Auth environments; vendor credential ref zefix-credentials is declared but contains no secret payload. Neo4j credentials will use a distinct server-side reference once graphDatabase is supported."
   - "No raw Zefix credentials, live CRM/graph connection, database provisioning, or second mobile configuration."
 ---
 

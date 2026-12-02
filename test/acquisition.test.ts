@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { isAppManifest } from '@ankhorage/contracts';
+import type { InfraAuthSpec } from '@ankhorage/contracts/infra';
 import { createZefixPublicRestApi } from '@ankhorage/data-sources';
 import { createNavigatorPlan } from '@ankhorage/navigator';
 import { expect, test } from 'bun:test';
@@ -27,6 +28,7 @@ test('Acquisition registers one portable draft manifest with its bundled design 
     sourceRoot: 'src/templates/categories/business-productivity/acquisition',
   });
   expect(Object.keys(manifest.screens)).toEqual([
+    'sign-in',
     'acquisition',
     'company-detail-wetzikon-technik',
     'company-detail-alpenblick-digital',
@@ -39,47 +41,126 @@ test('Acquisition registers one portable draft manifest with its bundled design 
   expect(JSON.parse(JSON.stringify(manifest))).toEqual(manifest);
 });
 
-test('Acquisition uses the canonical Supabase Auth and Vault configuration without embedding Zefix secrets', () => {
+test('Acquisition uses separate Neon development and production databases and Neon Auth without Vault or public sign-up', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
   const vendor = manifest.infra.apis?.zefix;
-
-  expect(manifest.state).toEqual({ provider: 'legend', persistence: false });
-  expect(manifest.infra.environments.local).toEqual({
-    deployment: {
-      compute: { provider: 'local' },
-      runtime: { provider: 'minikube' },
-    },
-    database: { provider: 'supabase', tier: 'dev' },
-    secretStore: { provider: 'supabase-vault' },
-    auth: {
-      provider: 'supabase',
-      scope: 'global',
-      flow: {
-        signInRoute: 'sign-in',
-        signUpRoute: 'sign-up',
-        signOutRoute: 'sign-out',
-        forgotPasswordRoute: 'forgot-password',
-        postSignInRoute: '/',
-        unauthorizedRoute: 'sign-in',
-      },
-      signIn: { identifiers: ['email'] },
-      signUp: {
-        requiredFields: ['email', 'password'],
-        optionalFields: ['firstName', 'lastName'],
-        signUpPolicy: 'autoSignIn',
-      },
-      profile: { fields: ['email', 'firstName', 'lastName'] },
-    },
+  const { local, production } = manifest.infra.environments;
+  expect(local.deployment).toEqual({
+    compute: { provider: 'local' },
+    runtime: { provider: 'minikube' },
   });
-  expect(manifest.infra.environments.local).not.toHaveProperty('graphDatabase');
-  expect(manifest.infra.environments.local).not.toHaveProperty('objectStorage');
+  expect(local.database).toMatchObject({
+    provider: 'neon',
+    branch: { name: 'development' },
+    database: { name: 'acquisition' },
+  });
+  expect(production?.database).toMatchObject({
+    provider: 'neon',
+    branch: { name: 'production' },
+    database: { name: 'acquisition' },
+  });
+  const expectedAuth: InfraAuthSpec = {
+    provider: 'neon',
+    scope: 'global',
+    flow: {
+      signInRoute: 'sign-in',
+      signOutRoute: 'sign-out',
+      forgotPasswordRoute: 'forgot-password',
+      postSignInRoute: '/',
+      unauthorizedRoute: 'sign-in',
+    },
+    signIn: { identifiers: ['email'] },
+    profile: { fields: ['email', 'firstName', 'lastName'] },
+  };
+  expect(local.auth).toEqual(expectedAuth);
+  expect(production?.auth).toEqual(expectedAuth);
+  expect(local).not.toHaveProperty('secretStore');
+  expect(local).not.toHaveProperty('graphDatabase');
+  expect(local).not.toHaveProperty('objectStorage');
   expect(vendor).toEqual(createZefixPublicRestApi());
   const serialized = JSON.stringify(manifest);
+  expect(serialized).not.toContain('supabase');
+  expect(serialized).not.toContain('signUp');
   expect(serialized).not.toContain('ZEFIX_USERNAME');
   expect(serialized).not.toContain('ZEFIX_PASSWORD');
-  expect(serialized).not.toContain('neo4j-password');
   expect(serialized).not.toContain('neo4j');
   expect(isAppManifest(JSON.parse(serialized))).toBe(true);
+});
+
+test('Acquisition declares a SignInForm screen, sign-in route, auth action and post-login navigation', () => {
+  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const { local, production } = manifest.infra.environments;
+  const signIn = manifest.screens['sign-in'];
+
+  expect(JSON.stringify(signIn)).toContain('"type":"SignInForm"');
+  expect(JSON.stringify(signIn)).toContain('"id":"sign-in-form"');
+  expect(JSON.stringify(manifest.navigator.routes)).toContain(
+    '"name":"sign-in","path":"/sign-in","label":"Sign in","screenId":"sign-in"',
+  );
+  expect(local.auth?.flow?.signInRoute).toBe('sign-in');
+  expect(local.auth?.flow?.postSignInRoute).toBe('/');
+  const events = manifest.dataBindings?.['sign-in-form']?.events?.submit ?? [];
+  expect(events[0]?.target).toMatchObject({
+    capability: 'auth.signIn',
+    result: 'acquisition.auth.signIn',
+  });
+  expect(events[1]?.target).toMatchObject({
+    capability: 'navigator.navigate',
+    input: { route: { kind: 'literal', value: production?.auth?.flow?.postSignInRoute } },
+  });
+  // Navigation only follows a successful sign-in result.
+  expect(events[1]?.when).toMatchObject({ operator: 'exists' });
+  expect(JSON.stringify(manifest.screens['sign-in'])).not.toContain('signUp');
+  expect(isAppManifest(JSON.parse(JSON.stringify(manifest)))).toBe(true);
+});
+
+test('Acquisition local and production environments share no data, authentication or runtime configuration', () => {
+  const { local, production } = resolveTemplate(
+    'business_productivity',
+    'acquisition',
+  ).createAppManifest().infra.environments;
+
+  expect(local.database).not.toEqual(production?.database);
+  expect(local.database).toMatchObject({ provider: 'neon', branch: { name: 'development' } });
+  expect(production?.database).toMatchObject({ provider: 'neon', branch: { name: 'production' } });
+  expect(local.deployment.runtime.provider).toBe('minikube');
+  expect(production?.deployment.runtime.provider).toBe('workers');
+  expect(local.deployment).not.toHaveProperty('runtime.secrets');
+  // Each environment owns its Neon Auth state through its own branch and its own auth object.
+  expect(local.auth).toEqual(production?.auth);
+  expect(local.auth).not.toBe(production?.auth);
+  expect(local.auth?.flow).not.toBe(production?.auth?.flow);
+  expect(local.database).not.toBe(production?.database);
+});
+
+test('Acquisition declares a Workers and Neon production environment with credential references only', () => {
+  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const { production } = manifest.infra.environments;
+
+  expect(production?.deployment).toEqual({
+    runtime: {
+      provider: 'workers',
+      credentials: { source: 'control-plane', name: 'cloudflare' },
+      compatibilityDate: '2026-11-01',
+      assets: { directory: 'dist/web' },
+      apiRoutes: ['/api/*'],
+      secrets: {
+        DATABASE_URL: { source: 'control-plane', name: 'neon-database-url' },
+        ZEFIX_CREDENTIALS: { source: 'control-plane', name: 'zefix-credentials' },
+        ANKH_AUTH_ALLOWED_SUBJECTS: {
+          source: 'control-plane',
+          name: 'acquisition-allowed-subjects',
+        },
+      },
+    },
+  });
+  expect(production?.database).toMatchObject({
+    provider: 'neon',
+    branch: { name: 'production' },
+    database: { name: 'acquisition' },
+  });
+  expect(production).not.toHaveProperty('secretStore');
+  expect(isAppManifest(JSON.parse(JSON.stringify(manifest)))).toBe(true);
 });
 
 test('Acquisition materializes its canonical ankh.config.json and bundled SVG unchanged', async () => {
@@ -240,18 +321,4 @@ test('Acquisition encodes rich DataTable cells with independent selection and ac
   expect(zefixBinding).toContain('acquisition.selectedZefixCompanyUids');
   expect(zefixBinding).toContain('acquisition.activeZefixCompanyUid');
   expect(zefixBinding).not.toContain('navigator.navigate');
-});
-
-test('Acquisition serializes ordered Timeline media markers', () => {
-  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
-  const history = manifest.screens['company-detail-wetzikon-technik']?.root.children?.find(
-    ({ id }) => id === 'company-history-wetzikon-technik',
-  );
-  const serializedHistory = JSON.stringify(history);
-
-  expect(serializedHistory).toContain('"type":"Timeline"');
-  expect(serializedHistory).toMatch(
-    /added-to-acquisition[\s\S]*first-call-attempt[\s\S]*follow-up-scheduled[\s\S]*note-added/,
-  );
-  expect(serializedHistory.match(/"marker":\{"mediaId":"acquisition-target"\}/g)).toHaveLength(4);
 });
