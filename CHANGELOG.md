@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.7.36
+
+### Patch Changes
+
+- 4c89dba: Update dependencies: `@ankhorage/doctor`, `@ankhorage/zora`.
+
 ## 12.7.35
 
 ### Patch Changes
