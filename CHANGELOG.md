@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.7.39
+
+### Patch Changes
+
+- de7e314: Update dependencies: `@ankhorage/doctor`, `@ankhorage/runtime`.
+
 ## 12.7.38
 
 ### Patch Changes
