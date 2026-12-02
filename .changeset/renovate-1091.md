@@ -2,4 +2,4 @@
 '@ankhorage/templates': patch
 ---
 
-Update dependencies: `@ankhorage/zora`.
+Update dependencies: `@ankhorage/runtime`.
