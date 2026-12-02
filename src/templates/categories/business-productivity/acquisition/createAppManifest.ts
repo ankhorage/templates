@@ -1,36 +1,31 @@
 import {
   DEFAULT_AUTH_FLOW,
   type AppManifest,
-  type AuthFlowConfig,
-  type AuthProfileSpec,
-  type AuthScope,
-  type AuthSignInSpec,
   type BindingExpression,
   type ComponentDataBindingRegistry,
   type EventBinding,
   type ScreenSpec,
   type UiNode,
 } from '@ankhorage/contracts';
+import type { InfraAuthSpec } from '@ankhorage/contracts/infra';
 import { createZefixPublicRestApi } from '@ankhorage/data-sources';
 
-/** Provider-neutral sign-in and profile policy shared by every environment; there is no public sign-up. */
-const ACQUISITION_AUTH: {
-  readonly scope: AuthScope;
-  readonly flow: AuthFlowConfig;
-  readonly signIn: AuthSignInSpec;
-  readonly profile: AuthProfileSpec;
-} = {
-  scope: 'global',
-  flow: {
-    signInRoute: DEFAULT_AUTH_FLOW.signInRoute,
-    signOutRoute: DEFAULT_AUTH_FLOW.signOutRoute,
-    forgotPasswordRoute: DEFAULT_AUTH_FLOW.forgotPasswordRoute,
-    postSignInRoute: DEFAULT_AUTH_FLOW.postSignInRoute,
-    unauthorizedRoute: DEFAULT_AUTH_FLOW.unauthorizedRoute,
-  },
-  signIn: { identifiers: ['email'] },
-  profile: { fields: ['email', 'firstName', 'lastName'] },
-};
+/*** Create the provider-neutral sign-in and profile policy; every environment owns its own copy and there is no public sign-up. */
+function createAcquisitionAuth() {
+  return {
+    provider: 'neon',
+    scope: 'global',
+    flow: {
+      signInRoute: DEFAULT_AUTH_FLOW.signInRoute,
+      signOutRoute: DEFAULT_AUTH_FLOW.signOutRoute,
+      forgotPasswordRoute: DEFAULT_AUTH_FLOW.forgotPasswordRoute,
+      postSignInRoute: DEFAULT_AUTH_FLOW.postSignInRoute,
+      unauthorizedRoute: DEFAULT_AUTH_FLOW.unauthorizedRoute,
+    },
+    signIn: { identifiers: ['email'] },
+    profile: { fields: ['email', 'firstName', 'lastName'] },
+  } as const satisfies InfraAuthSpec;
+}
 
 /*** Select one Neon branch database; each environment owns separate data and Neon Auth state. */
 function neonDatabase(branch: 'development' | 'production') {
@@ -444,7 +439,45 @@ function companyDetailScreen(company: CompanyRecord): ScreenSpec {
   };
 }
 
+/*** Authenticate with the SignInForm values, then continue to the configured post-sign-in route only after success. */
+const SIGN_IN_RESULT_SLOT = 'acquisition.auth.signIn';
+const signInBinding: ComponentDataBindingRegistry[string] = {
+  componentId: 'sign-in-form',
+  componentType: 'SignInForm',
+  events: {
+    submit: [
+      {
+        target: {
+          capability: 'auth.signIn',
+          input: {
+            identifier: {
+              kind: 'object',
+              fields: {
+                kind: { capability: 'signInForm.submit', path: 'payload.identifierKind' },
+                value: { capability: 'signInForm.submit', path: 'payload.identifier' },
+              },
+            },
+            password: { capability: 'signInForm.submit', path: 'payload.secret' },
+          },
+          result: SIGN_IN_RESULT_SLOT,
+        },
+      },
+      {
+        target: {
+          capability: 'navigator.navigate',
+          input: { route: { kind: 'literal', value: DEFAULT_AUTH_FLOW.postSignInRoute } },
+        },
+        when: {
+          source: { capability: 'auth.signIn', result: SIGN_IN_RESULT_SLOT },
+          operator: 'exists',
+        },
+      },
+    ],
+  },
+};
+
 const bindings: ComponentDataBindingRegistry = {
+  'sign-in-form': signInBinding,
   'company-search': {
     componentId: 'company-search',
     componentType: 'SearchInput',
@@ -581,7 +614,7 @@ const manifest = {
         },
         // Development uses its own Neon branch database and Neon Auth environment; Zefix results are never persisted.
         database: neonDatabase('development'),
-        auth: { provider: 'neon', ...ACQUISITION_AUTH },
+        auth: createAcquisitionAuth(),
       },
       // Compute-free Cloudflare Workers hosting; Neon owns PostgreSQL and Auth. Secret values are
       // control-plane credential references only and never appear in the manifest.
@@ -604,7 +637,7 @@ const manifest = {
           },
         },
         database: neonDatabase('production'),
-        auth: { provider: 'neon', ...ACQUISITION_AUTH },
+        auth: createAcquisitionAuth(),
       },
     },
     modules: {},
@@ -630,6 +663,12 @@ const manifest = {
     initialRouteName: 'acquisition',
     routes: [
       { name: 'acquisition', path: '/', label: 'Companies', screenId: 'acquisition' },
+      {
+        name: DEFAULT_AUTH_FLOW.signInRoute,
+        path: `/${DEFAULT_AUTH_FLOW.signInRoute}`,
+        label: 'Sign in',
+        screenId: 'sign-in',
+      },
       ...COMPANY_RECORDS.map((company) => ({
         name: `company-detail-${company.id}`,
         path: company.route,
@@ -639,6 +678,30 @@ const manifest = {
     ],
   },
   screens: {
+    'sign-in': {
+      id: 'sign-in',
+      name: 'Sign in',
+      title: 'Sign in',
+      description: 'Sign in to Acquisition. Accounts are created by an administrator.',
+      root: {
+        id: 'sign-in-root',
+        type: 'Screen',
+        props: { width: 'default', scroll: true },
+        children: [
+          heading('sign-in-title', 'Sign in', 1),
+          {
+            id: 'sign-in-form',
+            type: 'SignInForm',
+            props: {
+              identifiers: ['email'],
+              identifierLabel: 'Email',
+              secretLabel: 'Password',
+              submitLabel: 'Sign in',
+            },
+          },
+        ],
+      },
+    },
     acquisition: {
       id: 'acquisition',
       name: 'Acquisition list',

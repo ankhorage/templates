@@ -28,6 +28,7 @@ test('Acquisition registers one portable draft manifest with its bundled design 
     sourceRoot: 'src/templates/categories/business-productivity/acquisition',
   });
   expect(Object.keys(manifest.screens)).toEqual([
+    'sign-in',
     'acquisition',
     'company-detail-wetzikon-technik',
     'company-detail-alpenblick-digital',
@@ -84,6 +85,51 @@ test('Acquisition uses separate Neon development and production databases and Ne
   expect(serialized).not.toContain('ZEFIX_PASSWORD');
   expect(serialized).not.toContain('neo4j');
   expect(isAppManifest(JSON.parse(serialized))).toBe(true);
+});
+
+test('Acquisition declares a SignInForm screen, sign-in route, auth action and post-login navigation', () => {
+  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const { local, production } = manifest.infra.environments;
+  const signIn = manifest.screens['sign-in'];
+
+  expect(signIn?.root.children?.some((node) => node.type === 'SignInForm' && node.id === 'sign-in-form')).toBe(true);
+  expect(manifest.navigator.routes).toContainEqual(
+    expect.objectContaining({ name: 'sign-in', path: '/sign-in', screenId: 'sign-in' }),
+  );
+  expect(local.auth?.flow?.signInRoute).toBe('sign-in');
+  expect(local.auth?.flow?.postSignInRoute).toBe('/');
+  const events = manifest.dataBindings?.['sign-in-form']?.events?.submit ?? [];
+  expect(events[0]?.target).toMatchObject({
+    capability: 'auth.signIn',
+    result: 'acquisition.auth.signIn',
+  });
+  expect(events[1]?.target).toMatchObject({
+    capability: 'navigator.navigate',
+    input: { route: { kind: 'literal', value: production?.auth?.flow?.postSignInRoute } },
+  });
+  // Navigation only follows a successful sign-in result.
+  expect(events[1]?.when).toMatchObject({ operator: 'exists' });
+  expect(JSON.stringify(manifest.screens['sign-in'])).not.toContain('signUp');
+  expect(isAppManifest(JSON.parse(JSON.stringify(manifest)))).toBe(true);
+});
+
+test('Acquisition local and production environments share no data, authentication or runtime configuration', () => {
+  const { local, production } = resolveTemplate(
+    'business_productivity',
+    'acquisition',
+  ).createAppManifest().infra.environments;
+
+  expect(local.database).not.toEqual(production?.database);
+  expect(local.database).toMatchObject({ provider: 'neon', branch: { name: 'development' } });
+  expect(production?.database).toMatchObject({ provider: 'neon', branch: { name: 'production' } });
+  expect(local.deployment.runtime.provider).toBe('minikube');
+  expect(production?.deployment.runtime.provider).toBe('workers');
+  expect(local.deployment).not.toHaveProperty('runtime.secrets');
+  // Each environment owns its Neon Auth state through its own branch and its own auth object.
+  expect(local.auth).toEqual(production?.auth);
+  expect(local.auth).not.toBe(production?.auth);
+  expect(local.auth?.flow).not.toBe(production?.auth?.flow);
+  expect(local.database).not.toBe(production?.database);
 });
 
 test('Acquisition declares a Workers and Neon production environment with credential references only', () => {
