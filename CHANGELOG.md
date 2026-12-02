@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.7.42
+
+### Patch Changes
+
+- 3423468: Update dependencies: `@ankhorage/navigator`, `@ankhorage/zora`.
+
 ## 12.7.41
 
 ### Patch Changes
