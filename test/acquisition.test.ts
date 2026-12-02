@@ -92,7 +92,9 @@ test('Acquisition declares a SignInForm screen, sign-in route, auth action and p
   const { local, production } = manifest.infra.environments;
   const signIn = manifest.screens['sign-in'];
 
-  expect(signIn?.root.children?.some((node) => node.type === 'SignInForm' && node.id === 'sign-in-form')).toBe(true);
+  expect(
+    signIn?.root.children?.some((node) => node.type === 'SignInForm' && node.id === 'sign-in-form'),
+  ).toBe(true);
   expect(manifest.navigator.routes).toContainEqual(
     expect.objectContaining({ name: 'sign-in', path: '/sign-in', screenId: 'sign-in' }),
   );
