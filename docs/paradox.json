@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v12.9.8",
+      "value": "v12.9.9",
       "color": "cb3837"
     },
     {
@@ -3897,11 +3897,29 @@
       }
     },
     {
+      "name": "companySearchBindings",
+      "description": "Build the one explicit, non-empty name-or-UID Zefix search operation shared by both controls.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "line": 85,
+        "column": 1
+      }
+    },
+    {
+      "name": "hasQueryForMode",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "line": 101,
+        "column": 9
+      }
+    },
+    {
       "name": "companyDetailNodes",
       "description": "Build the production detail projection without mixing Zefix identities with fictional CRM data.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 85,
+        "line": 154,
         "column": 1
       }
     },
@@ -3910,7 +3928,7 @@
       "description": "Bind one detail text node to the selected Zefix company without inventing a local projection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 267,
+        "line": 336,
         "column": 1
       }
     },
@@ -5678,6 +5696,12 @@
         "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
       },
       {
+        "fromSymbol": "companySearchBindings",
+        "toSymbol": "hasQueryForMode",
+        "callExpression": "hasQueryForMode",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
         "fromSymbol": "companyDetailNodes",
         "toSymbol": "heading",
         "callExpression": "heading",
@@ -5687,6 +5711,12 @@
         "fromSymbol": "companyDetailNodes",
         "toSymbol": "copy",
         "callExpression": "copy",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "toSymbol": "companySearchBindings",
+        "callExpression": "companySearchBindings",
         "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
       },
       {

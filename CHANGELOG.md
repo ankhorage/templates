@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.9.9
+
+### Patch Changes
+
+- 68481d4: Add explicit Acquisition company-search submission controls.
+
 ## 12.9.8
 
 ### Patch Changes
