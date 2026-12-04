@@ -309,7 +309,11 @@ const bindings: ComponentDataBindingRegistry = {
             capability: 'state.set',
             input: {
               path: { kind: 'literal', value: 'acquisition.searchQuery' },
-              value: { capability: 'searchInput.valueChange', path: 'payload.value' },
+              value: {
+                kind: 'transform',
+                value: { capability: 'searchInput.valueChange', path: 'payload.value' },
+                transforms: ['trim'],
+              },
             },
           },
         },
@@ -333,16 +337,32 @@ const bindings: ComponentDataBindingRegistry = {
               body: {
                 kind: 'object',
                 fields: {
-                  name: { capability: 'state.acquisition', path: 'searchQuery' },
-                  canton: { capability: 'state.acquisition', path: 'canton' },
-                  activeOnly: { capability: 'state.acquisition', path: 'activeOnly' },
+                  name: {
+                    kind: 'transform',
+                    value: { capability: 'state.acquisition', path: 'searchQuery' },
+                    transforms: ['trim'],
+                  },
+                  canton: {
+                    kind: 'fallback',
+                    value: { capability: 'state.acquisition', path: 'canton' },
+                    fallback: { kind: 'literal', value: '' },
+                  },
+                  activeOnly: {
+                    kind: 'fallback',
+                    value: { capability: 'state.acquisition', path: 'activeOnly' },
+                    fallback: { kind: 'literal', value: true },
+                  },
                 },
               },
             },
             result: 'acquisition.zefix.search',
           },
           when: {
-            source: { capability: 'state.acquisition', path: 'searchMode' },
+            source: {
+              kind: 'fallback',
+              value: { capability: 'state.acquisition', path: 'searchMode' },
+              fallback: { kind: 'literal', value: 'name' },
+            },
             operator: 'eq',
             value: { kind: 'literal', value: 'name' },
           },
@@ -350,11 +370,21 @@ const bindings: ComponentDataBindingRegistry = {
         {
           target: {
             capability: 'api.zefix.company.get-by-uid',
-            input: { id: { capability: 'state.acquisition', path: 'searchQuery' } },
+            input: {
+              id: {
+                kind: 'transform',
+                value: { capability: 'state.acquisition', path: 'searchQuery' },
+                transforms: ['trim'],
+              },
+            },
             result: 'acquisition.zefix.search',
           },
           when: {
-            source: { capability: 'state.acquisition', path: 'searchMode' },
+            source: {
+              kind: 'fallback',
+              value: { capability: 'state.acquisition', path: 'searchMode' },
+              fallback: { kind: 'literal', value: 'name' },
+            },
             operator: 'eq',
             value: { kind: 'literal', value: 'uid' },
           },

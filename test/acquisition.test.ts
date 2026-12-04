@@ -190,7 +190,8 @@ test('Acquisition materializes its canonical ankh.config.json and bundled SVG un
 
 test('Acquisition wires ZORA name and UID search modes to canonical Zefix operations', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
-  const serialized = JSON.stringify(manifest.dataBindings?.['company-search']);
+  const searchBinding = manifest.dataBindings?.['company-search'];
+  const serialized = JSON.stringify(searchBinding);
 
   expect(serialized).toContain('api.zefix.company.search');
   expect(serialized).toContain('api.zefix.company.get-by-uid');
@@ -198,6 +199,38 @@ test('Acquisition wires ZORA name and UID search modes to canonical Zefix operat
   expect(serialized).toContain('"canton"');
   expect(serialized).toContain('"activeOnly"');
   expect(serialized).toContain('"value":"uid"');
+  expect(searchBinding?.events?.valueChange).toMatchObject([
+    {
+      target: {
+        input: {
+          value: {
+            kind: 'transform',
+            transforms: ['trim'],
+          },
+        },
+      },
+    },
+  ]);
+  expect(searchBinding?.events?.submit).toMatchObject([
+    {
+      target: {
+        input: {
+          body: {
+            fields: {
+              activeOnly: { kind: 'fallback', fallback: { kind: 'literal', value: true } },
+              canton: { kind: 'fallback', fallback: { kind: 'literal', value: '' } },
+              name: { kind: 'transform', transforms: ['trim'] },
+            },
+          },
+        },
+      },
+      when: { source: { kind: 'fallback', fallback: { kind: 'literal', value: 'name' } } },
+    },
+    {
+      target: { input: { id: { kind: 'transform', transforms: ['trim'] } } },
+      when: { source: { kind: 'fallback', fallback: { kind: 'literal', value: 'name' } } },
+    },
+  ]);
 });
 
 test('Acquisition declares raw Zefix result-slot rows without mixing them with local sample data', () => {
