@@ -1,4 +1,4 @@
-import type { AppManifest, StateAdapter, UiNode } from '@ankhorage/contracts';
+import type { AppManifest, BindingValue, StateAdapter, UiNode } from '@ankhorage/contracts';
 import { createNavigatorPlan } from '@ankhorage/navigator';
 import { expect, mock, test } from 'bun:test';
 
@@ -28,8 +28,8 @@ async function dispatchWorkflowAction(
   stateAdapter: StateAdapter,
   screenId: string,
   nodeId: string,
-  eventName: 'press' | 'valueChange' = 'press',
-  payload: Record<string, string> = {},
+  eventName: 'press' | 'valueChange' | 'changeText' = 'press',
+  payload: Record<string, BindingValue> = {},
 ): Promise<void> {
   const screen = Object.values(manifest.screens).find(({ id }) => id === screenId);
   if (screen === undefined) throw new Error(`Missing Social Media Manager screen ${screenId}.`);
@@ -42,7 +42,12 @@ async function dispatchWorkflowAction(
     event: {
       payload,
       sourceNodeId: nodeId,
-      type: eventName === 'press' ? 'button.press' : 'select.valueChange',
+      type:
+        eventName === 'press'
+          ? 'button.press'
+          : eventName === 'valueChange'
+            ? 'select.valueChange'
+            : 'textInput.changeText',
     },
     eventName,
     executeCapability: runtime.composeRuntimeCapabilityExecutor({
@@ -140,6 +145,93 @@ test('Social Media Manager records optional AI provider metadata without a crede
     ok: true,
   });
   expect(JSON.stringify(manifest)).not.toContain('sk-');
+});
+
+test('Social Media Manager retains actual draft input in the active Runtime session', async () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const stateAdapter = runtime.createRuntimeMemoryStateAdapter();
+
+  await dispatchWorkflowAction(
+    manifest,
+    stateAdapter,
+    'composer',
+    'composer-title-input',
+    'changeText',
+    { value: 'Launch day' },
+  );
+  await dispatchWorkflowAction(
+    manifest,
+    stateAdapter,
+    'composer',
+    'composer-caption',
+    'changeText',
+    { value: 'A real provider-backed draft.' },
+  );
+
+  expect(stateAdapter.get('social-media-manager.draft.title')).toMatchObject({
+    data: 'Launch day',
+    ok: true,
+  });
+  expect(stateAdapter.get('social-media-manager.draft.text')).toMatchObject({
+    data: 'A real provider-backed draft.',
+    ok: true,
+  });
+});
+
+test('Social Media Manager binds host draft and preview results', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+
+  expect(
+    manifest.dataBindings?.['composer-save-draft']?.events?.press?.[0]?.target.input,
+  ).toMatchObject({
+    destinations: { kind: 'array' },
+    text: {
+      value: { capability: 'state.social-media-manager', path: 'draft.text' },
+    },
+    title: {
+      value: { capability: 'state.social-media-manager', path: 'draft.title' },
+    },
+  });
+  expect(
+    manifest.dataBindings?.['composer-preview-draft']?.events?.press?.[0]?.target.input,
+  ).toMatchObject({
+    draftId: {
+      result: 'social-manager.projects.social.drafts.create',
+      path: 'id',
+    },
+    revision: {
+      result: 'social-manager.projects.social.drafts.create',
+      path: 'revision',
+    },
+  });
+  expect(manifest.dataBindings?.['preview-instagram-copy']?.props?.text?.value).toMatchObject({
+    value: {
+      result: 'social-manager.projects.social.preview.prepare',
+      path: 'text',
+    },
+  });
+});
+
+test('Social Media Manager binds host-owned provider connections without exposing credentials', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const { onboarding } = manifest.screens;
+  if (onboarding === undefined) throw new Error('Missing Social Media Manager onboarding screen.');
+
+  expect(onboarding.dataLoaders).toContainEqual({
+    capability: 'api.social-manager.projects.social.connections.list',
+    result: 'social-manager.projects.social.connections.list',
+  });
+  expect(
+    manifest.dataBindings?.['onboarding-connect-provider']?.events?.press?.[0]?.target,
+  ).toMatchObject({
+    capability: 'api.social-manager.projects.social.connections.connect',
+    input: {
+      provider: {
+        value: { capability: 'state.social-media-manager', path: 'connection.provider' },
+      },
+    },
+  });
+  expect(JSON.stringify(manifest)).not.toContain('clientSecret');
 });
 
 test('Social Media Manager keeps advanced automation explicitly blocked on the published Flow owner API', () => {

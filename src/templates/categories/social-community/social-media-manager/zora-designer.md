@@ -7,11 +7,22 @@
   "source": {
     "mode": "template",
     "inputs": [
-      "Issues #814 and #815: portable Social Media Manager template bound to the released Projects Social Manager host."
+      "Issues #814 and #815: portable Social Media Manager template bound to the released Projects Social Manager host.",
+      "Approved desktop and mobile visual target: assets/screens/social-media-manager-approved-reference.png"
     ],
     "evidence": [
       "createAppManifest.ts",
-      "test/social-media-manager.test.ts"
+      "test/social-media-manager.test.ts",
+      {
+        "id": "social-media-manager-approved-reference",
+        "path": "assets/screens/social-media-manager-approved-reference.png",
+        "kind": "user-approved desktop and mobile visual reference",
+        "dimensions": {
+          "width": 1672,
+          "height": 941
+        },
+        "sha256": "f88f2eb5dcf84b904048244f25309d62436250c54f175feb53919b24620fec3f"
+      }
     ],
     "limitations": [
       "The manifest declares the released Projects 0.9.3 internal REST operation surface. Provider credentials remain host-owned and never enter the manifest or client bundle.",
@@ -33,6 +44,11 @@
         "desktop": "responsive"
       },
       "origin": "inferred"
+    },
+    "approvedVisualReference": {
+      "value": "assets/screens/social-media-manager-approved-reference.png",
+      "origin": "user",
+      "scope": "authoritative desktop and mobile target; not a runtime image asset"
     },
     "primaryColor": {
       "value": "#6D28D9",
@@ -94,7 +110,19 @@
   "assets": {
     "bundlePath": null,
     "status": "pass",
-    "entries": []
+    "entries": [
+      {
+        "id": "social-media-manager-approved-reference",
+        "role": "screen evidence",
+        "path": "assets/screens/social-media-manager-approved-reference.png",
+        "dimensions": {
+          "width": 1672,
+          "height": 941
+        },
+        "provenance": "User-supplied approved Social Media Manager design",
+        "visualReview": "Authoritative comparison target for desktop and mobile; intentionally not a runtime media region."
+      }
+    ]
   },
   "validation": {
     "scope": "audit",

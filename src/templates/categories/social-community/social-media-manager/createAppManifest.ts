@@ -1,5 +1,6 @@
 import type {
   AppManifest,
+  BindingExpression,
   BindingInputMap,
   BindingValue,
   ComponentDataBindingRegistry,
@@ -164,11 +165,33 @@ function createSocialManagerApi(): InternalRestApiDefinition {
   };
 }
 
-/*** Convert a serializable operation request into Runtime's portable literal input map. */
-function literalInput(input: Record<string, BindingValue>): BindingInputMap {
+/*** Convert serializable operation input into Runtime's portable binding input map. */
+function literalInput(input: Record<string, BindingExpression | BindingValue>): BindingInputMap {
   return Object.fromEntries(
-    Object.entries(input).map(([key, value]) => [key, { kind: 'literal', value }]),
+    Object.entries(input).map(([key, value]) => [
+      key,
+      isBindingExpression(value) ? value : { kind: 'literal', value },
+    ]),
   );
+}
+
+/*** Identify the portable expression shapes accepted by a Runtime operation input. */
+function isBindingExpression(value: BindingExpression | BindingValue): value is BindingExpression {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    ('kind' in value || 'capability' in value)
+  );
+}
+
+/*** Read a controlled session value while preserving the approved first-render sample. */
+function sessionValue(path: string, fallback: BindingValue): BindingExpression {
+  return {
+    kind: 'fallback',
+    value: { capability: 'state.social-media-manager', path },
+    fallback: { kind: 'literal', value: fallback },
+  };
 }
 
 /*** Create one semantic heading in the shared Studio-inspired visual hierarchy. */
@@ -228,7 +251,7 @@ function navigate(
 function invokeSocialOperation(
   componentId: string,
   operationId: keyof typeof SOCIAL_MANAGER_OPERATIONS,
-  input: Record<string, BindingValue>,
+  input: Record<string, BindingExpression | BindingValue>,
 ): ComponentDataBindingRegistry[string] {
   const invocation = {
     target: {
@@ -274,27 +297,246 @@ function setAiProviderMetadata(componentId: string): ComponentDataBindingRegistr
   };
 }
 
+/*** Keep one user-authored input in the active Runtime session without treating it as a draft. */
+function setSessionValue(
+  componentId: string,
+  componentType: string,
+  eventName: string,
+  capability: `${string}.${string}`,
+  valuePath: string,
+  path: string,
+  fallback: BindingValue,
+): ComponentDataBindingRegistry[string] {
+  return {
+    componentId,
+    componentType,
+    props: { value: { value: sessionValue(path, fallback) } },
+    events: {
+      [eventName]: [
+        {
+          target: {
+            capability: 'state.set',
+            input: {
+              path: { kind: 'literal', value: `social-media-manager.${path}` },
+              value: { capability, path: valuePath },
+            },
+          },
+        },
+      ],
+    },
+  };
+}
+
 const bindings: ComponentDataBindingRegistry = {
   'onboarding-continue': navigate('onboarding-continue', 'Button', '/calendar'),
   'onboarding-ai-provider': setAiProviderMetadata('onboarding-ai-provider'),
+  'onboarding-provider': setSessionValue(
+    'onboarding-provider',
+    'Select',
+    'valueChange',
+    'select.valueChange',
+    'payload.value',
+    'connection.provider',
+    'instagram-login',
+  ),
+  'onboarding-connect-provider': invokeSocialOperation(
+    'onboarding-connect-provider',
+    'projects.social.connections.connect',
+    {
+      provider: sessionValue('connection.provider', 'instagram-login'),
+      requestedScopes: ['content.publish'],
+    },
+  ),
+  'onboarding-connection-attempt': {
+    componentId: 'onboarding-connection-attempt',
+    componentType: 'Text',
+    props: {
+      text: {
+        value: {
+          kind: 'fallback',
+          value: {
+            capability: 'api.social-manager.projects.social.connections.connect',
+            result: 'social-manager.projects.social.connections.connect',
+            path: 'authorizationUrl',
+          },
+          fallback: {
+            kind: 'literal',
+            value: 'No provider authorization request has been started.',
+          },
+        },
+      },
+    },
+  },
+  'onboarding-connection-status': {
+    componentId: 'onboarding-connection-status',
+    componentType: 'Text',
+    props: {
+      text: {
+        value: {
+          kind: 'fallback',
+          value: {
+            capability: 'api.social-manager.projects.social.connections.list',
+            result: 'social-manager.projects.social.connections.list',
+            path: '0.provider',
+          },
+          fallback: { kind: 'literal', value: 'No connected provider accounts are available yet.' },
+        },
+      },
+    },
+  },
   'calendar-new-post': navigate('calendar-new-post', 'Button', '/composer'),
   'campaign-open-spring': navigate('campaign-open-spring', 'Card', '/composer'),
   'library-compose': navigate('library-compose', 'Button', '/composer'),
+  'composer-title-input': setSessionValue(
+    'composer-title-input',
+    'TextInput',
+    'changeText',
+    'textInput.changeText',
+    'payload.value',
+    'draft.title',
+    'Design systems, in motion',
+  ),
+  'composer-caption': setSessionValue(
+    'composer-caption',
+    'TextInput',
+    'changeText',
+    'textInput.changeText',
+    'payload.value',
+    'draft.text',
+    'A calmer way to coordinate every channel.',
+  ),
+  'composer-connection-id': setSessionValue(
+    'composer-connection-id',
+    'TextInput',
+    'changeText',
+    'textInput.changeText',
+    'payload.value',
+    'draft.connectionId',
+    '',
+  ),
+  'composer-target-id': setSessionValue(
+    'composer-target-id',
+    'TextInput',
+    'changeText',
+    'textInput.changeText',
+    'payload.value',
+    'draft.targetId',
+    '',
+  ),
   'composer-save-draft': invokeSocialOperation(
     'composer-save-draft',
     'projects.social.drafts.create',
     {
-      title: 'Design systems, in motion',
-      text: 'A calmer way to coordinate every channel.',
+      title: sessionValue('draft.title', 'Design systems, in motion'),
+      text: sessionValue('draft.text', 'A calmer way to coordinate every channel.'),
       mediaIds: [],
-      destinations: [],
+      destinations: {
+        kind: 'array',
+        items: [
+          {
+            kind: 'object',
+            fields: {
+              connectionId: sessionValue('draft.connectionId', ''),
+              targetId: sessionValue('draft.targetId', ''),
+              text: sessionValue('draft.text', 'A calmer way to coordinate every channel.'),
+              mediaIds: { kind: 'literal', value: [] },
+            },
+          },
+        ],
+      },
     },
   ),
   'composer-preview-draft': invokeSocialOperation(
     'composer-preview-draft',
     'projects.social.preview.prepare',
-    { draftId: '', revision: 0, destinationIndex: 0 },
+    {
+      draftId: {
+        capability: 'api.social-manager.projects.social.drafts.create',
+        result: 'social-manager.projects.social.drafts.create',
+        path: 'id',
+      },
+      revision: {
+        capability: 'api.social-manager.projects.social.drafts.create',
+        result: 'social-manager.projects.social.drafts.create',
+        path: 'revision',
+      },
+      destinationIndex: 0,
+    },
   ),
+  'preview-instagram-handle': {
+    componentId: 'preview-instagram-handle',
+    componentType: 'Heading',
+    props: {
+      text: {
+        value: {
+          kind: 'fallback',
+          value: {
+            capability: 'api.social-manager.projects.social.preview.prepare',
+            result: 'social-manager.projects.social.preview.prepare',
+            path: 'target.accountId',
+          },
+          fallback: { kind: 'literal', value: 'Connected destination' },
+        },
+      },
+    },
+  },
+  'preview-instagram-copy': {
+    componentId: 'preview-instagram-copy',
+    componentType: 'Text',
+    props: {
+      text: {
+        value: {
+          kind: 'fallback',
+          value: {
+            capability: 'api.social-manager.projects.social.preview.prepare',
+            result: 'social-manager.projects.social.preview.prepare',
+            path: 'text',
+          },
+          fallback: {
+            kind: 'literal',
+            value: 'Save a draft, then prepare its exact provider preview.',
+          },
+        },
+      },
+    },
+  },
+  'preview-linkedin-name': {
+    componentId: 'preview-linkedin-name',
+    componentType: 'Heading',
+    props: {
+      text: {
+        value: {
+          kind: 'fallback',
+          value: {
+            capability: 'api.social-manager.projects.social.preview.prepare',
+            result: 'social-manager.projects.social.preview.prepare',
+            path: 'target.provider',
+          },
+          fallback: { kind: 'literal', value: 'Provider-validated content' },
+        },
+      },
+    },
+  },
+  'preview-linkedin-copy': {
+    componentId: 'preview-linkedin-copy',
+    componentType: 'Text',
+    props: {
+      text: {
+        value: {
+          kind: 'fallback',
+          value: {
+            capability: 'api.social-manager.projects.social.preview.prepare',
+            result: 'social-manager.projects.social.preview.prepare',
+            path: 'text',
+          },
+          fallback: {
+            kind: 'literal',
+            value: 'The host returns redaction-safe preview content for the selected destination.',
+          },
+        },
+      },
+    },
+  },
   'preview-request-approval': invokeSocialOperation(
     'preview-request-approval',
     'projects.social.publications.prepare',
@@ -391,6 +633,12 @@ const manifest = {
       name: 'Workspace onboarding',
       title: 'Set up your workspace',
       description: 'Local workspace setup without provider credentials in the manifest.',
+      dataLoaders: [
+        {
+          capability: 'api.social-manager.projects.social.connections.list',
+          result: 'social-manager.projects.social.connections.list',
+        },
+      ],
       root: {
         id: 'onboarding-root',
         type: 'Screen',
@@ -437,7 +685,30 @@ const manifest = {
             heading('onboarding-accounts-title', 'Channels', 2),
             copy(
               'onboarding-accounts-copy',
-              'Instagram and LinkedIn previews are local examples. Connect accounts through a provider adapter before publishing.',
+              'Start a provider-owned authorization request here. Credentials remain with the provider and are never entered in this app.',
+            ),
+            {
+              id: 'onboarding-provider',
+              type: 'Select',
+              props: {
+                label: 'Provider',
+                value: 'instagram-login',
+                options: [
+                  { value: 'instagram-login', label: 'Instagram' },
+                  { value: 'linkedin', label: 'LinkedIn' },
+                ],
+              },
+            },
+            action('onboarding-connect-provider', 'Connect provider'),
+            copy(
+              'onboarding-connection-attempt',
+              'No provider authorization request has been started.',
+              'bodySmall',
+            ),
+            copy(
+              'onboarding-connection-status',
+              'No connected provider accounts are available yet.',
+              'bodySmall',
             ),
           ]),
           action('onboarding-continue', 'Open content calendar'),
@@ -605,10 +876,28 @@ const manifest = {
             type: 'Checkbox',
             props: { label: 'Instagram and LinkedIn selected', checked: true },
           },
+          {
+            id: 'composer-connection-id',
+            type: 'TextInput',
+            props: {
+              label: 'Connected account ID',
+              placeholder: 'Select a provider-owned connection',
+              value: '',
+            },
+          },
+          {
+            id: 'composer-target-id',
+            type: 'TextInput',
+            props: {
+              label: 'Destination ID',
+              placeholder: 'Select an authorized destination',
+              value: '',
+            },
+          },
           card('composer-provider-state', [
             copy(
               'composer-provider-copy',
-              'Provider publishing is intentionally unavailable until your app configures owned account adapters.',
+              'Save an exact host-owned draft with a connected account and destination. The host validates provider capabilities before it prepares a preview.',
             ),
           ]),
           action('composer-save-draft', 'Save draft'),
@@ -655,8 +944,11 @@ const manifest = {
                 props: { value: 'instagram' },
                 children: [
                   card('preview-instagram-card', [
-                    heading('preview-instagram-handle', '@northstar.studio', 3),
-                    copy('preview-instagram-copy', 'A calmer way to coordinate every channel.'),
+                    heading('preview-instagram-handle', 'Connected destination', 3),
+                    copy(
+                      'preview-instagram-copy',
+                      'Save a draft, then prepare its exact provider preview.',
+                    ),
                   ]),
                 ],
               },
@@ -666,8 +958,11 @@ const manifest = {
                 props: { value: 'linkedin' },
                 children: [
                   card('preview-linkedin-card', [
-                    heading('preview-linkedin-name', 'Northstar Studio', 3),
-                    copy('preview-linkedin-copy', 'A calmer way to coordinate every channel.'),
+                    heading('preview-linkedin-name', 'Provider-validated content', 3),
+                    copy(
+                      'preview-linkedin-copy',
+                      'The host returns redaction-safe preview content for the selected destination.',
+                    ),
                   ]),
                 ],
               },
