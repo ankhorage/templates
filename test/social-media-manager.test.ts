@@ -231,6 +231,14 @@ test('Social Media Manager binds host-owned provider connections without exposin
       },
     },
   });
+  const connectionAction =
+    manifest.dataBindings?.['onboarding-connect-provider']?.events?.press?.[0]?.target;
+  if (connectionAction?.input === undefined) {
+    throw new Error('Missing Social Media Manager connection action.');
+  }
+  expect(JSON.stringify(connectionAction.input.requestedScopes)).toContain(
+    'instagram_business_content_publishing',
+  );
   expect(JSON.stringify(manifest)).not.toContain('clientSecret');
 });
 

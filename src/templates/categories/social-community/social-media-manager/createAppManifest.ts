@@ -694,6 +694,39 @@ function localFixtureCallback(): BindingExpression {
   };
 }
 
+/*** Select the released delegated-authorization scopes for the provider chosen during onboarding. */
+function localFixtureRequestedScopes(): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: sessionValue('connection.provider', 'instagram-login'),
+    cases: [
+      {
+        key: 'facebook-login',
+        value: {
+          kind: 'literal',
+          value: ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts'],
+        },
+      },
+      {
+        key: 'instagram-login',
+        value: {
+          kind: 'literal',
+          value: ['instagram_business_basic', 'instagram_business_content_publishing'],
+        },
+      },
+      { key: 'linkedin', value: { kind: 'literal', value: ['w_member_social'] } },
+      {
+        key: 'pinterest',
+        value: { kind: 'literal', value: ['boards:read', 'pins:write', 'pins:read'] },
+      },
+    ],
+    fallback: {
+      kind: 'literal',
+      value: ['instagram_business_basic', 'instagram_business_content_publishing'],
+    },
+  };
+}
+
 const bindings: ComponentDataBindingRegistry = {
   'onboarding-continue': navigate('onboarding-continue', 'Button', '/calendar'),
   'onboarding-ai-provider': setAiProviderMetadata('onboarding-ai-provider'),
@@ -711,7 +744,7 @@ const bindings: ComponentDataBindingRegistry = {
     'projects.social.connections.connect',
     {
       provider: sessionValue('connection.provider', 'instagram-login'),
-      requestedScopes: ['content.publish'],
+      requestedScopes: localFixtureRequestedScopes(),
     },
   ),
   'onboarding-complete-provider': invokeSocialOperation(
