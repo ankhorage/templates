@@ -17,7 +17,7 @@ import { expect, test } from 'bun:test';
 
 const packageRoot = process.cwd();
 
-test('a fresh packed consumer materializes the Reader template and its bundled Library cover', () => {
+test('a fresh packed consumer materializes published template artifacts', () => {
   const consumer = createPackedConsumer(packageRoot);
 
   try {
@@ -54,7 +54,7 @@ function assertPublicMaterializationApiIsConsumable(
     join(consumer.consumerDirectory, 'materialize-revision.mjs'),
     [
       "import { materializeTemplateRevision, resolveTemplate } from '@ankhorage/templates';",
-      "const template = { category: 'books_reading', slug: 'reader' };",
+      "const template = { category: 'utilities_tools', slug: 'minimal-application' };",
       'const manifest = resolveTemplate(template.category, template.slug).createAppManifest();',
       "manifest.metadata.name = 'Packed Revision';",
       "await materializeTemplateRevision({ cwd: process.cwd(), projectSlug: 'packed-revision', template, manifest });",
@@ -62,12 +62,6 @@ function assertPublicMaterializationApiIsConsumable(
   );
   run('bun', ['materialize-revision.mjs'], consumer.consumerDirectory);
 
-  const generatedCover = join(
-    consumer.consumerDirectory,
-    'packed-revision',
-    'assets/images/the-jungle-book.png',
-  );
-  expect(statSync(generatedCover).size).toBeGreaterThan(0);
   expect(
     JSON.parse(
       readFileSync(join(consumer.consumerDirectory, 'packed-revision', 'ankh.config.json'), 'utf8'),

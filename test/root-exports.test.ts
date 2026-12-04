@@ -95,6 +95,13 @@ const expectedCatalogEntries: ReturnType<typeof catalogEntries> = [
     slug: 'chat',
     sourceRoot: 'src/templates/categories/social-community/chat',
   },
+  {
+    category: 'utilities_tools',
+    name: 'Minimal Application',
+    selector: 'utilities_tools/minimal-application',
+    slug: 'minimal-application',
+    sourceRoot: 'src/templates/categories/utilities-tools/minimal-application',
+  },
 ];
 
 test('discovers each portable template from the canonical directory tree', () => {
@@ -166,9 +173,13 @@ test('every published template uses the environment-aware infrastructure contrac
       compute: { provider: 'local' },
       runtime: { provider: 'minikube' },
     });
-    if (template.slug === 'acquisition') {
+    if (template.slug === 'acquisition' || template.slug === 'minimal-application') {
       expect(local.objectStorage).toBeUndefined();
-      expect(local.database).toMatchObject({ provider: 'neon', branch: { name: 'development' } });
+      if (template.slug === 'acquisition') {
+        expect(local.database).toMatchObject({ provider: 'neon', branch: { name: 'development' } });
+      } else {
+        expect(local.database).toBeUndefined();
+      }
       expect(local.secretStore).toBeUndefined();
     } else {
       expect(local.objectStorage).toEqual({ provider: 'supabase', buckets: { media: true } });
