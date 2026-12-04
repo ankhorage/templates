@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.9.1
+
+### Patch Changes
+
+- 4b1627d: Align the Acquisition template with the approved cockpit: production-only Zefix results, real result selection/detail binding, shared responsive search controls, supported filters, and truthful lifecycle states.
+
 ## 12.9.0
 
 ### Minor Changes

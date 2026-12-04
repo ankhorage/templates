@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v12.9.0",
+      "value": "v12.9.1",
       "color": "cb3837"
     },
     {
@@ -3632,11 +3632,20 @@
       }
     },
     {
+      "name": "collapseShortJsonStringArrays",
+      "description": "Preserve canonical JSON formatting for short string arrays without introducing a second formatter.",
+      "sourceLocation": {
+        "filePath": "src/projectSeed.ts",
+        "line": 160,
+        "column": 1
+      }
+    },
+    {
       "name": "writeMaterializedAssets",
       "description": null,
       "sourceLocation": {
         "filePath": "src/projectSeed.ts",
-        "line": 159,
+        "line": 200,
         "column": 1
       }
     },
@@ -3645,7 +3654,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/projectSeed.ts",
-        "line": 172,
+        "line": 213,
         "column": 1
       }
     },
@@ -3654,7 +3663,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/projectSeed.ts",
-        "line": 184,
+        "line": 225,
         "column": 1
       }
     },
@@ -3663,7 +3672,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/projectSeed.ts",
-        "line": 193,
+        "line": 234,
         "column": 1
       }
     },
@@ -3672,7 +3681,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/projectSeed.ts",
-        "line": 203,
+        "line": 244,
         "column": 1
       }
     },
@@ -3681,7 +3690,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/projectSeed.ts",
-        "line": 214,
+        "line": 255,
         "column": 1
       }
     },
@@ -3690,7 +3699,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/projectSeed.ts",
-        "line": 226,
+        "line": 267,
         "column": 1
       }
     },
@@ -3807,7 +3816,7 @@
       "description": "Create the provider-neutral sign-in and profile policy; every environment owns its own copy and there is no public sign-up.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 14,
+        "line": 13,
         "column": 1
       }
     },
@@ -3816,7 +3825,7 @@
       "description": "Select one Neon branch database; each environment owns separate data and Neon Auth state.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 31,
+        "line": 30,
         "column": 1
       }
     },
@@ -3825,16 +3834,7 @@
       "description": "Return the one portable, draft-stage Acquisition app manifest.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 45,
-        "column": 1
-      }
-    },
-    {
-      "name": "resolveSelectedCompany",
-      "description": "Resolve the deterministic demo company used for the initial controlled selection.",
-      "sourceLocation": {
-        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 174,
+        "line": 44,
         "column": 1
       }
     },
@@ -3843,7 +3843,7 @@
       "description": "Create a semantic heading from a released manifest node.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 183,
+        "line": 49,
         "column": 1
       }
     },
@@ -3852,25 +3852,7 @@
       "description": "Create body copy without adding a template-owned presentation primitive.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 188,
-        "column": 1
-      }
-    },
-    {
-      "name": "selectedCompanyRoutes",
-      "description": "Read the local Runtime selection while retaining the deterministic first-row selection.",
-      "sourceLocation": {
-        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 193,
-        "column": 1
-      }
-    },
-    {
-      "name": "setSelectedCompanyRoutes",
-      "description": "Persist the controlled checkbox selection only in the active Runtime session.",
-      "sourceLocation": {
-        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 202,
+        "line": 54,
         "column": 1
       }
     },
@@ -3879,25 +3861,7 @@
       "description": "Persist one manifest event value only in the active Runtime session.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 211,
-        "column": 1
-      }
-    },
-    {
-      "name": "activateCompanyRoute",
-      "description": "Navigate from the released DataTable activation payload without coupling selection to routing.",
-      "sourceLocation": {
-        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 228,
-        "column": 1
-      }
-    },
-    {
-      "name": "activateZefixCompany",
-      "description": "Record a Zefix row activation independently while the published host lacks detail projection.",
-      "sourceLocation": {
-        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 238,
+        "line": 59,
         "column": 1
       }
     },
@@ -3906,43 +3870,25 @@
       "description": "Project the raw Zefix search array without inventing contact, route, logo, or website fields.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 247,
-        "column": 1
-      }
-    },
-    {
-      "name": "navigateBinding",
-      "description": "Bind a released interactive event to a concrete route without inventing host capabilities.",
-      "sourceLocation": {
-        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 256,
-        "column": 1
-      }
-    },
-    {
-      "name": "contactCards",
-      "description": "Present locally authored contacts separately from company discovery records.",
-      "sourceLocation": {
-        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 278,
+        "line": 76,
         "column": 1
       }
     },
     {
       "name": "companyDetailNodes",
-      "description": "Build reusable detail content for both the responsive pane and Stack-routed detail screen.",
+      "description": "Build the production detail projection without mixing Zefix identities with fictional CRM data.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 293,
+        "line": 85,
         "column": 1
       }
     },
     {
-      "name": "companyDetailScreen",
-      "description": "Build one local company detail screen for a deterministically routed demo row.",
+      "name": "createSelectedCompanyTextBinding",
+      "description": "Bind one detail text node to the selected Zefix company without inventing a local projection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 427,
+        "line": 267,
         "column": 1
       }
     },
@@ -5093,6 +5039,12 @@
         "sourcePath": "src/projectSeed.ts"
       },
       {
+        "fromSymbol": "writeProjectMetadata",
+        "toSymbol": "collapseShortJsonStringArrays",
+        "callExpression": "collapseShortJsonStringArrays",
+        "sourcePath": "src/projectSeed.ts"
+      },
+      {
         "fromSymbol": "writeMaterializedAssets",
         "toSymbol": "assertInside",
         "callExpression": "assertInside",
@@ -5675,24 +5627,6 @@
         "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
       },
       {
-        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "toSymbol": "resolveSelectedCompany",
-        "callExpression": "resolveSelectedCompany",
-        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
-      },
-      {
-        "fromSymbol": "setSelectedCompanyRoutes",
-        "toSymbol": "setSessionState",
-        "callExpression": "setSessionState",
-        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
-      },
-      {
-        "fromSymbol": "activateZefixCompany",
-        "toSymbol": "setSessionState",
-        "callExpression": "setSessionState",
-        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
-      },
-      {
         "fromSymbol": "companyDetailNodes",
         "toSymbol": "heading",
         "callExpression": "heading",
@@ -5705,42 +5639,6 @@
         "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
       },
       {
-        "fromSymbol": "companyDetailNodes",
-        "toSymbol": "contactCards",
-        "callExpression": "contactCards",
-        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
-      },
-      {
-        "fromSymbol": "companyDetailScreen",
-        "toSymbol": "companyDetailNodes",
-        "callExpression": "companyDetailNodes",
-        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
-      },
-      {
-        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "toSymbol": "selectedCompanyRoutes",
-        "callExpression": "selectedCompanyRoutes",
-        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
-      },
-      {
-        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "toSymbol": "setSelectedCompanyRoutes",
-        "callExpression": "setSelectedCompanyRoutes",
-        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
-      },
-      {
-        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "toSymbol": "activateCompanyRoute",
-        "callExpression": "activateCompanyRoute",
-        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
-      },
-      {
-        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "toSymbol": "zefixSearchRows",
-        "callExpression": "zefixSearchRows",
-        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
-      },
-      {
         "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
         "toSymbol": "setSessionState",
         "callExpression": "setSessionState",
@@ -5748,14 +5646,14 @@
       },
       {
         "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "toSymbol": "activateZefixCompany",
-        "callExpression": "activateZefixCompany",
+        "toSymbol": "createSelectedCompanyTextBinding",
+        "callExpression": "createSelectedCompanyTextBinding",
         "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
       },
       {
         "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "toSymbol": "navigateBinding",
-        "callExpression": "navigateBinding",
+        "toSymbol": "zefixSearchRows",
+        "callExpression": "zefixSearchRows",
         "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
       },
       {
@@ -5792,12 +5690,6 @@
         "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
         "toSymbol": "companyDetailNodes",
         "callExpression": "companyDetailNodes",
-        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
-      },
-      {
-        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "toSymbol": "companyDetailScreen",
-        "callExpression": "companyDetailScreen",
         "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
       },
       {
