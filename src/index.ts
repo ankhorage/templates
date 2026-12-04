@@ -9,6 +9,8 @@ export {
   type TemplateCompositionStatus,
   validateTemplateManifest,
 } from './authoring/compose-category-manifest';
+export { resolveManifestUiNode } from './authoring/resolve-manifest-ui-node';
+export { updateManifestUiNodeProperty } from './authoring/update-manifest-ui-node-property';
 export { CAPABILITIES } from './capabilities/index.js';
 export {
   DESIGN_DENSITIES,
@@ -70,6 +72,14 @@ export {
   type TemplateDefinition,
   type TemplateImageAsset,
 } from './templates/catalog';
+export type {
+  ManifestUiNodeAuthoringDiagnostic,
+  ManifestUiNodeAuthoringDiagnosticCode,
+  ResolvedManifestUiNode,
+  ResolveManifestUiNodeResult,
+  UpdateManifestUiNodePropertyInput,
+  UpdateManifestUiNodePropertyResult,
+} from './types/manifest-authoring';
 export {
   APP_CATEGORIES,
   type AppCategory,

@@ -1,0 +1,169 @@
+import type { AppManifest, ComponentDataBindingRegistry, ScreenSpec } from '@ankhorage/contracts';
+import { expect, test } from 'bun:test';
+
+import { resolveManifestUiNode, resolveTemplate, updateManifestUiNodeProperty } from '../src';
+
+const authoringScreen: ScreenSpec = {
+  id: 'home',
+  name: 'Home',
+  root: {
+    id: 'screen',
+    type: 'Screen',
+    children: [
+      { id: 'text', type: 'Text', props: { text: 'Before' } },
+      { id: 'button', type: 'Button', props: { children: 'Continue' } },
+    ],
+    repeat: {
+      source: { kind: 'literal', value: [] },
+      empty: [{ id: 'heading', type: 'Heading', props: { text: 'Empty' } }],
+    },
+  },
+};
+
+const manifest = (dataBindings?: ComponentDataBindingRegistry): AppManifest => {
+  const base = resolveTemplate('games', 'grossmeister').createAppManifest();
+  return {
+    ...base,
+    screens: {
+      ...base.screens,
+      home: authoringScreen,
+    },
+    ...(dataBindings ? { dataBindings } : {}),
+  };
+};
+
+test('resolves child and repeat empty-state nodes through the canonical traversal', () => {
+  const authored = manifest();
+
+  expect(resolveManifestUiNode(authored, 'text')).toMatchObject({
+    status: 'resolved',
+    resolved: { path: 'screens.home.root.children[0]', screenId: 'home' },
+  });
+  expect(resolveManifestUiNode(authored, 'heading')).toMatchObject({
+    status: 'resolved',
+    resolved: { path: 'screens.home.root.repeat.empty[0]', screenId: 'home' },
+  });
+});
+
+test('updates metadata-authorable Text, Heading, and Button content without mutating input', () => {
+  const authored = manifest({
+    text: {
+      componentId: 'text',
+      props: { i18nKey: { value: { kind: 'literal', value: 'home.greeting' } } },
+    },
+  });
+  const text = updateManifestUiNodeProperty(authored, {
+    nodeId: 'text',
+    property: 'text',
+    value: 'After',
+  });
+  const heading =
+    text.status === 'updated'
+      ? updateManifestUiNodeProperty(text.manifest, {
+          nodeId: 'heading',
+          property: 'text',
+          value: 'No results',
+        })
+      : text;
+  const button =
+    heading.status === 'updated'
+      ? updateManifestUiNodeProperty(heading.manifest, {
+          nodeId: 'button',
+          property: 'children',
+          value: 'Save',
+        })
+      : heading;
+
+  expect(button).toMatchObject({ status: 'updated', diagnostics: [] });
+  if (button.status !== 'updated') throw new Error('Expected manifest update.');
+  expect(resolveManifestUiNode(button.manifest, 'text')).toMatchObject({
+    status: 'resolved',
+    resolved: { node: { props: { text: 'After' } } },
+  });
+  expect(resolveManifestUiNode(button.manifest, 'heading')).toMatchObject({
+    status: 'resolved',
+    resolved: { node: { props: { text: 'No results' } } },
+  });
+  expect(resolveManifestUiNode(button.manifest, 'button')).toMatchObject({
+    status: 'resolved',
+    resolved: { node: { props: { children: 'Save' } } },
+  });
+  expect(authored.screens.home?.root.children?.[0]?.props?.text).toBe('Before');
+  expect(button.manifest.dataBindings).toBe(authored.dataBindings);
+});
+
+test('rejects stale, ambiguous, and unknown component targets without a manifest', () => {
+  const authored = manifest({
+    text: {
+      componentId: 'text',
+      props: { text: { value: { kind: 'literal', value: 'Bound' } } },
+    },
+  });
+  const { home } = authored.screens;
+  if (!home) throw new Error('Expected authoring screen.');
+  const duplicate: AppManifest = {
+    ...authored,
+    screens: {
+      ...authored.screens,
+      duplicate: {
+        ...home,
+        id: 'duplicate',
+        name: 'Duplicate',
+        root: { id: 'text', type: 'Text', props: { text: 'Duplicate' } },
+      },
+    },
+  };
+  const unknownComponent: AppManifest = {
+    ...authored,
+    screens: {
+      ...authored.screens,
+      unknown: {
+        ...home,
+        id: 'unknown',
+        name: 'Unknown',
+        root: { id: 'mystery', type: 'Mystery', props: { text: 'Mystery' } },
+      },
+    },
+  };
+
+  expect(resolveManifestUiNode(authored, 'gone')).toMatchObject({
+    status: 'rejected',
+    diagnostics: [{ code: 'missing-node' }],
+  });
+  expect(resolveManifestUiNode(duplicate, 'text')).toMatchObject({
+    status: 'rejected',
+    diagnostics: [{ code: 'ambiguous-node' }],
+  });
+  expect(
+    updateManifestUiNodeProperty(unknownComponent, {
+      nodeId: 'mystery',
+      property: 'text',
+      value: 'Edited',
+    }),
+  ).toMatchObject({ status: 'rejected', diagnostics: [{ code: 'unknown-component' }] });
+});
+
+test('rejects unknown, non-instance, bound, and invalid property edits without a manifest', () => {
+  const authored = manifest({
+    text: {
+      componentId: 'text',
+      props: { text: { value: { kind: 'literal', value: 'Bound' } } },
+    },
+  });
+  for (const [property, value, code] of [
+    ['unknown', 'value', 'unknown-property'],
+    ['variant', 'body', 'non-instance-property'],
+    ['text', 1, 'bound-property'],
+  ] as const) {
+    expect(
+      updateManifestUiNodeProperty(authored, { nodeId: 'text', property, value }),
+    ).toMatchObject({ status: 'rejected', diagnostics: [{ code }] });
+  }
+  expect(
+    updateManifestUiNodeProperty(manifest(), {
+      nodeId: 'text',
+      property: 'text',
+      value: 1,
+    }),
+  ).toMatchObject({ status: 'rejected', diagnostics: [{ code: 'invalid-property-value' }] });
+});
