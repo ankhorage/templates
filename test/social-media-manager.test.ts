@@ -86,37 +86,36 @@ test('Social Media Manager is a release-valid portable social community template
   ).toEqual([]);
 });
 
-test('Social Media Manager advances the local draft through preview, approval, and schedule without claiming publication', async () => {
+test('Social Media Manager declares server-authoritative Social Manager operations without session business state', async () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const stateAdapter = runtime.createRuntimeMemoryStateAdapter();
 
   await dispatchWorkflowAction(manifest, stateAdapter, 'composer', 'composer-save-draft');
-  expect(stateAdapter.get('social-media-manager.workflow')).toMatchObject({
-    data: { stage: 'draft' },
-  });
-  await dispatchWorkflowAction(manifest, stateAdapter, 'composer', 'composer-preview-draft');
-  expect(stateAdapter.get('social-media-manager.workflow')).toMatchObject({
-    data: { stage: 'preview' },
-  });
-  await dispatchWorkflowAction(manifest, stateAdapter, 'preview', 'preview-request-approval');
-  expect(stateAdapter.get('social-media-manager.workflow')).toMatchObject({
-    data: { stage: 'approval' },
-  });
-  await dispatchWorkflowAction(
-    manifest,
-    stateAdapter,
-    'approval-detail',
-    'approval-approve-design',
+
+  expect(JSON.stringify(stateAdapter.get('social-media-manager.workflow'))).not.toContain(
+    '"stage":"draft"',
   );
-  expect(stateAdapter.get('social-media-manager.workflow')).toMatchObject({
-    data: { stage: 'schedule' },
+  expect(manifest.infra.apis?.['social-manager']).toMatchObject({
+    basePath: '/api/social-manager',
+    handlers: {
+      'projects.social.drafts.create': {
+        capability: 'projects.social.drafts.create',
+      },
+      'projects.social.publications.approval.resolve': {
+        capability: 'projects.social.publications.approval.resolve',
+      },
+      'projects.social.publications.receipts.list': {
+        capability: 'projects.social.publications.receipts.list',
+      },
+    },
   });
-  await dispatchWorkflowAction(manifest, stateAdapter, 'schedule', 'schedule-confirm');
-  expect(stateAdapter.get('social-media-manager.workflow')).toMatchObject({
-    data: { stage: 'schedule' },
-  });
-  expect(JSON.stringify(manifest)).toContain('delivery unconfirmed');
-  expect(JSON.stringify(manifest)).toContain('No provider data configured');
+  expect(
+    manifest.dataBindings?.['composer-save-draft']?.events?.press?.[0]?.target.capability,
+  ).toBe('api.social-manager.projects.social.drafts.create');
+  expect(manifest.dataBindings?.['schedule-confirm']?.events?.press?.[0]?.target.capability).toBe(
+    'api.social-manager.projects.social.publications.schedule',
+  );
+  expect(JSON.stringify(manifest)).not.toContain('published successfully');
 });
 
 test('Social Media Manager records optional AI provider metadata without a credential payload', async () => {

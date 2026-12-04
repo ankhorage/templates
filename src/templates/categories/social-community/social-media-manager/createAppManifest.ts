@@ -1,19 +1,175 @@
 import type {
   AppManifest,
+  BindingInputMap,
+  BindingValue,
   ComponentDataBindingRegistry,
   EventBinding,
+  InternalRestApiDefinition,
   UiNode,
 } from '@ankhorage/contracts';
+import type { Capability } from '@ankhorage/contracts/capability';
 
 import { createValidatedManifest } from '../../../../internal/createValidatedManifest';
 import { createLocalInfra } from '../../../../internal/defaults';
 
-/*** Return the complete portable Social Media Manager manifest with local, session-only workflow state. */
+/*** Return the complete portable Social Media Manager manifest with Projects-owned business operations. */
 export default function createAppManifest(): AppManifest {
   return createValidatedManifest(manifest);
 }
 
-type WorkflowStage = 'draft' | 'preview' | 'approval' | 'schedule';
+const SOCIAL_MANAGER_OPERATIONS = {
+  'projects.social.drafts.create': { intent: 'create', method: 'POST', path: '/drafts' },
+  'projects.social.drafts.list': { intent: 'read', method: 'GET', path: '/drafts' },
+  'projects.social.drafts.read': { intent: 'read', method: 'GET', path: '/drafts/:draftId' },
+  'projects.social.drafts.update': { intent: 'update', method: 'PATCH', path: '/drafts/:draftId' },
+  'projects.social.media.upload': { intent: 'create', method: 'POST', path: '/media' },
+  'projects.social.media.list': { intent: 'read', method: 'GET', path: '/media' },
+  'projects.social.media.read': { intent: 'read', method: 'GET', path: '/media/:mediaId' },
+  'projects.social.media.remove': { intent: 'delete', method: 'DELETE', path: '/media/:mediaId' },
+  'projects.social.capabilities.read': { intent: 'read', method: 'GET', path: '/capabilities' },
+  'projects.social.content.validate': {
+    intent: 'create',
+    method: 'POST',
+    path: '/content/validate',
+  },
+  'projects.social.preview.prepare': { intent: 'create', method: 'POST', path: '/previews' },
+  'projects.social.analytics.capabilities': {
+    intent: 'read',
+    method: 'GET',
+    path: '/analytics/capabilities',
+  },
+  'projects.social.analytics.retrieve': { intent: 'create', method: 'POST', path: '/analytics' },
+  'projects.social.connections.list': { intent: 'read', method: 'GET', path: '/connections' },
+  'projects.social.connections.connect': { intent: 'create', method: 'POST', path: '/connections' },
+  'projects.social.connections.complete': {
+    intent: 'create',
+    method: 'POST',
+    path: '/connections/attempts/complete',
+  },
+  'projects.social.connections.cancel': {
+    intent: 'delete',
+    method: 'DELETE',
+    path: '/connections/attempts/:attemptId',
+  },
+  'projects.social.connections.reconnect': {
+    intent: 'create',
+    method: 'POST',
+    path: '/connections/:connectionId/reconnect',
+  },
+  'projects.social.connections.refresh': {
+    intent: 'create',
+    method: 'POST',
+    path: '/connections/:connectionId/refresh',
+  },
+  'projects.social.connections.health': {
+    intent: 'read',
+    method: 'GET',
+    path: '/connections/:connectionId/health',
+  },
+  'projects.social.connections.destinations.list': {
+    intent: 'read',
+    method: 'GET',
+    path: '/connections/:connectionId/destinations',
+  },
+  'projects.social.connections.disconnect': {
+    intent: 'delete',
+    method: 'DELETE',
+    path: '/connections/:connectionId',
+  },
+  'projects.social.connections.revocation.reconcile': {
+    intent: 'create',
+    method: 'POST',
+    path: '/connections/:connectionId/revocation/reconcile',
+  },
+  'projects.social.publications.prepare': {
+    intent: 'create',
+    method: 'POST',
+    path: '/publications',
+  },
+  'projects.social.publications.publish': {
+    intent: 'create',
+    method: 'POST',
+    path: '/publications/publish',
+  },
+  'projects.social.publications.schedule': {
+    intent: 'create',
+    method: 'POST',
+    path: '/publications/schedule',
+  },
+  'projects.social.publications.cancel': {
+    intent: 'delete',
+    method: 'DELETE',
+    path: '/publications/:runId',
+  },
+  'projects.social.publications.execution.status': {
+    intent: 'read',
+    method: 'GET',
+    path: '/publications/:runId',
+  },
+  'projects.social.publications.approval.status': {
+    intent: 'read',
+    method: 'GET',
+    path: '/publications/:runId/approval',
+  },
+  'projects.social.publications.approval.resolve': {
+    intent: 'update',
+    method: 'POST',
+    path: '/publications/:runId/approval',
+  },
+  'projects.social.publications.scheduled.list': {
+    intent: 'read',
+    method: 'GET',
+    path: '/publications/scheduled',
+  },
+  'projects.social.publications.history.list': {
+    intent: 'read',
+    method: 'GET',
+    path: '/publications/history',
+  },
+  'projects.social.publications.receipts.list': {
+    intent: 'read',
+    method: 'GET',
+    path: '/publications/receipts',
+  },
+} as const;
+
+/*** Declare the complete portable operation surface implemented only by the trusted Projects host. */
+function createSocialManagerApi(): InternalRestApiDefinition {
+  return {
+    id: 'social-manager',
+    origin: 'internal',
+    protocol: 'rest',
+    name: 'Social Manager',
+    description: 'Authenticated durable Social Manager operations hosted by Projects.',
+    basePath: '/api/social-manager',
+    endpoints: {
+      social: {
+        id: 'social',
+        kind: 'http',
+        path: '/',
+        operations: Object.fromEntries(
+          Object.entries(SOCIAL_MANAGER_OPERATIONS).map(([id, operation]) => [
+            id,
+            { id, protocol: 'http', ...operation },
+          ]),
+        ),
+      },
+    },
+    handlers: Object.fromEntries(
+      Object.keys(SOCIAL_MANAGER_OPERATIONS).map((operationId) => [
+        operationId,
+        { operationId, capability: operationId as Capability['id'] },
+      ]),
+    ),
+  };
+}
+
+/*** Convert a serializable operation request into Runtime's portable literal input map. */
+function literalInput(input: Record<string, BindingValue>): BindingInputMap {
+  return Object.fromEntries(
+    Object.entries(input).map(([key, value]) => [key, { kind: 'literal', value }]),
+  );
+}
 
 /*** Create one semantic heading in the shared Studio-inspired visual hierarchy. */
 function heading(id: string, text: string, level: 1 | 2 | 3 = 2): UiNode {
@@ -68,45 +224,24 @@ function navigate(
   };
 }
 
-/*** Store one explicit session workflow snapshot through Runtime's released state capability. */
-function setWorkflow(
+/*** Invoke one declared Projects operation without locally representing a server-owned outcome. */
+function invokeSocialOperation(
   componentId: string,
-  stage: WorkflowStage,
-  route?: string,
+  operationId: keyof typeof SOCIAL_MANAGER_OPERATIONS,
+  input: Record<string, BindingValue>,
 ): ComponentDataBindingRegistry[string] {
-  const stateTransition = {
+  const invocation = {
     target: {
-      capability: 'state.set',
-      input: {
-        path: { kind: 'literal', value: 'social-media-manager.workflow' },
-        value: {
-          kind: 'literal',
-          value: {
-            stage,
-            title: 'Design systems, in motion',
-            channels: ['Instagram', 'LinkedIn'],
-          },
-        },
-      },
+      capability: `api.social-manager.${operationId}`,
+      input: literalInput(input),
+      result: `social-manager.${operationId}`,
     },
   } satisfies EventBinding;
-  const events: readonly EventBinding[] =
-    route === undefined
-      ? [stateTransition]
-      : [
-          stateTransition,
-          {
-            target: {
-              capability: 'navigator.navigate',
-              input: { route: { kind: 'literal', value: route } },
-            },
-          } satisfies EventBinding,
-        ];
   return {
     componentId,
     componentType: 'Button',
     events: {
-      press: events,
+      press: [invocation],
     },
   };
 }
@@ -145,12 +280,37 @@ const bindings: ComponentDataBindingRegistry = {
   'calendar-new-post': navigate('calendar-new-post', 'Button', '/composer'),
   'campaign-open-spring': navigate('campaign-open-spring', 'Card', '/composer'),
   'library-compose': navigate('library-compose', 'Button', '/composer'),
-  'composer-save-draft': setWorkflow('composer-save-draft', 'draft'),
-  'composer-preview-draft': setWorkflow('composer-preview-draft', 'preview', '/preview'),
-  'preview-request-approval': setWorkflow('preview-request-approval', 'approval', '/approvals'),
+  'composer-save-draft': invokeSocialOperation(
+    'composer-save-draft',
+    'projects.social.drafts.create',
+    {
+      title: 'Design systems, in motion',
+      text: 'A calmer way to coordinate every channel.',
+      mediaIds: [],
+      destinations: [],
+    },
+  ),
+  'composer-preview-draft': invokeSocialOperation(
+    'composer-preview-draft',
+    'projects.social.preview.prepare',
+    { draftId: '', revision: 0, destinationIndex: 0 },
+  ),
+  'preview-request-approval': invokeSocialOperation(
+    'preview-request-approval',
+    'projects.social.publications.prepare',
+    { draftId: '', revision: 0, destinationIndex: 0, runAt: '2026-12-04T10:00:00.000Z' },
+  ),
   'approval-open-design': navigate('approval-open-design', 'Button', '/approvals/design-systems'),
-  'approval-approve-design': setWorkflow('approval-approve-design', 'schedule', '/schedule'),
-  'schedule-confirm': setWorkflow('schedule-confirm', 'schedule', '/queue'),
+  'approval-approve-design': invokeSocialOperation(
+    'approval-approve-design',
+    'projects.social.publications.approval.resolve',
+    { approved: true },
+  ),
+  'schedule-confirm': invokeSocialOperation(
+    'schedule-confirm',
+    'projects.social.publications.schedule',
+    { draftId: '', revision: 0, destinationIndex: 0, runAt: '2026-12-04T10:00:00.000Z' },
+  ),
   'queue-open-composer': navigate('queue-open-composer', 'Button', '/composer'),
   'notifications-open-approval': navigate(
     'notifications-open-approval',
@@ -182,11 +342,14 @@ const manifest = {
   },
   activeThemeId: 'studio-social',
   splashScreen: { backgroundColor: '#F7F4FF', dark: { backgroundColor: '#241334' } },
-  infra: createLocalInfra({
-    signInRoute: '/onboarding',
-    signUpRoute: '/onboarding',
-    postSignInRoute: '/calendar',
-  }),
+  infra: {
+    ...createLocalInfra({
+      signInRoute: '/onboarding',
+      signUpRoute: '/onboarding',
+      postSignInRoute: '/calendar',
+    }),
+    apis: { 'social-manager': createSocialManagerApi() },
+  },
   state: { provider: 'legend', persistence: false },
   settings: { localization: { defaultLocale: 'en', locales: ['en'] } },
   navigator: {
@@ -350,7 +513,7 @@ const manifest = {
                   card('calendar-month-card', [
                     copy(
                       'calendar-month-copy',
-                      'April contains 12 planned items; provider delivery states are not available.',
+                      'April contains 12 planned items. Published delivery status is available only from the trusted host.',
                     ),
                   ]),
                 ],
@@ -518,7 +681,7 @@ const manifest = {
       id: 'approvals',
       name: 'Approval inbox',
       title: 'Approval inbox',
-      description: 'Collaborative review queue with session-only state transitions.',
+      description: 'Collaborative review queue backed by exact host-owned publication approvals.',
       root: {
         id: 'approvals-root',
         type: 'Screen',
@@ -574,7 +737,8 @@ const manifest = {
       id: 'schedule',
       name: 'Schedule post',
       title: 'Schedule post',
-      description: 'Local schedule selection; no provider publication is asserted.',
+      description:
+        'Schedule selection is submitted to the trusted host; no client-side publication is asserted.',
       root: {
         id: 'schedule-root',
         type: 'Screen',
@@ -593,7 +757,7 @@ const manifest = {
           },
           copy(
             'schedule-boundary',
-            'This adds a session-only planned item. A channel provider must confirm any real delivery.',
+            'Scheduling requests an exact host-owned approval and Flow run. Only its durable receipt can confirm delivery.',
           ),
           action('schedule-confirm', 'Add to scheduled queue'),
         ],
@@ -614,7 +778,7 @@ const manifest = {
             heading('queue-design-title', 'Tue 18 Nov · 10:00', 2),
             copy(
               'queue-design-copy',
-              'Design systems, in motion · Instagram + LinkedIn · planned locally; delivery unconfirmed.',
+              'Design systems, in motion · Instagram + LinkedIn · awaiting server-authoritative queue status.',
             ),
           ]),
           action('queue-open-composer', 'Create another post'),
@@ -666,7 +830,11 @@ const manifest = {
           {
             id: 'analytics-reach',
             type: 'MetricCard',
-            props: { label: 'Reach', value: '—', description: 'No provider data configured.' },
+            props: {
+              label: 'Reach',
+              value: '—',
+              description: 'Provider-native metrics appear only after host retrieval.',
+            },
           },
           action('analytics-open-audit', 'Open audit status'),
         ],
@@ -684,17 +852,17 @@ const manifest = {
         children: [
           heading('audit-title', 'Audit status', 1),
           card('audit-local-flow', [
-            heading('audit-local-title', 'Local workflow', 2),
+            heading('audit-local-title', 'Trusted host workflow', 2),
             copy(
               'audit-local-copy',
-              'Draft → preview → approval → schedule is bound to released Runtime state and Navigator routes.',
+              'Drafts, exact approvals, scheduling, receipts, and history are declared as Projects host operations.',
             ),
           ]),
           card('audit-provider-gap', [
             heading('audit-provider-title', 'External providers', 2),
             copy(
               'audit-provider-copy',
-              'Blocked until a host configures account, media, publishing, and analytics adapters. No successful publishing or metrics are shown.',
+              'Deterministic local provider fixtures are host-owned. Real-provider acceptance remains outstanding, and no successful publication or metrics are shown locally.',
             ),
           ]),
           card('audit-flow-gap', [

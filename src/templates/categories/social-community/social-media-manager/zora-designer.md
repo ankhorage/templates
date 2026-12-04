@@ -7,15 +7,15 @@
   "source": {
     "mode": "template",
     "inputs": [
-      "Issue #814: portable Social Media Manager template with local draft, preview, approval, and schedule workflow."
+      "Issues #814 and #815: portable Social Media Manager template bound to the released Projects Social Manager host."
     ],
     "evidence": [
       "createAppManifest.ts",
       "test/social-media-manager.test.ts"
     ],
     "limitations": [
-      "No provider accounts, media service, publishing API, analytics API, generated mobile binary, or published ZORA FlowCanvas API is available in this package.",
-      "The published Templates create command materializes only ankh.config.json, ankh.template.json, README.md, and declared assets. No published owner currently consumes that seed into an executable Web, iOS, or Android application."
+      "The manifest declares the released Projects 0.9.1 internal REST operation surface. Provider credentials remain host-owned and never enter the manifest or client bundle.",
+      "Projects materializes an Expo application and loopback-only deterministic provider fixture host. Generated client operation transport and production-provider acceptance remain outstanding."
     ]
   },
   "config": {
@@ -53,24 +53,25 @@
   },
   "derivation": {
     "provenance": [
-      "@ankhorage/contracts@26.11.1",
-      "@ankhorage/navigator@3.5.22",
-      "@ankhorage/runtime@5.5.0",
-      "@ankhorage/zora@27.2.4"
+      "@ankhorage/contracts@28.0.0",
+      "@ankhorage/projects@0.9.1",
+      "@ankhorage/navigator@3.9.1",
+      "@ankhorage/runtime@5.8.2",
+      "@ankhorage/zora@28.8.0"
     ],
     "diagnostics": [],
     "assumptions": [
-      "Channel previews and campaign content are local sample content."
+      "Channel previews and campaign content remain design-time sample content until Runtime transports the host-authoritative result."
     ],
     "unsupported": [
-      "Real provider publishing, remote media, analytics, credential storage, and FlowCanvas remain outside this template."
+      "Advanced authoring and FlowCanvas remain outside this template. Real-provider acceptance remains outstanding; only deterministic local provider fixtures are authorized."
     ],
     "ownerRuntimeDrift": []
   },
   "tokens": {},
   "components": {
     "stateRequirements": [
-      "Runtime state.set advances local workflow stage only."
+      "Projects internal REST operations own drafts, immutable revisions, approvals, scheduling, cancellation, receipts, history, provider previews, and analytics."
     ],
     "recipeDecisions": {}
   },
@@ -97,20 +98,23 @@
   },
   "validation": {
     "scope": "audit",
-    "status": "blocked",
+    "status": "partial",
     "gates": [
       "portable manifest: pass",
-      "Runtime workflow: pass",
+      "Projects operation declaration: pass",
+      "Projects packed-candidate materialization: pass",
+      "generated client transport: blocked",
       "provider delivery: blocked",
       "FlowCanvas: blocked",
-      "executable app generation: blocked"
+      "executable app generation: partial"
     ],
     "applicationGate": "blocked",
     "ownerRuntimeDrift": [],
     "blockers": [
-      "Published @ankhorage/zora/flow FlowCanvas API",
-      "host-owned social provider adapters",
-      "A published owner that converts the Templates seed into an executable Web, iOS, and Android application"
+      "Expo Runtime client operation transport release and generated-app acceptance",
+      "Projects 0.9.1 loopback host currently registers the internal API base path twice",
+      "real-provider acceptance after credential security approval",
+      "Published @ankhorage/zora/flow FlowCanvas API for deferred advanced authoring"
     ]
   },
   "audit": {
