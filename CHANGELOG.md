@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.9.2
+
+### Patch Changes
+
+- a1a7d60: Update dependencies: `@ankhorage/contracts`, `@ankhorage/zora`.
+
 ## 12.9.1
 
 ### Patch Changes
