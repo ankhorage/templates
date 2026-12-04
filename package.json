@@ -34,6 +34,12 @@
     "./capabilities": {
       "types": "./dist/capabilities/index.d.ts",
       "import": "./dist/capabilities/index.js"
+    },
+    "./authoring": {
+      "types": "./dist/authoring/index.d.ts",
+      "browser": "./dist/authoring/index.js",
+      "react-native": "./dist/authoring/index.js",
+      "import": "./dist/authoring/index.js"
     }
   },
   "ankh": {
@@ -114,7 +120,7 @@
   },
   "scripts": {
     "templates:catalog": "bun .agents/skills/zora-designer/scripts/generate-template-catalog.ts .",
-    "build": "bun run templates:catalog && bun x tsc -p tsconfig.json && bun build src/index.ts --target node --format esm --outdir dist",
+    "build": "bun run templates:catalog && bun x tsc -p tsconfig.json && bun build src/index.ts --target node --format esm --outdir dist && bun build src/authoring/index.ts --target browser --format esm --outdir dist/authoring",
     "changeset": "ankhorage-changeset",
     "changeset:status": "ankhorage-changeset status --since=origin/main",
     "docs": "bunx @ankhorage/paradox@0.1.16 && ankhorage-prettier --write docs README.md",
