@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.9.3
+
+### Patch Changes
+
+- bd8cbb1: Update dependencies: `@ankhorage/doctor`, `@ankhorage/runtime`.
+
 ## 12.9.2
 
 ### Patch Changes
