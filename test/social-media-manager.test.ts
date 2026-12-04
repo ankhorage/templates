@@ -234,6 +234,81 @@ test('Social Media Manager binds host-owned provider connections without exposin
   expect(JSON.stringify(manifest)).not.toContain('clientSecret');
 });
 
+test('Social Media Manager selects released host accounts, destinations, and media without manual identifiers', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const serialized = JSON.stringify(manifest);
+
+  expect(serialized).not.toContain('composer-connection-id');
+  expect(serialized).not.toContain('composer-target-id');
+  expect(manifest.screens.composer?.dataLoaders).toContainEqual({
+    capability: 'api.social-manager.projects.social.connections.list',
+    result: 'social-manager.projects.social.connections.list',
+  });
+  expect(
+    manifest.dataBindings?.['composer-connection-choice']?.events?.press?.[1]?.target,
+  ).toMatchObject({
+    capability: 'api.social-manager.projects.social.connections.destinations.list',
+    input: { operation: { value: 'publish' } },
+  });
+  expect(
+    manifest.dataBindings?.['composer-media-choice']?.events?.press?.[0]?.target.input,
+  ).toMatchObject({ value: { capability: 'runtime.repeat.item', path: 'mediaId' } });
+});
+
+test('Social Media Manager offers all released fixture providers and completes their lifecycle', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const providerNode = findNode(
+    manifest.screens.onboarding?.root ?? { id: '', type: '' },
+    'onboarding-provider',
+  );
+
+  expect(
+    (providerNode?.props?.options as readonly { readonly value: string }[]).map(
+      ({ value }) => value,
+    ),
+  ).toEqual(['facebook-login', 'instagram-login', 'linkedin', 'pinterest']);
+  expect(
+    manifest.dataBindings?.['onboarding-complete-provider']?.events?.press?.[0]?.target.capability,
+  ).toBe('api.social-manager.projects.social.connections.complete');
+});
+
+test('Social Media Manager updates an exact host-owned draft revision', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+
+  expect(
+    manifest.dataBindings?.['composer-update-draft']?.events?.press?.[0]?.target.input,
+  ).toMatchObject({
+    draftId: { result: 'social-manager.projects.social.drafts.create', path: 'id' },
+    expectedRevision: { result: 'social-manager.projects.social.drafts.create', path: 'revision' },
+  });
+});
+
+test('Social Media Manager uses actual REST declarations and responsive workspace navigation', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const api = manifest.infra.apis?.['social-manager'];
+
+  expect(
+    api?.endpoints.social?.operations['projects.social.connections.destinations.list'],
+  ).toMatchObject({
+    request: {
+      parameters: [
+        { location: 'path', name: 'connectionId', required: true },
+        { location: 'query', name: 'operation', required: true },
+      ],
+    },
+    response: { schema: { type: 'array' } },
+  });
+  expect(api?.endpoints.social?.operations['projects.social.drafts.create']).toMatchObject({
+    request: { schema: { required: ['title', 'text', 'mediaIds', 'destinations'] } },
+    response: { status: 201 },
+  });
+  expect(manifest.navigator.routes[1]?.navigator).toMatchObject({
+    presentation: 'responsive',
+    responsive: { compact: 'bottom', medium: 'rail', expanded: 'sidebar' },
+  });
+  expect(JSON.stringify(manifest)).not.toContain('2026-12-04T10:00:00.000Z');
+});
+
 test('Social Media Manager keeps advanced automation explicitly blocked on the published Flow owner API', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const { automation } = manifest.screens;

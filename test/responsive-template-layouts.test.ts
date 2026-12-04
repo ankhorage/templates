@@ -108,7 +108,7 @@ const expectedWidths = {
   },
   'social_community/social-media-manager': {
     onboarding: 'narrow',
-    calendar: 'default',
+    calendar: 'wide',
     campaigns: 'default',
     library: 'default',
     composer: 'default',
