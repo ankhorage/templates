@@ -433,7 +433,7 @@
             <div class="summary">
               <div><strong>68</strong><span class="muted">public exports</span></div>
               <div><strong>0</strong><span class="muted">components</span></div>
-              <div><strong>36</strong><span class="muted">modules</span></div>
+              <div><strong>37</strong><span class="muted">modules</span></div>
               <div><strong>1</strong><span class="muted">entrypoints</span></div>
             </div>
             <h3>Entrypoints</h3>
@@ -497,6 +497,22 @@
                 <code>src/internal/defaults.ts</code>
               </p>
               <p><strong>Exports:</strong> <code>createManifestShell</code></p>
+            </article>
+            <article
+              class="item"
+              data-search="src/authoring/index.ts ManifestUiNodeAuthoringDiagnostic ManifestUiNodeAuthoringDiagnosticCode ResolvedManifestUiNode resolveManifestUiNode ResolveManifestUiNodeResult updateManifestUiNodeProperty UpdateManifestUiNodePropertyInput UpdateManifestUiNodePropertyResult"
+            >
+              <h3>src/authoring/index.ts</h3>
+              <p class="muted">Referenced module</p>
+              <p><strong>Dependencies:</strong> <span class="empty">None</span></p>
+              <p>
+                <strong>Exports:</strong> <code>ManifestUiNodeAuthoringDiagnostic</code>,
+                <code>ManifestUiNodeAuthoringDiagnosticCode</code>,
+                <code>ResolvedManifestUiNode</code>, <code>resolveManifestUiNode</code>,
+                <code>ResolveManifestUiNodeResult</code>, <code>updateManifestUiNodeProperty</code>,
+                <code>UpdateManifestUiNodePropertyInput</code>,
+                <code>UpdateManifestUiNodePropertyResult</code>
+              </p>
             </article>
             <article
               class="item"
@@ -3949,6 +3965,8 @@
                 module_src_authoring_create_manifest_shell_ts --&gt;
                 module_src_authoring_splash_screen_ts module_src_authoring_create_manifest_shell_ts
                 --&gt; module_src_internal_defaults_ts
+                module_src_authoring_index_ts[&quot;src/authoring/index.ts&quot;]
+                package__ankhorage_templates -.-&gt; module_src_authoring_index_ts
                 module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
                 package__ankhorage_templates -.-&gt;
                 module_src_authoring_resolve_manifest_ui_node_ts
@@ -4113,6 +4131,8 @@ graph TD
   package__ankhorage_templates -.-&gt; module_src_authoring_create_manifest_shell_ts
   module_src_authoring_create_manifest_shell_ts --&gt; module_src_authoring_splash_screen_ts
   module_src_authoring_create_manifest_shell_ts --&gt; module_src_internal_defaults_ts
+  module_src_authoring_index_ts[&quot;src/authoring/index.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_index_ts
   module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_resolve_manifest_ui_node_ts
   module_src_authoring_resolve_manifest_ui_node_ts --&gt; module_src_authoring_component_validation_ts
@@ -4238,6 +4258,7 @@ graph TD
                 module_src_authoring_component_validation_ts[&quot;src/authoring/component-validation.ts&quot;]
                 module_src_authoring_compose_category_manifest_ts[&quot;src/authoring/compose-category-manifest.ts&quot;]
                 module_src_authoring_create_manifest_shell_ts[&quot;src/authoring/create-manifest-shell.ts&quot;]
+                module_src_authoring_index_ts[&quot;src/authoring/index.ts&quot;]
                 module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
                 module_src_authoring_splash_screen_ts[&quot;src/authoring/splash-screen.ts&quot;]
                 module_src_authoring_update_manifest_ui_node_property_ts[&quot;src/authoring/update-manifest-ui-node-property.ts&quot;]
@@ -4359,6 +4380,7 @@ graph LR
   module_src_authoring_component_validation_ts[&quot;src/authoring/component-validation.ts&quot;]
   module_src_authoring_compose_category_manifest_ts[&quot;src/authoring/compose-category-manifest.ts&quot;]
   module_src_authoring_create_manifest_shell_ts[&quot;src/authoring/create-manifest-shell.ts&quot;]
+  module_src_authoring_index_ts[&quot;src/authoring/index.ts&quot;]
   module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
   module_src_authoring_splash_screen_ts[&quot;src/authoring/splash-screen.ts&quot;]
   module_src_authoring_update_manifest_ui_node_property_ts[&quot;src/authoring/update-manifest-ui-node-property.ts&quot;]
@@ -4457,6 +4479,7 @@ graph LR
                 module_src_authoring_component_validation_ts[&quot;src/authoring/component-validation.ts&quot;]
                 module_src_authoring_compose_category_manifest_ts[&quot;src/authoring/compose-category-manifest.ts&quot;]
                 module_src_authoring_create_manifest_shell_ts[&quot;src/authoring/create-manifest-shell.ts&quot;]
+                module_src_authoring_index_ts[&quot;src/authoring/index.ts&quot;]
                 module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
                 module_src_authoring_splash_screen_ts[&quot;src/authoring/splash-screen.ts&quot;]
                 module_src_authoring_update_manifest_ui_node_property_ts[&quot;src/authoring/update-manifest-ui-node-property.ts&quot;]
@@ -4690,6 +4713,7 @@ graph LR
   module_src_authoring_component_validation_ts[&quot;src/authoring/component-validation.ts&quot;]
   module_src_authoring_compose_category_manifest_ts[&quot;src/authoring/compose-category-manifest.ts&quot;]
   module_src_authoring_create_manifest_shell_ts[&quot;src/authoring/create-manifest-shell.ts&quot;]
+  module_src_authoring_index_ts[&quot;src/authoring/index.ts&quot;]
   module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
   module_src_authoring_splash_screen_ts[&quot;src/authoring/splash-screen.ts&quot;]
   module_src_authoring_update_manifest_ui_node_property_ts[&quot;src/authoring/update-manifest-ui-node-property.ts&quot;]

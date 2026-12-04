@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v12.9.5",
+      "value": "v12.9.6",
       "color": "cb3837"
     },
     {
@@ -109,6 +109,21 @@
       "isEntrypoint": false,
       "dependencies": ["src/authoring/splash-screen.ts", "src/internal/defaults.ts"],
       "exports": ["createManifestShell"]
+    },
+    {
+      "path": "src/authoring/index.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "ManifestUiNodeAuthoringDiagnostic",
+        "ManifestUiNodeAuthoringDiagnosticCode",
+        "ResolvedManifestUiNode",
+        "resolveManifestUiNode",
+        "ResolveManifestUiNodeResult",
+        "updateManifestUiNodeProperty",
+        "UpdateManifestUiNodePropertyInput",
+        "UpdateManifestUiNodePropertyResult"
+      ]
     },
     {
       "path": "src/authoring/resolve-manifest-ui-node.ts",
@@ -4590,6 +4605,21 @@
         "fromPath": "src/authoring/create-manifest-shell.ts",
         "toPath": "src/authoring/splash-screen.ts",
         "sourcePath": "src/authoring/create-manifest-shell.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/resolve-manifest-ui-node.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/update-manifest-ui-node-property.ts",
+        "sourcePath": "src/authoring/index.ts"
       },
       {
         "fromPath": "src/authoring/resolve-manifest-ui-node.ts",

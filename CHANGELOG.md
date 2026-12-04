@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.9.6
+
+### Patch Changes
+
+- a52778d: Expose portable manifest resolution and property mutation APIs through `@ankhorage/templates/authoring`.
+
 ## 12.9.5
 
 ### Patch Changes
