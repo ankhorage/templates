@@ -21,6 +21,12 @@ describe('package metadata', () => {
 
     expect(packageJson.name).toBe('@ankhorage/templates');
     expect(packageJson.type).toBe('module');
+    expect(packageJson.exports['./authoring']).toEqual({
+      types: './dist/authoring/index.d.ts',
+      browser: './dist/authoring/index.js',
+      'react-native': './dist/authoring/index.js',
+      import: './dist/authoring/index.js',
+    });
     expect(packageJson.files).toEqual([
       'dist',
       'src/templates/categories/**/assets/**',
