@@ -27,13 +27,7 @@ test('Acquisition registers one portable draft manifest with its bundled design 
     selector: 'business_productivity/acquisition',
     sourceRoot: 'src/templates/categories/business-productivity/acquisition',
   });
-  expect(Object.keys(manifest.screens)).toEqual([
-    'sign-in',
-    'acquisition',
-    'company-detail-wetzikon-technik',
-    'company-detail-alpenblick-digital',
-    'company-detail-seeblick-architektur',
-  ]);
+  expect(Object.keys(manifest.screens)).toEqual(['sign-in', 'acquisition']);
   const serializedAssets = JSON.stringify(artifact.assets);
   expect(serializedAssets).toContain('"mediaId":"acquisition-target"');
   expect(serializedAssets).toContain('"mediaId":"company-placeholder"');
@@ -194,48 +188,29 @@ test('Acquisition materializes its canonical ankh.config.json and bundled SVG un
   }
 });
 
-test('Acquisition wires ZORA search events to session state and the Zefix API result slot', () => {
+test('Acquisition wires ZORA name and UID search modes to canonical Zefix operations', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const events = manifest.dataBindings?.['company-search']?.events;
 
-  expect(manifest.dataBindings).toMatchObject({
-    'company-search': {
-      props: {
-        value: {
-          value: {
-            kind: 'fallback',
-            value: { capability: 'state.acquisition', path: 'searchQuery' },
-          },
-        },
-      },
-      events: {
-        valueChange: [
-          {
-            target: {
-              capability: 'state.set',
-              input: {
-                path: { kind: 'literal', value: 'acquisition.searchQuery' },
-                value: { capability: 'searchInput.valueChange', path: 'payload.value' },
-              },
-            },
-          },
-        ],
-        submit: [
-          {
-            target: {
-              capability: 'api.zefix.company.search',
-              result: 'acquisition.zefix.search',
-              input: {
-                body: {
-                  kind: 'object',
-                  fields: { name: { capability: 'state.acquisition', path: 'searchQuery' } },
-                },
-              },
-            },
-            when: { operator: 'neq', value: { kind: 'literal', value: '' } },
-          },
-        ],
-      },
+  expect(events?.valueChange?.[0]?.target.capability).toBe('state.set');
+  expect(events?.submit?.[0]?.target.capability).toBe('api.zefix.company.search');
+  expect(events?.submit?.[0]?.target.input).toMatchObject({
+    body: {
+      kind: 'object',
+      fields: { name: { capability: 'state.acquisition', path: 'searchQuery' } },
     },
+  });
+  expect(events?.submit?.[0]?.when).toMatchObject({
+    operator: 'eq',
+    value: { kind: 'literal', value: 'name' },
+  });
+  expect(events?.submit?.[1]?.target.capability).toBe('api.zefix.company.get-by-uid');
+  expect(events?.submit?.[1]?.target.input).toEqual({
+    id: { capability: 'state.acquisition', path: 'searchQuery' },
+  });
+  expect(events?.submit?.[1]?.when).toMatchObject({
+    operator: 'eq',
+    value: { kind: 'literal', value: 'uid' },
   });
 });
 
@@ -254,12 +229,15 @@ test('Acquisition declares raw Zefix result-slot rows without mixing them with l
   const zefixBinding = manifest.dataBindings?.['zefix-search-results'];
 
   expect(zefixTable.props?.rows).toEqual([]);
-  expect(zefixBinding?.props?.rows).toEqual({
+  expect(zefixBinding?.props?.rows).toMatchObject({
     value: {
       kind: 'fallback',
       value: { capability: 'api.zefix.company.search', result: 'acquisition.zefix.search' },
       fallback: { kind: 'literal', value: [] },
     },
+    loading: { state: 'loading' },
+    empty: { state: 'empty' },
+    error: { state: 'error' },
   });
   expect(serializedTable).toContain('"rowKey":"uid"');
   expect(serializedTable).toContain('"value":"name"');

@@ -44,7 +44,7 @@ config:
     value: analogous
     origin: derived
   navigator:
-    value: "Stack list-to-detail routes with a responsive MasterDetail detail pane."
+    value: "Responsive MasterDetail with Runtime session state selecting the compact list or detail pane."
     origin: derived
 derivation:
   provenance:
@@ -54,20 +54,19 @@ derivation:
     zora: 28.8.0
   diagnostics:
     - "Published ZORA exposes serializable DataTable rich cells, controlled selection, and row activation."
-    - "Published ZORA exposes direct-manifest Timeline items with image media markers."
     - "Published ZORA exposes MasterDetail as a direct manifest node with bounded independent panes and a host-owned compact active pane."
     - "Acquisition currently declares Zefix PublicREST search/UID operations in infra.apis with Basic credential reference zefix-credentials; no credential values."
-    - "Acquisition selects Legend in-memory session state for controlled local selection; no persistence is claimed."
+    - "Acquisition selects Legend in-memory session state for compact pane selection; no follow-up or call result persistence is claimed."
   assumptions:
-    - "The compact MasterDetail pane remains master because the existing Stack topology owns list-to-detail routing; no route-state binding is invented."
-    - "Company, contact, and history records are visible sample data only; no Zefix identity, contact, website, or history is invented."
+    - "Zefix result activation stores the released UID lookup result and switches the compact MasterDetail pane to detail."
+    - "Production contains no fictional company, contact, or history records."
   unsupported:
     - "ZORA #1296 Select bold"
     - "ZORA #1292 branded Navigator rail"
   ownerRuntimeDrift:
     - owner: "@ankhorage/navigator"
       path: "reactive current-route and breakpoint-aware detail projection"
-      decision: "Use the released Stack topology for compact list-to-detail only; desktop in-place active-company projection requires a published host-owned selection source and reactive detail-subtree binding."
+      decision: "No correction required: the released MasterDetail activePane binding accepts Runtime session state for compact list/detail navigation."
     - owner: "@ankhorage/data-sources"
       path: "createZefixPublicRestApi"
       decision: "Published @ankhorage/data-sources 2.4.0 exports the canonical descriptor. The manifest consumes createZefixPublicRestApi directly and does not add a template-owned provider adapter."
@@ -84,25 +83,19 @@ components:
     - Select
     - Card
     - Grid
-    - Badge
     - Button
     - Image
     - DatePicker
     - RadioGroup
     - DataTable
-    - Timeline
     - MasterDetail
-    - EmptyState
   gaps:
-    - "Runtime/Navigator reactive active-company detail projection"
-    - "Manifest-visible Zefix operation failure state"
+    - "Zefix legal-form catalog operation is not exposed by createZefixPublicRestApi."
+    - "Zefix company DTOs have no phone, email, or company website fields, and Link href has no manifest binding."
 screens:
   - id: acquisition
-    purpose: "Search and filter a company collection, then enter a sample company detail route."
-    primaryAction: "Activate a company row without changing its controlled checkbox selection."
-  - id: company-detail-wetzikon-technik
-    purpose: "Review company basics, local contacts, history state and a next-step draft."
-    primaryAction: "Back to companies"
+    purpose: "Search a Zefix company by name or UID, filter supported fields, and review its real detail result."
+    primaryAction: "Activate a Zefix result to open the responsive detail pane."
 assets:
   bundlePath: design-assets.json
   status: complete
@@ -113,11 +106,10 @@ assets:
       provenance: "Repository-authored generic acquisition mark; no company logo is implied."
       usages:
         - acquisition mark
-        - ordered Timeline markers
     - mediaId: company-placeholder
       role: icon
       sourcePath: assets/images/svg/company-placeholder.svg
-      provenance: "Repository-authored neutral fallback for sample company logos."
+      provenance: "Repository-authored neutral fallback for Zefix results without a company image."
       usages:
         - selected-company headers
 validation:
@@ -131,8 +123,8 @@ validation:
     - "ZORA #1292"
     - "Trusted server-side Zefix API execution is missing; Templates must not add a REST executor."
     - "Zefix credentials are resolved server-side from the control-plane reference zefix-credentials; the manifest holds no secret payload."
-    - "A manifest-visible operation error state is missing; result fallback is not a user-rendered failure state."
-    - "Reactive selected-company detail projection is missing from the published Runtime/Navigator boundary."
+    - "Legal-form filter: @ankhorage/data-sources 2.4.0 has the upstream GET /api/v1/legalForm schema but createZefixPublicRestApi exposes only search and UID lookup. Add a read-only legal-form endpoint/capability so Templates can bind actual options and legalFormUid."
+    - "Contact actions: @ankhorage/data-sources ZefixCompanyFull has no phone, email, or company website fields; @ankhorage/zora Link does not expose a bindable href. An owner-provided verified-contact source plus a bindable external-link action is required before Call, Email, and Website can be rendered truthfully."
     - "Authenticated generated-application acceptance is missing; Neon Auth, without public sign-up, currently gates the Acquisition routes."
 findings: []
 risks:

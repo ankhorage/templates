@@ -2,4 +2,4 @@
 '@ankhorage/templates': patch
 ---
 
-Align the Acquisition template detail layout, neutral logo fallback, sample-data disclosure, and Zefix empty-state presentation with the approved cockpit design.
+Align the Acquisition template with the approved cockpit: production-only Zefix results, real result selection/detail binding, shared responsive search controls, supported filters, and truthful lifecycle states.
