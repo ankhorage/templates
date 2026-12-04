@@ -4,7 +4,6 @@ import {
   type BindingExpression,
   type ComponentDataBindingRegistry,
   type EventBinding,
-  type ScreenSpec,
   type UiNode,
 } from '@ankhorage/contracts';
 import type { InfraAuthSpec } from '@ankhorage/contracts/infra';
@@ -46,139 +45,6 @@ export default function createAppManifest(): AppManifest {
   return structuredClone(manifest);
 }
 
-type CompanyRecord = {
-  readonly id: string;
-  readonly legalForm: string;
-  readonly location: string;
-  readonly logo: string;
-  readonly name: string;
-  readonly route: string;
-  readonly status: string;
-  readonly uid: string;
-  readonly website: string;
-  readonly websiteUrl: string;
-};
-
-type ContactRecord = {
-  readonly companyId: string;
-  readonly email: string;
-  readonly name: string;
-  readonly phone: string;
-  readonly role: string;
-};
-
-type HistoryRecord = {
-  readonly companyId: string;
-  readonly date: string;
-  readonly description: string;
-  readonly id: string;
-  readonly status: 'info' | 'primary' | 'success' | 'warning';
-  readonly title: string;
-};
-
-const GENERIC_COMPANY_LOGO =
-  'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="12" fill="%237C3AED"/%3E%3Cpath d="M18 44V24l14-8 14 8v20H18Zm8-4h4v-8h4v8h4V24l-6-3-6 3v16Z" fill="white"/%3E%3C/svg%3E';
-
-const COMPANY_RECORDS: readonly CompanyRecord[] = [
-  {
-    id: 'wetzikon-technik',
-    name: 'Wetzikon Technik AG',
-    uid: 'CHE-412.987.654',
-    location: 'Wetzikon (ZH)',
-    logo: GENERIC_COMPANY_LOGO,
-    website: 'wetzikon-technik.ch',
-    websiteUrl: 'https://wetzikon-technik.ch',
-    route: '/companies/wetzikon-technik',
-    legalForm: 'AG',
-    status: 'Prospect',
-  },
-  {
-    id: 'alpenblick-digital',
-    name: 'Alpenblick Digital GmbH',
-    uid: 'CHE-208.041.118',
-    location: 'Zürich (ZH)',
-    logo: GENERIC_COMPANY_LOGO,
-    website: 'alpenblick-digital.ch',
-    websiteUrl: 'https://alpenblick-digital.ch',
-    route: '/companies/alpenblick-digital',
-    legalForm: 'GmbH',
-    status: 'Prospect',
-  },
-  {
-    id: 'seeblick-architektur',
-    name: 'Seeblick Architektur AG',
-    uid: 'CHE-355.109.712',
-    location: 'Rapperswil (SG)',
-    logo: GENERIC_COMPANY_LOGO,
-    website: 'seeblick-architektur.ch',
-    websiteUrl: 'https://seeblick-architektur.ch',
-    route: '/companies/seeblick-architektur',
-    legalForm: 'AG',
-    status: 'New',
-  },
-];
-
-const CONTACT_RECORDS: readonly ContactRecord[] = [
-  {
-    companyId: 'wetzikon-technik',
-    name: 'Thomas Meier',
-    role: 'CEO',
-    email: 't.meier@wetzikon-technik.ch',
-    phone: '+41 44 972 31 20',
-  },
-  {
-    companyId: 'wetzikon-technik',
-    name: 'Sandra Keller',
-    role: 'Head of Sales',
-    email: 's.keller@wetzikon-technik.ch',
-    phone: '+41 44 972 31 25',
-  },
-];
-
-const HISTORY_RECORDS: readonly HistoryRecord[] = [
-  {
-    id: 'added-to-acquisition',
-    companyId: 'wetzikon-technik',
-    title: 'Added to acquisition list',
-    date: '15 Jan 2025, 09:14',
-    description: 'Local demo event.',
-    status: 'success',
-  },
-  {
-    id: 'first-call-attempt',
-    companyId: 'wetzikon-technik',
-    title: 'First call attempt — Not reached',
-    date: '15 Jan 2025, 14:37',
-    description: 'Local demo event.',
-    status: 'warning',
-  },
-  {
-    id: 'follow-up-scheduled',
-    companyId: 'wetzikon-technik',
-    title: 'Follow-up scheduled',
-    date: '22 Jan 2025, 10:00',
-    description: 'Local demo follow-up. It is not persisted.',
-    status: 'primary',
-  },
-  {
-    id: 'note-added',
-    companyId: 'wetzikon-technik',
-    title: 'Note added',
-    date: '22 Jan 2025, 10:05',
-    description: 'Interested in a product demo. Call again next week.',
-    status: 'info',
-  },
-];
-
-/*** Resolve the deterministic demo company used for the initial controlled selection. */
-function resolveSelectedCompany(): CompanyRecord {
-  const company = COMPANY_RECORDS[0];
-  if (!company) throw new Error('Acquisition demo data must include a selected company.');
-  return company;
-}
-
-const selectedCompany = resolveSelectedCompany();
-
 /*** Create a semantic heading from a released manifest node. */
 function heading(id: string, text: string, level: 1 | 2 | 3 = 2): UiNode {
   return { id, type: 'Heading', props: { text, level, size: `h${level}` } };
@@ -187,24 +53,6 @@ function heading(id: string, text: string, level: 1 | 2 | 3 = 2): UiNode {
 /*** Create body copy without adding a template-owned presentation primitive. */
 function copy(id: string, text: string, variant: 'body' | 'bodySmall' | 'lead' = 'body'): UiNode {
   return { id, type: 'Text', props: { text, variant } };
-}
-
-/*** Read the local Runtime selection while retaining the deterministic first-row selection. */
-function selectedCompanyRoutes(): BindingExpression {
-  return {
-    kind: 'fallback',
-    value: { capability: 'state.acquisition', path: 'selectedCompanyRoutes' },
-    fallback: { kind: 'literal', value: [selectedCompany.route] },
-  };
-}
-
-/*** Persist the controlled checkbox selection only in the active Runtime session. */
-function setSelectedCompanyRoutes(): EventBinding {
-  return setSessionState(
-    'acquisition.selectedCompanyRoutes',
-    'dataTable.selectionChange',
-    'payload.selectedRowIds',
-  );
 }
 
 /*** Persist one manifest event value only in the active Runtime session. */
@@ -224,25 +72,6 @@ function setSessionState(
   };
 }
 
-/*** Navigate from the released DataTable activation payload without coupling selection to routing. */
-function activateCompanyRoute(): EventBinding {
-  return {
-    target: {
-      capability: 'navigator.navigate',
-      input: { route: { capability: 'dataTable.rowActivate', path: 'payload.rowId' } },
-    },
-  };
-}
-
-/*** Record a Zefix row activation independently while the published host lacks detail projection. */
-function activateZefixCompany(): EventBinding {
-  return setSessionState(
-    'acquisition.activeZefixCompanyUid',
-    'dataTable.rowActivate',
-    'payload.rowId',
-  );
-}
-
 /*** Project the raw Zefix search array without inventing contact, route, logo, or website fields. */
 function zefixSearchRows(): BindingExpression {
   return {
@@ -252,191 +81,149 @@ function zefixSearchRows(): BindingExpression {
   };
 }
 
-/*** Bind a released interactive event to a concrete route without inventing host capabilities. */
-function navigateBinding(
-  componentId: string,
-  componentType: string,
-  route: string,
-): ComponentDataBindingRegistry[string] {
-  return {
-    componentId,
-    componentType,
-    events: {
-      press: [
-        {
-          target: {
-            capability: 'navigator.navigate',
-            input: { route: { kind: 'literal', value: route } },
-          },
-        },
-      ],
-    },
-  };
-}
-
-/*** Present locally authored contacts separately from company discovery records. */
-function contactCards(companyId: string): UiNode[] {
-  return CONTACT_RECORDS.filter((contact) => contact.companyId === companyId).map((contact) => ({
-    id: `contact-${contact.name.toLowerCase().replaceAll(' ', '-')}`,
-    type: 'Card',
-    props: {
-      title: contact.name,
-      eyebrow: contact.role,
-      description: `${contact.email} · ${contact.phone}`,
-      tone: 'subtle',
-      compact: true,
-    },
-  }));
-}
-
-/*** Build reusable detail content for both the responsive pane and Stack-routed detail screen. */
-function companyDetailNodes(company: CompanyRecord, includeBack: boolean): UiNode[] {
-  const history = HISTORY_RECORDS.filter((record) => record.companyId === company.id).map(
-    ({ date, description, id, status, title }) => ({
-      id,
-      title,
-      description,
-      meta: date,
-      status,
-      marker: { mediaId: 'acquisition-target' },
-      markerAlt: 'Acquisition target marker',
-    }),
-  );
-
+/*** Build the production detail projection without mixing Zefix identities with fictional CRM data. */
+function companyDetailNodes(): UiNode[] {
   return [
-    ...(includeBack
-      ? [
-          {
-            id: `company-back-${company.id}`,
-            type: 'Button',
-            props: { children: 'Back to companies', variant: 'ghost' },
-          } satisfies UiNode,
-        ]
-      : []),
     {
-      id: `company-mark-${company.id}`,
-      type: 'Image',
-      props: {
-        source: { mediaId: 'acquisition-target' },
-        alt: 'Generic Acquisition company mark',
-        width: 64,
-        height: 64,
-        radius: 'm',
-      },
-    },
-    heading(`company-title-${company.id}`, company.name, 1),
-    copy(
-      `company-meta-${company.id}`,
-      `UID ${company.uid} · ${company.location} · ${company.website}`,
-      'bodySmall',
-    ),
-    {
-      id: `company-status-${company.id}`,
-      type: 'Badge',
-      props: { label: company.status, color: 'primary' },
-    },
-    {
-      id: `company-actions-${company.id}`,
+      id: 'company-summary',
       type: 'View',
       props: {
         direction: 'row',
         wrap: true,
-        gap: 's',
-        accessibilityLabel: 'Company actions',
+        gap: 'm',
+        align: 'flex-start',
+        accessibilityLabel: 'Selected company summary',
       },
       children: [
         {
-          id: `company-call-${company.id}`,
-          type: 'Button',
-          props: { children: 'Call', variant: 'solid' },
-        },
-        {
-          id: `company-email-${company.id}`,
-          type: 'Button',
-          props: { children: 'Email', variant: 'outline' },
-        },
-        {
-          id: `company-follow-up-${company.id}`,
-          type: 'Button',
-          props: { children: 'Schedule follow-up', variant: 'outline' },
-        },
-      ],
-    },
-    heading(`company-overview-${company.id}`, 'Overview', 2),
-    {
-      id: `company-basics-${company.id}`,
-      type: 'Card',
-      props: { title: 'Company Basics', tone: 'default' },
-      children: [
-        copy(`company-name-field-${company.id}`, `Company name: ${company.name}`),
-        copy(`company-uid-field-${company.id}`, `UID: ${company.uid}`),
-        copy(`company-location-field-${company.id}`, `Location: ${company.location}`),
-        copy(`company-website-field-${company.id}`, `Website: ${company.website}`),
-        copy(`company-status-field-${company.id}`, `Status: ${company.status}`),
-      ],
-    },
-    {
-      id: `company-contacts-${company.id}`,
-      type: 'Card',
-      props: {
-        title: 'Contacts',
-        description: 'Local demo contact records. They are not Zefix data and are not persisted.',
-      },
-      children: contactCards(company.id),
-    },
-    heading(`company-history-heading-${company.id}`, 'History', 2),
-    {
-      id: `company-history-${company.id}`,
-      type: 'Timeline',
-      props: { items: history, compact: false },
-    },
-    {
-      id: `company-next-step-${company.id}`,
-      type: 'Card',
-      props: {
-        title: 'Next Step',
-        description: 'A local draft only. No call outcome or date is persisted.',
-      },
-      children: [
-        {
-          id: `company-follow-up-date-${company.id}`,
-          type: 'DatePicker',
-          props: { label: 'Current action', value: '2025-01-22', required: false },
-        },
-        {
-          id: `company-call-result-${company.id}`,
-          type: 'RadioGroup',
+          id: 'company-mark',
+          type: 'Image',
           props: {
-            value: 'follow-up',
-            orientation: 'horizontal',
-            presentation: 'card',
-            options: [
-              { value: 'not-reached', label: 'Not reached' },
-              { value: 'interested', label: 'Interested' },
-              { value: 'follow-up', label: 'Follow-up' },
-              { value: 'no-need', label: 'No need' },
-            ],
+            source: { mediaId: 'company-placeholder' },
+            alt: 'Neutral company placeholder',
+            width: 64,
+            height: 64,
+            radius: 'm',
           },
+        },
+        {
+          id: 'company-identity',
+          type: 'View',
+          props: { flex: 1, minWidth: 240, gap: 'xs' },
+          children: [
+            heading('company-title', 'Select a company', 2),
+            copy('company-uid', 'Select a Zefix result to view its UID.', 'bodySmall'),
+          ],
+        },
+        {
+          id: 'company-actions',
+          type: 'View',
+          props: {
+            direction: 'row',
+            wrap: true,
+            gap: 's',
+            accessibilityLabel: 'Company actions',
+          },
+          children: [
+            {
+              id: 'company-follow-up',
+              type: 'Button',
+              props: { children: 'Schedule follow-up', variant: 'outline' },
+            },
+          ],
+        },
+      ],
+    },
+    heading('company-overview', 'Overview', 2),
+    {
+      id: 'company-overview-grid',
+      type: 'Grid',
+      props: { cols: 2, minItemWidth: 320, gap: 'm', accessibilityLabel: 'Company overview' },
+      children: [
+        {
+          id: 'company-overview-left',
+          type: 'View',
+          props: { gap: 'm' },
+          children: [
+            {
+              id: 'company-basics',
+              type: 'Card',
+              props: { title: 'Company Basics', tone: 'default' },
+              children: [
+                copy('company-name-field', 'No company selected.'),
+                copy('company-uid-field', 'UID unavailable.'),
+                copy('company-location-field', 'Legal seat unavailable.'),
+                copy('company-legal-form-field', 'Legal form unavailable.'),
+                copy('company-status-field', 'Status unavailable.'),
+              ],
+            },
+            {
+              id: 'company-contacts',
+              type: 'Card',
+              props: {
+                title: 'Contacts',
+                description:
+                  'Zefix company records do not provide company phone, email, or website contact data.',
+              },
+              children: [
+                copy(
+                  'company-contact-unavailable',
+                  'Call, Email, and Website actions become available only when an owning contact source provides verified values.',
+                  'bodySmall',
+                ),
+              ],
+            },
+          ],
+        },
+        {
+          id: 'company-overview-right',
+          type: 'View',
+          props: { gap: 'm' },
+          children: [
+            {
+              id: 'company-history-card',
+              type: 'Card',
+              props: {
+                title: 'History',
+                description:
+                  'No acquisition activity is provided by Zefix or persisted by this template.',
+              },
+              children: [copy('company-history-unavailable', 'No history available.', 'bodySmall')],
+            },
+            {
+              id: 'company-next-step',
+              type: 'Card',
+              props: {
+                title: 'Next Step',
+                description: 'Prepare a follow-up and call result locally. Nothing is persisted.',
+              },
+              children: [
+                {
+                  id: 'company-follow-up-date',
+                  type: 'DatePicker',
+                  props: { label: 'Follow-up date', required: false },
+                },
+                {
+                  id: 'company-call-result',
+                  type: 'RadioGroup',
+                  props: {
+                    orientation: 'horizontal',
+                    presentation: 'card',
+                    options: [
+                      { value: 'not-reached', label: 'Not reached' },
+                      { value: 'interested', label: 'Interested' },
+                      { value: 'follow-up', label: 'Follow-up' },
+                      { value: 'no-need', label: 'No need' },
+                    ],
+                  },
+                },
+              ],
+            },
+          ],
         },
       ],
     },
   ];
-}
-
-/*** Build one local company detail screen for a deterministically routed demo row. */
-function companyDetailScreen(company: CompanyRecord): ScreenSpec {
-  return {
-    id: `company-detail-${company.id}`,
-    name: `${company.name} detail`,
-    title: company.name,
-    description: 'Local demo company detail with no backend persistence.',
-    root: {
-      id: `company-detail-root-${company.id}`,
-      type: 'Screen',
-      props: { width: 'default', scroll: true },
-      children: companyDetailNodes(company, true),
-    },
-  };
 }
 
 /*** Authenticate with the SignInForm values, then continue to the configured post-sign-in route only after success. */
@@ -476,6 +263,31 @@ const signInBinding: ComponentDataBindingRegistry[string] = {
   },
 };
 
+/*** Bind one detail text node to the selected Zefix company without inventing a local projection. */
+function createSelectedCompanyTextBinding(
+  componentId: string,
+  path: string,
+  fallback: string,
+): ComponentDataBindingRegistry[string] {
+  return {
+    componentId,
+    componentType: 'Text',
+    props: {
+      text: {
+        value: {
+          kind: 'fallback',
+          value: {
+            capability: 'api.zefix.company.get-by-uid',
+            result: 'acquisition.zefix.company',
+            path,
+          },
+          fallback: { kind: 'literal', value: fallback },
+        },
+      },
+    },
+  };
+}
+
 const bindings: ComponentDataBindingRegistry = {
   'sign-in-form': signInBinding,
   'company-search': {
@@ -497,7 +309,11 @@ const bindings: ComponentDataBindingRegistry = {
             capability: 'state.set',
             input: {
               path: { kind: 'literal', value: 'acquisition.searchQuery' },
-              value: { capability: 'searchInput.valueChange', path: 'payload.value' },
+              value: {
+                kind: 'transform',
+                value: { capability: 'searchInput.valueChange', path: 'payload.value' },
+                transforms: ['trim'],
+              },
             },
           },
         },
@@ -521,7 +337,21 @@ const bindings: ComponentDataBindingRegistry = {
               body: {
                 kind: 'object',
                 fields: {
-                  name: { capability: 'state.acquisition', path: 'searchQuery' },
+                  name: {
+                    kind: 'transform',
+                    value: { capability: 'state.acquisition', path: 'searchQuery' },
+                    transforms: ['trim'],
+                  },
+                  canton: {
+                    kind: 'fallback',
+                    value: { capability: 'state.acquisition', path: 'canton' },
+                    fallback: { kind: 'literal', value: '' },
+                  },
+                  activeOnly: {
+                    kind: 'fallback',
+                    value: { capability: 'state.acquisition', path: 'activeOnly' },
+                    fallback: { kind: 'literal', value: true },
+                  },
                 },
               },
             },
@@ -530,55 +360,250 @@ const bindings: ComponentDataBindingRegistry = {
           when: {
             source: {
               kind: 'fallback',
-              value: { capability: 'state.acquisition', path: 'searchQuery' },
-              fallback: { kind: 'literal', value: '' },
+              value: { capability: 'state.acquisition', path: 'searchMode' },
+              fallback: { kind: 'literal', value: 'name' },
             },
-            operator: 'neq',
-            value: { kind: 'literal', value: '' },
+            operator: 'eq',
+            value: { kind: 'literal', value: 'name' },
+          },
+        },
+        {
+          target: {
+            capability: 'api.zefix.company.get-by-uid',
+            input: {
+              id: {
+                kind: 'transform',
+                value: { capability: 'state.acquisition', path: 'searchQuery' },
+                transforms: ['trim'],
+              },
+            },
+            result: 'acquisition.zefix.search',
+          },
+          when: {
+            source: {
+              kind: 'fallback',
+              value: { capability: 'state.acquisition', path: 'searchMode' },
+              fallback: { kind: 'literal', value: 'name' },
+            },
+            operator: 'eq',
+            value: { kind: 'literal', value: 'uid' },
           },
         },
       ],
     },
   },
-  'acquisition-data-table': {
-    componentId: 'acquisition-data-table',
-    componentType: 'DataTable',
-    props: { selectedRowIds: { value: selectedCompanyRoutes() } },
+  'search-mode': {
+    componentId: 'search-mode',
+    componentType: 'Select',
+    props: {
+      value: {
+        value: {
+          kind: 'fallback',
+          value: { capability: 'state.acquisition', path: 'searchMode' },
+          fallback: { kind: 'literal', value: 'name' },
+        },
+      },
+    },
     events: {
-      selectionChange: [setSelectedCompanyRoutes()],
-      rowActivate: [activateCompanyRoute()],
+      valueChange: [
+        setSessionState('acquisition.searchMode', 'select.valueChange', 'payload.value'),
+      ],
+    },
+  },
+  'filter-canton': {
+    componentId: 'filter-canton',
+    componentType: 'Select',
+    props: {
+      value: {
+        value: {
+          kind: 'fallback',
+          value: { capability: 'state.acquisition', path: 'canton' },
+          fallback: { kind: 'literal', value: '' },
+        },
+      },
+    },
+    events: {
+      valueChange: [setSessionState('acquisition.canton', 'select.valueChange', 'payload.value')],
+    },
+  },
+  'filter-status': {
+    componentId: 'filter-status',
+    componentType: 'Select',
+    props: {
+      value: {
+        value: {
+          kind: 'fallback',
+          value: { capability: 'state.acquisition', path: 'status' },
+          fallback: { kind: 'literal', value: 'active' },
+        },
+      },
+    },
+    events: {
+      valueChange: [
+        setSessionState('acquisition.status', 'select.valueChange', 'payload.value'),
+        {
+          target: {
+            capability: 'state.set',
+            input: {
+              path: { kind: 'literal', value: 'acquisition.activeOnly' },
+              value: {
+                kind: 'lookup',
+                source: { capability: 'select.valueChange', path: 'payload.value' },
+                cases: [{ key: 'active', value: { kind: 'literal', value: true } }],
+                fallback: { kind: 'literal', value: false },
+              },
+            },
+          },
+        },
+      ],
+    },
+  },
+  'acquisition-master-detail': {
+    componentId: 'acquisition-master-detail',
+    componentType: 'MasterDetail',
+    props: {
+      activePane: {
+        value: {
+          kind: 'fallback',
+          value: { capability: 'state.acquisition', path: 'activePane' },
+          fallback: { kind: 'literal', value: 'master' },
+        },
+      },
+    },
+  },
+  'zefix-result-count': {
+    componentId: 'zefix-result-count',
+    componentType: 'Text',
+    props: {
+      text: {
+        value: {
+          kind: 'fallback',
+          value: {
+            kind: 'transform',
+            value: { capability: 'api.zefix.company.search', result: 'acquisition.zefix.search' },
+            transforms: ['length'],
+          },
+          fallback: { kind: 'literal', value: '0' },
+        },
+        loading: { state: 'loading', value: { kind: 'literal', value: 'Loading companies…' } },
+        empty: { state: 'empty', value: { kind: 'literal', value: '0' } },
+        error: {
+          state: 'error',
+          value: { kind: 'literal', value: 'Search unavailable. Please try again.' },
+        },
+      },
+    },
+  },
+  'company-title': {
+    componentId: 'company-title',
+    componentType: 'Heading',
+    props: {
+      text: {
+        value: {
+          kind: 'fallback',
+          value: {
+            capability: 'api.zefix.company.get-by-uid',
+            result: 'acquisition.zefix.company',
+            path: '0.name',
+          },
+          fallback: { kind: 'literal', value: 'Select a company' },
+        },
+      },
+    },
+  },
+  'company-uid': createSelectedCompanyTextBinding('company-uid', '0.uid', 'UID unavailable.'),
+  'company-name-field': createSelectedCompanyTextBinding(
+    'company-name-field',
+    '0.name',
+    'No company selected.',
+  ),
+  'company-uid-field': createSelectedCompanyTextBinding(
+    'company-uid-field',
+    '0.uid',
+    'UID unavailable.',
+  ),
+  'company-location-field': createSelectedCompanyTextBinding(
+    'company-location-field',
+    '0.legalSeat',
+    'Legal seat unavailable.',
+  ),
+  'company-legal-form-field': createSelectedCompanyTextBinding(
+    'company-legal-form-field',
+    '0.legalForm.uid',
+    'Legal form unavailable.',
+  ),
+  'company-status-field': createSelectedCompanyTextBinding(
+    'company-status-field',
+    '0.status',
+    'Status unavailable.',
+  ),
+  'company-back': {
+    componentId: 'company-back',
+    componentType: 'Button',
+    events: {
+      press: [
+        {
+          target: {
+            capability: 'state.set',
+            input: {
+              path: { kind: 'literal', value: 'acquisition.activePane' },
+              value: { kind: 'literal', value: 'master' },
+            },
+          },
+        },
+      ],
+    },
+  },
+  'company-follow-up-date': {
+    componentId: 'company-follow-up-date',
+    componentType: 'DatePicker',
+    events: {
+      valueChange: [
+        setSessionState('acquisition.followUpDate', 'datePicker.valueChange', 'payload.value'),
+      ],
+    },
+  },
+  'company-call-result': {
+    componentId: 'company-call-result',
+    componentType: 'RadioGroup',
+    events: {
+      valueChange: [
+        setSessionState('acquisition.callResult', 'radioGroup.valueChange', 'payload.value'),
+      ],
     },
   },
   'zefix-search-results': {
     componentId: 'zefix-search-results',
     componentType: 'DataTable',
     props: {
-      rows: { value: zefixSearchRows() },
-      selectedRowIds: {
-        value: {
-          kind: 'fallback',
-          value: { capability: 'state.acquisition', path: 'selectedZefixCompanyUids' },
-          fallback: { kind: 'literal', value: [] },
-        },
+      rows: {
+        value: zefixSearchRows(),
+        loading: { state: 'loading', value: { kind: 'literal', value: [] } },
+        empty: { state: 'empty', value: { kind: 'literal', value: [] } },
+        error: { state: 'error', value: { kind: 'literal', value: [] } },
       },
     },
     events: {
-      selectionChange: [
-        setSessionState(
-          'acquisition.selectedZefixCompanyUids',
-          'dataTable.selectionChange',
-          'payload.selectedRowIds',
-        ),
+      rowActivate: [
+        {
+          target: {
+            capability: 'state.set',
+            input: {
+              path: { kind: 'literal', value: 'acquisition.activePane' },
+              value: { kind: 'literal', value: 'detail' },
+            },
+          },
+        },
+        {
+          target: {
+            capability: 'api.zefix.company.get-by-uid',
+            input: { id: { capability: 'dataTable.rowActivate', path: 'payload.rowId' } },
+            result: 'acquisition.zefix.company',
+          },
+        },
       ],
-      rowActivate: [activateZefixCompany()],
     },
   },
-  ...Object.fromEntries(
-    COMPANY_RECORDS.map((company) => [
-      `company-back-${company.id}`,
-      navigateBinding(`company-back-${company.id}`, 'Button', '/'),
-    ]),
-  ),
 };
 
 const manifest = {
@@ -654,6 +679,13 @@ const manifest = {
         source: { kind: 'bundled', path: 'assets/images/svg/acquisition-target.svg' },
         contentType: 'image/svg+xml',
       },
+      'company-placeholder': {
+        id: 'company-placeholder',
+        name: 'Neutral company placeholder',
+        kind: 'image',
+        source: { kind: 'bundled', path: 'assets/images/svg/company-placeholder.svg' },
+        contentType: 'image/svg+xml',
+      },
     },
   },
   navigator: {
@@ -669,12 +701,6 @@ const manifest = {
         label: 'Sign in',
         screenId: 'sign-in',
       },
-      ...COMPANY_RECORDS.map((company) => ({
-        name: `company-detail-${company.id}`,
-        path: company.route,
-        label: company.name,
-        screenId: `company-detail-${company.id}`,
-      })),
     ],
   },
   screens: {
@@ -706,12 +732,105 @@ const manifest = {
       id: 'acquisition',
       name: 'Acquisition list',
       title: 'Acquisition',
-      description: 'Local demo company discovery without live Zefix or CRM access.',
+      description: 'Live Zefix company discovery with a non-persistent acquisition workflow.',
       root: {
         id: 'acquisition-root',
         type: 'Screen',
         props: { width: 'wide', scroll: false },
         children: [
+          {
+            id: 'acquisition-header',
+            type: 'View',
+            props: { p: 'm', gap: 's', accessibilityLabel: 'Company discovery controls' },
+            children: [
+              {
+                id: 'acquisition-mark',
+                type: 'Icon',
+                props: {
+                  source: { mediaId: 'acquisition-target' },
+                  accessibilityLabel: 'Acquisition',
+                },
+              },
+              heading('acquisition-title', 'Acquisition', 1),
+              copy(
+                'acquisition-lead',
+                'Find companies and prepare non-persistent follow-up work.',
+                'lead',
+              ),
+              {
+                id: 'company-search-controls',
+                type: 'View',
+                props: { direction: 'row', wrap: 'wrap', gap: 's' },
+                children: [
+                  {
+                    id: 'search-mode',
+                    type: 'Select',
+                    props: {
+                      label: 'Search by',
+                      options: [
+                        { value: 'name', label: 'Company name' },
+                        { value: 'uid', label: 'UID' },
+                      ],
+                    },
+                  },
+                  {
+                    id: 'company-search',
+                    type: 'SearchInput',
+                    props: {
+                      value: '',
+                      placeholder: 'Enter a company name or UID',
+                      clearable: true,
+                    },
+                  },
+                ],
+              },
+              {
+                id: 'company-filters',
+                type: 'View',
+                props: {
+                  direction: 'row',
+                  wrap: 'wrap',
+                  gap: 's',
+                  accessibilityLabel: 'Company filters',
+                },
+                children: [
+                  {
+                    id: 'filter-canton',
+                    type: 'Select',
+                    props: {
+                      label: 'Canton',
+                      options: [
+                        { value: '', label: 'All cantons' },
+                        ...'AG AI AR BE BL BS FR GE GL GR JU LU NE NW OW SG SH SO SZ TG TI UR VD VS ZG ZH'
+                          .split(' ')
+                          .map((value) => ({ value, label: value })),
+                      ],
+                    },
+                  },
+                  {
+                    id: 'filter-legal-form',
+                    type: 'Select',
+                    props: {
+                      label: 'Legal form',
+                      disabled: true,
+                      options: [{ value: '', label: 'Requires Zefix legal-form catalog' }],
+                    },
+                  },
+                  {
+                    id: 'filter-status',
+                    type: 'Select',
+                    props: {
+                      label: 'Status',
+                      options: [
+                        { value: 'active', label: 'Active' },
+                        { value: 'all', label: 'All statuses' },
+                      ],
+                    },
+                  },
+                ],
+              },
+            ],
+          },
           {
             id: 'acquisition-master-detail',
             type: 'MasterDetail',
@@ -723,102 +842,14 @@ const manifest = {
                 props: { flex: 1, p: 'm', accessibilityLabel: 'Company list' },
                 children: [
                   {
-                    id: 'acquisition-mark',
-                    type: 'Icon',
-                    props: {
-                      source: { mediaId: 'acquisition-target' },
-                      accessibilityLabel: 'Acquisition',
-                    },
-                  },
-                  heading('acquisition-title', 'Acquisition', 1),
-                  copy(
-                    'acquisition-lead',
-                    'Find companies, manage your acquisition list, and record call results.',
-                    'lead',
-                  ),
-                  {
-                    id: 'company-search',
-                    type: 'SearchInput',
-                    props: {
-                      value: '',
-                      placeholder: 'Search company (e.g. name, UID)',
-                      clearable: true,
-                    },
-                  },
-                  {
-                    id: 'company-filters',
+                    id: 'acquisition-list-summary',
                     type: 'View',
-                    props: {
-                      direction: 'row',
-                      wrap: true,
-                      gap: 's',
-                      accessibilityLabel: 'Company filters',
-                    },
+                    props: { direction: 'row', justify: 'space-between', align: 'baseline' },
                     children: [
-                      {
-                        id: 'filter-canton',
-                        type: 'Select',
-                        props: { label: 'Canton', placeholder: 'All cantons', options: [] },
-                      },
-                      {
-                        id: 'filter-legal-form',
-                        type: 'Select',
-                        props: {
-                          label: 'Legal form',
-                          placeholder: 'All legal forms',
-                          options: [],
-                        },
-                      },
-                      {
-                        id: 'filter-status',
-                        type: 'Select',
-                        props: { label: 'Status', placeholder: 'All statuses', options: [] },
-                      },
+                      heading('acquisition-list-heading', 'Zefix results', 2),
+                      copy('zefix-result-count', '0', 'bodySmall'),
                     ],
                   },
-                  heading('acquisition-list-heading', 'Demo companies', 2),
-                  {
-                    id: 'acquisition-data-table',
-                    type: 'DataTable',
-                    props: {
-                      rows: COMPANY_RECORDS,
-                      rowKey: 'route',
-                      density: 'compact',
-                      columns: [
-                        {
-                          id: 'company',
-                          header: 'Company',
-                          minWidth: 240,
-                          cell: {
-                            kind: 'stack',
-                            direction: 'row',
-                            align: 'center',
-                            gap: 's',
-                            children: [
-                              { kind: 'image', source: 'logo', alt: 'name' },
-                              {
-                                kind: 'stack',
-                                direction: 'column',
-                                gap: 'xxs',
-                                children: [
-                                  { kind: 'text', value: 'name', weight: 'bold' },
-                                  {
-                                    kind: 'link',
-                                    href: 'websiteUrl',
-                                    label: 'website',
-                                    variant: 'caption',
-                                  },
-                                ],
-                              },
-                            ],
-                          },
-                        },
-                        { id: 'location', header: 'Location', accessor: 'location', minWidth: 140 },
-                        { id: 'status', header: 'Status', accessor: 'status', minWidth: 100 },
-                      ],
-                    },
-                  },
-                  heading('zefix-search-results-heading', 'Zefix search results', 2),
                   {
                     id: 'zefix-search-results',
                     type: 'DataTable',
@@ -826,6 +857,9 @@ const manifest = {
                       rows: [],
                       rowKey: 'uid',
                       density: 'compact',
+                      emptyTitle: 'No companies found',
+                      emptyDescription:
+                        'Search by company name or UID to view available Zefix results.',
                       columns: [
                         {
                           id: 'name',
@@ -850,19 +884,20 @@ const manifest = {
                 id: 'acquisition-detail-pane',
                 type: 'View',
                 props: { flex: 1, p: 'm', accessibilityLabel: 'Selected company detail' },
-                children: companyDetailNodes(selectedCompany, false),
+                children: [
+                  {
+                    id: 'company-back',
+                    type: 'Button',
+                    props: { children: 'Back to companies', variant: 'ghost' },
+                  },
+                  ...companyDetailNodes(),
+                ],
               },
             ],
           },
         ],
       },
     },
-    ...Object.fromEntries(
-      COMPANY_RECORDS.map((company) => [
-        `company-detail-${company.id}`,
-        companyDetailScreen(company),
-      ]),
-    ),
   },
   dataBindings: bindings,
 } satisfies AppManifest;

@@ -25,9 +25,9 @@ test('materializes an approved revision with only the selected template assets',
     });
 
     expect(result.createdFiles).toContain('assets/images/the-jungle-book.png');
-    expect(JSON.parse(readFileSync(join(result.projectPath, 'ankh.config.json'), 'utf8'))).toEqual(
-      revision,
-    );
+    const manifestSource = readFileSync(join(result.projectPath, 'ankh.config.json'), 'utf8');
+    expect(JSON.parse(manifestSource)).toEqual(revision);
+    expect(manifestSource).toContain('"locales": ["en"]');
     expect(existsSync(join(result.projectPath, 'assets/images/the-jungle-book.png'))).toBe(true);
   } finally {
     rmSync(temporaryRoot, { force: true, recursive: true });

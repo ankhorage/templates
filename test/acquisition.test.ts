@@ -27,17 +27,12 @@ test('Acquisition registers one portable draft manifest with its bundled design 
     selector: 'business_productivity/acquisition',
     sourceRoot: 'src/templates/categories/business-productivity/acquisition',
   });
-  expect(Object.keys(manifest.screens)).toEqual([
-    'sign-in',
-    'acquisition',
-    'company-detail-wetzikon-technik',
-    'company-detail-alpenblick-digital',
-    'company-detail-seeblick-architektur',
-  ]);
-  expect(artifact.assets).toEqual([
-    expect.objectContaining({ mediaId: 'acquisition-target', contentType: 'image/svg+xml' }),
-  ]);
-  expect(existsSync(artifact.assets[0]?.sourcePath ?? '')).toBe(true);
+  expect(Object.keys(manifest.screens)).toEqual(['sign-in', 'acquisition']);
+  const serializedAssets = JSON.stringify(artifact.assets);
+  expect(serializedAssets).toContain('"mediaId":"acquisition-target"');
+  expect(serializedAssets).toContain('"mediaId":"company-placeholder"');
+  expect(artifact.assets).toHaveLength(2);
+  expect(artifact.assets.every((asset) => existsSync(asset.sourcePath))).toBe(true);
   expect(JSON.parse(JSON.stringify(manifest))).toEqual(manifest);
 });
 
@@ -181,60 +176,64 @@ test('Acquisition materializes its canonical ankh.config.json and bundled SVG un
     expect(isAppManifest(generated)).toBe(true);
     expect(generated).toEqual(manifest);
     expect(artifact.createdFiles).toContain('assets/images/svg/acquisition-target.svg');
+    expect(artifact.createdFiles).toContain('assets/images/svg/company-placeholder.svg');
     expect(existsSync(join(artifact.projectPath, 'assets/images/svg/acquisition-target.svg'))).toBe(
       true,
     );
+    expect(
+      existsSync(join(artifact.projectPath, 'assets/images/svg/company-placeholder.svg')),
+    ).toBe(true);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-test('Acquisition wires ZORA search events to session state and the Zefix API result slot', () => {
+test('Acquisition wires ZORA name and UID search modes to canonical Zefix operations', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const searchBinding = manifest.dataBindings?.['company-search'];
+  const serialized = JSON.stringify(searchBinding);
 
-  expect(manifest.dataBindings).toMatchObject({
-    'company-search': {
-      props: {
-        value: {
+  expect(serialized).toContain('api.zefix.company.search');
+  expect(serialized).toContain('api.zefix.company.get-by-uid');
+  expect(serialized).toContain('"name"');
+  expect(serialized).toContain('"canton"');
+  expect(serialized).toContain('"activeOnly"');
+  expect(serialized).toContain('"value":"uid"');
+  expect(searchBinding?.events?.valueChange).toMatchObject([
+    {
+      target: {
+        input: {
           value: {
-            kind: 'fallback',
-            value: { capability: 'state.acquisition', path: 'searchQuery' },
+            kind: 'transform',
+            transforms: ['trim'],
           },
         },
       },
-      events: {
-        valueChange: [
-          {
-            target: {
-              capability: 'state.set',
-              input: {
-                path: { kind: 'literal', value: 'acquisition.searchQuery' },
-                value: { capability: 'searchInput.valueChange', path: 'payload.value' },
-              },
-            },
-          },
-        ],
-        submit: [
-          {
-            target: {
-              capability: 'api.zefix.company.search',
-              result: 'acquisition.zefix.search',
-              input: {
-                body: {
-                  kind: 'object',
-                  fields: { name: { capability: 'state.acquisition', path: 'searchQuery' } },
-                },
-              },
-            },
-            when: { operator: 'neq', value: { kind: 'literal', value: '' } },
-          },
-        ],
-      },
     },
-  });
+  ]);
+  expect(searchBinding?.events?.submit).toMatchObject([
+    {
+      target: {
+        input: {
+          body: {
+            fields: {
+              activeOnly: { kind: 'fallback', fallback: { kind: 'literal', value: true } },
+              canton: { kind: 'fallback', fallback: { kind: 'literal', value: '' } },
+              name: { kind: 'transform', transforms: ['trim'] },
+            },
+          },
+        },
+      },
+      when: { source: { kind: 'fallback', fallback: { kind: 'literal', value: 'name' } } },
+    },
+    {
+      target: { input: { id: { kind: 'transform', transforms: ['trim'] } } },
+      when: { source: { kind: 'fallback', fallback: { kind: 'literal', value: 'name' } } },
+    },
+  ]);
 });
 
-test('Acquisition declares raw Zefix result-slot rows without mixing them with local demo data', () => {
+test('Acquisition declares raw Zefix result-slot rows without mixing them with local sample data', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
   const masterDetail = manifest.screens.acquisition?.root.children?.find(
     ({ id }) => id === 'acquisition-master-detail',
@@ -249,12 +248,15 @@ test('Acquisition declares raw Zefix result-slot rows without mixing them with l
   const zefixBinding = manifest.dataBindings?.['zefix-search-results'];
 
   expect(zefixTable.props?.rows).toEqual([]);
-  expect(zefixBinding?.props?.rows).toEqual({
+  expect(zefixBinding?.props?.rows).toMatchObject({
     value: {
       kind: 'fallback',
       value: { capability: 'api.zefix.company.search', result: 'acquisition.zefix.search' },
       fallback: { kind: 'literal', value: [] },
     },
+    loading: { state: 'loading' },
+    empty: { state: 'empty' },
+    error: { state: 'error' },
   });
   expect(serializedTable).toContain('"rowKey":"uid"');
   expect(serializedTable).toContain('"value":"name"');
@@ -294,31 +296,13 @@ test('Acquisition delegates each responsive pane scroll owner to published Maste
   expect(manifest.screens.acquisition?.root.props?.scroll).toBe(false);
 });
 
-test('Acquisition encodes rich DataTable cells with independent selection and activation events', () => {
-  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
-  const masterDetail = manifest.screens.acquisition?.root.children?.find(
-    ({ id }) => id === 'acquisition-master-detail',
-  );
-  const table = masterDetail?.children?.[0]?.children?.find(
-    ({ id }) => id === 'acquisition-data-table',
-  );
-  const serializedTable = JSON.stringify(table);
-  const serializedBinding = JSON.stringify(manifest.dataBindings?.['acquisition-data-table']);
+test('Acquisition wraps search controls and filters through the published View contract', () => {
+  const header = resolveTemplate('business_productivity', 'acquisition')
+    .createAppManifest()
+    .screens.acquisition?.root.children?.find(({ id }) => id === 'acquisition-header');
+  const searchControls = header?.children?.find(({ id }) => id === 'company-search-controls');
+  const filters = header?.children?.find(({ id }) => id === 'company-filters');
 
-  expect(serializedTable).toContain('"type":"DataTable"');
-  expect(serializedTable).toContain('"rowKey":"route"');
-  expect(serializedTable).toContain('"kind":"image"');
-  expect(serializedTable).toContain('"weight":"bold"');
-  expect(serializedTable).toContain('"kind":"link"');
-  expect(serializedTable).toContain('https://wetzikon-technik.ch');
-  expect(serializedBinding).toContain('dataTable.selectionChange');
-  expect(serializedBinding).toContain('acquisition.selectedCompanyRoutes');
-  expect(serializedBinding).toContain('dataTable.rowActivate');
-  expect(serializedBinding).toContain('navigator.navigate');
-
-  const zefixBinding = JSON.stringify(manifest.dataBindings?.['zefix-search-results']);
-  expect(zefixBinding).toContain('acquisition.zefix.search');
-  expect(zefixBinding).toContain('acquisition.selectedZefixCompanyUids');
-  expect(zefixBinding).toContain('acquisition.activeZefixCompanyUid');
-  expect(zefixBinding).not.toContain('navigator.navigate');
+  expect(searchControls?.props?.wrap).toBe('wrap');
+  expect(filters?.props?.wrap).toBe('wrap');
 });

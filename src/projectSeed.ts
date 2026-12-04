@@ -131,7 +131,7 @@ async function writeProjectMetadata(
 ): Promise<void> {
   await writeProjectFile(
     path.join(projectPath, 'ankh.config.json'),
-    `${JSON.stringify(request.manifest, null, 2)}\n`,
+    `${collapseShortJsonStringArrays(JSON.stringify(request.manifest, null, 2))}\n`,
     { encoding: 'utf8', flag: 'wx' },
   );
   await writeProjectFile(
@@ -154,6 +154,47 @@ async function writeProjectMetadata(
     encoding: 'utf8',
     flag: 'wx',
   });
+}
+
+/*** Preserve canonical JSON formatting for short string arrays without introducing a second formatter. */
+function collapseShortJsonStringArrays(source: string): string {
+  const lines = source.split('\n');
+  const formattedLines: string[] = [];
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines.at(index) ?? '';
+    const arrayStart = /^(\s*"(?:[^"\\]|\\.)+": )\[$/.exec(line);
+    if (arrayStart === null) {
+      formattedLines.push(line);
+      continue;
+    }
+
+    const values: string[] = [];
+    let cursor = index + 1;
+    let candidate = lines.at(cursor);
+    while (candidate !== undefined && /^"(?:[^"\\]|\\.)+",?$/.exec(candidate.trim()) !== null) {
+      values.push(candidate.trim().replace(/,$/, ''));
+      cursor += 1;
+      candidate = lines.at(cursor);
+    }
+    const closing = candidate ?? '';
+    const [, prefix] = arrayStart;
+    const compact = `${prefix ?? ''}[${values.join(', ')}]`;
+    const indent = line.slice(0, line.indexOf('"'));
+    const closingSuffix = closing.slice(indent.length);
+    if (
+      values.length > 0 &&
+      (closingSuffix === ']' || closingSuffix === '],') &&
+      compact.length <= 100
+    ) {
+      formattedLines.push(`${compact}${closingSuffix.slice(1)}`);
+      index = cursor;
+      continue;
+    }
+    formattedLines.push(line);
+  }
+
+  return formattedLines.join('\n');
 }
 
 async function writeMaterializedAssets(

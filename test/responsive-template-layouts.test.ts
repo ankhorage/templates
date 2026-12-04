@@ -37,9 +37,6 @@ const expectedWidths = {
   'business_productivity/acquisition': {
     acquisition: 'wide',
     'sign-in': 'default',
-    'company-detail-wetzikon-technik': 'default',
-    'company-detail-alpenblick-digital': 'default',
-    'company-detail-seeblick-architektur': 'default',
   },
   'business_productivity/urban-water-monitor': {
     dashboard: 'default',
