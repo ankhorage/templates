@@ -81,6 +81,75 @@ function zefixSearchRows(): BindingExpression {
   };
 }
 
+/*** Build the one explicit, non-empty name-or-UID Zefix search operation shared by both controls. */
+function companySearchBindings(): readonly EventBinding[] {
+  const query: BindingExpression = {
+    kind: 'transform',
+    value: { capability: 'state.acquisition', path: 'searchQuery' },
+    transforms: ['trim'],
+  };
+  const queryLength: BindingExpression = {
+    kind: 'transform',
+    value: query,
+    transforms: ['length'],
+  };
+  const searchMode: BindingExpression = {
+    kind: 'fallback',
+    value: { capability: 'state.acquisition', path: 'searchMode' },
+    fallback: { kind: 'literal', value: 'name' },
+  };
+  const hasQueryForMode = (mode: 'name' | 'uid'): BindingExpression => ({
+    kind: 'lookup',
+    source: searchMode,
+    cases: [{ key: mode, value: queryLength }],
+    fallback: { kind: 'literal', value: 0 },
+  });
+
+  return [
+    {
+      target: {
+        capability: 'api.zefix.company.search',
+        input: {
+          body: {
+            kind: 'object',
+            fields: {
+              name: query,
+              canton: {
+                kind: 'fallback',
+                value: { capability: 'state.acquisition', path: 'canton' },
+                fallback: { kind: 'literal', value: '' },
+              },
+              activeOnly: {
+                kind: 'fallback',
+                value: { capability: 'state.acquisition', path: 'activeOnly' },
+                fallback: { kind: 'literal', value: true },
+              },
+            },
+          },
+        },
+        result: 'acquisition.zefix.search',
+      },
+      when: {
+        source: hasQueryForMode('name'),
+        operator: 'neq',
+        value: { kind: 'literal', value: 0 },
+      },
+    },
+    {
+      target: {
+        capability: 'api.zefix.company.get-by-uid',
+        input: { id: query },
+        result: 'acquisition.zefix.search',
+      },
+      when: {
+        source: hasQueryForMode('uid'),
+        operator: 'neq',
+        value: { kind: 'literal', value: 0 },
+      },
+    },
+  ];
+}
+
 /*** Build the production detail projection without mixing Zefix identities with fictional CRM data. */
 function companyDetailNodes(): UiNode[] {
   return [
@@ -329,68 +398,13 @@ const bindings: ComponentDataBindingRegistry = {
           },
         },
       ],
-      submit: [
-        {
-          target: {
-            capability: 'api.zefix.company.search',
-            input: {
-              body: {
-                kind: 'object',
-                fields: {
-                  name: {
-                    kind: 'transform',
-                    value: { capability: 'state.acquisition', path: 'searchQuery' },
-                    transforms: ['trim'],
-                  },
-                  canton: {
-                    kind: 'fallback',
-                    value: { capability: 'state.acquisition', path: 'canton' },
-                    fallback: { kind: 'literal', value: '' },
-                  },
-                  activeOnly: {
-                    kind: 'fallback',
-                    value: { capability: 'state.acquisition', path: 'activeOnly' },
-                    fallback: { kind: 'literal', value: true },
-                  },
-                },
-              },
-            },
-            result: 'acquisition.zefix.search',
-          },
-          when: {
-            source: {
-              kind: 'fallback',
-              value: { capability: 'state.acquisition', path: 'searchMode' },
-              fallback: { kind: 'literal', value: 'name' },
-            },
-            operator: 'eq',
-            value: { kind: 'literal', value: 'name' },
-          },
-        },
-        {
-          target: {
-            capability: 'api.zefix.company.get-by-uid',
-            input: {
-              id: {
-                kind: 'transform',
-                value: { capability: 'state.acquisition', path: 'searchQuery' },
-                transforms: ['trim'],
-              },
-            },
-            result: 'acquisition.zefix.search',
-          },
-          when: {
-            source: {
-              kind: 'fallback',
-              value: { capability: 'state.acquisition', path: 'searchMode' },
-              fallback: { kind: 'literal', value: 'name' },
-            },
-            operator: 'eq',
-            value: { kind: 'literal', value: 'uid' },
-          },
-        },
-      ],
+      submit: [...companySearchBindings()],
     },
+  },
+  'company-search-submit': {
+    componentId: 'company-search-submit',
+    componentType: 'Button',
+    events: { press: companySearchBindings() },
   },
   'search-mode': {
     componentId: 'search-mode',
@@ -781,6 +795,11 @@ const manifest = {
                       placeholder: 'Enter a company name or UID',
                       clearable: true,
                     },
+                  },
+                  {
+                    id: 'company-search-submit',
+                    type: 'Button',
+                    props: { children: 'Search', variant: 'solid' },
                   },
                 ],
               },

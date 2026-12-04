@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { isAppManifest } from '@ankhorage/contracts';
+import { type AppManifest, isAppManifest } from '@ankhorage/contracts';
 import type { InfraAuthSpec } from '@ankhorage/contracts/infra';
 import { createZefixPublicRestApi } from '@ankhorage/data-sources';
 import { createNavigatorPlan } from '@ankhorage/navigator';
@@ -14,6 +14,18 @@ import {
   resolveTemplate,
   validateTemplateManifest,
 } from '../src/index';
+
+function expectCompanySearchSubmission(
+  searchBinding: NonNullable<AppManifest['dataBindings']>[string] | undefined,
+) {
+  const submit = searchBinding?.events?.submit;
+  expect(JSON.stringify(searchBinding?.events?.valueChange)).toContain('state.set');
+  expect(JSON.stringify(searchBinding?.events?.valueChange)).not.toContain('api.zefix.company');
+  expect(JSON.stringify(submit?.[0])).toContain('"key":"name"');
+  expect(JSON.stringify(submit?.[1])).toContain('"key":"uid"');
+  expect(JSON.stringify(submit)).toContain('"operator":"neq"');
+  expect(JSON.stringify(submit)).toContain('"transforms":["length"]');
+}
 
 test('Acquisition registers one portable draft manifest with its bundled design asset', () => {
   const template = resolveTemplate('business_productivity', 'acquisition');
@@ -191,6 +203,7 @@ test('Acquisition materializes its canonical ankh.config.json and bundled SVG un
 test('Acquisition wires ZORA name and UID search modes to canonical Zefix operations', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
   const searchBinding = manifest.dataBindings?.['company-search'];
+  const searchButtonBinding = manifest.dataBindings?.['company-search-submit'];
   const serialized = JSON.stringify(searchBinding);
 
   expect(serialized).toContain('api.zefix.company.search');
@@ -198,39 +211,10 @@ test('Acquisition wires ZORA name and UID search modes to canonical Zefix operat
   expect(serialized).toContain('"name"');
   expect(serialized).toContain('"canton"');
   expect(serialized).toContain('"activeOnly"');
-  expect(serialized).toContain('"value":"uid"');
-  expect(searchBinding?.events?.valueChange).toMatchObject([
-    {
-      target: {
-        input: {
-          value: {
-            kind: 'transform',
-            transforms: ['trim'],
-          },
-        },
-      },
-    },
-  ]);
-  expect(searchBinding?.events?.submit).toMatchObject([
-    {
-      target: {
-        input: {
-          body: {
-            fields: {
-              activeOnly: { kind: 'fallback', fallback: { kind: 'literal', value: true } },
-              canton: { kind: 'fallback', fallback: { kind: 'literal', value: '' } },
-              name: { kind: 'transform', transforms: ['trim'] },
-            },
-          },
-        },
-      },
-      when: { source: { kind: 'fallback', fallback: { kind: 'literal', value: 'name' } } },
-    },
-    {
-      target: { input: { id: { kind: 'transform', transforms: ['trim'] } } },
-      when: { source: { kind: 'fallback', fallback: { kind: 'literal', value: 'name' } } },
-    },
-  ]);
+  expectCompanySearchSubmission(searchBinding);
+  expect(searchButtonBinding?.componentType).toBe('Button');
+  expect(searchButtonBinding?.events?.press).toEqual(searchBinding?.events?.submit);
+  expect(JSON.stringify(manifest.screens.acquisition)).toContain('"id":"company-search-submit"');
 });
 
 test('Acquisition declares raw Zefix result-slot rows without mixing them with local sample data', () => {
