@@ -864,6 +864,40 @@ const bindings: ComponentDataBindingRegistry = {
   },
   'calendar-new-post': navigate('calendar-new-post', 'Button', '/composer'),
   'calendar-dashboard-compose': navigate('calendar-dashboard-compose', 'Button', '/composer'),
+  'calendar-connected-channel-provider': {
+    componentId: 'calendar-connected-channel-provider',
+    componentType: 'Text',
+    props: { text: { value: { capability: 'runtime.repeat.item', path: 'provider' } } },
+  },
+  'calendar-connected-channel-account': {
+    componentId: 'calendar-connected-channel-account',
+    componentType: 'Text',
+    props: { text: { value: { capability: 'runtime.repeat.item', path: 'accountId' } } },
+  },
+  'calendar-media-id': {
+    componentId: 'calendar-media-id',
+    componentType: 'Text',
+    props: { text: { value: { capability: 'runtime.repeat.item', path: 'mediaId' } } },
+  },
+  'calendar-media-kind': {
+    componentId: 'calendar-media-kind',
+    componentType: 'Text',
+    props: { text: { value: { capability: 'runtime.repeat.item', path: 'kind' } } },
+  },
+  'calendar-media-uploader': setSessionValue(
+    'calendar-media-uploader',
+    'Uploader',
+    'valueChange',
+    'uploader.valueChange',
+    'payload.value',
+    'draft.uploadAsset',
+    null,
+  ),
+  'calendar-library-media-id': {
+    componentId: 'calendar-library-media-id',
+    componentType: 'Text',
+    props: { text: { value: { capability: 'runtime.repeat.item', path: 'mediaId' } } },
+  },
   'calendar-schedule': {
     componentId: 'calendar-schedule',
     componentType: 'Calendar',
@@ -1312,11 +1346,41 @@ const manifest = {
           responsive: { compact: 'bottom', medium: 'rail', expanded: 'sidebar' },
           initialRouteName: 'calendar',
           routes: [
-            { name: 'calendar', path: '/calendar', label: 'Calendar', screenId: 'calendar' },
-            { name: 'campaigns', path: '/campaigns', label: 'Campaigns', screenId: 'campaigns' },
-            { name: 'library', path: '/library', label: 'Library', screenId: 'library' },
-            { name: 'approvals', path: '/approvals', label: 'Approvals', screenId: 'approvals' },
-            { name: 'insights', path: '/insights', label: 'Insights', screenId: 'analytics' },
+            {
+              name: 'calendar',
+              path: '/calendar',
+              label: 'Calendar',
+              icon: { name: 'calendar-month' },
+              screenId: 'calendar',
+            },
+            {
+              name: 'campaigns',
+              path: '/campaigns',
+              label: 'Campaigns',
+              icon: { name: 'campaign' },
+              screenId: 'campaigns',
+            },
+            {
+              name: 'library',
+              path: '/library',
+              label: 'Assets',
+              icon: { name: 'image' },
+              screenId: 'library',
+            },
+            {
+              name: 'approvals',
+              path: '/approvals',
+              label: 'Approvals',
+              icon: { name: 'groups' },
+              screenId: 'approvals',
+            },
+            {
+              name: 'insights',
+              path: '/insights',
+              label: 'Analytics',
+              icon: { name: 'bar-chart' },
+              screenId: 'analytics',
+            },
           ],
         },
       },
@@ -1431,6 +1495,14 @@ const manifest = {
           capability: 'api.social-manager.projects.social.publications.scheduled.list',
           result: 'social-manager.projects.social.publications.scheduled.list',
         },
+        {
+          capability: 'api.social-manager.projects.social.connections.list',
+          result: 'social-manager.projects.social.connections.list',
+        },
+        {
+          capability: 'api.social-manager.projects.social.media.list',
+          result: 'social-manager.projects.social.media.list',
+        },
       ],
       root: {
         id: 'calendar-root',
@@ -1441,7 +1513,7 @@ const manifest = {
             id: 'workspace-header',
             type: 'View',
             props: {
-              direction: { compact: 'column', expanded: 'row' },
+              direction: { base: 'column', sm: 'row', md: 'row', lg: 'row', xl: 'row' },
               justify: 'space-between',
               gap: 'm',
             },
@@ -1451,6 +1523,7 @@ const manifest = {
                 type: 'View',
                 props: { gap: 'xs' },
                 children: [
+                  copy('workspace-brand', 'ankhorage/flow', 'bodySmall'),
                   heading('calendar-title', 'Social Media Manager', 1),
                   copy(
                     'calendar-subtitle',
@@ -1498,11 +1571,12 @@ const manifest = {
           },
           {
             id: 'calendar-dashboard',
-            type: 'View',
+            type: 'Grid',
             props: {
-              direction: { compact: 'column', expanded: 'row' },
+              cols: { base: 1, sm: 1, md: 2, lg: 3, xl: 3 },
               gap: 'm',
-              align: 'stretch',
+              minItemWidth: { base: 280, sm: 280, md: 300, lg: 300, xl: 300 },
+              accessibilityLabel: 'Social Media Manager workspace',
             },
             children: [
               card('calendar-dashboard-calendar', [
@@ -1522,33 +1596,150 @@ const manifest = {
               ]),
               card('calendar-dashboard-composer', [
                 heading('calendar-dashboard-composer-title', 'Create post', 2),
-                copy(
-                  'calendar-dashboard-composer-copy',
-                  'Draft once, then select each authorized channel and media item in the composer.',
-                  'bodySmall',
-                ),
-                action('calendar-dashboard-compose', 'Open composer'),
+                {
+                  id: 'composer-title-input',
+                  type: 'TextInput',
+                  props: { label: 'Internal title', value: 'Design systems, in motion' },
+                },
+                {
+                  id: 'composer-caption',
+                  type: 'TextInput',
+                  props: {
+                    label: 'Caption',
+                    value: 'A calmer way to coordinate every channel.',
+                    multiline: true,
+                    placeholder: 'Write your post',
+                  },
+                },
+                heading('calendar-composer-channels-title', 'Connected channels', 3),
+                {
+                  id: 'calendar-composer-connections',
+                  type: 'FlatList',
+                  props: {
+                    horizontal: true,
+                    emptyText: 'Connect a provider to choose an authorized account.',
+                  },
+                  repeat: {
+                    source: {
+                      capability: 'api.social-manager.projects.social.connections.list',
+                      result: 'social-manager.projects.social.connections.list',
+                    },
+                    itemAlias: 'connection',
+                    keyPath: 'connectionId',
+                  },
+                  children: [
+                    card('composer-connection-choice', [
+                      copy('composer-connection-provider', 'Provider'),
+                      copy('composer-connection-account', 'Authorized account'),
+                    ]),
+                  ],
+                },
+                heading('calendar-composer-media-title', 'Media library', 3),
+                {
+                  id: 'calendar-composer-media-grid',
+                  type: 'FlatList',
+                  props: {
+                    horizontal: true,
+                    emptyText: 'Upload media with the trusted host to select it here.',
+                  },
+                  repeat: {
+                    source: {
+                      capability: 'api.social-manager.projects.social.media.list',
+                      result: 'social-manager.projects.social.media.list',
+                    },
+                    itemAlias: 'media',
+                    keyPath: 'mediaId',
+                  },
+                  children: [
+                    card('composer-media-choice', [
+                      {
+                        id: 'calendar-media-id',
+                        type: 'Text',
+                        props: { text: 'Host media' },
+                      },
+                      {
+                        id: 'calendar-media-kind',
+                        type: 'Text',
+                        props: { text: 'Media' },
+                      },
+                    ]),
+                  ],
+                },
+                action('composer-save-draft', 'Save draft'),
+                action('composer-preview-draft', 'Preview draft'),
               ]),
               {
                 id: 'calendar-dashboard-side',
                 type: 'View',
-                props: { gap: 'm', flex: 1 },
+                props: { gap: 'm' },
                 children: [
                   card('calendar-dashboard-channels', [
                     heading('calendar-dashboard-channels-title', 'Connected channels', 2),
-                    copy(
-                      'calendar-dashboard-channels-copy',
-                      'Facebook · Instagram · LinkedIn · Pinterest',
-                      'bodySmall',
-                    ),
+                    {
+                      id: 'calendar-connected-channels',
+                      type: 'FlatList',
+                      props: {
+                        horizontal: true,
+                        emptyText: 'Connect a publishing provider to populate this workspace.',
+                      },
+                      repeat: {
+                        source: {
+                          capability: 'api.social-manager.projects.social.connections.list',
+                          result: 'social-manager.projects.social.connections.list',
+                        },
+                        itemAlias: 'connection',
+                        keyPath: 'connectionId',
+                      },
+                      children: [
+                        card('calendar-connected-channel-card', [
+                          copy('calendar-connected-channel-provider', 'Provider'),
+                          copy(
+                            'calendar-connected-channel-account',
+                            'Authorized account',
+                            'bodySmall',
+                          ),
+                        ]),
+                      ],
+                    },
                   ]),
                   card('calendar-dashboard-media', [
                     heading('calendar-dashboard-media-title', 'Media library', 2),
-                    copy(
-                      'calendar-dashboard-media-copy',
-                      'Select host-owned media in the composer. Uploaded items appear as a responsive grid there.',
-                      'bodySmall',
-                    ),
+                    {
+                      id: 'calendar-media-uploader',
+                      type: 'Uploader',
+                      props: {
+                        type: 'image',
+                        accept: 'image/*',
+                        label: 'Select media',
+                        helperText:
+                          'Your selected image stays in this session until the trusted host receives an encoded upload.',
+                      },
+                    },
+                    {
+                      id: 'calendar-media-grid',
+                      type: 'FlatList',
+                      props: {
+                        horizontal: true,
+                        emptyText: 'No host-backed media is available yet.',
+                      },
+                      repeat: {
+                        source: {
+                          capability: 'api.social-manager.projects.social.media.list',
+                          result: 'social-manager.projects.social.media.list',
+                        },
+                        itemAlias: 'media',
+                        keyPath: 'mediaId',
+                      },
+                      children: [
+                        card('library-media-choice', [
+                          {
+                            id: 'calendar-library-media-id',
+                            type: 'Text',
+                            props: { text: 'Host media' },
+                          },
+                        ]),
+                      ],
+                    },
                   ]),
                 ],
               },
