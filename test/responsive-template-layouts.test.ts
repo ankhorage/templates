@@ -115,6 +115,9 @@ const expectedWidths = {
     reader: 'wide',
     settings: 'narrow',
   },
+  'utilities_tools/minimal-application': {
+    home: 'default',
+  },
 };
 
 test('every published screen declares its deliberate content width', () => {

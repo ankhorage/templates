@@ -6,6 +6,7 @@ import createAppManifest4 from './categories/food-drink/nutriflow/createAppManif
 import createAppManifest5 from './categories/games/grossmeister/createAppManifest';
 import createAppManifest6 from './categories/lifestyle/stillpath/createAppManifest';
 import createAppManifest7 from './categories/social-community/chat/createAppManifest';
+import createAppManifest8 from './categories/utilities-tools/minimal-application/createAppManifest';
 
 import type { TemplateDefinition } from './catalog';
 
@@ -57,5 +58,11 @@ export const TEMPLATE_DEFINITIONS: readonly TemplateDefinition[] = [
     slug: 'chat',
     sourceRoot: 'src/templates/categories/social-community/chat',
     createAppManifest: createAppManifest7,
+  },
+  {
+    category: 'utilities_tools',
+    slug: 'minimal-application',
+    sourceRoot: 'src/templates/categories/utilities-tools/minimal-application',
+    createAppManifest: createAppManifest8,
   },
 ];
