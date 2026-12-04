@@ -760,7 +760,7 @@ const manifest = {
               {
                 id: 'company-search-controls',
                 type: 'View',
-                props: { direction: 'row', wrap: true, gap: 's' },
+                props: { direction: 'row', wrap: 'wrap', gap: 's' },
                 children: [
                   {
                     id: 'search-mode',
@@ -789,7 +789,7 @@ const manifest = {
                 type: 'View',
                 props: {
                   direction: 'row',
-                  wrap: true,
+                  wrap: 'wrap',
                   gap: 's',
                   accessibilityLabel: 'Company filters',
                 },

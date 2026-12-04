@@ -295,3 +295,14 @@ test('Acquisition delegates each responsive pane scroll owner to published Maste
   expect(masterDetail?.children?.every(({ type }) => type !== 'ScrollView')).toBe(true);
   expect(manifest.screens.acquisition?.root.props?.scroll).toBe(false);
 });
+
+test('Acquisition wraps search controls and filters through the published View contract', () => {
+  const header = resolveTemplate('business_productivity', 'acquisition')
+    .createAppManifest()
+    .screens.acquisition?.root.children?.find(({ id }) => id === 'acquisition-header');
+  const searchControls = header?.children?.find(({ id }) => id === 'company-search-controls');
+  const filters = header?.children?.find(({ id }) => id === 'company-filters');
+
+  expect(searchControls?.props?.wrap).toBe('wrap');
+  expect(filters?.props?.wrap).toBe('wrap');
+});
