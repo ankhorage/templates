@@ -418,6 +418,16 @@
               </button>
             </li>
             <li>
+              <button
+                class="nav-button"
+                type="button"
+                data-target="src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts"
+              >
+                src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts
+                <small>1 function</small>
+              </button>
+            </li>
+            <li>
               <button class="nav-button" type="button" data-target="src/templateSelector.ts">
                 src/templateSelector.ts
                 <small>5 functions</small>
@@ -433,7 +443,7 @@
             <div class="summary">
               <div><strong>68</strong><span class="muted">public exports</span></div>
               <div><strong>0</strong><span class="muted">components</span></div>
-              <div><strong>37</strong><span class="muted">modules</span></div>
+              <div><strong>38</strong><span class="muted">modules</span></div>
               <div><strong>1</strong><span class="muted">entrypoints</span></div>
             </div>
             <h3>Entrypoints</h3>
@@ -829,7 +839,7 @@
             </article>
             <article
               class="item"
-              data-search="src/templates/catalog.generated.ts src/templates/catalog.ts src/templates/categories/books-reading/reader/createAppManifest.ts src/templates/categories/business-productivity/acquisition/createAppManifest.ts src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts src/templates/categories/education-learning/sharkprey/createAppManifest.ts src/templates/categories/food-drink/nutriflow/createAppManifest.ts src/templates/categories/games/grossmeister/createAppManifest.ts src/templates/categories/lifestyle/stillpath/createAppManifest.ts src/templates/categories/social-community/chat/createAppManifest.ts TEMPLATE_DEFINITIONS"
+              data-search="src/templates/catalog.generated.ts src/templates/catalog.ts src/templates/categories/books-reading/reader/createAppManifest.ts src/templates/categories/business-productivity/acquisition/createAppManifest.ts src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts src/templates/categories/education-learning/sharkprey/createAppManifest.ts src/templates/categories/food-drink/nutriflow/createAppManifest.ts src/templates/categories/games/grossmeister/createAppManifest.ts src/templates/categories/lifestyle/stillpath/createAppManifest.ts src/templates/categories/social-community/chat/createAppManifest.ts src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts TEMPLATE_DEFINITIONS"
             >
               <h3>src/templates/catalog.generated.ts</h3>
               <p class="muted">Referenced module</p>
@@ -847,7 +857,10 @@
                 >, <code>src/templates/categories/food-drink/nutriflow/createAppManifest.ts</code>,
                 <code>src/templates/categories/games/grossmeister/createAppManifest.ts</code>,
                 <code>src/templates/categories/lifestyle/stillpath/createAppManifest.ts</code>,
-                <code>src/templates/categories/social-community/chat/createAppManifest.ts</code>
+                <code>src/templates/categories/social-community/chat/createAppManifest.ts</code>,
+                <code
+                  >src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts</code
+                >
               </p>
               <p><strong>Exports:</strong> <code>TEMPLATE_DEFINITIONS</code></p>
             </article>
@@ -948,6 +961,17 @@
                 <strong>Dependencies:</strong> <code>src/internal/createValidatedManifest.ts</code>,
                 <code>src/internal/defaults.ts</code>
               </p>
+              <p><strong>Exports:</strong> <code>default</code></p>
+            </article>
+            <article
+              class="item"
+              data-search="src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts default"
+            >
+              <h3>
+                src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts
+              </h3>
+              <p class="muted">Referenced module</p>
+              <p><strong>Dependencies:</strong> <span class="empty">None</span></p>
               <p><strong>Exports:</strong> <code>default</code></p>
             </article>
             <article
@@ -4057,6 +4081,8 @@
                 module_src_templates_categories_lifestyle_stillpath_createAppManifest_ts
                 module_src_templates_catalog_generated_ts --&gt;
                 module_src_templates_categories_social_community_chat_createAppManifest_ts
+                module_src_templates_catalog_generated_ts --&gt;
+                module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts
                 module_src_templates_catalog_ts[&quot;src/templates/catalog.ts&quot;]
                 package__ankhorage_templates -.-&gt; module_src_templates_catalog_ts
                 module_src_templates_catalog_ts --&gt; module_src_templates_catalog_generated_ts
@@ -4104,6 +4130,9 @@
                 module_src_internal_createValidatedManifest_ts
                 module_src_templates_categories_social_community_chat_createAppManifest_ts --&gt;
                 module_src_internal_defaults_ts
+                module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts[&quot;src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts&quot;]
+                package__ankhorage_templates -.-&gt;
+                module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts
                 module_src_templateSelector_ts[&quot;src/templateSelector.ts&quot;]
                 package__ankhorage_templates -.-&gt; module_src_templateSelector_ts
                 module_src_types_manifest_authoring_ts[&quot;src/types/manifest-authoring.ts&quot;]
@@ -4211,6 +4240,7 @@ graph TD
   module_src_templates_catalog_generated_ts --&gt; module_src_templates_categories_games_grossmeister_createAppManifest_ts
   module_src_templates_catalog_generated_ts --&gt; module_src_templates_categories_lifestyle_stillpath_createAppManifest_ts
   module_src_templates_catalog_generated_ts --&gt; module_src_templates_categories_social_community_chat_createAppManifest_ts
+  module_src_templates_catalog_generated_ts --&gt; module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts
   module_src_templates_catalog_ts[&quot;src/templates/catalog.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_templates_catalog_ts
   module_src_templates_catalog_ts --&gt; module_src_templates_catalog_generated_ts
@@ -4240,6 +4270,8 @@ graph TD
   package__ankhorage_templates -.-&gt; module_src_templates_categories_social_community_chat_createAppManifest_ts
   module_src_templates_categories_social_community_chat_createAppManifest_ts --&gt; module_src_internal_createValidatedManifest_ts
   module_src_templates_categories_social_community_chat_createAppManifest_ts --&gt; module_src_internal_defaults_ts
+  module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts[&quot;src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts
   module_src_templateSelector_ts[&quot;src/templateSelector.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_templateSelector_ts
   module_src_types_manifest_authoring_ts[&quot;src/types/manifest-authoring.ts&quot;]
@@ -4289,6 +4321,7 @@ graph TD
                 module_src_templates_categories_games_grossmeister_createAppManifest_ts[&quot;src/templates/categories/games/grossmeister/createAppManifest.ts&quot;]
                 module_src_templates_categories_lifestyle_stillpath_createAppManifest_ts[&quot;src/templates/categories/lifestyle/stillpath/createAppManifest.ts&quot;]
                 module_src_templates_categories_social_community_chat_createAppManifest_ts[&quot;src/templates/categories/social-community/chat/createAppManifest.ts&quot;]
+                module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts[&quot;src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts&quot;]
                 module_src_templateSelector_ts[&quot;src/templateSelector.ts&quot;]
                 module_src_types_manifest_authoring_ts[&quot;src/types/manifest-authoring.ts&quot;]
                 module_src_authoring_component_validation_ts --&gt;
@@ -4350,6 +4383,8 @@ graph TD
                 module_src_templates_categories_lifestyle_stillpath_createAppManifest_ts
                 module_src_templates_catalog_generated_ts --&gt;
                 module_src_templates_categories_social_community_chat_createAppManifest_ts
+                module_src_templates_catalog_generated_ts --&gt;
+                module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts
                 module_src_templates_catalog_ts --&gt; module_src_templates_catalog_generated_ts
                 module_src_templates_categories_books_reading_reader_createAppManifest_ts --&gt;
                 module_src_internal_defaults_ts
@@ -4411,6 +4446,7 @@ graph LR
   module_src_templates_categories_games_grossmeister_createAppManifest_ts[&quot;src/templates/categories/games/grossmeister/createAppManifest.ts&quot;]
   module_src_templates_categories_lifestyle_stillpath_createAppManifest_ts[&quot;src/templates/categories/lifestyle/stillpath/createAppManifest.ts&quot;]
   module_src_templates_categories_social_community_chat_createAppManifest_ts[&quot;src/templates/categories/social-community/chat/createAppManifest.ts&quot;]
+  module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts[&quot;src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts&quot;]
   module_src_templateSelector_ts[&quot;src/templateSelector.ts&quot;]
   module_src_types_manifest_authoring_ts[&quot;src/types/manifest-authoring.ts&quot;]
   module_src_authoring_component_validation_ts --&gt; module_src_authoring_compose_category_manifest_ts
@@ -4457,6 +4493,7 @@ graph LR
   module_src_templates_catalog_generated_ts --&gt; module_src_templates_categories_games_grossmeister_createAppManifest_ts
   module_src_templates_catalog_generated_ts --&gt; module_src_templates_categories_lifestyle_stillpath_createAppManifest_ts
   module_src_templates_catalog_generated_ts --&gt; module_src_templates_categories_social_community_chat_createAppManifest_ts
+  module_src_templates_catalog_generated_ts --&gt; module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts
   module_src_templates_catalog_ts --&gt; module_src_templates_catalog_generated_ts
   module_src_templates_categories_books_reading_reader_createAppManifest_ts --&gt; module_src_internal_defaults_ts
   module_src_templates_categories_business_productivity_urban_water_monitor_createAppManifest_ts --&gt; module_src_internal_defaults_ts
@@ -4510,6 +4547,7 @@ graph LR
                 module_src_templates_categories_games_grossmeister_createAppManifest_ts[&quot;src/templates/categories/games/grossmeister/createAppManifest.ts&quot;]
                 module_src_templates_categories_lifestyle_stillpath_createAppManifest_ts[&quot;src/templates/categories/lifestyle/stillpath/createAppManifest.ts&quot;]
                 module_src_templates_categories_social_community_chat_createAppManifest_ts[&quot;src/templates/categories/social-community/chat/createAppManifest.ts&quot;]
+                module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts[&quot;src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts&quot;]
                 module_src_templateSelector_ts[&quot;src/templateSelector.ts&quot;]
                 module_src_types_manifest_authoring_ts[&quot;src/types/manifest-authoring.ts&quot;]
                 export_ACCENT_TONE_FAMILIES[&quot;ACCENT_TONE_FAMILIES&quot;]
@@ -4744,6 +4782,7 @@ graph LR
   module_src_templates_categories_games_grossmeister_createAppManifest_ts[&quot;src/templates/categories/games/grossmeister/createAppManifest.ts&quot;]
   module_src_templates_categories_lifestyle_stillpath_createAppManifest_ts[&quot;src/templates/categories/lifestyle/stillpath/createAppManifest.ts&quot;]
   module_src_templates_categories_social_community_chat_createAppManifest_ts[&quot;src/templates/categories/social-community/chat/createAppManifest.ts&quot;]
+  module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts[&quot;src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts&quot;]
   module_src_templateSelector_ts[&quot;src/templateSelector.ts&quot;]
   module_src_types_manifest_authoring_ts[&quot;src/types/manifest-authoring.ts&quot;]
   export_ACCENT_TONE_FAMILIES[&quot;ACCENT_TONE_FAMILIES&quot;]
@@ -5045,6 +5084,9 @@ sequenceDiagram
                 participant_createAppManifest-&gt;&gt;participant_createValidatedManifest:
                 createValidatedManifest()
                 participant_createValidatedManifest--&gt;&gt;participant_createAppManifest: return
+                participant_createAppManifest-&gt;&gt;participant_validateNavigatorManifest:
+                validateNavigatorManifest()
+                participant_validateNavigatorManifest--&gt;&gt;participant_createAppManifest: return
                 participant_createAppManifest--&gt;&gt;participant_createTemplateArtifact: return
                 participant_createTemplateArtifact-&gt;&gt;participant_collectTemplateImageAssets:
                 collectTemplateImageAssets()
@@ -5081,6 +5123,8 @@ sequenceDiagram
   participant_createValidatedManifest--&gt;&gt;participant_createAppManifest: return
   participant_createAppManifest-&gt;&gt;participant_createValidatedManifest: createValidatedManifest()
   participant_createValidatedManifest--&gt;&gt;participant_createAppManifest: return
+  participant_createAppManifest-&gt;&gt;participant_validateNavigatorManifest: validateNavigatorManifest()
+  participant_validateNavigatorManifest--&gt;&gt;participant_createAppManifest: return
   participant_createAppManifest--&gt;&gt;participant_createTemplateArtifact: return
   participant_createTemplateArtifact-&gt;&gt;participant_collectTemplateImageAssets: collectTemplateImageAssets()
   participant_collectTemplateImageAssets--&gt;&gt;participant_createTemplateArtifact: return
@@ -6861,6 +6905,30 @@ sequenceDiagram
                 Return the portable Close social and direct-chat design with owner-validated mobile
                 navigation.
               </p>
+            </article>
+          </section>
+        </section>
+        <section
+          id="view-src-templates-categories-utilities-tools-minimal-application-createappmanifest-ts"
+          class="view"
+          data-view="src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts"
+          hidden
+        >
+          <section class="panel">
+            <h2>
+              src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts
+            </h2>
+            <article
+              class="item"
+              data-search="createAppManifest src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts Return the complete portable ZORA manifest for a generic application starter."
+            >
+              <h3>createAppManifest</h3>
+              <p class="muted">
+                <code
+                  >src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts:5:1</code
+                >
+              </p>
+              <p>Return the complete portable ZORA manifest for a generic application starter.</p>
             </article>
           </section>
         </section>

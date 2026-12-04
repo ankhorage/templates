@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.9.8
+
+### Patch Changes
+
+- da66714: Add a portable minimal ZORA application starter to the published template catalog.
+
 ## 12.9.7
 
 ### Patch Changes

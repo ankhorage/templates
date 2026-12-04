@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v12.9.7",
+      "value": "v12.9.8",
       "color": "cb3837"
     },
     {
@@ -425,7 +425,8 @@
         "src/templates/categories/food-drink/nutriflow/createAppManifest.ts",
         "src/templates/categories/games/grossmeister/createAppManifest.ts",
         "src/templates/categories/lifestyle/stillpath/createAppManifest.ts",
-        "src/templates/categories/social-community/chat/createAppManifest.ts"
+        "src/templates/categories/social-community/chat/createAppManifest.ts",
+        "src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts"
       ],
       "exports": ["TEMPLATE_DEFINITIONS"]
     },
@@ -489,6 +490,12 @@
       "path": "src/templates/categories/social-community/chat/createAppManifest.ts",
       "isEntrypoint": false,
       "dependencies": ["src/internal/createValidatedManifest.ts", "src/internal/defaults.ts"],
+      "exports": ["default"]
+    },
+    {
+      "path": "src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
       "exports": ["default"]
     },
     {
@@ -4277,6 +4284,15 @@
       }
     },
     {
+      "name": "createAppManifest",
+      "description": "Return the complete portable ZORA manifest for a generic application starter.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts",
+        "line": 5,
+        "column": 1
+      }
+    },
+    {
       "name": "parseTemplateCategory",
       "description": null,
       "sourceLocation": {
@@ -4734,6 +4750,11 @@
       {
         "fromPath": "src/templates/catalog.generated.ts",
         "toPath": "src/templates/categories/social-community/chat/createAppManifest.ts",
+        "sourcePath": "src/templates/catalog.generated.ts"
+      },
+      {
+        "fromPath": "src/templates/catalog.generated.ts",
+        "toPath": "src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts",
         "sourcePath": "src/templates/catalog.generated.ts"
       },
       {
@@ -6099,6 +6120,12 @@
         "toSymbol": "createLocalInfra",
         "callExpression": "createLocalInfra",
         "sourcePath": "src/templates/categories/social-community/chat/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "createAppManifest",
+        "toSymbol": "validateNavigatorManifest",
+        "callExpression": "validateNavigatorManifest",
+        "sourcePath": "src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts"
       }
     ],
     "typeReferences": [
