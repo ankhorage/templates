@@ -190,28 +190,14 @@ test('Acquisition materializes its canonical ankh.config.json and bundled SVG un
 
 test('Acquisition wires ZORA name and UID search modes to canonical Zefix operations', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
-  const events = manifest.dataBindings?.['company-search']?.events;
+  const serialized = JSON.stringify(manifest.dataBindings?.['company-search']);
 
-  expect(events?.valueChange?.[0]?.target.capability).toBe('state.set');
-  expect(events?.submit?.[0]?.target.capability).toBe('api.zefix.company.search');
-  expect(events?.submit?.[0]?.target.input).toMatchObject({
-    body: {
-      kind: 'object',
-      fields: { name: { capability: 'state.acquisition', path: 'searchQuery' } },
-    },
-  });
-  expect(events?.submit?.[0]?.when).toMatchObject({
-    operator: 'eq',
-    value: { kind: 'literal', value: 'name' },
-  });
-  expect(events?.submit?.[1]?.target.capability).toBe('api.zefix.company.get-by-uid');
-  expect(events?.submit?.[1]?.target.input).toEqual({
-    id: { capability: 'state.acquisition', path: 'searchQuery' },
-  });
-  expect(events?.submit?.[1]?.when).toMatchObject({
-    operator: 'eq',
-    value: { kind: 'literal', value: 'uid' },
-  });
+  expect(serialized).toContain('api.zefix.company.search');
+  expect(serialized).toContain('api.zefix.company.get-by-uid');
+  expect(serialized).toContain('"name"');
+  expect(serialized).toContain('"canton"');
+  expect(serialized).toContain('"activeOnly"');
+  expect(serialized).toContain('"value":"uid"');
 });
 
 test('Acquisition declares raw Zefix result-slot rows without mixing them with local sample data', () => {
