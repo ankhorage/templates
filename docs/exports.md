@@ -347,6 +347,27 @@ List the standalone templates discovered from the canonical template directory t
   - category: `"books_reading" | "business_productivity" | "developer_tools" | "education_learning" | "entertainment_media" | "finance_money" | "food_drink" | "games" | "graphics_design" | "health_fitness" | "kids_family" | "lifestyle" | "medical" | "music_audio" | "navigation_travel" | "news_magazines" | "photo_video" | "reference" | "shopping_commerce" | "social_community" | "sports" | "utilities_tools" | "weather" | undefined` (optional)
   - returns: `readonly TemplateCatalogEntry[]`
 
+## ManifestUiNodeAuthoringDiagnostic
+
+Kind: `type`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:13:1`
+
+### Members
+
+| Name    | Kind     | Type                                    | Required | Description |
+| ------- | -------- | --------------------------------------- | -------- | ----------- |
+| code    | property | `ManifestUiNodeAuthoringDiagnosticCode` | yes      |             |
+| message | property | `string`                                | yes      |             |
+| nodeId  | property | `string`                                | yes      |             |
+| path    | property | `string`                                | no       |             |
+
+## ManifestUiNodeAuthoringDiagnosticCode
+
+Kind: `unknown`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:3:1`
+
 ## materializeTemplateRevision
 
 Kind: `function`
@@ -443,6 +464,41 @@ Source: `src/presets/category-design.ts:38:1`
 | shape        | property | `"sharp" \| "neutral" \| "soft"`                                                                                                                                                                                                                                                                                                                                                                                                              | yes      |             |
 | themeConfig  | property | `ThemeConfig`                                                                                                                                                                                                                                                                                                                                                                                                                                 | yes      |             |
 | tonePairs    | property | `Readonly<Record<ThemeMode, TonePairDefinition \| null>>`                                                                                                                                                                                                                                                                                                                                                                                     | yes      |             |
+
+## ResolvedManifestUiNode
+
+Kind: `type`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:20:1`
+
+### Members
+
+| Name     | Kind     | Type     | Required | Description |
+| -------- | -------- | -------- | -------- | ----------- |
+| node     | property | `UiNode` | yes      |             |
+| path     | property | `string` | yes      |             |
+| screenId | property | `string` | yes      |             |
+
+## resolveManifestUiNode
+
+Kind: `function`
+Module: `src/authoring/resolve-manifest-ui-node.ts`
+Source: `src/authoring/resolve-manifest-ui-node.ts:11:1`
+
+Resolve one unambiguous UI node from every canonical manifest screen branch.
+
+### Signatures
+
+- `(manifest: AppManifest, nodeId: string) => ResolveManifestUiNodeResult`
+  - manifest: `AppManifest`
+  - nodeId: `string`
+  - returns: `ResolveManifestUiNodeResult`
+
+## ResolveManifestUiNodeResult
+
+Kind: `unknown`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:26:1`
 
 ## resolveOAuthFixture
 
@@ -659,6 +715,41 @@ Source: `src/design/tone-catalog.ts:30:1`
 | --------- | -------- | -------- | -------- | ----------- |
 | chroma    | property | `number` | yes      |             |
 | lightness | property | `number` | yes      |             |
+
+## updateManifestUiNodeProperty
+
+Kind: `function`
+Module: `src/authoring/update-manifest-ui-node-property.ts`
+Source: `src/authoring/update-manifest-ui-node-property.ts:13:1`
+
+Immutably update one literal instance-authorable manifest property through ZORA metadata.
+
+### Signatures
+
+- `(manifest: AppManifest, input: UpdateManifestUiNodePropertyInput) => UpdateManifestUiNodePropertyResult`
+  - input: `UpdateManifestUiNodePropertyInput`
+  - manifest: `AppManifest`
+  - returns: `UpdateManifestUiNodePropertyResult`
+
+## UpdateManifestUiNodePropertyInput
+
+Kind: `type`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:37:1`
+
+### Members
+
+| Name     | Kind     | Type      | Required | Description |
+| -------- | -------- | --------- | -------- | ----------- |
+| nodeId   | property | `string`  | yes      |             |
+| property | property | `string`  | yes      |             |
+| value    | property | `unknown` | yes      |             |
+
+## UpdateManifestUiNodePropertyResult
+
+Kind: `unknown`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:43:1`
 
 ## validateTemplateManifest
 

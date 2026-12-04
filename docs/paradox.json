@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v12.8.11",
+      "value": "v12.9.0",
       "color": "cb3837"
     },
     {
@@ -111,10 +111,25 @@
       "exports": ["createManifestShell"]
     },
     {
+      "path": "src/authoring/resolve-manifest-ui-node.ts",
+      "isEntrypoint": false,
+      "dependencies": ["src/authoring/component-validation.ts", "src/types/manifest-authoring.ts"],
+      "exports": ["resolveManifestUiNode"]
+    },
+    {
       "path": "src/authoring/splash-screen.ts",
       "isEntrypoint": false,
       "dependencies": [],
       "exports": ["AppManifestWithSplashScreen", "createSplashScreen"]
+    },
+    {
+      "path": "src/authoring/update-manifest-ui-node-property.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/resolve-manifest-ui-node.ts",
+        "src/types/manifest-authoring.ts"
+      ],
+      "exports": ["updateManifestUiNodeProperty"]
     },
     {
       "path": "src/capabilities/index.ts",
@@ -274,6 +289,8 @@
         "FoundationToneFamily",
         "listOAuthFixtures",
         "listTemplates",
+        "ManifestUiNodeAuthoringDiagnostic",
+        "ManifestUiNodeAuthoringDiagnosticCode",
         "materializeTemplateRevision",
         "MaterializeTemplateRevisionRequest",
         "OAUTH_CALLBACK_ROUTE",
@@ -282,6 +299,9 @@
         "OAuthFixtureId",
         "resolveCategoryDesignPreset",
         "ResolvedCategoryDesignPreset",
+        "ResolvedManifestUiNode",
+        "resolveManifestUiNode",
+        "ResolveManifestUiNodeResult",
         "resolveOAuthFixture",
         "resolveTemplate",
         "resolveTonePair",
@@ -301,6 +321,9 @@
         "TonePairDefinition",
         "TonePairId",
         "ToneTarget",
+        "updateManifestUiNodeProperty",
+        "UpdateManifestUiNodePropertyInput",
+        "UpdateManifestUiNodePropertyResult",
         "validateTemplateManifest"
       ]
     },
@@ -463,6 +486,19 @@
         "parseProjectSlug",
         "parseTemplateCategory",
         "parseTemplateSelector"
+      ]
+    },
+    {
+      "path": "src/types/manifest-authoring.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "ManifestUiNodeAuthoringDiagnostic",
+        "ManifestUiNodeAuthoringDiagnosticCode",
+        "ResolvedManifestUiNode",
+        "ResolveManifestUiNodeResult",
+        "UpdateManifestUiNodePropertyInput",
+        "UpdateManifestUiNodePropertyResult"
       ]
     }
   ],
@@ -1593,6 +1629,71 @@
       "structuredRows": []
     },
     {
+      "name": "ManifestUiNodeAuthoringDiagnostic",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 13,
+        "column": 1
+      },
+      "exportPaths": ["src/index.ts"],
+      "relatedSymbols": ["ManifestUiNodeAuthoringDiagnosticCode"],
+      "signatures": [],
+      "members": [
+        {
+          "name": "code",
+          "kind": "property",
+          "type": "ManifestUiNodeAuthoringDiagnosticCode",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "message",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "nodeId",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "path",
+          "kind": "property",
+          "type": "string",
+          "required": false,
+          "description": null
+        }
+      ],
+      "structuredRows": []
+    },
+    {
+      "name": "ManifestUiNodeAuthoringDiagnosticCode",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 3,
+        "column": 1
+      },
+      "exportPaths": ["src/index.ts"],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
       "name": "materializeTemplateRevision",
       "description": "Materialize an approved manifest revision without regenerating it or accepting caller-supplied asset paths.",
       "isReadme": false,
@@ -1895,6 +1996,102 @@
           "description": null
         }
       ],
+      "structuredRows": []
+    },
+    {
+      "name": "ResolvedManifestUiNode",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 20,
+        "column": 1
+      },
+      "exportPaths": ["src/index.ts"],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [
+        {
+          "name": "node",
+          "kind": "property",
+          "type": "UiNode",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "path",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "screenId",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        }
+      ],
+      "structuredRows": []
+    },
+    {
+      "name": "resolveManifestUiNode",
+      "description": "Resolve one unambiguous UI node from every canonical manifest screen branch.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/resolve-manifest-ui-node.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/resolve-manifest-ui-node.ts",
+        "line": 11,
+        "column": 1
+      },
+      "exportPaths": ["src/index.ts"],
+      "relatedSymbols": ["ResolveManifestUiNodeResult"],
+      "signatures": [
+        {
+          "label": "(manifest: AppManifest, nodeId: string) => ResolveManifestUiNodeResult",
+          "parameters": [
+            {
+              "name": "manifest",
+              "type": "AppManifest",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "nodeId",
+              "type": "string",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "ResolveManifestUiNodeResult",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "ResolveManifestUiNodeResult",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 26,
+        "column": 1
+      },
+      "exportPaths": ["src/index.ts"],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
       "structuredRows": []
     },
     {
@@ -2569,6 +2766,102 @@
       "structuredRows": []
     },
     {
+      "name": "updateManifestUiNodeProperty",
+      "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/update-manifest-ui-node-property.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/update-manifest-ui-node-property.ts",
+        "line": 13,
+        "column": 1
+      },
+      "exportPaths": ["src/index.ts"],
+      "relatedSymbols": ["UpdateManifestUiNodePropertyInput", "UpdateManifestUiNodePropertyResult"],
+      "signatures": [
+        {
+          "label": "(manifest: AppManifest, input: UpdateManifestUiNodePropertyInput) => UpdateManifestUiNodePropertyResult",
+          "parameters": [
+            {
+              "name": "input",
+              "type": "UpdateManifestUiNodePropertyInput",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "manifest",
+              "type": "AppManifest",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "UpdateManifestUiNodePropertyResult",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "UpdateManifestUiNodePropertyInput",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 37,
+        "column": 1
+      },
+      "exportPaths": ["src/index.ts"],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [
+        {
+          "name": "nodeId",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "property",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "value",
+          "kind": "property",
+          "type": "unknown",
+          "required": true,
+          "description": null
+        }
+      ],
+      "structuredRows": []
+    },
+    {
+      "name": "UpdateManifestUiNodePropertyResult",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 43,
+        "column": 1
+      },
+      "exportPaths": ["src/index.ts"],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
       "name": "validateTemplateManifest",
       "description": "Validate one canonical manifest for catalog registration or release finalization.",
       "isReadme": false,
@@ -2754,11 +3047,92 @@
       }
     },
     {
+      "name": "resolveManifestUiNode",
+      "description": "Resolve one unambiguous UI node from every canonical manifest screen branch.",
+      "sourceLocation": {
+        "filePath": "src/authoring/resolve-manifest-ui-node.ts",
+        "line": 11,
+        "column": 1
+      }
+    },
+    {
+      "name": "reject",
+      "description": "Create the explicit rejected result returned by manifest-node authoring operations.",
+      "sourceLocation": {
+        "filePath": "src/authoring/resolve-manifest-ui-node.ts",
+        "line": 50,
+        "column": 1
+      }
+    },
+    {
       "name": "createSplashScreen",
       "description": "Create default native splash branding without inventing an asset that the manifest does not own.",
       "sourceLocation": {
         "filePath": "src/authoring/splash-screen.ts",
         "line": 8,
+        "column": 1
+      }
+    },
+    {
+      "name": "updateManifestUiNodeProperty",
+      "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata.",
+      "sourceLocation": {
+        "filePath": "src/authoring/update-manifest-ui-node-property.ts",
+        "line": 13,
+        "column": 1
+      }
+    },
+    {
+      "name": "getUpdateDiagnostic",
+      "description": "Reject a mutation that is not authorized by the selected component's published metadata.",
+      "sourceLocation": {
+        "filePath": "src/authoring/update-manifest-ui-node-property.ts",
+        "line": 35,
+        "column": 1
+      }
+    },
+    {
+      "name": "createUpdatedManifest",
+      "description": "Copy the selected screen root after the unique node has been resolved.",
+      "sourceLocation": {
+        "filePath": "src/authoring/update-manifest-ui-node-property.ts",
+        "line": 80,
+        "column": 1
+      }
+    },
+    {
+      "name": "updateNodeProperty",
+      "description": "Copy only the selected node's branch while retaining every unrelated manifest value.",
+      "sourceLocation": {
+        "filePath": "src/authoring/update-manifest-ui-node-property.ts",
+        "line": 100,
+        "column": 1
+      }
+    },
+    {
+      "name": "isBoundProperty",
+      "description": "Identify a literal property that has a retained manifest binding.",
+      "sourceLocation": {
+        "filePath": "src/authoring/update-manifest-ui-node-property.ts",
+        "line": 130,
+        "column": 1
+      }
+    },
+    {
+      "name": "diagnostic",
+      "description": "Build a consistent diagnostic for one rejected authoring request.",
+      "sourceLocation": {
+        "filePath": "src/authoring/update-manifest-ui-node-property.ts",
+        "line": 137,
+        "column": 1
+      }
+    },
+    {
+      "name": "reject",
+      "description": "Create the explicit rejected result returned by manifest-node authoring operations.",
+      "sourceLocation": {
+        "filePath": "src/authoring/update-manifest-ui-node-property.ts",
+        "line": 147,
         "column": 1
       }
     },
@@ -4062,6 +4436,14 @@
     },
     {
       "kind": "export",
+      "name": "resolveManifestUiNode",
+      "sourcePath": "src/authoring/resolve-manifest-ui-node.ts",
+      "symbolName": "resolveManifestUiNode",
+      "description": "Resolve one unambiguous UI node from every canonical manifest screen branch.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
       "name": "resolveOAuthFixture",
       "sourcePath": "src/fixtures/oauth.ts",
       "symbolName": "resolveOAuthFixture",
@@ -4082,6 +4464,14 @@
       "sourcePath": "src/design/tone-catalog.ts",
       "symbolName": "resolveTonePair",
       "description": "Resolve a reviewed tone pair or report that the identifier is not canonical.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
+      "name": "updateManifestUiNodeProperty",
+      "sourcePath": "src/authoring/update-manifest-ui-node-property.ts",
+      "symbolName": "updateManifestUiNodeProperty",
+      "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata.",
       "isReadme": false
     },
     {
@@ -4142,6 +4532,16 @@
       },
       {
         "fromPath": "src/index.ts",
+        "toPath": "src/authoring/resolve-manifest-ui-node.ts",
+        "sourcePath": "src/index.ts"
+      },
+      {
+        "fromPath": "src/index.ts",
+        "toPath": "src/authoring/update-manifest-ui-node-property.ts",
+        "sourcePath": "src/index.ts"
+      },
+      {
+        "fromPath": "src/index.ts",
         "toPath": "src/capabilities/index.ts",
         "sourcePath": "src/index.ts"
       },
@@ -4178,6 +4578,11 @@
       {
         "fromPath": "src/index.ts",
         "toPath": "src/templates/catalog.ts",
+        "sourcePath": "src/index.ts"
+      },
+      {
+        "fromPath": "src/index.ts",
+        "toPath": "src/types/manifest-authoring.ts",
         "sourcePath": "src/index.ts"
       },
       {
@@ -4239,6 +4644,26 @@
         "fromPath": "src/authoring/create-manifest-shell.ts",
         "toPath": "src/authoring/splash-screen.ts",
         "sourcePath": "src/authoring/create-manifest-shell.ts"
+      },
+      {
+        "fromPath": "src/authoring/resolve-manifest-ui-node.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/resolve-manifest-ui-node.ts"
+      },
+      {
+        "fromPath": "src/authoring/resolve-manifest-ui-node.ts",
+        "toPath": "src/authoring/component-validation.ts",
+        "sourcePath": "src/authoring/resolve-manifest-ui-node.ts"
+      },
+      {
+        "fromPath": "src/authoring/update-manifest-ui-node-property.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromPath": "src/authoring/update-manifest-ui-node-property.ts",
+        "toPath": "src/authoring/resolve-manifest-ui-node.ts",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
       },
       {
         "fromPath": "src/cli/index.ts",
@@ -4888,6 +5313,72 @@
         "toSymbol": "createSplashScreen",
         "callExpression": "createSplashScreen",
         "sourcePath": "src/authoring/create-manifest-shell.ts"
+      },
+      {
+        "fromSymbol": "resolveManifestUiNode",
+        "toSymbol": "parseAppManifest",
+        "callExpression": "parseAppManifest",
+        "sourcePath": "src/authoring/resolve-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "resolveManifestUiNode",
+        "toSymbol": "reject",
+        "callExpression": "reject",
+        "sourcePath": "src/authoring/resolve-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/resolve-manifest-ui-node.ts",
+        "toSymbol": "visitUiNode",
+        "callExpression": "visitUiNode",
+        "sourcePath": "src/authoring/resolve-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "updateManifestUiNodeProperty",
+        "toSymbol": "resolveManifestUiNode",
+        "callExpression": "resolveManifestUiNode",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromSymbol": "updateManifestUiNodeProperty",
+        "toSymbol": "getUpdateDiagnostic",
+        "callExpression": "getUpdateDiagnostic",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromSymbol": "updateManifestUiNodeProperty",
+        "toSymbol": "reject",
+        "callExpression": "reject",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromSymbol": "updateManifestUiNodeProperty",
+        "toSymbol": "createUpdatedManifest",
+        "callExpression": "createUpdatedManifest",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromSymbol": "getUpdateDiagnostic",
+        "toSymbol": "diagnostic",
+        "callExpression": "diagnostic",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromSymbol": "getUpdateDiagnostic",
+        "toSymbol": "isBoundProperty",
+        "callExpression": "isBoundProperty",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromSymbol": "createUpdatedManifest",
+        "toSymbol": "updateNodeProperty",
+        "callExpression": "updateNodeProperty",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/update-manifest-ui-node-property.ts",
+        "toSymbol": "updateNodeProperty",
+        "callExpression": "updateNodeProperty",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
       },
       {
         "fromSymbol": "createTemplatesRuntimeProvider",
@@ -5790,6 +6281,31 @@
         "sourcePath": "src/authoring/compose-category-manifest.ts"
       },
       {
+        "fromSymbol": "resolveManifestUiNode",
+        "toType": "AppManifest",
+        "sourcePath": "src/authoring/resolve-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "resolveManifestUiNode",
+        "toType": "ResolveManifestUiNodeResult",
+        "sourcePath": "src/authoring/resolve-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "updateManifestUiNodeProperty",
+        "toType": "AppManifest",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromSymbol": "updateManifestUiNodeProperty",
+        "toType": "UpdateManifestUiNodePropertyInput",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromSymbol": "updateManifestUiNodeProperty",
+        "toType": "UpdateManifestUiNodePropertyResult",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
         "fromSymbol": "resolveTonePair",
         "toType": "TonePairDefinition",
         "sourcePath": "src/design/tone-catalog.ts"
@@ -6018,6 +6534,16 @@
         "fromSymbol": "TemplateDefinition",
         "toType": "AppManifest",
         "sourcePath": "src/templates/catalog.ts"
+      },
+      {
+        "fromSymbol": "ManifestUiNodeAuthoringDiagnostic",
+        "toType": "ManifestUiNodeAuthoringDiagnosticCode",
+        "sourcePath": "src/types/manifest-authoring.ts"
+      },
+      {
+        "fromSymbol": "ResolvedManifestUiNode",
+        "toType": "UiNode",
+        "sourcePath": "src/types/manifest-authoring.ts"
       },
       {
         "fromSymbol": "SplashScreenSpec",

@@ -1125,6 +1125,71 @@
     "structuredRows": []
   },
   {
+    "name": "ManifestUiNodeAuthoringDiagnostic",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 13,
+      "column": 1
+    },
+    "exportPaths": ["src/index.ts"],
+    "relatedSymbols": ["ManifestUiNodeAuthoringDiagnosticCode"],
+    "signatures": [],
+    "members": [
+      {
+        "name": "code",
+        "kind": "property",
+        "type": "ManifestUiNodeAuthoringDiagnosticCode",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "message",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "nodeId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "path",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "ManifestUiNodeAuthoringDiagnosticCode",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 3,
+      "column": 1
+    },
+    "exportPaths": ["src/index.ts"],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "materializeTemplateRevision",
     "description": "Materialize an approved manifest revision without regenerating it or accepting caller-supplied asset paths.",
     "isReadme": false,
@@ -1427,6 +1492,102 @@
         "description": null
       }
     ],
+    "structuredRows": []
+  },
+  {
+    "name": "ResolvedManifestUiNode",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 20,
+      "column": 1
+    },
+    "exportPaths": ["src/index.ts"],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "node",
+        "kind": "property",
+        "type": "UiNode",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "path",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "screenId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "resolveManifestUiNode",
+    "description": "Resolve one unambiguous UI node from every canonical manifest screen branch.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/resolve-manifest-ui-node.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/resolve-manifest-ui-node.ts",
+      "line": 11,
+      "column": 1
+    },
+    "exportPaths": ["src/index.ts"],
+    "relatedSymbols": ["ResolveManifestUiNodeResult"],
+    "signatures": [
+      {
+        "label": "(manifest: AppManifest, nodeId: string) => ResolveManifestUiNodeResult",
+        "parameters": [
+          {
+            "name": "manifest",
+            "type": "AppManifest",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "nodeId",
+            "type": "string",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ResolveManifestUiNodeResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "ResolveManifestUiNodeResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 26,
+      "column": 1
+    },
+    "exportPaths": ["src/index.ts"],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
     "structuredRows": []
   },
   {
@@ -2098,6 +2259,102 @@
         "description": null
       }
     ],
+    "structuredRows": []
+  },
+  {
+    "name": "updateManifestUiNodeProperty",
+    "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/update-manifest-ui-node-property.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/update-manifest-ui-node-property.ts",
+      "line": 13,
+      "column": 1
+    },
+    "exportPaths": ["src/index.ts"],
+    "relatedSymbols": ["UpdateManifestUiNodePropertyInput", "UpdateManifestUiNodePropertyResult"],
+    "signatures": [
+      {
+        "label": "(manifest: AppManifest, input: UpdateManifestUiNodePropertyInput) => UpdateManifestUiNodePropertyResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "UpdateManifestUiNodePropertyInput",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "manifest",
+            "type": "AppManifest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "UpdateManifestUiNodePropertyResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "UpdateManifestUiNodePropertyInput",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 37,
+      "column": 1
+    },
+    "exportPaths": ["src/index.ts"],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "nodeId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "property",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "value",
+        "kind": "property",
+        "type": "unknown",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "UpdateManifestUiNodePropertyResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 43,
+      "column": 1
+    },
+    "exportPaths": ["src/index.ts"],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
     "structuredRows": []
   },
   {

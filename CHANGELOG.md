@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.9.0
+
+### Minor Changes
+
+- ac947ab: Add validated public APIs for resolving manifest nodes and updating literal instance properties.
+
 ## 12.8.11
 
 ### Patch Changes

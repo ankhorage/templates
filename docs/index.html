@@ -226,9 +226,29 @@
               </button>
             </li>
             <li>
+              <button
+                class="nav-button"
+                type="button"
+                data-target="src/authoring/resolve-manifest-ui-node.ts"
+              >
+                src/authoring/resolve-manifest-ui-node.ts
+                <small>2 functions</small>
+              </button>
+            </li>
+            <li>
               <button class="nav-button" type="button" data-target="src/authoring/splash-screen.ts">
                 src/authoring/splash-screen.ts
                 <small>1 function</small>
+              </button>
+            </li>
+            <li>
+              <button
+                class="nav-button"
+                type="button"
+                data-target="src/authoring/update-manifest-ui-node-property.ts"
+              >
+                src/authoring/update-manifest-ui-node-property.ts
+                <small>7 functions</small>
               </button>
             </li>
             <li>
@@ -411,9 +431,9 @@
           <section class="panel">
             <h2>Package overview</h2>
             <div class="summary">
-              <div><strong>60</strong><span class="muted">public exports</span></div>
+              <div><strong>68</strong><span class="muted">public exports</span></div>
               <div><strong>0</strong><span class="muted">components</span></div>
-              <div><strong>33</strong><span class="muted">modules</span></div>
+              <div><strong>36</strong><span class="muted">modules</span></div>
               <div><strong>1</strong><span class="muted">entrypoints</span></div>
             </div>
             <h3>Entrypoints</h3>
@@ -480,6 +500,18 @@
             </article>
             <article
               class="item"
+              data-search="src/authoring/resolve-manifest-ui-node.ts src/authoring/component-validation.ts src/types/manifest-authoring.ts resolveManifestUiNode"
+            >
+              <h3>src/authoring/resolve-manifest-ui-node.ts</h3>
+              <p class="muted">Referenced module</p>
+              <p>
+                <strong>Dependencies:</strong> <code>src/authoring/component-validation.ts</code>,
+                <code>src/types/manifest-authoring.ts</code>
+              </p>
+              <p><strong>Exports:</strong> <code>resolveManifestUiNode</code></p>
+            </article>
+            <article
+              class="item"
               data-search="src/authoring/splash-screen.ts AppManifestWithSplashScreen createSplashScreen"
             >
               <h3>src/authoring/splash-screen.ts</h3>
@@ -489,6 +521,19 @@
                 <strong>Exports:</strong> <code>AppManifestWithSplashScreen</code>,
                 <code>createSplashScreen</code>
               </p>
+            </article>
+            <article
+              class="item"
+              data-search="src/authoring/update-manifest-ui-node-property.ts src/authoring/resolve-manifest-ui-node.ts src/types/manifest-authoring.ts updateManifestUiNodeProperty"
+            >
+              <h3>src/authoring/update-manifest-ui-node-property.ts</h3>
+              <p class="muted">Referenced module</p>
+              <p>
+                <strong>Dependencies:</strong>
+                <code>src/authoring/resolve-manifest-ui-node.ts</code>,
+                <code>src/types/manifest-authoring.ts</code>
+              </p>
+              <p><strong>Exports:</strong> <code>updateManifestUiNodeProperty</code></p>
             </article>
             <article class="item" data-search="src/capabilities/index.ts CAPABILITIES">
               <h3>src/capabilities/index.ts</h3>
@@ -629,7 +674,7 @@
             </article>
             <article
               class="item"
-              data-search="src/index.ts ACCENT_TONE_FAMILIES ACCENT_TONE_TARGETS AccentToneFamily APP_CATEGORIES AppCategory assertTemplateManifestReady CAPABILITIES CATEGORY_PRESET_RECONCILIATION CATEGORY_PRESETS CategoryAppManifestComposition CategoryDesignDiagnostic CategoryDesignDiagnosticCode CategoryDesignOverrides CategoryPreset CategoryPresetFieldReconciliation CategoryPresetReconciliationDecision CategoryPresetReconciliationReport compileCategoryDesign CompiledCategoryDesign composeCategoryAppManifest ComposeCategoryAppManifestInput CreateProjectSeedResult createTemplateArtifact DESIGN_DENSITIES DESIGN_SHAPES DesignDensity DesignShape FOUNDATION_TONE_FAMILIES FOUNDATION_TONE_TARGETS FoundationToneFamily listOAuthFixtures listTemplates materializeTemplateRevision MaterializeTemplateRevisionRequest OAUTH_CALLBACK_ROUTE OAUTH_FIXTURE_IDS OAuthFixtureDefinition OAuthFixtureId resolveCategoryDesignPreset ResolvedCategoryDesignPreset resolveOAuthFixture resolveTemplate resolveTonePair SplashScreenResizeMode SplashScreenSpec TemplateArtifact TemplateAuthoringState TemplateCatalogEntry TemplateCompositionDiagnostic TemplateCompositionDiagnosticCode TemplateCompositionStatus TemplateDefinition TemplateImageAsset ThemeMode TONE_PAIR_CATALOG TonePairClassification TonePairDefinition TonePairId ToneTarget validateTemplateManifest"
+              data-search="src/index.ts ACCENT_TONE_FAMILIES ACCENT_TONE_TARGETS AccentToneFamily APP_CATEGORIES AppCategory assertTemplateManifestReady CAPABILITIES CATEGORY_PRESET_RECONCILIATION CATEGORY_PRESETS CategoryAppManifestComposition CategoryDesignDiagnostic CategoryDesignDiagnosticCode CategoryDesignOverrides CategoryPreset CategoryPresetFieldReconciliation CategoryPresetReconciliationDecision CategoryPresetReconciliationReport compileCategoryDesign CompiledCategoryDesign composeCategoryAppManifest ComposeCategoryAppManifestInput CreateProjectSeedResult createTemplateArtifact DESIGN_DENSITIES DESIGN_SHAPES DesignDensity DesignShape FOUNDATION_TONE_FAMILIES FOUNDATION_TONE_TARGETS FoundationToneFamily listOAuthFixtures listTemplates ManifestUiNodeAuthoringDiagnostic ManifestUiNodeAuthoringDiagnosticCode materializeTemplateRevision MaterializeTemplateRevisionRequest OAUTH_CALLBACK_ROUTE OAUTH_FIXTURE_IDS OAuthFixtureDefinition OAuthFixtureId resolveCategoryDesignPreset ResolvedCategoryDesignPreset ResolvedManifestUiNode resolveManifestUiNode ResolveManifestUiNodeResult resolveOAuthFixture resolveTemplate resolveTonePair SplashScreenResizeMode SplashScreenSpec TemplateArtifact TemplateAuthoringState TemplateCatalogEntry TemplateCompositionDiagnostic TemplateCompositionDiagnosticCode TemplateCompositionStatus TemplateDefinition TemplateImageAsset ThemeMode TONE_PAIR_CATALOG TonePairClassification TonePairDefinition TonePairId ToneTarget updateManifestUiNodeProperty UpdateManifestUiNodePropertyInput UpdateManifestUiNodePropertyResult validateTemplateManifest"
             >
               <h3>src/index.ts</h3>
               <p class="muted">Configured entrypoint</p>
@@ -651,20 +696,27 @@
                 <code>DESIGN_SHAPES</code>, <code>DesignDensity</code>, <code>DesignShape</code>,
                 <code>FOUNDATION_TONE_FAMILIES</code>, <code>FOUNDATION_TONE_TARGETS</code>,
                 <code>FoundationToneFamily</code>, <code>listOAuthFixtures</code>,
-                <code>listTemplates</code>, <code>materializeTemplateRevision</code>,
+                <code>listTemplates</code>, <code>ManifestUiNodeAuthoringDiagnostic</code>,
+                <code>ManifestUiNodeAuthoringDiagnosticCode</code>,
+                <code>materializeTemplateRevision</code>,
                 <code>MaterializeTemplateRevisionRequest</code>, <code>OAUTH_CALLBACK_ROUTE</code>,
                 <code>OAUTH_FIXTURE_IDS</code>, <code>OAuthFixtureDefinition</code>,
                 <code>OAuthFixtureId</code>, <code>resolveCategoryDesignPreset</code>,
-                <code>ResolvedCategoryDesignPreset</code>, <code>resolveOAuthFixture</code>,
-                <code>resolveTemplate</code>, <code>resolveTonePair</code>,
-                <code>SplashScreenResizeMode</code>, <code>SplashScreenSpec</code>,
-                <code>TemplateArtifact</code>, <code>TemplateAuthoringState</code>,
-                <code>TemplateCatalogEntry</code>, <code>TemplateCompositionDiagnostic</code>,
+                <code>ResolvedCategoryDesignPreset</code>, <code>ResolvedManifestUiNode</code>,
+                <code>resolveManifestUiNode</code>, <code>ResolveManifestUiNodeResult</code>,
+                <code>resolveOAuthFixture</code>, <code>resolveTemplate</code>,
+                <code>resolveTonePair</code>, <code>SplashScreenResizeMode</code>,
+                <code>SplashScreenSpec</code>, <code>TemplateArtifact</code>,
+                <code>TemplateAuthoringState</code>, <code>TemplateCatalogEntry</code>,
+                <code>TemplateCompositionDiagnostic</code>,
                 <code>TemplateCompositionDiagnosticCode</code>,
                 <code>TemplateCompositionStatus</code>, <code>TemplateDefinition</code>,
                 <code>TemplateImageAsset</code>, <code>ThemeMode</code>,
                 <code>TONE_PAIR_CATALOG</code>, <code>TonePairClassification</code>,
                 <code>TonePairDefinition</code>, <code>TonePairId</code>, <code>ToneTarget</code>,
+                <code>updateManifestUiNodeProperty</code>,
+                <code>UpdateManifestUiNodePropertyInput</code>,
+                <code>UpdateManifestUiNodePropertyResult</code>,
                 <code>validateTemplateManifest</code>
               </p>
             </article>
@@ -893,6 +945,21 @@
                 <strong>Exports:</strong> <code>createTemplateSelector</code>,
                 <code>ParsedTemplateSelector</code>, <code>parseProjectSlug</code>,
                 <code>parseTemplateCategory</code>, <code>parseTemplateSelector</code>
+              </p>
+            </article>
+            <article
+              class="item"
+              data-search="src/types/manifest-authoring.ts ManifestUiNodeAuthoringDiagnostic ManifestUiNodeAuthoringDiagnosticCode ResolvedManifestUiNode ResolveManifestUiNodeResult UpdateManifestUiNodePropertyInput UpdateManifestUiNodePropertyResult"
+            >
+              <h3>src/types/manifest-authoring.ts</h3>
+              <p class="muted">Referenced module</p>
+              <p><strong>Dependencies:</strong> <span class="empty">None</span></p>
+              <p>
+                <strong>Exports:</strong> <code>ManifestUiNodeAuthoringDiagnostic</code>,
+                <code>ManifestUiNodeAuthoringDiagnosticCode</code>,
+                <code>ResolvedManifestUiNode</code>, <code>ResolveManifestUiNodeResult</code>,
+                <code>UpdateManifestUiNodePropertyInput</code>,
+                <code>UpdateManifestUiNodePropertyResult</code>
               </p>
             </article>
           </section>
@@ -1449,6 +1516,112 @@
                     </tbody>
                   </table>
                   <p><strong>Returns:</strong> <code>CategoryAppManifestComposition</code></p>
+                </div>
+              </article>
+            </section>
+            <section>
+              <h3>src/authoring/resolve-manifest-ui-node.ts</h3>
+              <article
+                class="item"
+                id="symbol-resolvemanifestuinode"
+                data-search="resolveManifestUiNode function src/authoring/resolve-manifest-ui-node.ts Resolve one unambiguous UI node from every canonical manifest screen branch. ResolveManifestUiNodeResult (manifest: AppManifest, nodeId: string) =&gt; ResolveManifestUiNodeResult"
+              >
+                <h4>resolveManifestUiNode</h4>
+                <p class="muted">
+                  function • <code>src/authoring/resolve-manifest-ui-node.ts:11:1</code>
+                </p>
+                <p>Resolve one unambiguous UI node from every canonical manifest screen branch.</p>
+                <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
+                <div>
+                  <strong>Related symbols:</strong>
+                  <ul class="chips">
+                    <li class="chip">ResolveManifestUiNodeResult</li>
+                  </ul>
+                </div>
+                <div>
+                  <h5>Signature</h5>
+                  <pre>
+(manifest: AppManifest, nodeId: string) =&gt; ResolveManifestUiNodeResult</pre>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>manifest</code></td>
+                        <td><code>AppManifest</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr>
+                      <tr>
+                        <td><code>nodeId</code></td>
+                        <td><code>string</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <p><strong>Returns:</strong> <code>ResolveManifestUiNodeResult</code></p>
+                </div>
+              </article>
+            </section>
+            <section>
+              <h3>src/authoring/update-manifest-ui-node-property.ts</h3>
+              <article
+                class="item"
+                id="symbol-updatemanifestuinodeproperty"
+                data-search="updateManifestUiNodeProperty function src/authoring/update-manifest-ui-node-property.ts Immutably update one literal instance-authorable manifest property through ZORA metadata. UpdateManifestUiNodePropertyInput UpdateManifestUiNodePropertyResult (manifest: AppManifest, input: UpdateManifestUiNodePropertyInput) =&gt; UpdateManifestUiNodePropertyResult"
+              >
+                <h4>updateManifestUiNodeProperty</h4>
+                <p class="muted">
+                  function • <code>src/authoring/update-manifest-ui-node-property.ts:13:1</code>
+                </p>
+                <p>
+                  Immutably update one literal instance-authorable manifest property through ZORA
+                  metadata.
+                </p>
+                <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
+                <div>
+                  <strong>Related symbols:</strong>
+                  <ul class="chips">
+                    <li class="chip">UpdateManifestUiNodePropertyInput</li>
+                    <li class="chip">UpdateManifestUiNodePropertyResult</li>
+                  </ul>
+                </div>
+                <div>
+                  <h5>Signature</h5>
+                  <pre>
+(manifest: AppManifest, input: UpdateManifestUiNodePropertyInput) =&gt; UpdateManifestUiNodePropertyResult</pre>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>input</code></td>
+                        <td><code>UpdateManifestUiNodePropertyInput</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr>
+                      <tr>
+                        <td><code>manifest</code></td>
+                        <td><code>AppManifest</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <p><strong>Returns:</strong> <code>UpdateManifestUiNodePropertyResult</code></p>
                 </div>
               </article>
             </section>
@@ -3553,6 +3726,192 @@
                 </table>
               </article>
             </section>
+            <section>
+              <h3>src/types/manifest-authoring.ts</h3>
+              <article
+                class="item"
+                id="symbol-manifestuinodeauthoringdiagnostic"
+                data-search="ManifestUiNodeAuthoringDiagnostic type src/types/manifest-authoring.ts  ManifestUiNodeAuthoringDiagnosticCode"
+              >
+                <h4>ManifestUiNodeAuthoringDiagnostic</h4>
+                <p class="muted">type • <code>src/types/manifest-authoring.ts:13:1</code></p>
+
+                <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
+                <div>
+                  <strong>Related symbols:</strong>
+                  <ul class="chips">
+                    <li class="chip">ManifestUiNodeAuthoringDiagnosticCode</li>
+                  </ul>
+                </div>
+
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Member</th>
+                      <th>Kind</th>
+                      <th>Type</th>
+                      <th>Required</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>code</code></td>
+                      <td>property</td>
+                      <td><code>ManifestUiNodeAuthoringDiagnosticCode</code></td>
+                      <td>yes</td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td><code>message</code></td>
+                      <td>property</td>
+                      <td><code>string</code></td>
+                      <td>yes</td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td><code>nodeId</code></td>
+                      <td>property</td>
+                      <td><code>string</code></td>
+                      <td>yes</td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td><code>path</code></td>
+                      <td>property</td>
+                      <td><code>string</code></td>
+                      <td>no</td>
+                      <td></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </article>
+              <article
+                class="item"
+                id="symbol-manifestuinodeauthoringdiagnosticcode"
+                data-search="ManifestUiNodeAuthoringDiagnosticCode unknown src/types/manifest-authoring.ts "
+              >
+                <h4>ManifestUiNodeAuthoringDiagnosticCode</h4>
+                <p class="muted">unknown • <code>src/types/manifest-authoring.ts:3:1</code></p>
+
+                <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
+                <div><strong>Related symbols:</strong> <span class="empty">None</span></div>
+              </article>
+              <article
+                class="item"
+                id="symbol-resolvedmanifestuinode"
+                data-search="ResolvedManifestUiNode type src/types/manifest-authoring.ts "
+              >
+                <h4>ResolvedManifestUiNode</h4>
+                <p class="muted">type • <code>src/types/manifest-authoring.ts:20:1</code></p>
+
+                <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
+                <div><strong>Related symbols:</strong> <span class="empty">None</span></div>
+
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Member</th>
+                      <th>Kind</th>
+                      <th>Type</th>
+                      <th>Required</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>node</code></td>
+                      <td>property</td>
+                      <td><code>UiNode</code></td>
+                      <td>yes</td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td><code>path</code></td>
+                      <td>property</td>
+                      <td><code>string</code></td>
+                      <td>yes</td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td><code>screenId</code></td>
+                      <td>property</td>
+                      <td><code>string</code></td>
+                      <td>yes</td>
+                      <td></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </article>
+              <article
+                class="item"
+                id="symbol-resolvemanifestuinoderesult"
+                data-search="ResolveManifestUiNodeResult unknown src/types/manifest-authoring.ts "
+              >
+                <h4>ResolveManifestUiNodeResult</h4>
+                <p class="muted">unknown • <code>src/types/manifest-authoring.ts:26:1</code></p>
+
+                <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
+                <div><strong>Related symbols:</strong> <span class="empty">None</span></div>
+              </article>
+              <article
+                class="item"
+                id="symbol-updatemanifestuinodepropertyinput"
+                data-search="UpdateManifestUiNodePropertyInput type src/types/manifest-authoring.ts "
+              >
+                <h4>UpdateManifestUiNodePropertyInput</h4>
+                <p class="muted">type • <code>src/types/manifest-authoring.ts:37:1</code></p>
+
+                <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
+                <div><strong>Related symbols:</strong> <span class="empty">None</span></div>
+
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Member</th>
+                      <th>Kind</th>
+                      <th>Type</th>
+                      <th>Required</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>nodeId</code></td>
+                      <td>property</td>
+                      <td><code>string</code></td>
+                      <td>yes</td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td><code>property</code></td>
+                      <td>property</td>
+                      <td><code>string</code></td>
+                      <td>yes</td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td><code>value</code></td>
+                      <td>property</td>
+                      <td><code>unknown</code></td>
+                      <td>yes</td>
+                      <td></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </article>
+              <article
+                class="item"
+                id="symbol-updatemanifestuinodepropertyresult"
+                data-search="UpdateManifestUiNodePropertyResult unknown src/types/manifest-authoring.ts "
+              >
+                <h4>UpdateManifestUiNodePropertyResult</h4>
+                <p class="muted">unknown • <code>src/types/manifest-authoring.ts:43:1</code></p>
+
+                <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
+                <div><strong>Related symbols:</strong> <span class="empty">None</span></div>
+              </article>
+            </section>
           </section>
           <section class="panel">
             <h2>Component registry</h2>
@@ -3590,8 +3949,22 @@
                 module_src_authoring_create_manifest_shell_ts --&gt;
                 module_src_authoring_splash_screen_ts module_src_authoring_create_manifest_shell_ts
                 --&gt; module_src_internal_defaults_ts
+                module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
+                package__ankhorage_templates -.-&gt;
+                module_src_authoring_resolve_manifest_ui_node_ts
+                module_src_authoring_resolve_manifest_ui_node_ts --&gt;
+                module_src_authoring_component_validation_ts
+                module_src_authoring_resolve_manifest_ui_node_ts --&gt;
+                module_src_types_manifest_authoring_ts
                 module_src_authoring_splash_screen_ts[&quot;src/authoring/splash-screen.ts&quot;]
                 package__ankhorage_templates -.-&gt; module_src_authoring_splash_screen_ts
+                module_src_authoring_update_manifest_ui_node_property_ts[&quot;src/authoring/update-manifest-ui-node-property.ts&quot;]
+                package__ankhorage_templates -.-&gt;
+                module_src_authoring_update_manifest_ui_node_property_ts
+                module_src_authoring_update_manifest_ui_node_property_ts --&gt;
+                module_src_authoring_resolve_manifest_ui_node_ts
+                module_src_authoring_update_manifest_ui_node_property_ts --&gt;
+                module_src_types_manifest_authoring_ts
                 module_src_capabilities_index_ts[&quot;src/capabilities/index.ts&quot;]
                 package__ankhorage_templates -.-&gt; module_src_capabilities_index_ts
                 module_src_catalog_ts[&quot;src/catalog.ts&quot;] package__ankhorage_templates
@@ -3715,6 +4088,8 @@
                 module_src_internal_defaults_ts
                 module_src_templateSelector_ts[&quot;src/templateSelector.ts&quot;]
                 package__ankhorage_templates -.-&gt; module_src_templateSelector_ts
+                module_src_types_manifest_authoring_ts[&quot;src/types/manifest-authoring.ts&quot;]
+                package__ankhorage_templates -.-&gt; module_src_types_manifest_authoring_ts
               </div>
               <details>
                 <summary>View Mermaid source</summary>
@@ -3738,8 +4113,16 @@ graph TD
   package__ankhorage_templates -.-&gt; module_src_authoring_create_manifest_shell_ts
   module_src_authoring_create_manifest_shell_ts --&gt; module_src_authoring_splash_screen_ts
   module_src_authoring_create_manifest_shell_ts --&gt; module_src_internal_defaults_ts
+  module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_resolve_manifest_ui_node_ts
+  module_src_authoring_resolve_manifest_ui_node_ts --&gt; module_src_authoring_component_validation_ts
+  module_src_authoring_resolve_manifest_ui_node_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_authoring_splash_screen_ts[&quot;src/authoring/splash-screen.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_splash_screen_ts
+  module_src_authoring_update_manifest_ui_node_property_ts[&quot;src/authoring/update-manifest-ui-node-property.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_update_manifest_ui_node_property_ts
+  module_src_authoring_update_manifest_ui_node_property_ts --&gt; module_src_authoring_resolve_manifest_ui_node_ts
+  module_src_authoring_update_manifest_ui_node_property_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_capabilities_index_ts[&quot;src/capabilities/index.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_capabilities_index_ts
   module_src_catalog_ts[&quot;src/catalog.ts&quot;]
@@ -3839,6 +4222,8 @@ graph TD
   module_src_templates_categories_social_community_chat_createAppManifest_ts --&gt; module_src_internal_defaults_ts
   module_src_templateSelector_ts[&quot;src/templateSelector.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_templateSelector_ts
+  module_src_types_manifest_authoring_ts[&quot;src/types/manifest-authoring.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_types_manifest_authoring_ts
 </pre>
               </details>
             </article>
@@ -3853,7 +4238,9 @@ graph TD
                 module_src_authoring_component_validation_ts[&quot;src/authoring/component-validation.ts&quot;]
                 module_src_authoring_compose_category_manifest_ts[&quot;src/authoring/compose-category-manifest.ts&quot;]
                 module_src_authoring_create_manifest_shell_ts[&quot;src/authoring/create-manifest-shell.ts&quot;]
+                module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
                 module_src_authoring_splash_screen_ts[&quot;src/authoring/splash-screen.ts&quot;]
+                module_src_authoring_update_manifest_ui_node_property_ts[&quot;src/authoring/update-manifest-ui-node-property.ts&quot;]
                 module_src_capabilities_index_ts[&quot;src/capabilities/index.ts&quot;]
                 module_src_catalog_ts[&quot;src/catalog.ts&quot;]
                 module_src_cli_index_ts[&quot;src/cli/index.ts&quot;]
@@ -3882,6 +4269,7 @@ graph TD
                 module_src_templates_categories_lifestyle_stillpath_createAppManifest_ts[&quot;src/templates/categories/lifestyle/stillpath/createAppManifest.ts&quot;]
                 module_src_templates_categories_social_community_chat_createAppManifest_ts[&quot;src/templates/categories/social-community/chat/createAppManifest.ts&quot;]
                 module_src_templateSelector_ts[&quot;src/templateSelector.ts&quot;]
+                module_src_types_manifest_authoring_ts[&quot;src/types/manifest-authoring.ts&quot;]
                 module_src_authoring_component_validation_ts --&gt;
                 module_src_authoring_compose_category_manifest_ts
                 module_src_authoring_compose_category_manifest_ts --&gt;
@@ -3893,7 +4281,15 @@ graph TD
                 --&gt; module_src_presets_category_design_ts
                 module_src_authoring_create_manifest_shell_ts --&gt;
                 module_src_authoring_splash_screen_ts module_src_authoring_create_manifest_shell_ts
-                --&gt; module_src_internal_defaults_ts module_src_catalog_ts --&gt;
+                --&gt; module_src_internal_defaults_ts
+                module_src_authoring_resolve_manifest_ui_node_ts --&gt;
+                module_src_authoring_component_validation_ts
+                module_src_authoring_resolve_manifest_ui_node_ts --&gt;
+                module_src_types_manifest_authoring_ts
+                module_src_authoring_update_manifest_ui_node_property_ts --&gt;
+                module_src_authoring_resolve_manifest_ui_node_ts
+                module_src_authoring_update_manifest_ui_node_property_ts --&gt;
+                module_src_types_manifest_authoring_ts module_src_catalog_ts --&gt;
                 module_src_templates_catalog_ts module_src_catalog_ts --&gt;
                 module_src_templateSelector_ts module_src_cli_index_ts --&gt; module_src_commands_ts
                 module_src_cli_index_ts --&gt; module_src_packageMetadata_ts
@@ -3963,7 +4359,9 @@ graph LR
   module_src_authoring_component_validation_ts[&quot;src/authoring/component-validation.ts&quot;]
   module_src_authoring_compose_category_manifest_ts[&quot;src/authoring/compose-category-manifest.ts&quot;]
   module_src_authoring_create_manifest_shell_ts[&quot;src/authoring/create-manifest-shell.ts&quot;]
+  module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
   module_src_authoring_splash_screen_ts[&quot;src/authoring/splash-screen.ts&quot;]
+  module_src_authoring_update_manifest_ui_node_property_ts[&quot;src/authoring/update-manifest-ui-node-property.ts&quot;]
   module_src_capabilities_index_ts[&quot;src/capabilities/index.ts&quot;]
   module_src_catalog_ts[&quot;src/catalog.ts&quot;]
   module_src_cli_index_ts[&quot;src/cli/index.ts&quot;]
@@ -3992,6 +4390,7 @@ graph LR
   module_src_templates_categories_lifestyle_stillpath_createAppManifest_ts[&quot;src/templates/categories/lifestyle/stillpath/createAppManifest.ts&quot;]
   module_src_templates_categories_social_community_chat_createAppManifest_ts[&quot;src/templates/categories/social-community/chat/createAppManifest.ts&quot;]
   module_src_templateSelector_ts[&quot;src/templateSelector.ts&quot;]
+  module_src_types_manifest_authoring_ts[&quot;src/types/manifest-authoring.ts&quot;]
   module_src_authoring_component_validation_ts --&gt; module_src_authoring_compose_category_manifest_ts
   module_src_authoring_compose_category_manifest_ts --&gt; module_src_authoring_component_validation_ts
   module_src_authoring_compose_category_manifest_ts --&gt; module_src_authoring_create_manifest_shell_ts
@@ -3999,6 +4398,10 @@ graph LR
   module_src_authoring_compose_category_manifest_ts --&gt; module_src_presets_category_design_ts
   module_src_authoring_create_manifest_shell_ts --&gt; module_src_authoring_splash_screen_ts
   module_src_authoring_create_manifest_shell_ts --&gt; module_src_internal_defaults_ts
+  module_src_authoring_resolve_manifest_ui_node_ts --&gt; module_src_authoring_component_validation_ts
+  module_src_authoring_resolve_manifest_ui_node_ts --&gt; module_src_types_manifest_authoring_ts
+  module_src_authoring_update_manifest_ui_node_property_ts --&gt; module_src_authoring_resolve_manifest_ui_node_ts
+  module_src_authoring_update_manifest_ui_node_property_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_catalog_ts --&gt; module_src_templates_catalog_ts
   module_src_catalog_ts --&gt; module_src_templateSelector_ts
   module_src_cli_index_ts --&gt; module_src_commands_ts
@@ -4054,7 +4457,9 @@ graph LR
                 module_src_authoring_component_validation_ts[&quot;src/authoring/component-validation.ts&quot;]
                 module_src_authoring_compose_category_manifest_ts[&quot;src/authoring/compose-category-manifest.ts&quot;]
                 module_src_authoring_create_manifest_shell_ts[&quot;src/authoring/create-manifest-shell.ts&quot;]
+                module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
                 module_src_authoring_splash_screen_ts[&quot;src/authoring/splash-screen.ts&quot;]
+                module_src_authoring_update_manifest_ui_node_property_ts[&quot;src/authoring/update-manifest-ui-node-property.ts&quot;]
                 module_src_capabilities_index_ts[&quot;src/capabilities/index.ts&quot;]
                 module_src_catalog_ts[&quot;src/catalog.ts&quot;]
                 module_src_cli_index_ts[&quot;src/cli/index.ts&quot;]
@@ -4083,6 +4488,7 @@ graph LR
                 module_src_templates_categories_lifestyle_stillpath_createAppManifest_ts[&quot;src/templates/categories/lifestyle/stillpath/createAppManifest.ts&quot;]
                 module_src_templates_categories_social_community_chat_createAppManifest_ts[&quot;src/templates/categories/social-community/chat/createAppManifest.ts&quot;]
                 module_src_templateSelector_ts[&quot;src/templateSelector.ts&quot;]
+                module_src_types_manifest_authoring_ts[&quot;src/types/manifest-authoring.ts&quot;]
                 export_ACCENT_TONE_FAMILIES[&quot;ACCENT_TONE_FAMILIES&quot;]
                 module_src_design_tone_catalog_ts --&gt; export_ACCENT_TONE_FAMILIES
                 export_ACCENT_TONE_TARGETS[&quot;ACCENT_TONE_TARGETS&quot;]
@@ -4173,6 +4579,13 @@ graph LR
                 export_OAuthFixtureDefinition export_listTemplates[&quot;listTemplates&quot;]
                 module_src_templates_catalog_ts --&gt; export_listTemplates export_listTemplates
                 -.-&gt; export_TemplateCatalogEntry
+                export_ManifestUiNodeAuthoringDiagnostic[&quot;ManifestUiNodeAuthoringDiagnostic&quot;]
+                module_src_types_manifest_authoring_ts --&gt;
+                export_ManifestUiNodeAuthoringDiagnostic export_ManifestUiNodeAuthoringDiagnostic
+                -.-&gt; export_ManifestUiNodeAuthoringDiagnosticCode
+                export_ManifestUiNodeAuthoringDiagnosticCode[&quot;ManifestUiNodeAuthoringDiagnosticCode&quot;]
+                module_src_types_manifest_authoring_ts --&gt;
+                export_ManifestUiNodeAuthoringDiagnosticCode
                 export_materializeTemplateRevision[&quot;materializeTemplateRevision&quot;]
                 module_src_projectSeed_ts --&gt; export_materializeTemplateRevision
                 export_materializeTemplateRevision -.-&gt; export_CreateProjectSeedResult
@@ -4198,6 +4611,13 @@ graph LR
                 export_ResolvedCategoryDesignPreset -.-&gt; export_CategoryPreset
                 export_ResolvedCategoryDesignPreset -.-&gt; export_ThemeMode
                 export_ResolvedCategoryDesignPreset -.-&gt; export_TonePairDefinition
+                export_ResolvedManifestUiNode[&quot;ResolvedManifestUiNode&quot;]
+                module_src_types_manifest_authoring_ts --&gt; export_ResolvedManifestUiNode
+                export_resolveManifestUiNode[&quot;resolveManifestUiNode&quot;]
+                module_src_authoring_resolve_manifest_ui_node_ts --&gt; export_resolveManifestUiNode
+                export_resolveManifestUiNode -.-&gt; export_ResolveManifestUiNodeResult
+                export_ResolveManifestUiNodeResult[&quot;ResolveManifestUiNodeResult&quot;]
+                module_src_types_manifest_authoring_ts --&gt; export_ResolveManifestUiNodeResult
                 export_resolveOAuthFixture[&quot;resolveOAuthFixture&quot;]
                 module_src_fixtures_oauth_ts --&gt; export_resolveOAuthFixture
                 export_resolveOAuthFixture -.-&gt; export_OAuthFixtureDefinition
@@ -4245,6 +4665,17 @@ graph LR
                 export_TonePairId[&quot;TonePairId&quot;] module_src_design_tone_catalog_ts --&gt;
                 export_TonePairId export_ToneTarget[&quot;ToneTarget&quot;]
                 module_src_design_tone_catalog_ts --&gt; export_ToneTarget
+                export_updateManifestUiNodeProperty[&quot;updateManifestUiNodeProperty&quot;]
+                module_src_authoring_update_manifest_ui_node_property_ts --&gt;
+                export_updateManifestUiNodeProperty export_updateManifestUiNodeProperty -.-&gt;
+                export_UpdateManifestUiNodePropertyInput export_updateManifestUiNodeProperty -.-&gt;
+                export_UpdateManifestUiNodePropertyResult
+                export_UpdateManifestUiNodePropertyInput[&quot;UpdateManifestUiNodePropertyInput&quot;]
+                module_src_types_manifest_authoring_ts --&gt;
+                export_UpdateManifestUiNodePropertyInput
+                export_UpdateManifestUiNodePropertyResult[&quot;UpdateManifestUiNodePropertyResult&quot;]
+                module_src_types_manifest_authoring_ts --&gt;
+                export_UpdateManifestUiNodePropertyResult
                 export_validateTemplateManifest[&quot;validateTemplateManifest&quot;]
                 module_src_authoring_compose_category_manifest_ts --&gt;
                 export_validateTemplateManifest export_validateTemplateManifest -.-&gt;
@@ -4259,7 +4690,9 @@ graph LR
   module_src_authoring_component_validation_ts[&quot;src/authoring/component-validation.ts&quot;]
   module_src_authoring_compose_category_manifest_ts[&quot;src/authoring/compose-category-manifest.ts&quot;]
   module_src_authoring_create_manifest_shell_ts[&quot;src/authoring/create-manifest-shell.ts&quot;]
+  module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
   module_src_authoring_splash_screen_ts[&quot;src/authoring/splash-screen.ts&quot;]
+  module_src_authoring_update_manifest_ui_node_property_ts[&quot;src/authoring/update-manifest-ui-node-property.ts&quot;]
   module_src_capabilities_index_ts[&quot;src/capabilities/index.ts&quot;]
   module_src_catalog_ts[&quot;src/catalog.ts&quot;]
   module_src_cli_index_ts[&quot;src/cli/index.ts&quot;]
@@ -4288,6 +4721,7 @@ graph LR
   module_src_templates_categories_lifestyle_stillpath_createAppManifest_ts[&quot;src/templates/categories/lifestyle/stillpath/createAppManifest.ts&quot;]
   module_src_templates_categories_social_community_chat_createAppManifest_ts[&quot;src/templates/categories/social-community/chat/createAppManifest.ts&quot;]
   module_src_templateSelector_ts[&quot;src/templateSelector.ts&quot;]
+  module_src_types_manifest_authoring_ts[&quot;src/types/manifest-authoring.ts&quot;]
   export_ACCENT_TONE_FAMILIES[&quot;ACCENT_TONE_FAMILIES&quot;]
   module_src_design_tone_catalog_ts --&gt; export_ACCENT_TONE_FAMILIES
   export_ACCENT_TONE_TARGETS[&quot;ACCENT_TONE_TARGETS&quot;]
@@ -4374,6 +4808,11 @@ graph LR
   export_listTemplates[&quot;listTemplates&quot;]
   module_src_templates_catalog_ts --&gt; export_listTemplates
   export_listTemplates -.-&gt; export_TemplateCatalogEntry
+  export_ManifestUiNodeAuthoringDiagnostic[&quot;ManifestUiNodeAuthoringDiagnostic&quot;]
+  module_src_types_manifest_authoring_ts --&gt; export_ManifestUiNodeAuthoringDiagnostic
+  export_ManifestUiNodeAuthoringDiagnostic -.-&gt; export_ManifestUiNodeAuthoringDiagnosticCode
+  export_ManifestUiNodeAuthoringDiagnosticCode[&quot;ManifestUiNodeAuthoringDiagnosticCode&quot;]
+  module_src_types_manifest_authoring_ts --&gt; export_ManifestUiNodeAuthoringDiagnosticCode
   export_materializeTemplateRevision[&quot;materializeTemplateRevision&quot;]
   module_src_projectSeed_ts --&gt; export_materializeTemplateRevision
   export_materializeTemplateRevision -.-&gt; export_CreateProjectSeedResult
@@ -4399,6 +4838,13 @@ graph LR
   export_ResolvedCategoryDesignPreset -.-&gt; export_CategoryPreset
   export_ResolvedCategoryDesignPreset -.-&gt; export_ThemeMode
   export_ResolvedCategoryDesignPreset -.-&gt; export_TonePairDefinition
+  export_ResolvedManifestUiNode[&quot;ResolvedManifestUiNode&quot;]
+  module_src_types_manifest_authoring_ts --&gt; export_ResolvedManifestUiNode
+  export_resolveManifestUiNode[&quot;resolveManifestUiNode&quot;]
+  module_src_authoring_resolve_manifest_ui_node_ts --&gt; export_resolveManifestUiNode
+  export_resolveManifestUiNode -.-&gt; export_ResolveManifestUiNodeResult
+  export_ResolveManifestUiNodeResult[&quot;ResolveManifestUiNodeResult&quot;]
+  module_src_types_manifest_authoring_ts --&gt; export_ResolveManifestUiNodeResult
   export_resolveOAuthFixture[&quot;resolveOAuthFixture&quot;]
   module_src_fixtures_oauth_ts --&gt; export_resolveOAuthFixture
   export_resolveOAuthFixture -.-&gt; export_OAuthFixtureDefinition
@@ -4446,6 +4892,14 @@ graph LR
   module_src_design_tone_catalog_ts --&gt; export_TonePairId
   export_ToneTarget[&quot;ToneTarget&quot;]
   module_src_design_tone_catalog_ts --&gt; export_ToneTarget
+  export_updateManifestUiNodeProperty[&quot;updateManifestUiNodeProperty&quot;]
+  module_src_authoring_update_manifest_ui_node_property_ts --&gt; export_updateManifestUiNodeProperty
+  export_updateManifestUiNodeProperty -.-&gt; export_UpdateManifestUiNodePropertyInput
+  export_updateManifestUiNodeProperty -.-&gt; export_UpdateManifestUiNodePropertyResult
+  export_UpdateManifestUiNodePropertyInput[&quot;UpdateManifestUiNodePropertyInput&quot;]
+  module_src_types_manifest_authoring_ts --&gt; export_UpdateManifestUiNodePropertyInput
+  export_UpdateManifestUiNodePropertyResult[&quot;UpdateManifestUiNodePropertyResult&quot;]
+  module_src_types_manifest_authoring_ts --&gt; export_UpdateManifestUiNodePropertyResult
   export_validateTemplateManifest[&quot;validateTemplateManifest&quot;]
   module_src_authoring_compose_category_manifest_ts --&gt; export_validateTemplateManifest
   export_validateTemplateManifest -.-&gt; export_CategoryAppManifestComposition
@@ -4675,6 +5129,36 @@ sequenceDiagram
             </article>
             <article
               class="item"
+              data-search="resolveManifestUiNode sequence diagrams/sequences/resolve-manifest-ui-node.mmd"
+            >
+              <h3>resolveManifestUiNode sequence</h3>
+              <p class="muted"><code>diagrams/sequences/resolve-manifest-ui-node.mmd</code></p>
+              <div class="mermaid">
+                sequenceDiagram participant participant_parseAppManifest as parseAppManifest
+                participant participant_reject as reject participant
+                participant_resolveManifestUiNode as resolveManifestUiNode
+                participant_resolveManifestUiNode-&gt;&gt;participant_parseAppManifest:
+                parseAppManifest()
+                participant_parseAppManifest--&gt;&gt;participant_resolveManifestUiNode: return
+                participant_resolveManifestUiNode-&gt;&gt;participant_reject: reject()
+                participant_reject--&gt;&gt;participant_resolveManifestUiNode: return
+              </div>
+              <details>
+                <summary>View Mermaid source</summary>
+                <pre>
+sequenceDiagram
+  participant participant_parseAppManifest as parseAppManifest
+  participant participant_reject as reject
+  participant participant_resolveManifestUiNode as resolveManifestUiNode
+  participant_resolveManifestUiNode-&gt;&gt;participant_parseAppManifest: parseAppManifest()
+  participant_parseAppManifest--&gt;&gt;participant_resolveManifestUiNode: return
+  participant_resolveManifestUiNode-&gt;&gt;participant_reject: reject()
+  participant_reject--&gt;&gt;participant_resolveManifestUiNode: return
+</pre>
+              </details>
+            </article>
+            <article
+              class="item"
               data-search="resolveTemplate sequence diagrams/sequences/resolve-template.mmd"
             >
               <h3>resolveTemplate sequence</h3>
@@ -4876,6 +5360,34 @@ sequenceDiagram
           </section>
         </section>
         <section
+          id="view-src-authoring-resolve-manifest-ui-node-ts"
+          class="view"
+          data-view="src/authoring/resolve-manifest-ui-node.ts"
+          hidden
+        >
+          <section class="panel">
+            <h2>src/authoring/resolve-manifest-ui-node.ts</h2>
+            <article
+              class="item"
+              data-search="resolveManifestUiNode src/authoring/resolve-manifest-ui-node.ts Resolve one unambiguous UI node from every canonical manifest screen branch."
+            >
+              <h3>resolveManifestUiNode</h3>
+              <p class="muted"><code>src/authoring/resolve-manifest-ui-node.ts:11:1</code></p>
+              <p>Resolve one unambiguous UI node from every canonical manifest screen branch.</p>
+            </article>
+            <article
+              class="item"
+              data-search="reject src/authoring/resolve-manifest-ui-node.ts Create the explicit rejected result returned by manifest-node authoring operations."
+            >
+              <h3>reject</h3>
+              <p class="muted"><code>src/authoring/resolve-manifest-ui-node.ts:50:1</code></p>
+              <p>
+                Create the explicit rejected result returned by manifest-node authoring operations.
+              </p>
+            </article>
+          </section>
+        </section>
+        <section
           id="view-src-authoring-splash-screen-ts"
           class="view"
           data-view="src/authoring/splash-screen.ts"
@@ -4892,6 +5404,97 @@ sequenceDiagram
               <p>
                 Create default native splash branding without inventing an asset that the manifest
                 does not own.
+              </p>
+            </article>
+          </section>
+        </section>
+        <section
+          id="view-src-authoring-update-manifest-ui-node-property-ts"
+          class="view"
+          data-view="src/authoring/update-manifest-ui-node-property.ts"
+          hidden
+        >
+          <section class="panel">
+            <h2>src/authoring/update-manifest-ui-node-property.ts</h2>
+            <article
+              class="item"
+              data-search="updateManifestUiNodeProperty src/authoring/update-manifest-ui-node-property.ts Immutably update one literal instance-authorable manifest property through ZORA metadata."
+            >
+              <h3>updateManifestUiNodeProperty</h3>
+              <p class="muted">
+                <code>src/authoring/update-manifest-ui-node-property.ts:13:1</code>
+              </p>
+              <p>
+                Immutably update one literal instance-authorable manifest property through ZORA
+                metadata.
+              </p>
+            </article>
+            <article
+              class="item"
+              data-search="getUpdateDiagnostic src/authoring/update-manifest-ui-node-property.ts Reject a mutation that is not authorized by the selected component&#39;s published metadata."
+            >
+              <h3>getUpdateDiagnostic</h3>
+              <p class="muted">
+                <code>src/authoring/update-manifest-ui-node-property.ts:35:1</code>
+              </p>
+              <p>
+                Reject a mutation that is not authorized by the selected component&#39;s published
+                metadata.
+              </p>
+            </article>
+            <article
+              class="item"
+              data-search="createUpdatedManifest src/authoring/update-manifest-ui-node-property.ts Copy the selected screen root after the unique node has been resolved."
+            >
+              <h3>createUpdatedManifest</h3>
+              <p class="muted">
+                <code>src/authoring/update-manifest-ui-node-property.ts:80:1</code>
+              </p>
+              <p>Copy the selected screen root after the unique node has been resolved.</p>
+            </article>
+            <article
+              class="item"
+              data-search="updateNodeProperty src/authoring/update-manifest-ui-node-property.ts Copy only the selected node&#39;s branch while retaining every unrelated manifest value."
+            >
+              <h3>updateNodeProperty</h3>
+              <p class="muted">
+                <code>src/authoring/update-manifest-ui-node-property.ts:100:1</code>
+              </p>
+              <p>
+                Copy only the selected node&#39;s branch while retaining every unrelated manifest
+                value.
+              </p>
+            </article>
+            <article
+              class="item"
+              data-search="isBoundProperty src/authoring/update-manifest-ui-node-property.ts Identify a literal property that has a retained manifest binding."
+            >
+              <h3>isBoundProperty</h3>
+              <p class="muted">
+                <code>src/authoring/update-manifest-ui-node-property.ts:130:1</code>
+              </p>
+              <p>Identify a literal property that has a retained manifest binding.</p>
+            </article>
+            <article
+              class="item"
+              data-search="diagnostic src/authoring/update-manifest-ui-node-property.ts Build a consistent diagnostic for one rejected authoring request."
+            >
+              <h3>diagnostic</h3>
+              <p class="muted">
+                <code>src/authoring/update-manifest-ui-node-property.ts:137:1</code>
+              </p>
+              <p>Build a consistent diagnostic for one rejected authoring request.</p>
+            </article>
+            <article
+              class="item"
+              data-search="reject src/authoring/update-manifest-ui-node-property.ts Create the explicit rejected result returned by manifest-node authoring operations."
+            >
+              <h3>reject</h3>
+              <p class="muted">
+                <code>src/authoring/update-manifest-ui-node-property.ts:147:1</code>
+              </p>
+              <p>
+                Create the explicit rejected result returned by manifest-node authoring operations.
               </p>
             </article>
           </section>

@@ -17,8 +17,16 @@ graph TD
   package__ankhorage_templates -.-> module_src_authoring_create_manifest_shell_ts
   module_src_authoring_create_manifest_shell_ts --> module_src_authoring_splash_screen_ts
   module_src_authoring_create_manifest_shell_ts --> module_src_internal_defaults_ts
+  module_src_authoring_resolve_manifest_ui_node_ts["src/authoring/resolve-manifest-ui-node.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_resolve_manifest_ui_node_ts
+  module_src_authoring_resolve_manifest_ui_node_ts --> module_src_authoring_component_validation_ts
+  module_src_authoring_resolve_manifest_ui_node_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_splash_screen_ts["src/authoring/splash-screen.ts"]
   package__ankhorage_templates -.-> module_src_authoring_splash_screen_ts
+  module_src_authoring_update_manifest_ui_node_property_ts["src/authoring/update-manifest-ui-node-property.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_update_manifest_ui_node_property_ts
+  module_src_authoring_update_manifest_ui_node_property_ts --> module_src_authoring_resolve_manifest_ui_node_ts
+  module_src_authoring_update_manifest_ui_node_property_ts --> module_src_types_manifest_authoring_ts
   module_src_capabilities_index_ts["src/capabilities/index.ts"]
   package__ankhorage_templates -.-> module_src_capabilities_index_ts
   module_src_catalog_ts["src/catalog.ts"]
@@ -118,3 +126,5 @@ graph TD
   module_src_templates_categories_social_community_chat_createAppManifest_ts --> module_src_internal_defaults_ts
   module_src_templateSelector_ts["src/templateSelector.ts"]
   package__ankhorage_templates -.-> module_src_templateSelector_ts
+  module_src_types_manifest_authoring_ts["src/types/manifest-authoring.ts"]
+  package__ankhorage_templates -.-> module_src_types_manifest_authoring_ts
