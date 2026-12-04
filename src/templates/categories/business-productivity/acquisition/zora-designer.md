@@ -48,10 +48,10 @@ config:
     origin: derived
 derivation:
   provenance:
-    contracts: 26.13.1
-    navigator: 3.5.22
-    runtime: 5.5.10
-    zora: 27.9.0
+    contracts: 28.0.0
+    navigator: 3.9.1
+    runtime: 5.8.2
+    zora: 28.8.0
   diagnostics:
     - "Published ZORA exposes serializable DataTable rich cells, controlled selection, and row activation."
     - "Published ZORA exposes direct-manifest Timeline items with image media markers."
@@ -60,7 +60,7 @@ derivation:
     - "Acquisition selects Legend in-memory session state for controlled local selection; no persistence is claimed."
   assumptions:
     - "The compact MasterDetail pane remains master because the existing Stack topology owns list-to-detail routing; no route-state binding is invented."
-    - "Company, contact, and history records are small deterministic local demo collections."
+    - "Company, contact, and history records are visible sample data only; no Zefix identity, contact, website, or history is invented."
   unsupported:
     - "ZORA #1296 Select bold"
     - "ZORA #1292 branded Navigator rail"
@@ -68,12 +68,9 @@ derivation:
     - owner: "@ankhorage/navigator"
       path: "reactive current-route and breakpoint-aware detail projection"
       decision: "Use the released Stack topology for compact list-to-detail only; desktop in-place active-company projection requires a published host-owned selection source and reactive detail-subtree binding."
-    - owner: "@ankhorage/contracts and @ankhorage/infra"
-      path: "infra.environments.local.graphDatabase"
-      decision: "Neo4j was explicitly selected for Acquisition graph persistence. The currently published InfraManifest has no graphDatabase capability, so do not serialize an unsupported Neo4j provider in the generated ankh.config.json. Existing graph and relational selections are separate; see ankhorage/infra#197."
     - owner: "@ankhorage/data-sources"
       path: "createZefixPublicRestApi"
-      decision: "Published @ankhorage/data-sources 2.4.0 exports the canonical descriptor. The manifest consumes createZefixPublicRestApi directly, preserving company-uid/company.get-by-uid with path parameter id."
+      decision: "Published @ankhorage/data-sources 2.4.0 exports the canonical descriptor. The manifest consumes createZefixPublicRestApi directly and does not add a template-owned provider adapter."
 tokens:
   light:
     source: "manifest acquisition theme; owner compilation required at downstream integration"
@@ -86,6 +83,7 @@ components:
     - SearchInput
     - Select
     - Card
+    - Grid
     - Badge
     - Button
     - Image
@@ -94,11 +92,13 @@ components:
     - DataTable
     - Timeline
     - MasterDetail
+    - EmptyState
   gaps:
     - "Runtime/Navigator reactive active-company detail projection"
+    - "Manifest-visible Zefix operation failure state"
 screens:
   - id: acquisition
-    purpose: "Search and filter a company collection, then enter a demo company detail route."
+    purpose: "Search and filter a company collection, then enter a sample company detail route."
     primaryAction: "Activate a company row without changing its controlled checkbox selection."
   - id: company-detail-wetzikon-technik
     purpose: "Review company basics, local contacts, history state and a next-step draft."
@@ -113,8 +113,13 @@ assets:
       provenance: "Repository-authored generic acquisition mark; no company logo is implied."
       usages:
         - acquisition mark
-        - company detail images
         - ordered Timeline markers
+    - mediaId: company-placeholder
+      role: icon
+      sourcePath: assets/images/svg/company-placeholder.svg
+      provenance: "Repository-authored neutral fallback for sample company logos."
+      usages:
+        - selected-company headers
 validation:
   scope: configuration
   gates:
@@ -124,7 +129,6 @@ validation:
   blockers:
     - "ZORA #1296"
     - "ZORA #1292"
-    - "Infra #197: portable graphDatabase selection is not yet supported"
     - "Trusted server-side Zefix API execution is missing; Templates must not add a REST executor."
     - "Zefix credentials are resolved server-side from the control-plane reference zefix-credentials; the manifest holds no secret payload."
     - "A manifest-visible operation error state is missing; result fallback is not a user-rendered failure state."
@@ -133,10 +137,10 @@ validation:
 findings: []
 risks:
   - "No authenticated desktop or native rendered application acceptance has been run."
+  - "The package materializes a manifest seed only; no published generated-app preview runtime is available here."
 openDecisions: []
 userNotes:
-  - "Neo4j is the user-approved graph persistence provider for Acquisition; the Neo4j selection is pending a released graphDatabase Infra contract."
-  - "Development and production use separate Neon databases and Neon Auth environments; vendor credential ref zefix-credentials is declared but contains no secret payload. Neo4j credentials will use a distinct server-side reference once graphDatabase is supported."
+  - "Development and production use separate Neon PostgreSQL databases and Neon Auth environments; Workers hosts production, and vendor credential ref zefix-credentials contains no secret payload."
   - "No raw Zefix credentials, live CRM/graph connection, database provisioning, or second mobile configuration."
 ---
 

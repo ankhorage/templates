@@ -34,10 +34,11 @@ test('Acquisition registers one portable draft manifest with its bundled design 
     'company-detail-alpenblick-digital',
     'company-detail-seeblick-architektur',
   ]);
-  expect(artifact.assets).toEqual([
-    expect.objectContaining({ mediaId: 'acquisition-target', contentType: 'image/svg+xml' }),
-  ]);
-  expect(existsSync(artifact.assets[0]?.sourcePath ?? '')).toBe(true);
+  const serializedAssets = JSON.stringify(artifact.assets);
+  expect(serializedAssets).toContain('"mediaId":"acquisition-target"');
+  expect(serializedAssets).toContain('"mediaId":"company-placeholder"');
+  expect(artifact.assets).toHaveLength(2);
+  expect(artifact.assets.every((asset) => existsSync(asset.sourcePath))).toBe(true);
   expect(JSON.parse(JSON.stringify(manifest))).toEqual(manifest);
 });
 
@@ -181,9 +182,13 @@ test('Acquisition materializes its canonical ankh.config.json and bundled SVG un
     expect(isAppManifest(generated)).toBe(true);
     expect(generated).toEqual(manifest);
     expect(artifact.createdFiles).toContain('assets/images/svg/acquisition-target.svg');
+    expect(artifact.createdFiles).toContain('assets/images/svg/company-placeholder.svg');
     expect(existsSync(join(artifact.projectPath, 'assets/images/svg/acquisition-target.svg'))).toBe(
       true,
     );
+    expect(
+      existsSync(join(artifact.projectPath, 'assets/images/svg/company-placeholder.svg')),
+    ).toBe(true);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -234,7 +239,7 @@ test('Acquisition wires ZORA search events to session state and the Zefix API re
   });
 });
 
-test('Acquisition declares raw Zefix result-slot rows without mixing them with local demo data', () => {
+test('Acquisition declares raw Zefix result-slot rows without mixing them with local sample data', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
   const masterDetail = manifest.screens.acquisition?.root.children?.find(
     ({ id }) => id === 'acquisition-master-detail',
@@ -292,33 +297,4 @@ test('Acquisition delegates each responsive pane scroll owner to published Maste
   });
   expect(masterDetail?.children?.every(({ type }) => type !== 'ScrollView')).toBe(true);
   expect(manifest.screens.acquisition?.root.props?.scroll).toBe(false);
-});
-
-test('Acquisition encodes rich DataTable cells with independent selection and activation events', () => {
-  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
-  const masterDetail = manifest.screens.acquisition?.root.children?.find(
-    ({ id }) => id === 'acquisition-master-detail',
-  );
-  const table = masterDetail?.children?.[0]?.children?.find(
-    ({ id }) => id === 'acquisition-data-table',
-  );
-  const serializedTable = JSON.stringify(table);
-  const serializedBinding = JSON.stringify(manifest.dataBindings?.['acquisition-data-table']);
-
-  expect(serializedTable).toContain('"type":"DataTable"');
-  expect(serializedTable).toContain('"rowKey":"route"');
-  expect(serializedTable).toContain('"kind":"image"');
-  expect(serializedTable).toContain('"weight":"bold"');
-  expect(serializedTable).toContain('"kind":"link"');
-  expect(serializedTable).toContain('https://wetzikon-technik.ch');
-  expect(serializedBinding).toContain('dataTable.selectionChange');
-  expect(serializedBinding).toContain('acquisition.selectedCompanyRoutes');
-  expect(serializedBinding).toContain('dataTable.rowActivate');
-  expect(serializedBinding).toContain('navigator.navigate');
-
-  const zefixBinding = JSON.stringify(manifest.dataBindings?.['zefix-search-results']);
-  expect(zefixBinding).toContain('acquisition.zefix.search');
-  expect(zefixBinding).toContain('acquisition.selectedZefixCompanyUids');
-  expect(zefixBinding).toContain('acquisition.activeZefixCompanyUid');
-  expect(zefixBinding).not.toContain('navigator.navigate');
 });

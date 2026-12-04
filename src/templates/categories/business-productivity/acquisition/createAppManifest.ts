@@ -77,9 +77,10 @@ type HistoryRecord = {
 };
 
 const GENERIC_COMPANY_LOGO =
-  'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="12" fill="%237C3AED"/%3E%3Cpath d="M18 44V24l14-8 14 8v20H18Zm8-4h4v-8h4v8h4V24l-6-3-6 3v16Z" fill="white"/%3E%3C/svg%3E';
+  'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="12" fill="%23E5E7EB"/%3E%3Cpath d="M18 44V24l14-8 14 8v20H18Zm8-4h4v-8h4v8h4V24l-6-3-6 3v16Z" fill="%236B7280"/%3E%3C/svg%3E';
 
-const COMPANY_RECORDS: readonly CompanyRecord[] = [
+// These records are visual sample data only. Zefix rows remain isolated in their API result slot.
+const SAMPLE_COMPANY_RECORDS: readonly CompanyRecord[] = [
   {
     id: 'wetzikon-technik',
     name: 'Wetzikon Technik AG',
@@ -118,7 +119,7 @@ const COMPANY_RECORDS: readonly CompanyRecord[] = [
   },
 ];
 
-const CONTACT_RECORDS: readonly ContactRecord[] = [
+const SAMPLE_CONTACT_RECORDS: readonly ContactRecord[] = [
   {
     companyId: 'wetzikon-technik',
     name: 'Thomas Meier',
@@ -135,13 +136,13 @@ const CONTACT_RECORDS: readonly ContactRecord[] = [
   },
 ];
 
-const HISTORY_RECORDS: readonly HistoryRecord[] = [
+const SAMPLE_HISTORY_RECORDS: readonly HistoryRecord[] = [
   {
     id: 'added-to-acquisition',
     companyId: 'wetzikon-technik',
     title: 'Added to acquisition list',
     date: '15 Jan 2025, 09:14',
-    description: 'Local demo event.',
+    description: 'Sample event.',
     status: 'success',
   },
   {
@@ -149,7 +150,7 @@ const HISTORY_RECORDS: readonly HistoryRecord[] = [
     companyId: 'wetzikon-technik',
     title: 'First call attempt — Not reached',
     date: '15 Jan 2025, 14:37',
-    description: 'Local demo event.',
+    description: 'Sample event.',
     status: 'warning',
   },
   {
@@ -157,7 +158,7 @@ const HISTORY_RECORDS: readonly HistoryRecord[] = [
     companyId: 'wetzikon-technik',
     title: 'Follow-up scheduled',
     date: '22 Jan 2025, 10:00',
-    description: 'Local demo follow-up. It is not persisted.',
+    description: 'Sample follow-up. It is not persisted.',
     status: 'primary',
   },
   {
@@ -170,10 +171,10 @@ const HISTORY_RECORDS: readonly HistoryRecord[] = [
   },
 ];
 
-/*** Resolve the deterministic demo company used for the initial controlled selection. */
+/*** Resolve the deterministic sample company used for the initial controlled selection. */
 function resolveSelectedCompany(): CompanyRecord {
-  const company = COMPANY_RECORDS[0];
-  if (!company) throw new Error('Acquisition demo data must include a selected company.');
+  const company = SAMPLE_COMPANY_RECORDS[0];
+  if (!company) throw new Error('Acquisition sample data must include a selected company.');
   return company;
 }
 
@@ -276,22 +277,24 @@ function navigateBinding(
 
 /*** Present locally authored contacts separately from company discovery records. */
 function contactCards(companyId: string): UiNode[] {
-  return CONTACT_RECORDS.filter((contact) => contact.companyId === companyId).map((contact) => ({
-    id: `contact-${contact.name.toLowerCase().replaceAll(' ', '-')}`,
-    type: 'Card',
-    props: {
-      title: contact.name,
-      eyebrow: contact.role,
-      description: `${contact.email} · ${contact.phone}`,
-      tone: 'subtle',
-      compact: true,
-    },
-  }));
+  return SAMPLE_CONTACT_RECORDS.filter((contact) => contact.companyId === companyId).map(
+    (contact) => ({
+      id: `contact-${contact.name.toLowerCase().replaceAll(' ', '-')}`,
+      type: 'Card',
+      props: {
+        title: contact.name,
+        eyebrow: contact.role,
+        description: `${contact.email} · ${contact.phone}`,
+        tone: 'subtle',
+        compact: true,
+      },
+    }),
+  );
 }
 
 /*** Build reusable detail content for both the responsive pane and Stack-routed detail screen. */
 function companyDetailNodes(company: CompanyRecord, includeBack: boolean): UiNode[] {
-  const history = HISTORY_RECORDS.filter((record) => record.companyId === company.id).map(
+  const history = SAMPLE_HISTORY_RECORDS.filter((record) => record.companyId === company.id).map(
     ({ date, description, id, status, title }) => ({
       id,
       title,
@@ -314,122 +317,174 @@ function companyDetailNodes(company: CompanyRecord, includeBack: boolean): UiNod
         ]
       : []),
     {
-      id: `company-mark-${company.id}`,
-      type: 'Image',
-      props: {
-        source: { mediaId: 'acquisition-target' },
-        alt: 'Generic Acquisition company mark',
-        width: 64,
-        height: 64,
-        radius: 'm',
-      },
-    },
-    heading(`company-title-${company.id}`, company.name, 1),
-    copy(
-      `company-meta-${company.id}`,
-      `UID ${company.uid} · ${company.location} · ${company.website}`,
-      'bodySmall',
-    ),
-    {
-      id: `company-status-${company.id}`,
-      type: 'Badge',
-      props: { label: company.status, color: 'primary' },
-    },
-    {
-      id: `company-actions-${company.id}`,
+      id: `company-summary-${company.id}`,
       type: 'View',
       props: {
         direction: 'row',
         wrap: true,
-        gap: 's',
-        accessibilityLabel: 'Company actions',
+        gap: 'm',
+        align: 'flex-start',
+        accessibilityLabel: 'Selected company summary',
       },
       children: [
         {
-          id: `company-call-${company.id}`,
-          type: 'Button',
-          props: { children: 'Call', variant: 'solid' },
+          id: `company-mark-${company.id}`,
+          type: 'Image',
+          props: {
+            source: { mediaId: 'company-placeholder' },
+            alt: 'Neutral company placeholder',
+            width: 64,
+            height: 64,
+            radius: 'm',
+          },
         },
         {
-          id: `company-email-${company.id}`,
-          type: 'Button',
-          props: { children: 'Email', variant: 'outline' },
+          id: `company-identity-${company.id}`,
+          type: 'View',
+          props: { flex: 1, minWidth: 240, gap: 'xs' },
+          children: [
+            heading(`company-title-${company.id}`, company.name, includeBack ? 1 : 2),
+            copy(
+              `company-meta-${company.id}`,
+              `UID ${company.uid} · ${company.location} · ${company.website}`,
+              'bodySmall',
+            ),
+            {
+              id: `company-status-${company.id}`,
+              type: 'Badge',
+              props: { label: company.status, color: 'primary' },
+            },
+            copy(
+              `company-sample-notice-${company.id}`,
+              'Sample data — not a Zefix company record.',
+              'bodySmall',
+            ),
+          ],
         },
         {
-          id: `company-follow-up-${company.id}`,
-          type: 'Button',
-          props: { children: 'Schedule follow-up', variant: 'outline' },
+          id: `company-actions-${company.id}`,
+          type: 'View',
+          props: {
+            direction: 'row',
+            wrap: true,
+            gap: 's',
+            accessibilityLabel: 'Company actions',
+          },
+          children: [
+            {
+              id: `company-call-${company.id}`,
+              type: 'Button',
+              props: { children: 'Call', variant: 'solid' },
+            },
+            {
+              id: `company-email-${company.id}`,
+              type: 'Button',
+              props: { children: 'Email', variant: 'outline' },
+            },
+            {
+              id: `company-follow-up-${company.id}`,
+              type: 'Button',
+              props: { children: 'Schedule follow-up', variant: 'outline' },
+            },
+          ],
         },
       ],
     },
     heading(`company-overview-${company.id}`, 'Overview', 2),
     {
-      id: `company-basics-${company.id}`,
-      type: 'Card',
-      props: { title: 'Company Basics', tone: 'default' },
-      children: [
-        copy(`company-name-field-${company.id}`, `Company name: ${company.name}`),
-        copy(`company-uid-field-${company.id}`, `UID: ${company.uid}`),
-        copy(`company-location-field-${company.id}`, `Location: ${company.location}`),
-        copy(`company-website-field-${company.id}`, `Website: ${company.website}`),
-        copy(`company-status-field-${company.id}`, `Status: ${company.status}`),
-      ],
-    },
-    {
-      id: `company-contacts-${company.id}`,
-      type: 'Card',
-      props: {
-        title: 'Contacts',
-        description: 'Local demo contact records. They are not Zefix data and are not persisted.',
-      },
-      children: contactCards(company.id),
-    },
-    heading(`company-history-heading-${company.id}`, 'History', 2),
-    {
-      id: `company-history-${company.id}`,
-      type: 'Timeline',
-      props: { items: history, compact: false },
-    },
-    {
-      id: `company-next-step-${company.id}`,
-      type: 'Card',
-      props: {
-        title: 'Next Step',
-        description: 'A local draft only. No call outcome or date is persisted.',
-      },
+      id: `company-overview-grid-${company.id}`,
+      type: 'Grid',
+      props: { cols: 2, minItemWidth: 320, gap: 'm', accessibilityLabel: 'Company overview' },
       children: [
         {
-          id: `company-follow-up-date-${company.id}`,
-          type: 'DatePicker',
-          props: { label: 'Current action', value: '2025-01-22', required: false },
+          id: `company-overview-left-${company.id}`,
+          type: 'View',
+          props: { gap: 'm' },
+          children: [
+            {
+              id: `company-basics-${company.id}`,
+              type: 'Card',
+              props: { title: 'Company Basics', tone: 'default' },
+              children: [
+                copy(`company-name-field-${company.id}`, `Company name: ${company.name}`),
+                copy(`company-uid-field-${company.id}`, `UID: ${company.uid}`),
+                copy(`company-location-field-${company.id}`, `Location: ${company.location}`),
+                copy(`company-website-field-${company.id}`, `Website: ${company.website}`),
+                copy(`company-status-field-${company.id}`, `Status: ${company.status}`),
+              ],
+            },
+            {
+              id: `company-contacts-${company.id}`,
+              type: 'Card',
+              props: {
+                title: 'Contacts',
+                description: 'Sample contacts only. They are not Zefix data and are not persisted.',
+              },
+              children: contactCards(company.id),
+            },
+          ],
         },
         {
-          id: `company-call-result-${company.id}`,
-          type: 'RadioGroup',
-          props: {
-            value: 'follow-up',
-            orientation: 'horizontal',
-            presentation: 'card',
-            options: [
-              { value: 'not-reached', label: 'Not reached' },
-              { value: 'interested', label: 'Interested' },
-              { value: 'follow-up', label: 'Follow-up' },
-              { value: 'no-need', label: 'No need' },
-            ],
-          },
+          id: `company-overview-right-${company.id}`,
+          type: 'View',
+          props: { gap: 'm' },
+          children: [
+            {
+              id: `company-history-card-${company.id}`,
+              type: 'Card',
+              props: { title: 'History', description: 'Sample acquisition activity only.' },
+              children: [
+                {
+                  id: `company-history-${company.id}`,
+                  type: 'Timeline',
+                  props: { items: history, compact: false },
+                },
+              ],
+            },
+            {
+              id: `company-next-step-${company.id}`,
+              type: 'Card',
+              props: {
+                title: 'Next Step',
+                description: 'A local draft only. No call outcome or date is persisted.',
+              },
+              children: [
+                {
+                  id: `company-follow-up-date-${company.id}`,
+                  type: 'DatePicker',
+                  props: { label: 'Current action', value: '2025-01-22', required: false },
+                },
+                {
+                  id: `company-call-result-${company.id}`,
+                  type: 'RadioGroup',
+                  props: {
+                    value: 'follow-up',
+                    orientation: 'horizontal',
+                    presentation: 'card',
+                    options: [
+                      { value: 'not-reached', label: 'Not reached' },
+                      { value: 'interested', label: 'Interested' },
+                      { value: 'follow-up', label: 'Follow-up' },
+                      { value: 'no-need', label: 'No need' },
+                    ],
+                  },
+                },
+              ],
+            },
+          ],
         },
       ],
     },
   ];
 }
 
-/*** Build one local company detail screen for a deterministically routed demo row. */
+/*** Build one sample company detail screen for a deterministically routed sample row. */
 function companyDetailScreen(company: CompanyRecord): ScreenSpec {
   return {
     id: `company-detail-${company.id}`,
     name: `${company.name} detail`,
     title: company.name,
-    description: 'Local demo company detail with no backend persistence.',
+    description: 'Sample company detail with no backend persistence.',
     root: {
       id: `company-detail-root-${company.id}`,
       type: 'Screen',
@@ -574,7 +629,7 @@ const bindings: ComponentDataBindingRegistry = {
     },
   },
   ...Object.fromEntries(
-    COMPANY_RECORDS.map((company) => [
+    SAMPLE_COMPANY_RECORDS.map((company) => [
       `company-back-${company.id}`,
       navigateBinding(`company-back-${company.id}`, 'Button', '/'),
     ]),
@@ -654,6 +709,13 @@ const manifest = {
         source: { kind: 'bundled', path: 'assets/images/svg/acquisition-target.svg' },
         contentType: 'image/svg+xml',
       },
+      'company-placeholder': {
+        id: 'company-placeholder',
+        name: 'Neutral company placeholder',
+        kind: 'image',
+        source: { kind: 'bundled', path: 'assets/images/svg/company-placeholder.svg' },
+        contentType: 'image/svg+xml',
+      },
     },
   },
   navigator: {
@@ -669,7 +731,7 @@ const manifest = {
         label: 'Sign in',
         screenId: 'sign-in',
       },
-      ...COMPANY_RECORDS.map((company) => ({
+      ...SAMPLE_COMPANY_RECORDS.map((company) => ({
         name: `company-detail-${company.id}`,
         path: company.route,
         label: company.name,
@@ -706,7 +768,7 @@ const manifest = {
       id: 'acquisition',
       name: 'Acquisition list',
       title: 'Acquisition',
-      description: 'Local demo company discovery without live Zefix or CRM access.',
+      description: 'Sample company layout with a separate live Zefix search result slot.',
       root: {
         id: 'acquisition-root',
         type: 'Screen',
@@ -776,12 +838,24 @@ const manifest = {
                       },
                     ],
                   },
-                  heading('acquisition-list-heading', 'Demo companies', 2),
+                  {
+                    id: 'acquisition-list-summary',
+                    type: 'View',
+                    props: { direction: 'row', justify: 'space-between', align: 'baseline' },
+                    children: [
+                      heading('acquisition-list-heading', 'Acquisition List', 2),
+                      copy(
+                        'acquisition-company-count',
+                        `${SAMPLE_COMPANY_RECORDS.length} sample companies`,
+                        'bodySmall',
+                      ),
+                    ],
+                  },
                   {
                     id: 'acquisition-data-table',
                     type: 'DataTable',
                     props: {
-                      rows: COMPANY_RECORDS,
+                      rows: SAMPLE_COMPANY_RECORDS,
                       rowKey: 'route',
                       density: 'compact',
                       columns: [
@@ -818,6 +892,11 @@ const manifest = {
                       ],
                     },
                   },
+                  copy(
+                    'acquisition-sample-data-notice',
+                    'Sample data is for the template preview only; it is not Zefix or production data.',
+                    'bodySmall',
+                  ),
                   heading('zefix-search-results-heading', 'Zefix search results', 2),
                   {
                     id: 'zefix-search-results',
@@ -826,6 +905,9 @@ const manifest = {
                       rows: [],
                       rowKey: 'uid',
                       density: 'compact',
+                      emptyTitle: 'No companies found',
+                      emptyDescription:
+                        'Search by company name or UID to view available Zefix results.',
                       columns: [
                         {
                           id: 'name',
@@ -858,7 +940,7 @@ const manifest = {
       },
     },
     ...Object.fromEntries(
-      COMPANY_RECORDS.map((company) => [
+      SAMPLE_COMPANY_RECORDS.map((company) => [
         `company-detail-${company.id}`,
         companyDetailScreen(company),
       ]),
