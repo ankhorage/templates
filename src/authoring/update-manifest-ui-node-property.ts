@@ -1,5 +1,5 @@
-import { type AppManifest, parseAppManifest, type UiNode } from '@ankhorage/contracts';
-import { ZORA_COMPONENT_META, type ZoraComponentPropSchema } from '@ankhorage/zora/metadata';
+import { type AppManifest, type UiNode } from '@ankhorage/contracts';
+import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
 import type {
   ManifestUiNodeAuthoringDiagnostic,
@@ -21,16 +21,14 @@ export function updateManifestUiNodeProperty(
   const diagnostic = getUpdateDiagnostic(manifest, input, resolved);
   if (diagnostic) return reject(input.nodeId, diagnostic);
   const updatedManifest = createUpdatedManifest(manifest, input, resolved);
-  const parsed = parseAppManifest(updatedManifest);
-  if (!parsed.ok) {
-    return reject(input.nodeId, {
-      code: 'invalid-manifest',
-      message: parsed.message,
-      nodeId: input.nodeId,
-      path: resolved.path,
-    });
-  }
-  return { status: 'updated', diagnostics: [], manifest: updatedManifest, resolved };
+  const updatedResolution = resolveManifestUiNode(updatedManifest, input.nodeId);
+  if (updatedResolution.status === 'rejected') return updatedResolution;
+  return {
+    status: 'updated',
+    diagnostics: [],
+    manifest: updatedManifest,
+    resolved: updatedResolution.resolved,
+  };
 }
 
 /*** Reject a mutation that is not authorized by the selected component's published metadata. */
@@ -69,14 +67,13 @@ function getUpdateDiagnostic(
       input.nodeId,
       resolved.path,
     );
-  return isValidPropertyValue(input.value, property)
-    ? undefined
-    : diagnostic(
-        'invalid-property-value',
-        `Value is invalid for ${component.name}.${input.property}.`,
-        input.nodeId,
-        resolved.path,
-      );
+  if (property.type === 'string' && typeof input.value === 'string') return undefined;
+  return diagnostic(
+    'invalid-property-value',
+    `Only literal string values are supported for ${component.name}.${input.property}.`,
+    input.nodeId,
+    resolved.path,
+  );
 }
 
 /*** Copy the selected screen root after the unique node has been resolved. */
@@ -127,54 +124,6 @@ function updateNodeProperty(
         }
       : {}),
   };
-}
-
-/*** Validate one literal property value against the published ZORA property schema. */
-function isValidPropertyValue(value: unknown, schema: ZoraComponentPropSchema): boolean {
-  const validators: Readonly<Record<ZoraComponentPropSchema['type'], () => boolean>> = {
-    action: () => false,
-    array: () =>
-      Array.isArray(value) &&
-      (schema.itemSchema
-        ? value.every((item) => isValidStructuredValue(item, schema))
-        : isLiteral(value)),
-    boolean: () => typeof value === 'boolean',
-    color: () => typeof value === 'string',
-    enum: () => schema.enum?.includes(value as never) ?? false,
-    imageAsset: () => isRecord(value),
-    media: () => isRecord(value),
-    number: () => typeof value === 'number' && Number.isFinite(value),
-    object: () => isValidStructuredValue(value, schema),
-    radius: () => typeof value === 'number' || typeof value === 'string',
-    shadow: () => typeof value === 'string',
-    spacing: () => typeof value === 'number' || typeof value === 'string',
-    string: () => typeof value === 'string',
-    typographySize: () => typeof value === 'string',
-    typographyWeight: () => typeof value === 'string',
-  };
-  return validators[schema.type]();
-}
-
-/*** Validate metadata-described object fields without imposing fields the schema does not require. */
-function isValidStructuredValue(value: unknown, schema: ZoraComponentPropSchema): boolean {
-  if (!isRecord(value) || !isLiteral(value)) return false;
-  return (schema.itemSchema ?? []).every(({ key, schema: itemSchema }) => {
-    const item = Object.entries(value).find(([itemKey]) => itemKey === key)?.[1];
-    return item === undefined || isValidPropertyValue(item, itemSchema);
-  });
-}
-
-/*** Recognize the serializable literal values permitted in manifest component properties. */
-function isLiteral(value: unknown): boolean {
-  if (value === null || typeof value === 'string' || typeof value === 'boolean') return true;
-  if (typeof value === 'number') return Number.isFinite(value);
-  if (Array.isArray(value)) return value.every(isLiteral);
-  return isRecord(value) && Object.values(value).every(isLiteral);
-}
-
-/*** Recognize serializable object candidates without accepting arrays as property records. */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /*** Identify a literal property that has a retained manifest binding. */

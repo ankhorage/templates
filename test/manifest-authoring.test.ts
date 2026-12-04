@@ -12,6 +12,7 @@ const authoringScreen: ScreenSpec = {
     children: [
       { id: 'text', type: 'Text', props: { text: 'Before' } },
       { id: 'button', type: 'Button', props: { children: 'Continue' } },
+      { id: 'image', type: 'Image', props: { source: { mediaId: 'hero' } } },
     ],
     repeat: {
       source: { kind: 'literal', value: [] },
@@ -76,6 +77,7 @@ test('updates metadata-authorable Text, Heading, and Button content without muta
 
   expect(button).toMatchObject({ status: 'updated', diagnostics: [] });
   if (button.status !== 'updated') throw new Error('Expected manifest update.');
+  expect(button.resolved.node.props?.children).toBe('Save');
   expect(resolveManifestUiNode(button.manifest, 'text')).toMatchObject({
     status: 'resolved',
     resolved: { node: { props: { text: 'After' } } },
@@ -164,6 +166,13 @@ test('rejects unknown, non-instance, bound, and invalid property edits without a
       nodeId: 'text',
       property: 'text',
       value: 1,
+    }),
+  ).toMatchObject({ status: 'rejected', diagnostics: [{ code: 'invalid-property-value' }] });
+  expect(
+    updateManifestUiNodeProperty(manifest(), {
+      nodeId: 'image',
+      property: 'source',
+      value: { mediaId: 'replacement' },
     }),
   ).toMatchObject({ status: 'rejected', diagnostics: [{ code: 'invalid-property-value' }] });
 });
