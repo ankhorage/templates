@@ -14,8 +14,8 @@
       "test/social-media-manager.test.ts"
     ],
     "limitations": [
-      "The manifest declares the released Projects 0.9.1 internal REST operation surface. Provider credentials remain host-owned and never enter the manifest or client bundle.",
-      "Projects materializes an Expo application and loopback-only deterministic provider fixture host. Generated client operation transport and production-provider acceptance remain outstanding."
+      "The manifest declares the released Projects 0.9.3 internal REST operation surface. Provider credentials remain host-owned and never enter the manifest or client bundle.",
+      "Projects 0.9.3 materializes an Expo application with the canonical internal API route prefix. The generated Expo Web bundle is available for manual owner design acceptance; production-provider acceptance remains outstanding."
     ]
   },
   "config": {
@@ -54,7 +54,7 @@
   "derivation": {
     "provenance": [
       "@ankhorage/contracts@28.0.0",
-      "@ankhorage/projects@0.9.1",
+      "@ankhorage/projects@0.9.3",
       "@ankhorage/navigator@3.9.1",
       "@ankhorage/runtime@5.8.2",
       "@ankhorage/zora@28.8.0"
@@ -103,16 +103,15 @@
       "portable manifest: pass",
       "Projects operation declaration: pass",
       "Projects packed-candidate materialization: pass",
-      "generated client transport: blocked",
+      "generated Expo Web bundle: pass",
       "provider delivery: blocked",
       "FlowCanvas: blocked",
-      "executable app generation: partial"
+      "executable app generation: pass"
     ],
     "applicationGate": "blocked",
     "ownerRuntimeDrift": [],
     "blockers": [
-      "Expo Runtime client operation transport release and generated-app acceptance",
-      "Projects 0.9.1 loopback host currently registers the internal API base path twice",
+      "manual owner design acceptance of the exact generated Expo Web application",
       "real-provider acceptance after credential security approval",
       "Published @ankhorage/zora/flow FlowCanvas API for deferred advanced authoring"
     ]
