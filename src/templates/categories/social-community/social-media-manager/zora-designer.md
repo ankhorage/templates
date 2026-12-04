@@ -8,7 +8,8 @@
     "mode": "template",
     "inputs": [
       "Issues #814 and #815: portable Social Media Manager template bound to the released Projects Social Manager host.",
-      "Approved desktop and mobile visual target: assets/screens/social-media-manager-approved-reference.png"
+      "Approved desktop and mobile visual target: assets/screens/social-media-manager-approved-reference.png",
+      "Deterministic recognition baseline: ../../../../../artifacts/social-media-manager/recognition/approved-reference.json"
     ],
     "evidence": [
       "createAppManifest.ts",
@@ -22,6 +23,12 @@
           "height": 941
         },
         "sha256": "f88f2eb5dcf84b904048244f25309d62436250c54f175feb53919b24620fec3f"
+      },
+      {
+        "id": "social-media-manager-approved-recognition",
+        "path": "../../../../../artifacts/social-media-manager/recognition/approved-reference.json",
+        "kind": "deterministic Sharp and OpenCV structural recognition evidence",
+        "notes": "MasterDetail root is high confidence; low-confidence subregions and ranked alternatives are retained for semantic reconstruction."
       }
     ],
     "limitations": [
@@ -73,7 +80,8 @@
       "@ankhorage/projects@0.9.3",
       "@ankhorage/navigator@3.9.1",
       "@ankhorage/runtime@5.8.2",
-      "@ankhorage/zora@28.8.0"
+      "@ankhorage/zora@28.8.0",
+      "@ankhorage/utility@0.5.5 recognition pipeline with sharp@0.35.6 and @techstark/opencv-js@5.0.0-release.1"
     ],
     "diagnostics": [],
     "assumptions": [

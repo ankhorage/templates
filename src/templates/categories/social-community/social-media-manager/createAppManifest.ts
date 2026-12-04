@@ -293,6 +293,72 @@ function mediaListSchema() {
   return { type: 'array' as const, items: mediaSchema() };
 }
 
+/*** Preserve the approved calendar's visible editorial rhythm as portable, provider-neutral events. */
+function approvedCalendarEvents() {
+  return [
+    {
+      id: 'product-tip',
+      title: 'Product Tip',
+      tone: 'accent' as const,
+      status: 'confirmed' as const,
+      range: {
+        allDay: false as const,
+        start: '2026-12-16T09:00:00Z',
+        duration: 'PT1H',
+        timeZone: 'Europe/Zurich',
+      },
+    },
+    {
+      id: 'industry-insight',
+      title: 'Industry Insight',
+      tone: 'info' as const,
+      status: 'confirmed' as const,
+      range: {
+        allDay: false as const,
+        start: '2026-12-16T11:00:00Z',
+        duration: 'PT1H',
+        timeZone: 'Europe/Zurich',
+      },
+    },
+    {
+      id: 'behind-the-scenes',
+      title: 'Behind the scenes',
+      tone: 'positive' as const,
+      status: 'tentative' as const,
+      range: {
+        allDay: false as const,
+        start: '2026-12-16T13:00:00Z',
+        duration: 'PT1H',
+        timeZone: 'Europe/Zurich',
+      },
+    },
+    {
+      id: 'feature-launch',
+      title: 'Feature launch',
+      tone: 'critical' as const,
+      status: 'draft' as const,
+      range: {
+        allDay: false as const,
+        start: '2026-12-16T15:00:00Z',
+        duration: 'PT1H',
+        timeZone: 'Europe/Zurich',
+      },
+    },
+  ];
+}
+
+/*** Project the trusted host's scheduled publication queue into the reactive workspace table. */
+function scheduledPublicationRows(): BindingExpression {
+  return {
+    kind: 'fallback',
+    value: {
+      capability: 'api.social-manager.projects.social.publications.scheduled.list',
+      result: 'social-manager.projects.social.publications.scheduled.list',
+    },
+    fallback: { kind: 'literal', value: [] },
+  };
+}
+
 /*** Declare one caller-owned connection projection without authorization material. */
 function connectionSchema() {
   return {
@@ -798,6 +864,73 @@ const bindings: ComponentDataBindingRegistry = {
   },
   'calendar-new-post': navigate('calendar-new-post', 'Button', '/composer'),
   'calendar-dashboard-compose': navigate('calendar-dashboard-compose', 'Button', '/composer'),
+  'calendar-schedule': {
+    componentId: 'calendar-schedule',
+    componentType: 'Calendar',
+    events: {
+      dateChange: [
+        {
+          target: {
+            capability: 'state.set',
+            input: {
+              path: { kind: 'literal', value: 'social-media-manager.calendar.date' },
+              value: { capability: 'calendar.dateChange', path: 'payload.date' },
+            },
+          },
+        },
+      ],
+      viewChange: [
+        {
+          target: {
+            capability: 'state.set',
+            input: {
+              path: { kind: 'literal', value: 'social-media-manager.calendar.view' },
+              value: { capability: 'calendar.viewChange', path: 'payload.view' },
+            },
+          },
+        },
+      ],
+      eventActivate: [
+        {
+          target: {
+            capability: 'navigator.navigate',
+            input: { route: { kind: 'literal', value: '/queue' } },
+          },
+        },
+      ],
+    },
+  },
+  'calendar-publication-table': {
+    componentId: 'calendar-publication-table',
+    componentType: 'DataTable',
+    props: {
+      rows: {
+        value: scheduledPublicationRows(),
+        loading: { state: 'loading', value: { kind: 'literal', value: [] } },
+        empty: { state: 'empty', value: { kind: 'literal', value: [] } },
+        error: { state: 'error', value: { kind: 'literal', value: [] } },
+      },
+    },
+    events: {
+      rowActivate: [
+        {
+          target: {
+            capability: 'state.set',
+            input: {
+              path: { kind: 'literal', value: 'social-media-manager.publication.id' },
+              value: { capability: 'dataTable.rowActivate', path: 'payload.rowId' },
+            },
+          },
+        },
+        {
+          target: {
+            capability: 'navigator.navigate',
+            input: { route: { kind: 'literal', value: '/queue' } },
+          },
+        },
+      ],
+    },
+  },
   'campaign-open-spring': navigate('campaign-open-spring', 'Card', '/composer'),
   'library-compose': navigate('library-compose', 'Button', '/composer'),
   'composer-title-input': setSessionValue(
@@ -809,23 +942,14 @@ const bindings: ComponentDataBindingRegistry = {
     'draft.title',
     'Design systems, in motion',
   ),
-  'schedule-date': setSessionValue(
-    'schedule-date',
-    'DatePicker',
-    'valueChange',
-    'datePicker.valueChange',
+  'schedule-run-at': setSessionValue(
+    'schedule-run-at',
+    'TextInput',
+    'changeText',
+    'textInput.changeText',
     'payload.value',
-    'schedule.date',
-    '',
-  ),
-  'schedule-time': setSessionValue(
-    'schedule-time',
-    'TimePicker',
-    'valueChange',
-    'timePicker.valueChange',
-    'payload.value',
-    'schedule.time',
-    '',
+    'schedule.runAt',
+    '2026-12-18T09:00:00.000Z',
   ),
   'composer-caption': setSessionValue(
     'composer-caption',
@@ -875,6 +999,12 @@ const bindings: ComponentDataBindingRegistry = {
     'draft.mediaId',
     'mediaId',
   ),
+  'library-media-choice': selectRepeatedHostValue(
+    'library-media-choice',
+    'Card',
+    'draft.mediaId',
+    'mediaId',
+  ),
   'composer-connection-provider': {
     componentId: 'composer-connection-provider',
     componentType: 'Text',
@@ -902,6 +1032,16 @@ const bindings: ComponentDataBindingRegistry = {
   },
   'composer-media-content-type': {
     componentId: 'composer-media-content-type',
+    componentType: 'Text',
+    props: { text: { value: { capability: 'runtime.repeat.item', path: 'contentType' } } },
+  },
+  'library-media-kind': {
+    componentId: 'library-media-kind',
+    componentType: 'Text',
+    props: { text: { value: { capability: 'runtime.repeat.item', path: 'kind' } } },
+  },
+  'library-media-content-type': {
+    componentId: 'library-media-content-type',
     componentType: 'Text',
     props: { text: { value: { capability: 'runtime.repeat.item', path: 'contentType' } } },
   },
@@ -1069,7 +1209,7 @@ const bindings: ComponentDataBindingRegistry = {
       draftId: savedDraftValue('id'),
       revision: savedDraftValue('revision'),
       destinationIndex: 0,
-      runAt: { capability: 'state.social-media-manager', path: 'schedule.date' },
+      runAt: sessionValue('schedule.runAt', '2026-12-18T09:00:00.000Z'),
     },
   ),
   'approval-open-design': navigate('approval-open-design', 'Button', '/approvals/design-systems'),
@@ -1092,9 +1232,29 @@ const bindings: ComponentDataBindingRegistry = {
       draftId: savedDraftValue('id'),
       revision: savedDraftValue('revision'),
       destinationIndex: 0,
-      runAt: { capability: 'state.social-media-manager', path: 'schedule.date' },
+      runAt: sessionValue('schedule.runAt', '2026-12-18T09:00:00.000Z'),
     },
   ),
+  'schedule-result': {
+    componentId: 'schedule-result',
+    componentType: 'Text',
+    props: {
+      text: {
+        value: {
+          kind: 'fallback',
+          value: {
+            capability: 'api.social-manager.projects.social.publications.schedule',
+            result: 'social-manager.projects.social.publications.schedule',
+            path: 'id',
+          },
+          fallback: {
+            kind: 'literal',
+            value: 'No durable scheduling receipt has been returned yet.',
+          },
+        },
+      },
+    },
+  },
   'queue-open-composer': navigate('queue-open-composer', 'Button', '/composer'),
   'notifications-open-approval': navigate(
     'notifications-open-approval',
@@ -1266,6 +1426,12 @@ const manifest = {
       name: 'Content calendar',
       title: 'Content calendar',
       description: 'Local calendar overview with day, week, and month planning states.',
+      dataLoaders: [
+        {
+          capability: 'api.social-manager.projects.social.publications.scheduled.list',
+          result: 'social-manager.projects.social.publications.scheduled.list',
+        },
+      ],
       root: {
         id: 'calendar-root',
         type: 'Screen',
@@ -1341,15 +1507,18 @@ const manifest = {
             children: [
               card('calendar-dashboard-calendar', [
                 heading('calendar-dashboard-title', 'Content calendar', 2),
-                copy('calendar-dashboard-range', 'Week of 14–18', 'bodySmall'),
-                copy('calendar-dashboard-item-1', '09:00  Product Tip · Instagram', 'bodySmall'),
-                copy(
-                  'calendar-dashboard-item-2',
-                  '11:00  Industry Insight · LinkedIn',
-                  'bodySmall',
-                ),
-                copy('calendar-dashboard-item-3', '13:00  Behind the scenes · TikTok', 'bodySmall'),
-                copy('calendar-dashboard-item-4', '15:00  Feature launch · YouTube', 'bodySmall'),
+                {
+                  id: 'calendar-schedule',
+                  type: 'Calendar',
+                  props: {
+                    defaultDisplayedDate: '2026-12-16',
+                    view: 'week',
+                    density: 'compact',
+                    timeZone: 'Europe/Zurich',
+                    weekStartsOn: 1,
+                    events: approvedCalendarEvents(),
+                  },
+                },
               ]),
               card('calendar-dashboard-composer', [
                 heading('calendar-dashboard-composer-title', 'Create post', 2),
@@ -1384,6 +1553,35 @@ const manifest = {
                 ],
               },
             ],
+          },
+          {
+            id: 'calendar-publication-table',
+            type: 'DataTable',
+            props: {
+              rows: [],
+              rowKey: 'id',
+              density: 'compact',
+              emptyTitle: 'No scheduled publications',
+              emptyDescription:
+                'Schedule an approved draft to populate the durable, host-owned publishing queue.',
+              columns: [
+                { id: 'id', header: 'Publication', accessor: 'id', minWidth: 180, sortable: true },
+                {
+                  id: 'runAt',
+                  header: 'Scheduled for',
+                  accessor: 'runAt',
+                  minWidth: 210,
+                  sortable: true,
+                },
+                {
+                  id: 'status',
+                  header: 'Status',
+                  accessor: 'status',
+                  minWidth: 120,
+                  sortable: true,
+                },
+              ],
+            },
           },
         ],
       },
@@ -1421,19 +1619,45 @@ const manifest = {
       name: 'Media library',
       title: 'Media library',
       description: 'A local asset inventory with honest upload and provider limits.',
+      dataLoaders: [
+        {
+          capability: 'api.social-manager.projects.social.media.list',
+          result: 'social-manager.projects.social.media.list',
+        },
+      ],
       root: {
         id: 'library-root',
         type: 'Screen',
         props: { scroll: true, width: 'default' },
         children: [
           heading('library-title', 'Media library', 1),
-          card('library-empty', [
-            heading('library-empty-title', 'No media connected', 2),
-            copy(
-              'library-empty-copy',
-              'Your host can supply a media provider. This portable template does not pretend that uploads or remote assets exist.',
-            ),
-          ]),
+          copy(
+            'library-copy',
+            'Choose provider-validated media for the active draft. The host owns uploads, bytes, and access policy.',
+          ),
+          {
+            id: 'library-media-grid',
+            type: 'FlatList',
+            props: {
+              horizontal: true,
+              emptyText:
+                'No host-owned media is available yet. Upload it through the trusted host, then return here.',
+            },
+            repeat: {
+              source: {
+                capability: 'api.social-manager.projects.social.media.list',
+                result: 'social-manager.projects.social.media.list',
+              },
+              itemAlias: 'media',
+              keyPath: 'mediaId',
+            },
+            children: [
+              card('library-media-choice', [
+                copy('library-media-kind', 'Media item'),
+                copy('library-media-content-type', 'Provider-validated media'),
+              ]),
+            ],
+          },
           action('library-compose', 'Compose with local preview'),
         ],
       },
@@ -1691,20 +1915,25 @@ const manifest = {
         children: [
           heading('schedule-title', 'Schedule post', 1),
           {
-            id: 'schedule-date',
-            type: 'DatePicker',
-            props: { label: 'Publish date' },
-          },
-          {
-            id: 'schedule-time',
-            type: 'TimePicker',
-            props: { label: 'Publish time' },
+            id: 'schedule-run-at',
+            type: 'TextInput',
+            props: {
+              label: 'Publish at (UTC)',
+              value: '2026-12-18T09:00:00.000Z',
+              helperText:
+                'Use one RFC 3339 UTC instant so the trusted host can schedule the exact requested time.',
+            },
           },
           copy(
             'schedule-boundary',
             'Scheduling requests an exact host-owned approval and Flow run. Only its durable receipt can confirm delivery.',
           ),
           action('schedule-confirm', 'Add to scheduled queue'),
+          copy(
+            'schedule-result',
+            'No durable scheduling receipt has been returned yet.',
+            'bodySmall',
+          ),
         ],
       },
     },
