@@ -19,7 +19,12 @@ test('Social Media Manager uses Navigator’s approved responsive plum sidebar a
         disabled: { themeRole: 'navigation.disabled' },
         focus: { themeRole: 'navigation.focus' },
       },
+      branding: { logo: { mediaId: 'social-manager-flow-mark' }, label: 'ankhorage/flow' },
     },
+  });
+  expect(manifest.media?.assets['social-manager-flow-mark']).toMatchObject({
+    contentType: 'image/svg+xml',
+    source: { kind: 'bundled', path: 'assets/images/svg/social-manager-flow-mark.svg' },
   });
 });
 
