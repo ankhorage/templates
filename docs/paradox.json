@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v12.11.0",
+      "value": "v12.11.1",
       "color": "cb3837"
     },
     {
@@ -3917,11 +3917,20 @@
       }
     },
     {
-      "name": "zefixSearchRows",
-      "description": "Project the raw Zefix search array without inventing contact, route, logo, or website fields.",
+      "name": "activeCompanyUid",
+      "description": "Read the UID whose detail is currently active without coupling table activation to checkbox selection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
         "line": 76,
+        "column": 1
+      }
+    },
+    {
+      "name": "zefixSearchRows",
+      "description": "Project Zefix search rows and apply local restrictions only to the full-company UID response.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "line": 81,
         "column": 1
       }
     },
@@ -3930,7 +3939,7 @@
       "description": "Build the one explicit, non-empty name-or-UID Zefix search operation shared by both controls.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 85,
+        "line": 149,
         "column": 1
       }
     },
@@ -3939,7 +3948,16 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 101,
+        "line": 165,
+        "column": 9
+      }
+    },
+    {
+      "name": "clearCompanyDetail",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "line": 171,
         "column": 9
       }
     },
@@ -3948,7 +3966,7 @@
       "description": "Build the production detail projection without mixing Zefix identities with fictional CRM data.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 154,
+        "line": 272,
         "column": 1
       }
     },
@@ -3957,7 +3975,7 @@
       "description": "Bind one detail text node to the selected Zefix company without inventing a local projection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 336,
+        "line": 454,
         "column": 1
       }
     },
@@ -6043,6 +6061,18 @@
         "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
       },
       {
+        "fromSymbol": "clearCompanyDetail",
+        "toSymbol": "hasQueryForMode",
+        "callExpression": "hasQueryForMode",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "companySearchBindings",
+        "toSymbol": "clearCompanyDetail",
+        "callExpression": "clearCompanyDetail",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
         "fromSymbol": "companySearchBindings",
         "toSymbol": "hasQueryForMode",
         "callExpression": "hasQueryForMode",
@@ -6074,14 +6104,20 @@
       },
       {
         "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "toSymbol": "zefixSearchRows",
+        "callExpression": "zefixSearchRows",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
         "toSymbol": "createSelectedCompanyTextBinding",
         "callExpression": "createSelectedCompanyTextBinding",
         "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
       },
       {
         "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "toSymbol": "zefixSearchRows",
-        "callExpression": "zefixSearchRows",
+        "toSymbol": "activeCompanyUid",
+        "callExpression": "activeCompanyUid",
         "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
       },
       {

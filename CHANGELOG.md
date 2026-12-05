@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.11.1
+
+### Patch Changes
+
+- 6b402e9: Bind Acquisition company row activation and apply reactive local filters to UID search results.
+
 ## 12.11.0
 
 ### Minor Changes
