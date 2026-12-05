@@ -19,21 +19,6 @@ export {
   type DesignShape,
 } from './design/category-types.js';
 export {
-  ACCENT_TONE_FAMILIES,
-  ACCENT_TONE_TARGETS,
-  type AccentToneFamily,
-  FOUNDATION_TONE_FAMILIES,
-  FOUNDATION_TONE_TARGETS,
-  type FoundationToneFamily,
-  resolveTonePair,
-  type ThemeMode,
-  TONE_PAIR_CATALOG,
-  type TonePairClassification,
-  type TonePairDefinition,
-  type TonePairId,
-  type ToneTarget,
-} from './design/tone-catalog.js';
-export {
   listOAuthFixtures,
   OAUTH_CALLBACK_ROUTE,
   OAUTH_FIXTURE_IDS,
