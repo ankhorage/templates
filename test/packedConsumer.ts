@@ -60,18 +60,25 @@ function assertPublicMaterializationApiIsConsumable(consumer: PackedConsumer): v
     [
       "import { materializeTemplateRevision, resolveTemplate } from '@ankhorage/templates';",
       "const template = { category: 'utilities_tools', slug: 'minimal-application' };",
+      'const projectSlug = process.argv.at(2);',
+      "if (projectSlug === undefined) throw new Error('Expected a project slug.');",
       'const manifest = resolveTemplate(template.category, template.slug).createAppManifest();',
       "manifest.metadata.name = 'Packed Revision';",
-      "await materializeTemplateRevision({ cwd: process.cwd(), projectSlug: 'packed-revision', template, manifest });",
+      'await materializeTemplateRevision({ cwd: process.cwd(), projectSlug, template, manifest });',
     ].join('\n'),
   );
-  run('node', ['materialize-revision.mjs'], consumer.consumerDirectory);
-  run('bun', ['materialize-revision.mjs'], consumer.consumerDirectory);
-  expect(
-    JSON.parse(
-      readFileSync(join(consumer.consumerDirectory, 'packed-revision', 'ankh.config.json'), 'utf8'),
-    ),
-  ).toMatchObject({ metadata: { name: 'Packed Revision' } });
+  const nodeProjectSlug = 'packed-node-revision';
+  const bunProjectSlug = 'packed-bun-revision';
+  const projectSlugs = [nodeProjectSlug, bunProjectSlug];
+  run('node', ['materialize-revision.mjs', nodeProjectSlug], consumer.consumerDirectory);
+  run('bun', ['materialize-revision.mjs', bunProjectSlug], consumer.consumerDirectory);
+  for (const projectSlug of projectSlugs) {
+    expect(
+      JSON.parse(
+        readFileSync(join(consumer.consumerDirectory, projectSlug, 'ankh.config.json'), 'utf8'),
+      ),
+    ).toMatchObject({ metadata: { name: 'Packed Revision' } });
+  }
 }
 
 function assertGrossMeisterBoardBindingsAreExposed(consumer: PackedConsumer): void {

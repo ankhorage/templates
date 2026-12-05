@@ -61,7 +61,7 @@ function writeConsumerProofSources(consumerDirectory: string): void {
   );
   writeFileSync(
     join(consumerDirectory, 'tsconfig.json'),
-    '{"compilerOptions":{"module":"NodeNext","moduleResolution":"NodeNext","strict":true,"target":"ES2022"}}',
+    '{"compilerOptions":{"module":"NodeNext","moduleResolution":"NodeNext","strict":true,"target":"ES2022","types":["node"]}}',
   );
   writeFileSync(
     join(consumerDirectory, 'eslint.config.mjs'),
