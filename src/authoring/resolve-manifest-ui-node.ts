@@ -1,4 +1,4 @@
-import { type AppManifest, parseAppManifest } from '@ankhorage/contracts';
+import { type AppManifest, parseAppManifest, type ScreenSpec } from '@ankhorage/contracts';
 
 import type {
   ManifestUiNodeAuthoringDiagnostic,
@@ -7,10 +7,11 @@ import type {
 } from '../types/manifest-authoring';
 import { visitUiNode } from './component-validation';
 
-/*** Resolve one unambiguous UI node from every canonical manifest screen branch. */
+/*** Resolve one unambiguous UI node, optionally within one explicit canonical manifest screen. */
 export function resolveManifestUiNode(
   manifest: AppManifest,
   nodeId: string,
+  screenId?: string,
 ): ResolveManifestUiNodeResult {
   const parsed = parseAppManifest(manifest);
   if (!parsed.ok) {
@@ -21,10 +22,18 @@ export function resolveManifestUiNode(
     });
   }
 
-  const matches = Object.entries(manifest.screens).flatMap(([screenId, screen]) => {
+  const screens = resolveScreens(manifest.screens, screenId);
+  if (screens.length === 0 && screenId !== undefined) {
+    return reject(nodeId, {
+      code: 'missing-screen',
+      message: `Screen "${screenId}" is missing or stale in this manifest.`,
+      nodeId,
+    });
+  }
+  const matches = screens.flatMap(([resolvedScreenId, screen]) => {
     const nodes: ResolvedManifestUiNode[] = [];
-    visitUiNode(screen.root, `screens.${screenId}.root`, (node, path) => {
-      if (node.id === nodeId) nodes.push({ node, path, screenId });
+    visitUiNode(screen.root, `screens.${resolvedScreenId}.root`, (node, path) => {
+      if (node.id === nodeId) nodes.push({ node, path, screenId: resolvedScreenId });
     });
     return nodes;
   });
@@ -44,6 +53,17 @@ export function resolveManifestUiNode(
     message: `Node "${nodeId}" occurs ${matches.length} times in this manifest.`,
     nodeId,
   });
+}
+
+/*** Select canonical screen-registry entries by their validated registry key. */
+function resolveScreens(
+  screens: AppManifest['screens'],
+  screenId: string | undefined,
+): readonly (readonly [string, ScreenSpec])[] {
+  const entries = Object.entries(screens);
+  return screenId === undefined
+    ? entries
+    : entries.filter(([registryKey]) => registryKey === screenId);
 }
 
 /*** Create the explicit rejected result returned by manifest-node authoring operations. */

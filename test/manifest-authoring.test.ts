@@ -94,6 +94,106 @@ test('updates metadata-authorable Text, Heading, and Button content without muta
   expect(button.manifest.dataBindings).toBe(authored.dataBindings);
 });
 
+test('resolves and updates duplicate IDs only within one unambiguous selected screen', () => {
+  const base = manifest();
+  const selected: ScreenSpec = {
+    id: 'selected',
+    name: 'Company list',
+    root: {
+      id: 'company-list-root',
+      type: 'Screen',
+      children: [{ id: 'company-title', type: 'Text', props: { text: 'List title' } }],
+    },
+  };
+  const detail: ScreenSpec = {
+    id: 'detail',
+    name: 'Company detail',
+    root: {
+      id: 'company-detail-root',
+      type: 'Screen',
+      children: [{ id: 'company-title', type: 'Text', props: { text: 'Detail title' } }],
+    },
+  };
+  const qualified: AppManifest = {
+    ...base,
+    screens: { ...base.screens, selected, detail },
+  };
+
+  expect(resolveManifestUiNode(qualified, 'company-title')).toMatchObject({
+    status: 'rejected',
+    diagnostics: [{ code: 'ambiguous-node' }],
+  });
+  expect(resolveManifestUiNode(qualified, 'company-title', 'detail')).toMatchObject({
+    status: 'resolved',
+    resolved: { path: 'screens.detail.root.children[0]', screenId: 'detail' },
+  });
+
+  const updated = updateManifestUiNodeProperty(qualified, {
+    nodeId: 'company-title',
+    screenId: 'selected',
+    property: 'text',
+    value: 'Updated list title',
+  });
+
+  expect(updated).toMatchObject({
+    status: 'updated',
+    resolved: { node: { props: { text: 'Updated list title' } }, screenId: 'selected' },
+  });
+  if (updated.status !== 'updated') throw new Error('Expected selected screen update.');
+  expect(updated.manifest.screens.selected?.root.children?.[0]?.props?.text).toBe(
+    'Updated list title',
+  );
+  expect(updated.manifest.screens.detail).toBe(qualified.screens.detail);
+  expect(updated.manifest.navigator).toBe(qualified.navigator);
+});
+
+test('rejects stale screens and duplicate IDs within a selected screen', () => {
+  const base = manifest();
+  const duplicateInSelected: AppManifest = {
+    ...base,
+    screens: {
+      ...base.screens,
+      selected: {
+        id: 'selected',
+        name: 'Selected',
+        root: {
+          id: 'selected-root',
+          type: 'Screen',
+          children: [
+            { id: 'company-title', type: 'Text', props: { text: 'First' } },
+            { id: 'company-title', type: 'Text', props: { text: 'Second' } },
+          ],
+        },
+      },
+    },
+  };
+
+  expect(resolveManifestUiNode(base, 'company-title', 'gone')).toMatchObject({
+    status: 'rejected',
+    diagnostics: [{ code: 'missing-screen' }],
+  });
+  expect(resolveManifestUiNode(duplicateInSelected, 'company-title', 'selected')).toMatchObject({
+    status: 'rejected',
+    diagnostics: [{ code: 'ambiguous-node' }],
+  });
+  expect(
+    updateManifestUiNodeProperty(
+      manifest({
+        text: {
+          componentId: 'text',
+          props: { text: { value: { kind: 'literal', value: 'Bound title' } } },
+        },
+      }),
+      {
+        nodeId: 'text',
+        screenId: 'home',
+        property: 'text',
+        value: 'Replacement',
+      },
+    ),
+  ).toMatchObject({ status: 'rejected', diagnostics: [{ code: 'bound-property' }] });
+});
+
 test('rejects stale, ambiguous, and unknown component targets without a manifest', () => {
   const authored = manifest({
     text: {

@@ -5,6 +5,7 @@ export type ManifestUiNodeAuthoringDiagnosticCode =
   | 'bound-property'
   | 'invalid-manifest'
   | 'invalid-property-value'
+  | 'missing-screen'
   | 'missing-node'
   | 'non-instance-property'
   | 'unknown-component'
@@ -36,6 +37,7 @@ export type ResolveManifestUiNodeResult =
 
 export interface UpdateManifestUiNodePropertyInput {
   readonly nodeId: string;
+  readonly screenId?: string;
   readonly property: string;
   readonly value: unknown;
 }
