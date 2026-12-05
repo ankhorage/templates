@@ -144,7 +144,7 @@
     "@ankhorage/color-theory": "^0.4.0",
     "@ankhorage/contracts": "^28.4.0",
     "@ankhorage/data-sources": "^2.4.0",
-    "@ankhorage/navigator": "^3.9.4",
+    "@ankhorage/navigator": "^3.9.5",
     "@ankhorage/runtime": "^5.8.7",
     "@ankhorage/utility": "^1.11.0",
     "@ankhorage/zora": "^28.11.2"
