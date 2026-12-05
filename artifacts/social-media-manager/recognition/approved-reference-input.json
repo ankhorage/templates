@@ -1,0 +1,9 @@
+{
+  "image": "src/templates/categories/social-community/social-media-manager/assets/screens/social-media-manager-approved-reference.png",
+  "screen": {
+    "id": "social-media-manager-workspace",
+    "name": "Social Media Manager workspace",
+    "title": "Social Media Manager"
+  },
+  "minConfidence": 0.42
+}

@@ -6,7 +6,8 @@ import createAppManifest4 from './categories/food-drink/nutriflow/createAppManif
 import createAppManifest5 from './categories/games/grossmeister/createAppManifest.js';
 import createAppManifest6 from './categories/lifestyle/stillpath/createAppManifest.js';
 import createAppManifest7 from './categories/social-community/chat/createAppManifest.js';
-import createAppManifest8 from './categories/utilities-tools/minimal-application/createAppManifest.js';
+import createAppManifest8 from './categories/social-community/social-media-manager/createAppManifest.js';
+import createAppManifest9 from './categories/utilities-tools/minimal-application/createAppManifest.js';
 
 import type { TemplateDefinition } from './catalog.js';
 
@@ -60,9 +61,15 @@ export const TEMPLATE_DEFINITIONS: readonly TemplateDefinition[] = [
     createAppManifest: createAppManifest7,
   },
   {
+    category: 'social_community',
+    slug: 'social-media-manager',
+    sourceRoot: 'src/templates/categories/social-community/social-media-manager',
+    createAppManifest: createAppManifest8,
+  },
+  {
     category: 'utilities_tools',
     slug: 'minimal-application',
     sourceRoot: 'src/templates/categories/utilities-tools/minimal-application',
-    createAppManifest: createAppManifest8,
+    createAppManifest: createAppManifest9,
   },
 ];

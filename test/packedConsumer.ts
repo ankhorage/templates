@@ -16,6 +16,8 @@ import { basename, join } from 'node:path';
 import { expect, test } from 'bun:test';
 
 import { assertPackedConsumerTypeProof } from './packedConsumerTypeProof.js';
+import { assertPublishedFlowContractsAreConsumable } from './publishedFlowContractsPackedConsumerAssertions.js';
+import { assertSocialMediaManagerWorkflowIsExposed } from './socialMediaManagerPackedConsumerAssertions.js';
 
 const packageRoot = process.cwd();
 type PackedConsumer = ReturnType<typeof createPackedConsumer>;
@@ -24,9 +26,17 @@ test('a fresh packed consumer materializes published template artifacts', () => 
   const consumer = createPackedConsumer(packageRoot);
 
   try {
+    assertPublishedFlowContractsAreConsumable({
+      consumerDirectory: consumer.consumerDirectory,
+      run,
+    });
     assertPackedConsumerTypeProof(consumer.consumerDirectory, run);
     assertPublicMaterializationApiIsConsumable(consumer);
     assertReaderManifestIsExposed(consumer);
+    assertSocialMediaManagerWorkflowIsExposed({
+      consumerDirectory: consumer.consumerDirectory,
+      run,
+    });
     assertGrossMeisterBoardBindingsAreExposed(consumer);
     assertReaderCoverIsMaterialized(consumer);
   } finally {
