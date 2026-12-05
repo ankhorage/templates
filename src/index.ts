@@ -47,7 +47,7 @@ export {
   type CreateProjectSeedResult,
   materializeTemplateRevision,
   type MaterializeTemplateRevisionRequest,
-} from './projectSeed';
+} from './projectSeed.js';
 export {
   createTemplateArtifact,
   listTemplates,
@@ -56,7 +56,7 @@ export {
   type TemplateCatalogEntry,
   type TemplateDefinition,
   type TemplateImageAsset,
-} from './templates/catalog';
+} from './templates/catalog.js';
 export type {
   ManifestUiNodeAuthoringDiagnostic,
   ManifestUiNodeAuthoringDiagnosticCode,
@@ -64,7 +64,7 @@ export type {
   ResolveManifestUiNodeResult,
   UpdateManifestUiNodePropertyInput,
   UpdateManifestUiNodePropertyResult,
-} from './types/manifest-authoring';
+} from './types/manifest-authoring.js';
 export {
   APP_CATEGORIES,
   type AppCategory,

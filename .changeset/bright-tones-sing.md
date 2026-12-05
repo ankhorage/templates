@@ -1,5 +1,5 @@
 ---
-'@ankhorage/templates': patch
+'@ankhorage/templates': major
 ---
 
-Update the Color Theory dependency to the published canonical tone-pair catalogue release.
+Remove the deprecated Templates tone-pair catalogue exports. Consume the canonical catalogue from Color Theory instead.
