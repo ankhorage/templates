@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.10.3
+
+### Patch Changes
+
+- 9dae1de: Update dependencies: `@ankhorage/contracts`, `@ankhorage/doctor`, `@ankhorage/zora`.
+
 ## 12.10.2
 
 ### Patch Changes
