@@ -14,14 +14,14 @@ export function updateManifestUiNodeProperty(
   manifest: AppManifest,
   input: UpdateManifestUiNodePropertyInput,
 ): UpdateManifestUiNodePropertyResult {
-  const resolution = resolveManifestUiNode(manifest, input.nodeId);
+  const resolution = resolveManifestUiNode(manifest, input.nodeId, input.screenId);
   if (resolution.status === 'rejected') return resolution;
 
   const { resolved } = resolution;
   const diagnostic = getUpdateDiagnostic(manifest, input, resolved);
   if (diagnostic) return reject(input.nodeId, diagnostic);
   const updatedManifest = createUpdatedManifest(manifest, input, resolved);
-  const updatedResolution = resolveManifestUiNode(updatedManifest, input.nodeId);
+  const updatedResolution = resolveManifestUiNode(updatedManifest, input.nodeId, input.screenId);
   if (updatedResolution.status === 'rejected') return updatedResolution;
   return {
     status: 'updated',
