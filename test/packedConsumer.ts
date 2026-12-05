@@ -15,6 +15,8 @@ import { basename, join } from 'node:path';
 
 import { expect, test } from 'bun:test';
 
+import { assertPackedConsumerTypeProof } from './packedConsumerTypeProof.js';
+
 const packageRoot = process.cwd();
 type PackedConsumer = ReturnType<typeof createPackedConsumer>;
 
@@ -22,7 +24,7 @@ test('a fresh packed consumer materializes published template artifacts', () => 
   const consumer = createPackedConsumer(packageRoot);
 
   try {
-    assertPublishedFlowContractsAreConsumable(consumer);
+    assertPackedConsumerTypeProof(consumer.consumerDirectory, run);
     assertPublicMaterializationApiIsConsumable(consumer);
     assertReaderManifestIsExposed(consumer);
     assertGrossMeisterBoardBindingsAreExposed(consumer);
@@ -41,7 +43,12 @@ function createPackedConsumer(packageDirectory: string) {
   const tarballPath = createPackageTarball(packageDirectory, packDirectory);
   writeFileSync(
     join(consumerDirectory, 'package.json'),
-    JSON.stringify({ name: 'reader-template-consumer', private: true, version: '0.0.0' }),
+    JSON.stringify({
+      name: 'reader-template-consumer',
+      private: true,
+      type: 'module',
+      version: '0.0.0',
+    }),
   );
   materializePackedConsumer(packageDirectory, consumerDirectory, tarballPath);
   return { temporaryRoot, consumerDirectory };
@@ -67,45 +74,6 @@ function assertPublicMaterializationApiIsConsumable(consumer: PackedConsumer): v
   ).toMatchObject({ metadata: { name: 'Packed Revision' } });
 }
 
-function assertPublishedFlowContractsAreConsumable(consumer: PackedConsumer): void {
-  writeFileSync(
-    join(consumer.consumerDirectory, 'flow-contracts.mjs'),
-    [
-      "import '@ankhorage/contracts/flow';",
-      "import { materializeTemplateRevision, resolveTemplate } from '@ankhorage/templates';",
-      "if (typeof materializeTemplateRevision !== 'function' || typeof resolveTemplate !== 'function') {",
-      "  throw new Error('Templates root materialization API is unavailable.');",
-      '}',
-    ].join('\n'),
-  );
-  writeFileSync(
-    join(consumer.consumerDirectory, 'flow-contracts.ts'),
-    [
-      "import '@ankhorage/contracts/flow';",
-      "import type { FlowDefinition } from '@ankhorage/contracts/flow';",
-      "import { materializeTemplateRevision, resolveTemplate } from '@ankhorage/templates';",
-      "const workflow: FlowDefinition = { id: 'packed-template-workflow', version: 1, title: 'Packed template workflow', nodes: [], edges: [], triggers: [{ id: 'manual', kind: 'manual' }] };",
-      'void workflow;',
-    ].join('\n'),
-  );
-  run('node', ['flow-contracts.mjs'], consumer.consumerDirectory);
-  run('bun', ['flow-contracts.mjs'], consumer.consumerDirectory);
-  run(
-    'node',
-    [
-      'node_modules/typescript/bin/tsc',
-      '--noEmit',
-      '--module',
-      'NodeNext',
-      '--moduleResolution',
-      'NodeNext',
-      '--target',
-      'ES2022',
-      'flow-contracts.ts',
-    ],
-    consumer.consumerDirectory,
-  );
-}
 function assertGrossMeisterBoardBindingsAreExposed(consumer: PackedConsumer): void {
   const inspectOutput = run(
     'bun',
@@ -299,12 +267,36 @@ function linkAnkhorageDependencies(sourceDirectory: string, consumerDirectory: s
 }
 
 function run(command: string, arguments_: readonly string[], cwd: string): string {
-  return execFileSync(command, arguments_, {
-    cwd,
-    encoding: 'utf8',
-    env: {
-      ...process.env,
-      npm_config_cache: join(tmpdir(), 'templates-packed-consumer-cache'),
-    },
-  });
+  try {
+    return execFileSync(command, arguments_, {
+      cwd,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        npm_config_cache: join(tmpdir(), 'templates-packed-consumer-cache'),
+      },
+    });
+  } catch (error) {
+    const stderr = getCommandStderr(error);
+    throw new Error(stderr === '' ? String(error) : `${String(error)}\n${stderr}`, {
+      cause: error,
+    });
+  }
+}
+
+function getCommandStderr(error: unknown): string {
+  if (typeof error !== 'object' || error === null) return '';
+  if ('stdout' in error) {
+    const output = decodeCommandOutput(error.stdout);
+    if (output !== '') return output;
+  }
+  if ('stderr' in error) {
+    return decodeCommandOutput(error.stderr);
+  }
+  return '';
+}
+
+function decodeCommandOutput(output: unknown): string {
+  if (typeof output === 'string') return output;
+  return output instanceof Uint8Array ? new TextDecoder().decode(output) : '';
 }
