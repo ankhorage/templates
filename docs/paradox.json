@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v12.10.6",
+      "value": "v12.10.8",
       "color": "cb3837"
     },
     {
@@ -761,7 +761,7 @@
       "modulePath": "src/presets/category-design.ts",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 17,
+        "line": 21,
         "column": 1
       },
       "exportPaths": ["src/index.ts"],
@@ -808,7 +808,7 @@
       "modulePath": "src/presets/category-design.ts",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 14,
+        "line": 18,
         "column": 1
       },
       "exportPaths": ["src/index.ts"],
@@ -826,7 +826,7 @@
       "modulePath": "src/presets/category-design.ts",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 24,
+        "line": 28,
         "column": 1
       },
       "exportPaths": ["src/index.ts"],
@@ -1151,7 +1151,7 @@
       "modulePath": "src/presets/category-design.ts",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 203,
+        "line": 207,
         "column": 1
       },
       "exportPaths": ["src/index.ts"],
@@ -1189,7 +1189,7 @@
       "modulePath": "src/presets/category-design.ts",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 50,
+        "line": 54,
         "column": 1
       },
       "exportPaths": ["src/index.ts"],
@@ -1904,7 +1904,7 @@
       "modulePath": "src/presets/category-design.ts",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 120,
+        "line": 124,
         "column": 1
       },
       "exportPaths": ["src/index.ts"],
@@ -1942,7 +1942,7 @@
       "modulePath": "src/presets/category-design.ts",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 38,
+        "line": 42,
         "column": 1
       },
       "exportPaths": ["src/index.ts"],
@@ -3536,7 +3536,7 @@
       "description": "Resolve canonical spacing token overrides for one density profile.",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 55,
+        "line": 59,
         "column": 1
       }
     },
@@ -3545,7 +3545,7 @@
       "description": "Resolve canonical radius token overrides for one shape profile.",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 64,
+        "line": 68,
         "column": 1
       }
     },
@@ -3554,7 +3554,7 @@
       "description": "Create canonical Contracts token overrides from reviewed density and shape direction.",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 71,
+        "line": 75,
         "column": 1
       }
     },
@@ -3563,7 +3563,7 @@
       "description": "Resolve one requested tone pair and retain unsupported intent as diagnostics.",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 85,
+        "line": 89,
         "column": 1
       }
     },
@@ -3572,7 +3572,7 @@
       "description": "Resolve category defaults and explicit overrides into canonical compact ThemeConfig source.",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 120,
+        "line": 124,
         "column": 1
       }
     },
@@ -3581,7 +3581,7 @@
       "description": "Create compiler selection targets for the measurable accent and foundation direction.",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 166,
+        "line": 170,
         "column": 1
       }
     },
@@ -3590,7 +3590,7 @@
       "description": "Resolve and compile a category theme through the released ZORA owner pipeline.",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 203,
+        "line": 207,
         "column": 1
       }
     },

@@ -1332,6 +1332,18 @@ const manifest = {
           implementation: 'headless',
           presentation: 'responsive',
           responsive: { compact: 'bottom', medium: 'rail', expanded: 'sidebar' },
+          appearance: {
+            background: { themeRole: 'navigation.background' },
+            foreground: { themeRole: 'navigation.foreground' },
+            divider: { themeRole: 'navigation.divider' },
+            interaction: {
+              selected: { themeRole: 'navigation.selected' },
+              hover: { themeRole: 'navigation.hover' },
+              pressed: { themeRole: 'navigation.pressed' },
+              disabled: { themeRole: 'navigation.disabled' },
+              focus: { themeRole: 'navigation.focus' },
+            },
+          },
           initialRouteName: 'calendar',
           routes: [
             {

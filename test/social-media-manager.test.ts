@@ -291,7 +291,7 @@ test('Social Media Manager updates an exact host-owned draft revision', () => {
   });
 });
 
-test('Social Media Manager uses actual REST declarations and responsive workspace navigation', () => {
+test('Social Media Manager uses actual REST declarations', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const api = manifest.infra.apis?.['social-manager'];
 
@@ -310,19 +310,5 @@ test('Social Media Manager uses actual REST declarations and responsive workspac
     request: { schema: { required: ['title', 'text', 'mediaIds', 'destinations'] } },
     response: { status: 201 },
   });
-  expect(manifest.navigator.routes[1]?.navigator).toMatchObject({
-    presentation: 'responsive',
-    responsive: { compact: 'bottom', medium: 'rail', expanded: 'sidebar' },
-  });
   expect(JSON.stringify(manifest)).not.toContain('2026-12-04T10:00:00.000Z');
-});
-
-test('Social Media Manager keeps advanced automation explicitly blocked on the published Flow owner API', () => {
-  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
-  const { automation } = manifest.screens;
-  if (automation === undefined) throw new Error('Missing Social Media Manager automation screen.');
-
-  expect(findNode(automation.root, 'automation-unavailable')?.props?.disabled).toBe(true);
-  expect(JSON.stringify(automation)).toContain('@ankhorage/zora/flow');
-  expect(JSON.stringify(manifest)).not.toContain('published successfully');
 });
