@@ -351,7 +351,7 @@ List the standalone templates discovered from the canonical template directory t
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:13:1`
+Source: `src/types/manifest-authoring.ts:14:1`
 
 ### Members
 
@@ -469,7 +469,7 @@ Source: `src/presets/category-design.ts:38:1`
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:20:1`
+Source: `src/types/manifest-authoring.ts:21:1`
 
 ### Members
 
@@ -485,20 +485,21 @@ Kind: `function`
 Module: `src/authoring/resolve-manifest-ui-node.ts`
 Source: `src/authoring/resolve-manifest-ui-node.ts:11:1`
 
-Resolve one unambiguous UI node from every canonical manifest screen branch.
+Resolve one unambiguous UI node, optionally within one explicit canonical manifest screen.
 
 ### Signatures
 
-- `(manifest: AppManifest, nodeId: string) => ResolveManifestUiNodeResult`
+- `(manifest: AppManifest, nodeId: string, screenId?: string | undefined) => ResolveManifestUiNodeResult`
   - manifest: `AppManifest`
   - nodeId: `string`
+  - screenId: `string | undefined` (optional)
   - returns: `ResolveManifestUiNodeResult`
 
 ## ResolveManifestUiNodeResult
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:26:1`
+Source: `src/types/manifest-authoring.ts:27:1`
 
 ## resolveOAuthFixture
 
@@ -735,7 +736,7 @@ Immutably update one literal instance-authorable manifest property through ZORA 
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:37:1`
+Source: `src/types/manifest-authoring.ts:38:1`
 
 ### Members
 
@@ -743,13 +744,14 @@ Source: `src/types/manifest-authoring.ts:37:1`
 | -------- | -------- | --------- | -------- | ----------- |
 | nodeId   | property | `string`  | yes      |             |
 | property | property | `string`  | yes      |             |
+| screenId | property | `string`  | no       |             |
 | value    | property | `unknown` | yes      |             |
 
 ## UpdateManifestUiNodePropertyResult
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:43:1`
+Source: `src/types/manifest-authoring.ts:45:1`
 
 ## validateTemplateManifest
 

@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.10.0
+
+### Minor Changes
+
+- 33897e6: Allow portable manifest authoring APIs to resolve and edit nodes within an explicit screen.
+
 ## 12.9.9
 
 ### Patch Changes

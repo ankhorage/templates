@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v12.9.9",
+      "value": "v12.10.0",
       "color": "cb3837"
     },
     {
@@ -1659,7 +1659,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 13,
+        "line": 14,
         "column": 1
       },
       "exportPaths": ["src/index.ts"],
@@ -2029,7 +2029,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 20,
+        "line": 21,
         "column": 1
       },
       "exportPaths": ["src/index.ts"],
@@ -2062,7 +2062,7 @@
     },
     {
       "name": "resolveManifestUiNode",
-      "description": "Resolve one unambiguous UI node from every canonical manifest screen branch.",
+      "description": "Resolve one unambiguous UI node, optionally within one explicit canonical manifest screen.",
       "isReadme": false,
       "examples": [],
       "kind": "function",
@@ -2076,7 +2076,7 @@
       "relatedSymbols": ["ResolveManifestUiNodeResult"],
       "signatures": [
         {
-          "label": "(manifest: AppManifest, nodeId: string) => ResolveManifestUiNodeResult",
+          "label": "(manifest: AppManifest, nodeId: string, screenId?: string | undefined) => ResolveManifestUiNodeResult",
           "parameters": [
             {
               "name": "manifest",
@@ -2088,6 +2088,12 @@
               "name": "nodeId",
               "type": "string",
               "required": true,
+              "description": null
+            },
+            {
+              "name": "screenId",
+              "type": "string | undefined",
+              "required": false,
               "description": null
             }
           ],
@@ -2107,7 +2113,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 26,
+        "line": 27,
         "column": 1
       },
       "exportPaths": ["src/index.ts"],
@@ -2834,7 +2840,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 37,
+        "line": 38,
         "column": 1
       },
       "exportPaths": ["src/index.ts"],
@@ -2856,6 +2862,13 @@
           "description": null
         },
         {
+          "name": "screenId",
+          "kind": "property",
+          "type": "string",
+          "required": false,
+          "description": null
+        },
+        {
           "name": "value",
           "kind": "property",
           "type": "unknown",
@@ -2874,7 +2887,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 43,
+        "line": 45,
         "column": 1
       },
       "exportPaths": ["src/index.ts"],
@@ -3070,10 +3083,19 @@
     },
     {
       "name": "resolveManifestUiNode",
-      "description": "Resolve one unambiguous UI node from every canonical manifest screen branch.",
+      "description": "Resolve one unambiguous UI node, optionally within one explicit canonical manifest screen.",
       "sourceLocation": {
         "filePath": "src/authoring/resolve-manifest-ui-node.ts",
         "line": 11,
+        "column": 1
+      }
+    },
+    {
+      "name": "resolveScreens",
+      "description": "Select canonical screen-registry entries by their validated registry key.",
+      "sourceLocation": {
+        "filePath": "src/authoring/resolve-manifest-ui-node.ts",
+        "line": 59,
         "column": 1
       }
     },
@@ -3082,7 +3104,7 @@
       "description": "Create the explicit rejected result returned by manifest-node authoring operations.",
       "sourceLocation": {
         "filePath": "src/authoring/resolve-manifest-ui-node.ts",
-        "line": 50,
+        "line": 70,
         "column": 1
       }
     },
@@ -4434,7 +4456,7 @@
       "name": "resolveManifestUiNode",
       "sourcePath": "src/authoring/resolve-manifest-ui-node.ts",
       "symbolName": "resolveManifestUiNode",
-      "description": "Resolve one unambiguous UI node from every canonical manifest screen branch.",
+      "description": "Resolve one unambiguous UI node, optionally within one explicit canonical manifest screen.",
       "isReadme": false
     },
     {
@@ -5345,6 +5367,12 @@
         "fromSymbol": "resolveManifestUiNode",
         "toSymbol": "reject",
         "callExpression": "reject",
+        "sourcePath": "src/authoring/resolve-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "resolveManifestUiNode",
+        "toSymbol": "resolveScreens",
+        "callExpression": "resolveScreens",
         "sourcePath": "src/authoring/resolve-manifest-ui-node.ts"
       },
       {

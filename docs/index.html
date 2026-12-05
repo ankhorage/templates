@@ -232,7 +232,7 @@
                 data-target="src/authoring/resolve-manifest-ui-node.ts"
               >
                 src/authoring/resolve-manifest-ui-node.ts
-                <small>2 functions</small>
+                <small>3 functions</small>
               </button>
             </li>
             <li>
@@ -1564,13 +1564,16 @@
               <article
                 class="item"
                 id="symbol-resolvemanifestuinode"
-                data-search="resolveManifestUiNode function src/authoring/resolve-manifest-ui-node.ts Resolve one unambiguous UI node from every canonical manifest screen branch. ResolveManifestUiNodeResult (manifest: AppManifest, nodeId: string) =&gt; ResolveManifestUiNodeResult"
+                data-search="resolveManifestUiNode function src/authoring/resolve-manifest-ui-node.ts Resolve one unambiguous UI node, optionally within one explicit canonical manifest screen. ResolveManifestUiNodeResult (manifest: AppManifest, nodeId: string, screenId?: string | undefined) =&gt; ResolveManifestUiNodeResult"
               >
                 <h4>resolveManifestUiNode</h4>
                 <p class="muted">
                   function • <code>src/authoring/resolve-manifest-ui-node.ts:11:1</code>
                 </p>
-                <p>Resolve one unambiguous UI node from every canonical manifest screen branch.</p>
+                <p>
+                  Resolve one unambiguous UI node, optionally within one explicit canonical manifest
+                  screen.
+                </p>
                 <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
                 <div>
                   <strong>Related symbols:</strong>
@@ -1581,7 +1584,7 @@
                 <div>
                   <h5>Signature</h5>
                   <pre>
-(manifest: AppManifest, nodeId: string) =&gt; ResolveManifestUiNodeResult</pre>
+(manifest: AppManifest, nodeId: string, screenId?: string | undefined) =&gt; ResolveManifestUiNodeResult</pre>
                   <table>
                     <thead>
                       <tr>
@@ -1602,6 +1605,12 @@
                         <td><code>nodeId</code></td>
                         <td><code>string</code></td>
                         <td>yes</td>
+                        <td></td>
+                      </tr>
+                      <tr>
+                        <td><code>screenId</code></td>
+                        <td><code>string | undefined</code></td>
+                        <td>no</td>
                         <td></td>
                       </tr>
                     </tbody>
@@ -3774,7 +3783,7 @@
                 data-search="ManifestUiNodeAuthoringDiagnostic type src/types/manifest-authoring.ts  ManifestUiNodeAuthoringDiagnosticCode"
               >
                 <h4>ManifestUiNodeAuthoringDiagnostic</h4>
-                <p class="muted">type • <code>src/types/manifest-authoring.ts:13:1</code></p>
+                <p class="muted">type • <code>src/types/manifest-authoring.ts:14:1</code></p>
 
                 <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
                 <div>
@@ -3843,7 +3852,7 @@
                 data-search="ResolvedManifestUiNode type src/types/manifest-authoring.ts "
               >
                 <h4>ResolvedManifestUiNode</h4>
-                <p class="muted">type • <code>src/types/manifest-authoring.ts:20:1</code></p>
+                <p class="muted">type • <code>src/types/manifest-authoring.ts:21:1</code></p>
 
                 <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
                 <div><strong>Related symbols:</strong> <span class="empty">None</span></div>
@@ -3889,7 +3898,7 @@
                 data-search="ResolveManifestUiNodeResult unknown src/types/manifest-authoring.ts "
               >
                 <h4>ResolveManifestUiNodeResult</h4>
-                <p class="muted">unknown • <code>src/types/manifest-authoring.ts:26:1</code></p>
+                <p class="muted">unknown • <code>src/types/manifest-authoring.ts:27:1</code></p>
 
                 <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
                 <div><strong>Related symbols:</strong> <span class="empty">None</span></div>
@@ -3900,7 +3909,7 @@
                 data-search="UpdateManifestUiNodePropertyInput type src/types/manifest-authoring.ts "
               >
                 <h4>UpdateManifestUiNodePropertyInput</h4>
-                <p class="muted">type • <code>src/types/manifest-authoring.ts:37:1</code></p>
+                <p class="muted">type • <code>src/types/manifest-authoring.ts:38:1</code></p>
 
                 <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
                 <div><strong>Related symbols:</strong> <span class="empty">None</span></div>
@@ -3931,6 +3940,13 @@
                       <td></td>
                     </tr>
                     <tr>
+                      <td><code>screenId</code></td>
+                      <td>property</td>
+                      <td><code>string</code></td>
+                      <td>no</td>
+                      <td></td>
+                    </tr>
+                    <tr>
                       <td><code>value</code></td>
                       <td>property</td>
                       <td><code>unknown</code></td>
@@ -3946,7 +3962,7 @@
                 data-search="UpdateManifestUiNodePropertyResult unknown src/types/manifest-authoring.ts "
               >
                 <h4>UpdateManifestUiNodePropertyResult</h4>
-                <p class="muted">unknown • <code>src/types/manifest-authoring.ts:43:1</code></p>
+                <p class="muted">unknown • <code>src/types/manifest-authoring.ts:45:1</code></p>
 
                 <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
                 <div><strong>Related symbols:</strong> <span class="empty">None</span></div>
@@ -5204,12 +5220,16 @@ sequenceDiagram
               <div class="mermaid">
                 sequenceDiagram participant participant_parseAppManifest as parseAppManifest
                 participant participant_reject as reject participant
-                participant_resolveManifestUiNode as resolveManifestUiNode
+                participant_resolveManifestUiNode as resolveManifestUiNode participant
+                participant_resolveScreens as resolveScreens
                 participant_resolveManifestUiNode-&gt;&gt;participant_parseAppManifest:
                 parseAppManifest()
                 participant_parseAppManifest--&gt;&gt;participant_resolveManifestUiNode: return
                 participant_resolveManifestUiNode-&gt;&gt;participant_reject: reject()
                 participant_reject--&gt;&gt;participant_resolveManifestUiNode: return
+                participant_resolveManifestUiNode-&gt;&gt;participant_resolveScreens:
+                resolveScreens()
+                participant_resolveScreens--&gt;&gt;participant_resolveManifestUiNode: return
               </div>
               <details>
                 <summary>View Mermaid source</summary>
@@ -5218,10 +5238,13 @@ sequenceDiagram
   participant participant_parseAppManifest as parseAppManifest
   participant participant_reject as reject
   participant participant_resolveManifestUiNode as resolveManifestUiNode
+  participant participant_resolveScreens as resolveScreens
   participant_resolveManifestUiNode-&gt;&gt;participant_parseAppManifest: parseAppManifest()
   participant_parseAppManifest--&gt;&gt;participant_resolveManifestUiNode: return
   participant_resolveManifestUiNode-&gt;&gt;participant_reject: reject()
   participant_reject--&gt;&gt;participant_resolveManifestUiNode: return
+  participant_resolveManifestUiNode-&gt;&gt;participant_resolveScreens: resolveScreens()
+  participant_resolveScreens--&gt;&gt;participant_resolveManifestUiNode: return
 </pre>
               </details>
             </article>
@@ -5437,18 +5460,29 @@ sequenceDiagram
             <h2>src/authoring/resolve-manifest-ui-node.ts</h2>
             <article
               class="item"
-              data-search="resolveManifestUiNode src/authoring/resolve-manifest-ui-node.ts Resolve one unambiguous UI node from every canonical manifest screen branch."
+              data-search="resolveManifestUiNode src/authoring/resolve-manifest-ui-node.ts Resolve one unambiguous UI node, optionally within one explicit canonical manifest screen."
             >
               <h3>resolveManifestUiNode</h3>
               <p class="muted"><code>src/authoring/resolve-manifest-ui-node.ts:11:1</code></p>
-              <p>Resolve one unambiguous UI node from every canonical manifest screen branch.</p>
+              <p>
+                Resolve one unambiguous UI node, optionally within one explicit canonical manifest
+                screen.
+              </p>
+            </article>
+            <article
+              class="item"
+              data-search="resolveScreens src/authoring/resolve-manifest-ui-node.ts Select canonical screen-registry entries by their validated registry key."
+            >
+              <h3>resolveScreens</h3>
+              <p class="muted"><code>src/authoring/resolve-manifest-ui-node.ts:59:1</code></p>
+              <p>Select canonical screen-registry entries by their validated registry key.</p>
             </article>
             <article
               class="item"
               data-search="reject src/authoring/resolve-manifest-ui-node.ts Create the explicit rejected result returned by manifest-node authoring operations."
             >
               <h3>reject</h3>
-              <p class="muted"><code>src/authoring/resolve-manifest-ui-node.ts:50:1</code></p>
+              <p class="muted"><code>src/authoring/resolve-manifest-ui-node.ts:70:1</code></p>
               <p>
                 Create the explicit rejected result returned by manifest-node authoring operations.
               </p>

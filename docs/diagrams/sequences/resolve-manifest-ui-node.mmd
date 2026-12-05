@@ -2,7 +2,10 @@ sequenceDiagram
   participant participant_parseAppManifest as parseAppManifest
   participant participant_reject as reject
   participant participant_resolveManifestUiNode as resolveManifestUiNode
+  participant participant_resolveScreens as resolveScreens
   participant_resolveManifestUiNode->>participant_parseAppManifest: parseAppManifest()
   participant_parseAppManifest-->>participant_resolveManifestUiNode: return
   participant_resolveManifestUiNode->>participant_reject: reject()
   participant_reject-->>participant_resolveManifestUiNode: return
+  participant_resolveManifestUiNode->>participant_resolveScreens: resolveScreens()
+  participant_resolveScreens-->>participant_resolveManifestUiNode: return
