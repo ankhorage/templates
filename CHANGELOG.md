@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.10.5
+
+### Patch Changes
+
+- 0448ea0: Update dependencies: `@ankhorage/navigator`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
 ## 12.10.4
 
 ### Patch Changes
