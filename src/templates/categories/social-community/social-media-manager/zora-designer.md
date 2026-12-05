@@ -32,8 +32,8 @@
       }
     ],
     "limitations": [
-      "The manifest declares the released Projects 0.9.3 internal REST operation surface. Provider credentials remain host-owned and never enter the manifest or client bundle.",
-      "Projects 0.9.3 materializes an Expo application with the canonical internal API route prefix. The generated Expo Web bundle is available for manual owner design acceptance; production-provider acceptance remains outstanding."
+      "The manifest declares the released Projects 0.11.0 internal REST operation surface. Provider credentials remain host-owned and never enter the manifest or client bundle.",
+      "Projects 0.11.0 contains merged Projects PR #46, but its public materializer requires the consuming application to supply the Headless Tabs theme-role resolver required by this approved responsive sidebar. Templates is portable data and cannot own that application module."
     ]
   },
   "config": {
@@ -77,7 +77,7 @@
   "derivation": {
     "provenance": [
       "@ankhorage/contracts@28.0.0",
-      "@ankhorage/projects@0.9.3",
+      "@ankhorage/projects@0.11.0",
       "@ankhorage/navigator@3.9.1",
       "@ankhorage/runtime@5.8.2",
       "@ankhorage/zora@28.8.0",
@@ -90,7 +90,17 @@
     "unsupported": [
       "Advanced authoring and FlowCanvas remain outside this template. Real-provider acceptance remains outstanding; only deterministic local provider fixtures are authorized."
     ],
-    "ownerRuntimeDrift": []
+    "ownerRuntimeDrift": [
+      {
+        "owner": "@ankhorage/projects@0.11.0",
+        "path": "createExpoProjectMaterializer.navigator.bindings.themeRoleResolver",
+        "ownerValue": "caller-supplied module binding is required",
+        "designTarget": "approved responsive plum sidebar with resolved navigation theme roles",
+        "evidence": "The exact packed Templates candidate fails materialization with 'Missing binding for Headless Tabs theme-role resolver.' when no consuming-application module is available.",
+        "failedGate": "executable app generation",
+        "requiredOwnerChange": "A consuming application must provide a released theme-role resolver or Projects must materialize one through its owner boundary."
+      }
+    ]
   },
   "tokens": {},
   "components": {
@@ -138,15 +148,16 @@
     "gates": [
       "portable manifest: pass",
       "Projects operation declaration: pass",
-      "Projects packed-candidate materialization: pass",
-      "generated Expo Web bundle: pass",
+      "Projects 0.11.0 exact packed-candidate materialization: blocked by missing consuming-app theme-role resolver",
+      "generated Expo Web bundle: unexecuted",
       "provider delivery: blocked",
       "FlowCanvas: blocked",
-      "executable app generation: pass"
+      "executable app generation: blocked"
     ],
     "applicationGate": "blocked",
     "ownerRuntimeDrift": [],
     "blockers": [
+      "published application-level theme-role resolver required by the approved responsive sidebar",
       "manual owner design acceptance of the exact generated Expo Web application",
       "real-provider acceptance after credential security approval",
       "Published @ankhorage/zora/flow FlowCanvas API for deferred advanced authoring"
@@ -1776,7 +1787,7 @@
   "openDecisions": [
     "Integrate @ankhorage/zora/flow only after its public release.",
     "Add provider adapters only in the consuming host configuration.",
-    "Run browser, Android, and iOS acceptance only after a published owner creates an executable app from the materialized seed."
+    "Run browser, Android, and iOS acceptance only after a published application owner supplies the Headless Tabs theme-role resolver required by the materialized seed."
   ]
 }
 ---
