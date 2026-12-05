@@ -81,7 +81,7 @@ Source: `src/authoring/compose-category-manifest.ts:58:1`
 
 Kind: `type`
 Module: `src/presets/category-design.ts`
-Source: `src/presets/category-design.ts:17:1`
+Source: `src/presets/category-design.ts:21:1`
 
 ### Members
 
@@ -96,13 +96,13 @@ Source: `src/presets/category-design.ts:17:1`
 
 Kind: `unknown`
 Module: `src/presets/category-design.ts`
-Source: `src/presets/category-design.ts:14:1`
+Source: `src/presets/category-design.ts:18:1`
 
 ## CategoryDesignOverrides
 
 Kind: `type`
 Module: `src/presets/category-design.ts`
-Source: `src/presets/category-design.ts:24:1`
+Source: `src/presets/category-design.ts:28:1`
 
 ### Members
 
@@ -185,7 +185,7 @@ Source: `src/design/category-types.ts:78:1`
 
 Kind: `function`
 Module: `src/presets/category-design.ts`
-Source: `src/presets/category-design.ts:203:1`
+Source: `src/presets/category-design.ts:207:1`
 
 Resolve and compile a category theme through the released ZORA owner pipeline.
 
@@ -200,7 +200,7 @@ Resolve and compile a category theme through the released ZORA owner pipeline.
 
 Kind: `type`
 Module: `src/presets/category-design.ts`
-Source: `src/presets/category-design.ts:50:1`
+Source: `src/presets/category-design.ts:54:1`
 
 ### Members
 
@@ -434,7 +434,7 @@ Source: `src/fixtures/oauth.ts:6:1`
 
 Kind: `function`
 Module: `src/presets/category-design.ts`
-Source: `src/presets/category-design.ts:120:1`
+Source: `src/presets/category-design.ts:124:1`
 
 Resolve category defaults and explicit overrides into canonical compact ThemeConfig source.
 
@@ -449,7 +449,7 @@ Resolve category defaults and explicit overrides into canonical compact ThemeCon
 
 Kind: `type`
 Module: `src/presets/category-design.ts`
-Source: `src/presets/category-design.ts:38:1`
+Source: `src/presets/category-design.ts:42:1`
 
 ### Members
 

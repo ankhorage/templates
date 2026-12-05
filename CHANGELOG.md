@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.10.7
+
+### Patch Changes
+
+- 6a0c7b7: Repair root ESM and NodeNext resolution for template revision materialization.
+
 ## 12.10.6
 
 ### Patch Changes
