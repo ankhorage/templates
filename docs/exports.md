@@ -1,23 +1,5 @@
 # Public API
 
-## ACCENT_TONE_FAMILIES
-
-Kind: `value`
-Module: `src/design/tone-catalog.ts`
-Source: `src/design/tone-catalog.ts:1:14`
-
-## ACCENT_TONE_TARGETS
-
-Kind: `value`
-Module: `src/design/tone-catalog.ts`
-Source: `src/design/tone-catalog.ts:48:14`
-
-## AccentToneFamily
-
-Kind: `unknown`
-Module: `src/design/tone-catalog.ts`
-Source: `src/design/tone-catalog.ts:24:1`
-
 ## APP_CATEGORIES
 
 Kind: `value`
@@ -124,7 +106,7 @@ Source: `src/presets/category-design.ts:28:1`
 
 Kind: `type`
 Module: `src/design/category-types.ts`
-Source: `src/design/category-types.ts:11:1`
+Source: `src/design/category-types.ts:10:1`
 
 ### Members
 
@@ -145,13 +127,13 @@ Source: `src/design/category-types.ts:11:1`
 | shape                    | property | `"sharp" \| "neutral" \| "soft"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | yes      |             |
 | specialistFontCandidates | property | `readonly { readonly family: string; readonly usage: string; }[]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | yes      |             |
 | summary                  | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | yes      |             |
-| tonePairs                | property | `Readonly<Record<"light" \| "dark", "jewel-on-pastel" \| "jewel-on-ice" \| "jewel-on-neutral-light" \| "jewel-on-muted-light" \| "jewel-on-earthy-light" \| "jewel-on-neutral-dark" \| "jewel-on-jewel-dark" \| "pastel-on-pastel" \| "pastel-on-ice" \| "pastel-on-neutral-light" \| "pastel-on-muted-light" \| "pastel-on-earthy-light" \| "pastel-on-neutral-dark" \| "pastel-on-jewel-dark" \| "earthy-on-pastel" \| "earthy-on-ice" \| "earthy-on-neutral-light" \| "earthy-on-muted-light" \| "earthy-on-earthy-light" \| "earthy-on-neutral-dark" \| "earthy-on-jewel-dark" \| "muted-on-pastel" \| "muted-on-ice" \| "muted-on-neutral-light" \| "muted-on-muted-light" \| "muted-on-earthy-light" \| "muted-on-neutral-dark" \| "muted-on-jewel-dark" \| "vivid-on-pastel" \| "vivid-on-ice" \| "vivid-on-neutral-light" \| "vivid-on-muted-light" \| "vivid-on-earthy-light" \| "vivid-on-neutral-dark" \| "vivid-on-jewel-dark" \| "bright-on-pastel" \| "bright-on-ice" \| "bright-on-neutral-light" \| "bright-on-muted-light" \| "bright-on-earthy-light" \| "bright-on-neutral-dark" \| "bright-on-jewel-dark" \| "fluorescent-on-pastel" \| "fluorescent-on-ice" \| "fluorescent-on-neutral-light" \| "fluorescent-on-muted-light" \| "fluorescent-on-earthy-light" \| "fluorescent-on-neutral-dark" \| "fluorescent-on-jewel-dark" \| "neon-on-pastel" \| "neon-on-ice" \| "neon-on-neutral-light" \| "neon-on-muted-light" \| "neon-on-earthy-light" \| "neon-on-neutral-dark" \| "neon-on-jewel-dark" \| "ice-on-pastel" \| "ice-on-ice" \| "ice-on-neutral-light" \| "ice-on-muted-light" \| "ice-on-earthy-light" \| "ice-on-neutral-dark" \| "ice-on-jewel-dark" \| "metallic-on-pastel" \| "metallic-on-ice" \| "metallic-on-neutral-light" \| "metallic-on-muted-light" \| "metallic-on-earthy-light" \| "metallic-on-neutral-dark" \| "metallic-on-jewel-dark">>` | yes      |             |
+| tonePairs                | property | `Readonly<Record<"light" \| "dark", "neon-on-pastel" \| "neon-on-ice" \| "neon-on-neutral-light" \| "neon-on-muted-light" \| "neon-on-earthy-light" \| "neon-on-neutral-dark" \| "neon-on-jewel-dark" \| "jewel-on-pastel" \| "jewel-on-ice" \| "jewel-on-neutral-light" \| "jewel-on-muted-light" \| "jewel-on-earthy-light" \| "jewel-on-neutral-dark" \| "jewel-on-jewel-dark" \| "pastel-on-pastel" \| "pastel-on-ice" \| "pastel-on-neutral-light" \| "pastel-on-muted-light" \| "pastel-on-earthy-light" \| "pastel-on-neutral-dark" \| "pastel-on-jewel-dark" \| "earthy-on-pastel" \| "earthy-on-ice" \| "earthy-on-neutral-light" \| "earthy-on-muted-light" \| "earthy-on-earthy-light" \| "earthy-on-neutral-dark" \| "earthy-on-jewel-dark" \| "muted-on-pastel" \| "muted-on-ice" \| "muted-on-neutral-light" \| "muted-on-muted-light" \| "muted-on-earthy-light" \| "muted-on-neutral-dark" \| "muted-on-jewel-dark" \| "vivid-on-pastel" \| "vivid-on-ice" \| "vivid-on-neutral-light" \| "vivid-on-muted-light" \| "vivid-on-earthy-light" \| "vivid-on-neutral-dark" \| "vivid-on-jewel-dark" \| "bright-on-pastel" \| "bright-on-ice" \| "bright-on-neutral-light" \| "bright-on-muted-light" \| "bright-on-earthy-light" \| "bright-on-neutral-dark" \| "bright-on-jewel-dark" \| "fluorescent-on-pastel" \| "fluorescent-on-ice" \| "fluorescent-on-neutral-light" \| "fluorescent-on-muted-light" \| "fluorescent-on-earthy-light" \| "fluorescent-on-neutral-dark" \| "fluorescent-on-jewel-dark" \| "ice-on-pastel" \| "ice-on-ice" \| "ice-on-neutral-light" \| "ice-on-muted-light" \| "ice-on-earthy-light" \| "ice-on-neutral-dark" \| "ice-on-jewel-dark" \| "metallic-on-pastel" \| "metallic-on-ice" \| "metallic-on-neutral-light" \| "metallic-on-muted-light" \| "metallic-on-earthy-light" \| "metallic-on-neutral-dark" \| "metallic-on-jewel-dark">>` | yes      |             |
 
 ## CategoryPresetFieldReconciliation
 
 Kind: `type`
 Module: `src/design/category-types.ts`
-Source: `src/design/category-types.ts:72:1`
+Source: `src/design/category-types.ts:71:1`
 
 ### Members
 
@@ -165,13 +147,13 @@ Source: `src/design/category-types.ts:72:1`
 
 Kind: `unknown`
 Module: `src/design/category-types.ts`
-Source: `src/design/category-types.ts:69:1`
+Source: `src/design/category-types.ts:68:1`
 
 ## CategoryPresetReconciliationReport
 
 Kind: `type`
 Module: `src/design/category-types.ts`
-Source: `src/design/category-types.ts:78:1`
+Source: `src/design/category-types.ts:77:1`
 
 ### Members
 
@@ -284,43 +266,25 @@ Create an isolated manifest and the local image files referenced by that templat
 
 Kind: `value`
 Module: `src/design/category-types.ts`
-Source: `src/design/category-types.ts:5:14`
+Source: `src/design/category-types.ts:4:14`
 
 ## DESIGN_SHAPES
 
 Kind: `value`
 Module: `src/design/category-types.ts`
-Source: `src/design/category-types.ts:8:14`
+Source: `src/design/category-types.ts:7:14`
 
 ## DesignDensity
 
 Kind: `unknown`
 Module: `src/design/category-types.ts`
-Source: `src/design/category-types.ts:6:1`
+Source: `src/design/category-types.ts:5:1`
 
 ## DesignShape
 
 Kind: `unknown`
 Module: `src/design/category-types.ts`
-Source: `src/design/category-types.ts:9:1`
-
-## FOUNDATION_TONE_FAMILIES
-
-Kind: `value`
-Module: `src/design/tone-catalog.ts`
-Source: `src/design/tone-catalog.ts:14:14`
-
-## FOUNDATION_TONE_TARGETS
-
-Kind: `value`
-Module: `src/design/tone-catalog.ts`
-Source: `src/design/tone-catalog.ts:61:14`
-
-## FoundationToneFamily
-
-Kind: `unknown`
-Module: `src/design/tone-catalog.ts`
-Source: `src/design/tone-catalog.ts:25:1`
+Source: `src/design/category-types.ts:8:1`
 
 ## listOAuthFixtures
 
@@ -528,20 +492,6 @@ Resolve one standalone template by category and slug.
   - slug: `string`
   - returns: `TemplateCatalogEntry`
 
-## resolveTonePair
-
-Kind: `function`
-Module: `src/design/tone-catalog.ts`
-Source: `src/design/tone-catalog.ts:274:1`
-
-Resolve a reviewed tone pair or report that the identifier is not canonical.
-
-### Signatures
-
-- `(id: string) => TonePairDefinition | undefined`
-  - id: `string`
-  - returns: `TonePairDefinition | undefined`
-
 ## SplashScreenResizeMode
 
 Kind: `unknown`
@@ -658,64 +608,6 @@ Source: `src/templates/catalog.ts:17:1`
 | mediaId     | property | `string` | yes      |             |
 | sourcePath  | property | `string` | yes      |             |
 | targetPath  | property | `string` | yes      |             |
-
-## ThemeMode
-
-Kind: `unknown`
-Module: `src/design/tone-catalog.ts`
-Source: `src/design/tone-catalog.ts:28:1`
-
-## TONE_PAIR_CATALOG
-
-Kind: `value`
-Module: `src/design/tone-catalog.ts`
-Source: `src/design/tone-catalog.ts:266:14`
-
-## TonePairClassification
-
-Kind: `unknown`
-Module: `src/design/tone-catalog.ts`
-Source: `src/design/tone-catalog.ts:27:1`
-
-## TonePairDefinition
-
-Kind: `type`
-Module: `src/design/tone-catalog.ts`
-Source: `src/design/tone-catalog.ts:35:1`
-
-### Members
-
-| Name               | Kind     | Type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Required | Description |
-| ------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------- |
-| accent             | property | `"jewel" \| "pastel" \| "earthy" \| "muted" \| "vivid" \| "bright" \| "fluorescent" \| "neon" \| "ice" \| "metallic"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | yes      |             |
-| accentTarget       | property | `ToneTarget`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | yes      |             |
-| classification     | property | `TonePairClassification`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | yes      |             |
-| constraints        | property | `readonly string[]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | yes      |             |
-| decorativeFinish   | property | `"glow" \| "material"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | no       |             |
-| flatFallbackTarget | property | `ToneTarget`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | no       |             |
-| foundation         | property | `"pastel" \| "ice" \| "neutral-light" \| "muted-light" \| "earthy-light" \| "neutral-dark" \| "jewel-dark"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | yes      |             |
-| foundationTarget   | property | `ToneTarget`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | yes      |             |
-| id                 | property | `"jewel-on-pastel" \| "jewel-on-ice" \| "jewel-on-neutral-light" \| "jewel-on-muted-light" \| "jewel-on-earthy-light" \| "jewel-on-neutral-dark" \| "jewel-on-jewel-dark" \| "pastel-on-pastel" \| "pastel-on-ice" \| "pastel-on-neutral-light" \| "pastel-on-muted-light" \| "pastel-on-earthy-light" \| "pastel-on-neutral-dark" \| "pastel-on-jewel-dark" \| "earthy-on-pastel" \| "earthy-on-ice" \| "earthy-on-neutral-light" \| "earthy-on-muted-light" \| "earthy-on-earthy-light" \| "earthy-on-neutral-dark" \| "earthy-on-jewel-dark" \| "muted-on-pastel" \| "muted-on-ice" \| "muted-on-neutral-light" \| "muted-on-muted-light" \| "muted-on-earthy-light" \| "muted-on-neutral-dark" \| "muted-on-jewel-dark" \| "vivid-on-pastel" \| "vivid-on-ice" \| "vivid-on-neutral-light" \| "vivid-on-muted-light" \| "vivid-on-earthy-light" \| "vivid-on-neutral-dark" \| "vivid-on-jewel-dark" \| "bright-on-pastel" \| "bright-on-ice" \| "bright-on-neutral-light" \| "bright-on-muted-light" \| "bright-on-earthy-light" \| "bright-on-neutral-dark" \| "bright-on-jewel-dark" \| "fluorescent-on-pastel" \| "fluorescent-on-ice" \| "fluorescent-on-neutral-light" \| "fluorescent-on-muted-light" \| "fluorescent-on-earthy-light" \| "fluorescent-on-neutral-dark" \| "fluorescent-on-jewel-dark" \| "neon-on-pastel" \| "neon-on-ice" \| "neon-on-neutral-light" \| "neon-on-muted-light" \| "neon-on-earthy-light" \| "neon-on-neutral-dark" \| "neon-on-jewel-dark" \| "ice-on-pastel" \| "ice-on-ice" \| "ice-on-neutral-light" \| "ice-on-muted-light" \| "ice-on-earthy-light" \| "ice-on-neutral-dark" \| "ice-on-jewel-dark" \| "metallic-on-pastel" \| "metallic-on-ice" \| "metallic-on-neutral-light" \| "metallic-on-muted-light" \| "metallic-on-earthy-light" \| "metallic-on-neutral-dark" \| "metallic-on-jewel-dark"` | yes      |             |
-| modes              | property | `readonly [ThemeMode]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | yes      |             |
-
-## TonePairId
-
-Kind: `unknown`
-Module: `src/design/tone-catalog.ts`
-Source: `src/design/tone-catalog.ts:26:1`
-
-## ToneTarget
-
-Kind: `type`
-Module: `src/design/tone-catalog.ts`
-Source: `src/design/tone-catalog.ts:30:1`
-
-### Members
-
-| Name      | Kind     | Type     | Required | Description |
-| --------- | -------- | -------- | -------- | ----------- |
-| chroma    | property | `number` | yes      |             |
-| lightness | property | `number` | yes      |             |
 
 ## updateManifestUiNodeProperty
 

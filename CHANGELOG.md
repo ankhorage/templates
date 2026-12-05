@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.0.0
+
+### Major Changes
+
+- b7e7699: Remove the deprecated Templates tone-pair catalogue exports. Consume the canonical catalogue from Color Theory instead.
+
 ## 12.11.2
 
 ### Patch Changes

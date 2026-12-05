@@ -15,7 +15,6 @@ graph LR
   module_src_commands_ts["src/commands.ts"]
   module_src_design_category_source_ts["src/design/category-source.ts"]
   module_src_design_category_types_ts["src/design/category-types.ts"]
-  module_src_design_tone_catalog_ts["src/design/tone-catalog.ts"]
   module_src_fixtures_oauth_ts["src/fixtures/oauth.ts"]
   module_src_index_ts["src/index.ts"]
   module_src_internal_createValidatedManifest_ts["src/internal/createValidatedManifest.ts"]
@@ -62,11 +61,9 @@ graph LR
   module_src_commands_ts --> module_src_projectSeed_ts
   module_src_commands_ts --> module_src_templateSelector_ts
   module_src_design_category_source_ts --> module_src_design_category_types_ts
-  module_src_design_category_types_ts --> module_src_design_tone_catalog_ts
   module_src_packageMetadata_ts --> module_package_json
   module_src_packageMetadata_ts --> module_src_capabilities_index_ts
   module_src_presets_category_design_ts --> module_src_design_category_types_ts
-  module_src_presets_category_design_ts --> module_src_design_tone_catalog_ts
   module_src_presets_category_design_ts --> module_src_presets_category_presets_ts
   module_src_presets_category_presets_ts --> module_src_design_category_source_ts
   module_src_presets_category_presets_ts --> module_src_design_category_types_ts

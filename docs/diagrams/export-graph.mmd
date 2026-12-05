@@ -15,7 +15,6 @@ graph LR
   module_src_commands_ts["src/commands.ts"]
   module_src_design_category_source_ts["src/design/category-source.ts"]
   module_src_design_category_types_ts["src/design/category-types.ts"]
-  module_src_design_tone_catalog_ts["src/design/tone-catalog.ts"]
   module_src_fixtures_oauth_ts["src/fixtures/oauth.ts"]
   module_src_index_ts["src/index.ts"]
   module_src_internal_createValidatedManifest_ts["src/internal/createValidatedManifest.ts"]
@@ -38,12 +37,6 @@ graph LR
   module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts["src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts"]
   module_src_templateSelector_ts["src/templateSelector.ts"]
   module_src_types_manifest_authoring_ts["src/types/manifest-authoring.ts"]
-  export_ACCENT_TONE_FAMILIES["ACCENT_TONE_FAMILIES"]
-  module_src_design_tone_catalog_ts --> export_ACCENT_TONE_FAMILIES
-  export_ACCENT_TONE_TARGETS["ACCENT_TONE_TARGETS"]
-  module_src_design_tone_catalog_ts --> export_ACCENT_TONE_TARGETS
-  export_AccentToneFamily["AccentToneFamily"]
-  module_src_design_tone_catalog_ts --> export_AccentToneFamily
   export_APP_CATEGORIES["APP_CATEGORIES"]
   module_node_modules__ankhorage_contracts_dist_types_d_ts --> export_APP_CATEGORIES
   export_AppCategory["AppCategory"]
@@ -69,7 +62,6 @@ graph LR
   module_src_presets_category_design_ts --> export_CategoryDesignDiagnosticCode
   export_CategoryDesignOverrides["CategoryDesignOverrides"]
   module_src_presets_category_design_ts --> export_CategoryDesignOverrides
-  export_CategoryDesignOverrides -.-> export_ThemeMode
   export_CategoryPreset["CategoryPreset"]
   module_src_design_category_types_ts --> export_CategoryPreset
   export_CategoryPresetFieldReconciliation["CategoryPresetFieldReconciliation"]
@@ -88,8 +80,6 @@ graph LR
   module_src_presets_category_design_ts --> export_CompiledCategoryDesign
   export_CompiledCategoryDesign -.-> export_CategoryDesignDiagnostic
   export_CompiledCategoryDesign -.-> export_CategoryPreset
-  export_CompiledCategoryDesign -.-> export_ThemeMode
-  export_CompiledCategoryDesign -.-> export_TonePairDefinition
   export_composeCategoryAppManifest["composeCategoryAppManifest"]
   module_src_authoring_compose_category_manifest_ts --> export_composeCategoryAppManifest
   export_composeCategoryAppManifest -.-> export_CategoryAppManifestComposition
@@ -112,12 +102,6 @@ graph LR
   module_src_design_category_types_ts --> export_DesignDensity
   export_DesignShape["DesignShape"]
   module_src_design_category_types_ts --> export_DesignShape
-  export_FOUNDATION_TONE_FAMILIES["FOUNDATION_TONE_FAMILIES"]
-  module_src_design_tone_catalog_ts --> export_FOUNDATION_TONE_FAMILIES
-  export_FOUNDATION_TONE_TARGETS["FOUNDATION_TONE_TARGETS"]
-  module_src_design_tone_catalog_ts --> export_FOUNDATION_TONE_TARGETS
-  export_FoundationToneFamily["FoundationToneFamily"]
-  module_src_design_tone_catalog_ts --> export_FoundationToneFamily
   export_listOAuthFixtures["listOAuthFixtures"]
   module_src_fixtures_oauth_ts --> export_listOAuthFixtures
   export_listOAuthFixtures -.-> export_OAuthFixtureDefinition
@@ -152,8 +136,6 @@ graph LR
   module_src_presets_category_design_ts --> export_ResolvedCategoryDesignPreset
   export_ResolvedCategoryDesignPreset -.-> export_CategoryDesignDiagnostic
   export_ResolvedCategoryDesignPreset -.-> export_CategoryPreset
-  export_ResolvedCategoryDesignPreset -.-> export_ThemeMode
-  export_ResolvedCategoryDesignPreset -.-> export_TonePairDefinition
   export_ResolvedManifestUiNode["ResolvedManifestUiNode"]
   module_src_types_manifest_authoring_ts --> export_ResolvedManifestUiNode
   export_resolveManifestUiNode["resolveManifestUiNode"]
@@ -167,9 +149,6 @@ graph LR
   export_resolveTemplate["resolveTemplate"]
   module_src_templates_catalog_ts --> export_resolveTemplate
   export_resolveTemplate -.-> export_TemplateCatalogEntry
-  export_resolveTonePair["resolveTonePair"]
-  module_src_design_tone_catalog_ts --> export_resolveTonePair
-  export_resolveTonePair -.-> export_TonePairDefinition
   export_SplashScreenResizeMode["SplashScreenResizeMode"]
   module_node_modules__ankhorage_contracts_dist_types_d_ts --> export_SplashScreenResizeMode
   export_SplashScreenSpec["SplashScreenSpec"]
@@ -193,21 +172,6 @@ graph LR
   module_src_templates_catalog_ts --> export_TemplateDefinition
   export_TemplateImageAsset["TemplateImageAsset"]
   module_src_templates_catalog_ts --> export_TemplateImageAsset
-  export_ThemeMode["ThemeMode"]
-  module_src_design_tone_catalog_ts --> export_ThemeMode
-  export_TONE_PAIR_CATALOG["TONE_PAIR_CATALOG"]
-  module_src_design_tone_catalog_ts --> export_TONE_PAIR_CATALOG
-  export_TonePairClassification["TonePairClassification"]
-  module_src_design_tone_catalog_ts --> export_TonePairClassification
-  export_TonePairDefinition["TonePairDefinition"]
-  module_src_design_tone_catalog_ts --> export_TonePairDefinition
-  export_TonePairDefinition -.-> export_ThemeMode
-  export_TonePairDefinition -.-> export_TonePairClassification
-  export_TonePairDefinition -.-> export_ToneTarget
-  export_TonePairId["TonePairId"]
-  module_src_design_tone_catalog_ts --> export_TonePairId
-  export_ToneTarget["ToneTarget"]
-  module_src_design_tone_catalog_ts --> export_ToneTarget
   export_updateManifestUiNodeProperty["updateManifestUiNodeProperty"]
   module_src_authoring_update_manifest_ui_node_property_ts --> export_updateManifestUiNodeProperty
   export_updateManifestUiNodeProperty -.-> export_UpdateManifestUiNodePropertyInput

@@ -1,59 +1,5 @@
 [
   {
-    "name": "ACCENT_TONE_FAMILIES",
-    "description": null,
-    "isReadme": false,
-    "examples": [],
-    "kind": "value",
-    "modulePath": "src/design/tone-catalog.ts",
-    "sourceLocation": {
-      "filePath": "src/design/tone-catalog.ts",
-      "line": 1,
-      "column": 14
-    },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": [],
-    "signatures": [],
-    "members": [],
-    "structuredRows": []
-  },
-  {
-    "name": "ACCENT_TONE_TARGETS",
-    "description": null,
-    "isReadme": false,
-    "examples": [],
-    "kind": "value",
-    "modulePath": "src/design/tone-catalog.ts",
-    "sourceLocation": {
-      "filePath": "src/design/tone-catalog.ts",
-      "line": 48,
-      "column": 14
-    },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": [],
-    "signatures": [],
-    "members": [],
-    "structuredRows": []
-  },
-  {
-    "name": "AccentToneFamily",
-    "description": null,
-    "isReadme": false,
-    "examples": [],
-    "kind": "unknown",
-    "modulePath": "src/design/tone-catalog.ts",
-    "sourceLocation": {
-      "filePath": "src/design/tone-catalog.ts",
-      "line": 24,
-      "column": 1
-    },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": [],
-    "signatures": [],
-    "members": [],
-    "structuredRows": []
-  },
-  {
     "name": "APP_CATEGORIES",
     "description": null,
     "isReadme": false,
@@ -304,7 +250,7 @@
       "column": 1
     },
     "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["ThemeMode"],
+    "relatedSymbols": [],
     "signatures": [],
     "members": [
       {
@@ -396,7 +342,7 @@
     "modulePath": "src/design/category-types.ts",
     "sourceLocation": {
       "filePath": "src/design/category-types.ts",
-      "line": 11,
+      "line": 10,
       "column": 1
     },
     "exportPaths": ["src/index.ts"],
@@ -511,7 +457,7 @@
       {
         "name": "tonePairs",
         "kind": "property",
-        "type": "Readonly<Record<\"light\" | \"dark\", \"jewel-on-pastel\" | \"jewel-on-ice\" | \"jewel-on-neutral-light\" | \"jewel-on-muted-light\" | \"jewel-on-earthy-light\" | \"jewel-on-neutral-dark\" | \"jewel-on-jewel-dark\" | \"pastel-on-pastel\" | \"pastel-on-ice\" | \"pastel-on-neutral-light\" | \"pastel-on-muted-light\" | \"pastel-on-earthy-light\" | \"pastel-on-neutral-dark\" | \"pastel-on-jewel-dark\" | \"earthy-on-pastel\" | \"earthy-on-ice\" | \"earthy-on-neutral-light\" | \"earthy-on-muted-light\" | \"earthy-on-earthy-light\" | \"earthy-on-neutral-dark\" | \"earthy-on-jewel-dark\" | \"muted-on-pastel\" | \"muted-on-ice\" | \"muted-on-neutral-light\" | \"muted-on-muted-light\" | \"muted-on-earthy-light\" | \"muted-on-neutral-dark\" | \"muted-on-jewel-dark\" | \"vivid-on-pastel\" | \"vivid-on-ice\" | \"vivid-on-neutral-light\" | \"vivid-on-muted-light\" | \"vivid-on-earthy-light\" | \"vivid-on-neutral-dark\" | \"vivid-on-jewel-dark\" | \"bright-on-pastel\" | \"bright-on-ice\" | \"bright-on-neutral-light\" | \"bright-on-muted-light\" | \"bright-on-earthy-light\" | \"bright-on-neutral-dark\" | \"bright-on-jewel-dark\" | \"fluorescent-on-pastel\" | \"fluorescent-on-ice\" | \"fluorescent-on-neutral-light\" | \"fluorescent-on-muted-light\" | \"fluorescent-on-earthy-light\" | \"fluorescent-on-neutral-dark\" | \"fluorescent-on-jewel-dark\" | \"neon-on-pastel\" | \"neon-on-ice\" | \"neon-on-neutral-light\" | \"neon-on-muted-light\" | \"neon-on-earthy-light\" | \"neon-on-neutral-dark\" | \"neon-on-jewel-dark\" | \"ice-on-pastel\" | \"ice-on-ice\" | \"ice-on-neutral-light\" | \"ice-on-muted-light\" | \"ice-on-earthy-light\" | \"ice-on-neutral-dark\" | \"ice-on-jewel-dark\" | \"metallic-on-pastel\" | \"metallic-on-ice\" | \"metallic-on-neutral-light\" | \"metallic-on-muted-light\" | \"metallic-on-earthy-light\" | \"metallic-on-neutral-dark\" | \"metallic-on-jewel-dark\">>",
+        "type": "Readonly<Record<\"light\" | \"dark\", \"neon-on-pastel\" | \"neon-on-ice\" | \"neon-on-neutral-light\" | \"neon-on-muted-light\" | \"neon-on-earthy-light\" | \"neon-on-neutral-dark\" | \"neon-on-jewel-dark\" | \"jewel-on-pastel\" | \"jewel-on-ice\" | \"jewel-on-neutral-light\" | \"jewel-on-muted-light\" | \"jewel-on-earthy-light\" | \"jewel-on-neutral-dark\" | \"jewel-on-jewel-dark\" | \"pastel-on-pastel\" | \"pastel-on-ice\" | \"pastel-on-neutral-light\" | \"pastel-on-muted-light\" | \"pastel-on-earthy-light\" | \"pastel-on-neutral-dark\" | \"pastel-on-jewel-dark\" | \"earthy-on-pastel\" | \"earthy-on-ice\" | \"earthy-on-neutral-light\" | \"earthy-on-muted-light\" | \"earthy-on-earthy-light\" | \"earthy-on-neutral-dark\" | \"earthy-on-jewel-dark\" | \"muted-on-pastel\" | \"muted-on-ice\" | \"muted-on-neutral-light\" | \"muted-on-muted-light\" | \"muted-on-earthy-light\" | \"muted-on-neutral-dark\" | \"muted-on-jewel-dark\" | \"vivid-on-pastel\" | \"vivid-on-ice\" | \"vivid-on-neutral-light\" | \"vivid-on-muted-light\" | \"vivid-on-earthy-light\" | \"vivid-on-neutral-dark\" | \"vivid-on-jewel-dark\" | \"bright-on-pastel\" | \"bright-on-ice\" | \"bright-on-neutral-light\" | \"bright-on-muted-light\" | \"bright-on-earthy-light\" | \"bright-on-neutral-dark\" | \"bright-on-jewel-dark\" | \"fluorescent-on-pastel\" | \"fluorescent-on-ice\" | \"fluorescent-on-neutral-light\" | \"fluorescent-on-muted-light\" | \"fluorescent-on-earthy-light\" | \"fluorescent-on-neutral-dark\" | \"fluorescent-on-jewel-dark\" | \"ice-on-pastel\" | \"ice-on-ice\" | \"ice-on-neutral-light\" | \"ice-on-muted-light\" | \"ice-on-earthy-light\" | \"ice-on-neutral-dark\" | \"ice-on-jewel-dark\" | \"metallic-on-pastel\" | \"metallic-on-ice\" | \"metallic-on-neutral-light\" | \"metallic-on-muted-light\" | \"metallic-on-earthy-light\" | \"metallic-on-neutral-dark\" | \"metallic-on-jewel-dark\">>",
         "required": true,
         "description": null
       }
@@ -527,7 +473,7 @@
     "modulePath": "src/design/category-types.ts",
     "sourceLocation": {
       "filePath": "src/design/category-types.ts",
-      "line": 72,
+      "line": 71,
       "column": 1
     },
     "exportPaths": ["src/index.ts"],
@@ -567,7 +513,7 @@
     "modulePath": "src/design/category-types.ts",
     "sourceLocation": {
       "filePath": "src/design/category-types.ts",
-      "line": 69,
+      "line": 68,
       "column": 1
     },
     "exportPaths": ["src/index.ts"],
@@ -585,7 +531,7 @@
     "modulePath": "src/design/category-types.ts",
     "sourceLocation": {
       "filePath": "src/design/category-types.ts",
-      "line": 78,
+      "line": 77,
       "column": 1
     },
     "exportPaths": ["src/index.ts"],
@@ -667,12 +613,7 @@
       "column": 1
     },
     "exportPaths": ["src/index.ts"],
-    "relatedSymbols": [
-      "CategoryDesignDiagnostic",
-      "CategoryPreset",
-      "ThemeMode",
-      "TonePairDefinition"
-    ],
+    "relatedSymbols": ["CategoryDesignDiagnostic", "CategoryPreset"],
     "signatures": [],
     "members": [
       {
@@ -950,7 +891,7 @@
     "modulePath": "src/design/category-types.ts",
     "sourceLocation": {
       "filePath": "src/design/category-types.ts",
-      "line": 5,
+      "line": 4,
       "column": 14
     },
     "exportPaths": ["src/index.ts"],
@@ -968,7 +909,7 @@
     "modulePath": "src/design/category-types.ts",
     "sourceLocation": {
       "filePath": "src/design/category-types.ts",
-      "line": 8,
+      "line": 7,
       "column": 14
     },
     "exportPaths": ["src/index.ts"],
@@ -986,7 +927,7 @@
     "modulePath": "src/design/category-types.ts",
     "sourceLocation": {
       "filePath": "src/design/category-types.ts",
-      "line": 6,
+      "line": 5,
       "column": 1
     },
     "exportPaths": ["src/index.ts"],
@@ -1004,61 +945,7 @@
     "modulePath": "src/design/category-types.ts",
     "sourceLocation": {
       "filePath": "src/design/category-types.ts",
-      "line": 9,
-      "column": 1
-    },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": [],
-    "signatures": [],
-    "members": [],
-    "structuredRows": []
-  },
-  {
-    "name": "FOUNDATION_TONE_FAMILIES",
-    "description": null,
-    "isReadme": false,
-    "examples": [],
-    "kind": "value",
-    "modulePath": "src/design/tone-catalog.ts",
-    "sourceLocation": {
-      "filePath": "src/design/tone-catalog.ts",
-      "line": 14,
-      "column": 14
-    },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": [],
-    "signatures": [],
-    "members": [],
-    "structuredRows": []
-  },
-  {
-    "name": "FOUNDATION_TONE_TARGETS",
-    "description": null,
-    "isReadme": false,
-    "examples": [],
-    "kind": "value",
-    "modulePath": "src/design/tone-catalog.ts",
-    "sourceLocation": {
-      "filePath": "src/design/tone-catalog.ts",
-      "line": 61,
-      "column": 14
-    },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": [],
-    "signatures": [],
-    "members": [],
-    "structuredRows": []
-  },
-  {
-    "name": "FoundationToneFamily",
-    "description": null,
-    "isReadme": false,
-    "examples": [],
-    "kind": "unknown",
-    "modulePath": "src/design/tone-catalog.ts",
-    "sourceLocation": {
-      "filePath": "src/design/tone-catalog.ts",
-      "line": 25,
+      "line": 8,
       "column": 1
     },
     "exportPaths": ["src/index.ts"],
@@ -1420,12 +1307,7 @@
       "column": 1
     },
     "exportPaths": ["src/index.ts"],
-    "relatedSymbols": [
-      "CategoryDesignDiagnostic",
-      "CategoryPreset",
-      "ThemeMode",
-      "TonePairDefinition"
-    ],
+    "relatedSymbols": ["CategoryDesignDiagnostic", "CategoryPreset"],
     "signatures": [],
     "members": [
       {
@@ -1660,38 +1542,6 @@
           }
         ],
         "returnType": "TemplateCatalogEntry",
-        "returnDescription": null
-      }
-    ],
-    "members": [],
-    "structuredRows": []
-  },
-  {
-    "name": "resolveTonePair",
-    "description": "Resolve a reviewed tone pair or report that the identifier is not canonical.",
-    "isReadme": false,
-    "examples": [],
-    "kind": "function",
-    "modulePath": "src/design/tone-catalog.ts",
-    "sourceLocation": {
-      "filePath": "src/design/tone-catalog.ts",
-      "line": 274,
-      "column": 1
-    },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["TonePairDefinition"],
-    "signatures": [
-      {
-        "label": "(id: string) => TonePairDefinition | undefined",
-        "parameters": [
-          {
-            "name": "id",
-            "type": "string",
-            "required": true,
-            "description": null
-          }
-        ],
-        "returnType": "TonePairDefinition | undefined",
         "returnDescription": null
       }
     ],
@@ -2067,200 +1917,6 @@
         "name": "targetPath",
         "kind": "property",
         "type": "string",
-        "required": true,
-        "description": null
-      }
-    ],
-    "structuredRows": []
-  },
-  {
-    "name": "ThemeMode",
-    "description": null,
-    "isReadme": false,
-    "examples": [],
-    "kind": "unknown",
-    "modulePath": "src/design/tone-catalog.ts",
-    "sourceLocation": {
-      "filePath": "src/design/tone-catalog.ts",
-      "line": 28,
-      "column": 1
-    },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": [],
-    "signatures": [],
-    "members": [],
-    "structuredRows": []
-  },
-  {
-    "name": "TONE_PAIR_CATALOG",
-    "description": null,
-    "isReadme": false,
-    "examples": [],
-    "kind": "value",
-    "modulePath": "src/design/tone-catalog.ts",
-    "sourceLocation": {
-      "filePath": "src/design/tone-catalog.ts",
-      "line": 266,
-      "column": 14
-    },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": [],
-    "signatures": [],
-    "members": [],
-    "structuredRows": []
-  },
-  {
-    "name": "TonePairClassification",
-    "description": null,
-    "isReadme": false,
-    "examples": [],
-    "kind": "unknown",
-    "modulePath": "src/design/tone-catalog.ts",
-    "sourceLocation": {
-      "filePath": "src/design/tone-catalog.ts",
-      "line": 27,
-      "column": 1
-    },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": [],
-    "signatures": [],
-    "members": [],
-    "structuredRows": []
-  },
-  {
-    "name": "TonePairDefinition",
-    "description": null,
-    "isReadme": false,
-    "examples": [],
-    "kind": "type",
-    "modulePath": "src/design/tone-catalog.ts",
-    "sourceLocation": {
-      "filePath": "src/design/tone-catalog.ts",
-      "line": 35,
-      "column": 1
-    },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["ThemeMode", "TonePairClassification", "ToneTarget"],
-    "signatures": [],
-    "members": [
-      {
-        "name": "accent",
-        "kind": "property",
-        "type": "\"jewel\" | \"pastel\" | \"earthy\" | \"muted\" | \"vivid\" | \"bright\" | \"fluorescent\" | \"neon\" | \"ice\" | \"metallic\"",
-        "required": true,
-        "description": null
-      },
-      {
-        "name": "accentTarget",
-        "kind": "property",
-        "type": "ToneTarget",
-        "required": true,
-        "description": null
-      },
-      {
-        "name": "classification",
-        "kind": "property",
-        "type": "TonePairClassification",
-        "required": true,
-        "description": null
-      },
-      {
-        "name": "constraints",
-        "kind": "property",
-        "type": "readonly string[]",
-        "required": true,
-        "description": null
-      },
-      {
-        "name": "decorativeFinish",
-        "kind": "property",
-        "type": "\"glow\" | \"material\"",
-        "required": false,
-        "description": null
-      },
-      {
-        "name": "flatFallbackTarget",
-        "kind": "property",
-        "type": "ToneTarget",
-        "required": false,
-        "description": null
-      },
-      {
-        "name": "foundation",
-        "kind": "property",
-        "type": "\"pastel\" | \"ice\" | \"neutral-light\" | \"muted-light\" | \"earthy-light\" | \"neutral-dark\" | \"jewel-dark\"",
-        "required": true,
-        "description": null
-      },
-      {
-        "name": "foundationTarget",
-        "kind": "property",
-        "type": "ToneTarget",
-        "required": true,
-        "description": null
-      },
-      {
-        "name": "id",
-        "kind": "property",
-        "type": "\"jewel-on-pastel\" | \"jewel-on-ice\" | \"jewel-on-neutral-light\" | \"jewel-on-muted-light\" | \"jewel-on-earthy-light\" | \"jewel-on-neutral-dark\" | \"jewel-on-jewel-dark\" | \"pastel-on-pastel\" | \"pastel-on-ice\" | \"pastel-on-neutral-light\" | \"pastel-on-muted-light\" | \"pastel-on-earthy-light\" | \"pastel-on-neutral-dark\" | \"pastel-on-jewel-dark\" | \"earthy-on-pastel\" | \"earthy-on-ice\" | \"earthy-on-neutral-light\" | \"earthy-on-muted-light\" | \"earthy-on-earthy-light\" | \"earthy-on-neutral-dark\" | \"earthy-on-jewel-dark\" | \"muted-on-pastel\" | \"muted-on-ice\" | \"muted-on-neutral-light\" | \"muted-on-muted-light\" | \"muted-on-earthy-light\" | \"muted-on-neutral-dark\" | \"muted-on-jewel-dark\" | \"vivid-on-pastel\" | \"vivid-on-ice\" | \"vivid-on-neutral-light\" | \"vivid-on-muted-light\" | \"vivid-on-earthy-light\" | \"vivid-on-neutral-dark\" | \"vivid-on-jewel-dark\" | \"bright-on-pastel\" | \"bright-on-ice\" | \"bright-on-neutral-light\" | \"bright-on-muted-light\" | \"bright-on-earthy-light\" | \"bright-on-neutral-dark\" | \"bright-on-jewel-dark\" | \"fluorescent-on-pastel\" | \"fluorescent-on-ice\" | \"fluorescent-on-neutral-light\" | \"fluorescent-on-muted-light\" | \"fluorescent-on-earthy-light\" | \"fluorescent-on-neutral-dark\" | \"fluorescent-on-jewel-dark\" | \"neon-on-pastel\" | \"neon-on-ice\" | \"neon-on-neutral-light\" | \"neon-on-muted-light\" | \"neon-on-earthy-light\" | \"neon-on-neutral-dark\" | \"neon-on-jewel-dark\" | \"ice-on-pastel\" | \"ice-on-ice\" | \"ice-on-neutral-light\" | \"ice-on-muted-light\" | \"ice-on-earthy-light\" | \"ice-on-neutral-dark\" | \"ice-on-jewel-dark\" | \"metallic-on-pastel\" | \"metallic-on-ice\" | \"metallic-on-neutral-light\" | \"metallic-on-muted-light\" | \"metallic-on-earthy-light\" | \"metallic-on-neutral-dark\" | \"metallic-on-jewel-dark\"",
-        "required": true,
-        "description": null
-      },
-      {
-        "name": "modes",
-        "kind": "property",
-        "type": "readonly [ThemeMode]",
-        "required": true,
-        "description": null
-      }
-    ],
-    "structuredRows": []
-  },
-  {
-    "name": "TonePairId",
-    "description": null,
-    "isReadme": false,
-    "examples": [],
-    "kind": "unknown",
-    "modulePath": "src/design/tone-catalog.ts",
-    "sourceLocation": {
-      "filePath": "src/design/tone-catalog.ts",
-      "line": 26,
-      "column": 1
-    },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": [],
-    "signatures": [],
-    "members": [],
-    "structuredRows": []
-  },
-  {
-    "name": "ToneTarget",
-    "description": null,
-    "isReadme": false,
-    "examples": [],
-    "kind": "type",
-    "modulePath": "src/design/tone-catalog.ts",
-    "sourceLocation": {
-      "filePath": "src/design/tone-catalog.ts",
-      "line": 30,
-      "column": 1
-    },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": [],
-    "signatures": [],
-    "members": [
-      {
-        "name": "chroma",
-        "kind": "property",
-        "type": "number",
-        "required": true,
-        "description": null
-      },
-      {
-        "name": "lightness",
-        "kind": "property",
-        "type": "number",
         "required": true,
         "description": null
       }
