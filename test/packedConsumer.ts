@@ -15,13 +15,16 @@ import { basename, join } from 'node:path';
 
 import { expect, test } from 'bun:test';
 
+import { assertPackedConsumerTypeProof } from './packedConsumerTypeProof.js';
+
 const packageRoot = process.cwd();
+type PackedConsumer = ReturnType<typeof createPackedConsumer>;
 
 test('a fresh packed consumer materializes published template artifacts', () => {
   const consumer = createPackedConsumer(packageRoot);
 
   try {
-    assertPublishedFlowContractsAreConsumable(consumer);
+    assertPackedConsumerTypeProof(consumer.consumerDirectory, run);
     assertPublicMaterializationApiIsConsumable(consumer);
     assertReaderManifestIsExposed(consumer);
     assertGrossMeisterBoardBindingsAreExposed(consumer);
@@ -38,77 +41,47 @@ function createPackedConsumer(packageDirectory: string) {
   mkdirSync(packDirectory);
   mkdirSync(consumerDirectory);
   const tarballPath = createPackageTarball(packageDirectory, packDirectory);
-
   writeFileSync(
     join(consumerDirectory, 'package.json'),
-    JSON.stringify({ name: 'reader-template-consumer', private: true, version: '0.0.0' }),
+    JSON.stringify({
+      name: 'reader-template-consumer',
+      private: true,
+      type: 'module',
+      version: '0.0.0',
+    }),
   );
   materializePackedConsumer(packageDirectory, consumerDirectory, tarballPath);
   return { temporaryRoot, consumerDirectory };
 }
 
-function assertPublicMaterializationApiIsConsumable(
-  consumer: ReturnType<typeof createPackedConsumer>,
-): void {
+function assertPublicMaterializationApiIsConsumable(consumer: PackedConsumer): void {
   writeFileSync(
     join(consumer.consumerDirectory, 'materialize-revision.mjs'),
     [
       "import { materializeTemplateRevision, resolveTemplate } from '@ankhorage/templates';",
       "const template = { category: 'utilities_tools', slug: 'minimal-application' };",
+      'const projectSlug = process.argv.at(2);',
+      "if (projectSlug === undefined) throw new Error('Expected a project slug.');",
       'const manifest = resolveTemplate(template.category, template.slug).createAppManifest();',
       "manifest.metadata.name = 'Packed Revision';",
-      "await materializeTemplateRevision({ cwd: process.cwd(), projectSlug: 'packed-revision', template, manifest });",
+      'await materializeTemplateRevision({ cwd: process.cwd(), projectSlug, template, manifest });',
     ].join('\n'),
   );
-  run('bun', ['materialize-revision.mjs'], consumer.consumerDirectory);
-
-  expect(
-    JSON.parse(
-      readFileSync(join(consumer.consumerDirectory, 'packed-revision', 'ankh.config.json'), 'utf8'),
-    ),
-  ).toMatchObject({ metadata: { name: 'Packed Revision' } });
+  const nodeProjectSlug = 'packed-node-revision';
+  const bunProjectSlug = 'packed-bun-revision';
+  const projectSlugs = [nodeProjectSlug, bunProjectSlug];
+  run('node', ['materialize-revision.mjs', nodeProjectSlug], consumer.consumerDirectory);
+  run('bun', ['materialize-revision.mjs', bunProjectSlug], consumer.consumerDirectory);
+  for (const projectSlug of projectSlugs) {
+    expect(
+      JSON.parse(
+        readFileSync(join(consumer.consumerDirectory, projectSlug, 'ankh.config.json'), 'utf8'),
+      ),
+    ).toMatchObject({ metadata: { name: 'Packed Revision' } });
+  }
 }
 
-function assertPublishedFlowContractsAreConsumable(
-  consumer: ReturnType<typeof createPackedConsumer>,
-): void {
-  writeFileSync(
-    join(consumer.consumerDirectory, 'flow-contracts.mjs'),
-    "import '@ankhorage/contracts/flow';\n",
-  );
-  writeFileSync(
-    join(consumer.consumerDirectory, 'flow-contracts.ts'),
-    [
-      "import '@ankhorage/contracts/flow';",
-      "import type { FlowDefinition } from '@ankhorage/contracts/flow';",
-      "const workflow: FlowDefinition = { id: 'packed-template-workflow', version: 1, title: 'Packed template workflow', nodes: [], edges: [], triggers: [{ id: 'manual', kind: 'manual' }] };",
-      'void workflow;',
-    ].join('\n'),
-  );
-
-  run('node', ['flow-contracts.mjs'], consumer.consumerDirectory);
-  run('bun', ['flow-contracts.mjs'], consumer.consumerDirectory);
-  run(
-    'node',
-    [
-      'node_modules/typescript/bin/tsc',
-      '--noEmit',
-      '--module',
-      'NodeNext',
-      '--moduleResolution',
-      'NodeNext',
-      '--target',
-      'ES2022',
-      '--skipLibCheck',
-      'flow-contracts.ts',
-    ],
-    consumer.consumerDirectory,
-  );
-}
-
-function assertGrossMeisterBoardBindingsAreExposed(
-  consumer: ReturnType<typeof createPackedConsumer>,
-): void {
+function assertGrossMeisterBoardBindingsAreExposed(consumer: PackedConsumer): void {
   const inspectOutput = run(
     'bun',
     ['node_modules/@ankhorage/templates/dist/cli/standalone.js', 'inspect', 'games/grossmeister'],
@@ -117,7 +90,6 @@ function assertGrossMeisterBoardBindingsAreExposed(
   const inspected = JSON.parse(inspectOutput) as { readonly manifest: unknown };
   assertGrossMeisterRuntimeBindings(inspected.manifest);
 }
-
 function assertGrossMeisterRuntimeBindings(manifest: unknown): void {
   expect(manifest).toMatchObject({
     dataBindings: {
@@ -302,12 +274,36 @@ function linkAnkhorageDependencies(sourceDirectory: string, consumerDirectory: s
 }
 
 function run(command: string, arguments_: readonly string[], cwd: string): string {
-  return execFileSync(command, arguments_, {
-    cwd,
-    encoding: 'utf8',
-    env: {
-      ...process.env,
-      npm_config_cache: join(tmpdir(), 'templates-packed-consumer-cache'),
-    },
-  });
+  try {
+    return execFileSync(command, arguments_, {
+      cwd,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        npm_config_cache: join(tmpdir(), 'templates-packed-consumer-cache'),
+      },
+    });
+  } catch (error) {
+    const stderr = getCommandStderr(error);
+    throw new Error(stderr === '' ? String(error) : `${String(error)}\n${stderr}`, {
+      cause: error,
+    });
+  }
+}
+
+function getCommandStderr(error: unknown): string {
+  if (typeof error !== 'object' || error === null) return '';
+  if ('stdout' in error) {
+    const output = decodeCommandOutput(error.stdout);
+    if (output !== '') return output;
+  }
+  if ('stderr' in error) {
+    return decodeCommandOutput(error.stderr);
+  }
+  return '';
+}
+
+function decodeCommandOutput(output: unknown): string {
+  if (typeof output === 'string') return output;
+  return output instanceof Uint8Array ? new TextDecoder().decode(output) : '';
 }
