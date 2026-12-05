@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.11.0
+
+### Minor Changes
+
+- 007588b: Add the portable Social Media Manager template with Projects-hosted drafting, exact approval, scheduling, and honest provider integration boundaries.
+
 ## 12.10.9
 
 ### Patch Changes
