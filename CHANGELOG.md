@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.10.9
+
+### Patch Changes
+
+- ceae93b: Update dependencies: `@ankhorage/runtime`.
+
 ## 12.10.8
 
 ### Patch Changes
