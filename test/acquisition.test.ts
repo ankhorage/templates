@@ -21,8 +21,11 @@ function expectCompanySearchSubmission(
   const submit = searchBinding?.events?.submit;
   expect(JSON.stringify(searchBinding?.events?.valueChange)).toContain('state.set');
   expect(JSON.stringify(searchBinding?.events?.valueChange)).not.toContain('api.zefix.company');
-  expect(JSON.stringify(submit?.[0])).toContain('"key":"name"');
-  expect(JSON.stringify(submit?.[1])).toContain('"key":"uid"');
+  const serialized = JSON.stringify(submit);
+  expect(serialized).toContain('"key":"name"');
+  expect(serialized).toContain('"key":"uid"');
+  expect(serialized).toContain('"capability":"state.delete"');
+  expect(serialized).toContain('"value":"acquisition.lastSearchMode"');
   expect(JSON.stringify(submit)).toContain('"operator":"neq"');
   expect(JSON.stringify(submit)).toContain('"transforms":["length"]');
 }
@@ -217,7 +220,7 @@ test('Acquisition wires ZORA name and UID search modes to canonical Zefix operat
   expect(JSON.stringify(manifest.screens.acquisition)).toContain('"id":"company-search-submit"');
 });
 
-test('Acquisition declares raw Zefix result-slot rows without mixing them with local sample data', () => {
+test('Acquisition declares filtered Zefix result-slot rows without mixing them with local sample data', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
   const masterDetail = manifest.screens.acquisition?.root.children?.find(
     ({ id }) => id === 'acquisition-master-detail',
@@ -235,7 +238,10 @@ test('Acquisition declares raw Zefix result-slot rows without mixing them with l
   expect(zefixBinding?.props?.rows).toMatchObject({
     value: {
       kind: 'fallback',
-      value: { capability: 'api.zefix.company.search', result: 'acquisition.zefix.search' },
+      value: {
+        kind: 'filter',
+        source: { capability: 'api.zefix.company.search', result: 'acquisition.zefix.search' },
+      },
       fallback: { kind: 'literal', value: [] },
     },
     loading: { state: 'loading' },

@@ -72,11 +72,75 @@ function setSessionState(
   };
 }
 
-/*** Project the raw Zefix search array without inventing contact, route, logo, or website fields. */
+/*** Read the UID whose detail is currently active without coupling table activation to checkbox selection. */
+function activeCompanyUid(): BindingExpression {
+  return { capability: 'state.acquisition', path: 'activeCompanyUid' };
+}
+
+/*** Project Zefix search rows and apply local restrictions only to the full-company UID response. */
 function zefixSearchRows(): BindingExpression {
+  const lastSearchMode: BindingExpression = {
+    kind: 'fallback',
+    value: { capability: 'state.acquisition', path: 'lastSearchMode' },
+    fallback: { kind: 'literal', value: 'name' },
+  };
+  const uidCanton: BindingExpression = {
+    kind: 'lookup',
+    source: lastSearchMode,
+    cases: [
+      {
+        key: 'uid',
+        value: {
+          kind: 'fallback',
+          value: { capability: 'state.acquisition', path: 'canton' },
+          fallback: { kind: 'literal', value: '' },
+        },
+      },
+    ],
+    fallback: { kind: 'literal', value: '' },
+  };
+  const uidStatus: BindingExpression = {
+    kind: 'lookup',
+    source: lastSearchMode,
+    cases: [
+      {
+        key: 'uid',
+        value: {
+          kind: 'fallback',
+          value: { capability: 'state.acquisition', path: 'status' },
+          fallback: { kind: 'literal', value: 'active' },
+        },
+      },
+    ],
+    fallback: { kind: 'literal', value: 'all' },
+  };
+
   return {
     kind: 'fallback',
-    value: { capability: 'api.zefix.company.search', result: 'acquisition.zefix.search' },
+    value: {
+      kind: 'filter',
+      source: { capability: 'api.zefix.company.search', result: 'acquisition.zefix.search' },
+      rules: [
+        {
+          path: 'canton',
+          value: uidCanton,
+          when: {
+            source: uidCanton,
+            operator: 'neq',
+            value: { kind: 'literal', value: '' },
+          },
+        },
+        {
+          path: 'status',
+          value: { kind: 'literal', value: 'ACTIVE' },
+          when: {
+            source: uidStatus,
+            operator: 'eq',
+            value: { kind: 'literal', value: 'active' },
+          },
+        },
+      ],
+    },
     fallback: { kind: 'literal', value: [] },
   };
 }
@@ -104,8 +168,61 @@ function companySearchBindings(): readonly EventBinding[] {
     cases: [{ key: mode, value: queryLength }],
     fallback: { kind: 'literal', value: 0 },
   });
+  const clearCompanyDetail = (mode: 'name' | 'uid'): readonly EventBinding[] => [
+    {
+      target: {
+        capability: 'state.delete',
+        input: { path: { kind: 'literal', value: 'acquisition.selectedCompany' } },
+      },
+      when: {
+        source: hasQueryForMode(mode),
+        operator: 'neq',
+        value: { kind: 'literal', value: 0 },
+      },
+    },
+    {
+      target: {
+        capability: 'state.delete',
+        input: { path: { kind: 'literal', value: 'acquisition.activeCompanyUid' } },
+      },
+      when: {
+        source: hasQueryForMode(mode),
+        operator: 'neq',
+        value: { kind: 'literal', value: 0 },
+      },
+    },
+    {
+      target: {
+        capability: 'state.set',
+        input: {
+          path: { kind: 'literal', value: 'acquisition.activePane' },
+          value: { kind: 'literal', value: 'master' },
+        },
+      },
+      when: {
+        source: hasQueryForMode(mode),
+        operator: 'neq',
+        value: { kind: 'literal', value: 0 },
+      },
+    },
+    {
+      target: {
+        capability: 'state.set',
+        input: {
+          path: { kind: 'literal', value: 'acquisition.lastSearchMode' },
+          value: { kind: 'literal', value: mode },
+        },
+      },
+      when: {
+        source: hasQueryForMode(mode),
+        operator: 'neq',
+        value: { kind: 'literal', value: 0 },
+      },
+    },
+  ];
 
   return [
+    ...clearCompanyDetail('name'),
     {
       target: {
         capability: 'api.zefix.company.search',
@@ -135,6 +252,7 @@ function companySearchBindings(): readonly EventBinding[] {
         value: { kind: 'literal', value: 0 },
       },
     },
+    ...clearCompanyDetail('uid'),
     {
       target: {
         capability: 'api.zefix.company.get-by-uid',
@@ -346,9 +464,8 @@ function createSelectedCompanyTextBinding(
         value: {
           kind: 'fallback',
           value: {
-            capability: 'api.zefix.company.get-by-uid',
-            result: 'acquisition.zefix.company',
-            path,
+            capability: 'state.acquisition',
+            path: `selectedCompany.${path}`,
           },
           fallback: { kind: 'literal', value: fallback },
         },
@@ -494,7 +611,7 @@ const bindings: ComponentDataBindingRegistry = {
           kind: 'fallback',
           value: {
             kind: 'transform',
-            value: { capability: 'api.zefix.company.search', result: 'acquisition.zefix.search' },
+            value: zefixSearchRows(),
             transforms: ['length'],
           },
           fallback: { kind: 'literal', value: '0' },
@@ -516,9 +633,8 @@ const bindings: ComponentDataBindingRegistry = {
         value: {
           kind: 'fallback',
           value: {
-            capability: 'api.zefix.company.get-by-uid',
-            result: 'acquisition.zefix.company',
-            path: '0.name',
+            capability: 'state.acquisition',
+            path: 'selectedCompany.name',
           },
           fallback: { kind: 'literal', value: 'Select a company' },
         },
@@ -596,9 +712,54 @@ const bindings: ComponentDataBindingRegistry = {
         empty: { state: 'empty', value: { kind: 'literal', value: [] } },
         error: { state: 'error', value: { kind: 'literal', value: [] } },
       },
+      activeRowId: {
+        value: {
+          kind: 'fallback',
+          value: activeCompanyUid(),
+          fallback: { kind: 'literal', value: '' },
+        },
+      },
     },
     events: {
       rowActivate: [
+        {
+          target: {
+            capability: 'api.zefix.company.get-by-uid',
+            input: { id: { capability: 'dataTable.rowActivate', path: 'payload.rowId' } },
+            result: 'acquisition.zefix.company',
+          },
+          when: {
+            source: { capability: 'dataTable.rowActivate', path: 'payload.rowId' },
+            operator: 'neq',
+            value: activeCompanyUid(),
+          },
+        },
+        {
+          target: {
+            capability: 'state.set',
+            input: {
+              path: { kind: 'literal', value: 'acquisition.selectedCompany' },
+              value: {
+                kind: 'fallback',
+                value: {
+                  capability: 'api.zefix.company.get-by-uid',
+                  result: 'acquisition.zefix.company',
+                  path: '0',
+                },
+                fallback: { kind: 'literal', value: null },
+              },
+            },
+          },
+        },
+        {
+          target: {
+            capability: 'state.set',
+            input: {
+              path: { kind: 'literal', value: 'acquisition.activeCompanyUid' },
+              value: { capability: 'dataTable.rowActivate', path: 'payload.rowId' },
+            },
+          },
+        },
         {
           target: {
             capability: 'state.set',
@@ -606,13 +767,6 @@ const bindings: ComponentDataBindingRegistry = {
               path: { kind: 'literal', value: 'acquisition.activePane' },
               value: { kind: 'literal', value: 'detail' },
             },
-          },
-        },
-        {
-          target: {
-            capability: 'api.zefix.company.get-by-uid',
-            input: { id: { capability: 'dataTable.rowActivate', path: 'payload.rowId' } },
-            result: 'acquisition.zefix.company',
           },
         },
       ],
