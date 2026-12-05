@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 12.10.1
+
+### Patch Changes
+
+- ce4001d: Update dependencies: `@ankhorage/color-theory`, `@ankhorage/contracts`, `@ankhorage/doctor`, `@ankhorage/navigator`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
 ## 12.10.0
 
 ### Minor Changes
