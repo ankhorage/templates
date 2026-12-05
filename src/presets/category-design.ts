@@ -1,4 +1,9 @@
-import { parseHexColorOrThrow } from '@ankhorage/color-theory';
+import {
+  parseHexColorOrThrow,
+  resolveTonePair,
+  type ThemeMode,
+  type TonePairDefinition,
+} from '@ankhorage/color-theory';
 import type { AppCategory, ThemeConfig } from '@ankhorage/contracts';
 import {
   compileZoraTheme,
@@ -8,11 +13,6 @@ import {
 } from '@ankhorage/zora/theme';
 
 import type { DesignDensity, DesignShape } from '../design/category-types.js';
-import {
-  resolveTonePair,
-  type ThemeMode,
-  type TonePairDefinition,
-} from '../design/tone-catalog.js';
 import { CATEGORY_PRESETS } from './category-presets.js';
 
 export type CategoryDesignDiagnosticCode =
@@ -97,7 +97,7 @@ function resolveModeTonePair(
       code: 'unknown-tone-pair',
       severity: 'error',
       path: `tonePairs.${mode}`,
-      message: `Tone pair "${id}" is not present in the canonical Templates catalog.`,
+      message: `Tone pair "${id}" is not present in the canonical Color Theory catalog.`,
     });
     return null;
   }

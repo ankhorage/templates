@@ -1,3 +1,4 @@
+import { TONE_PAIR_CATALOG } from '@ankhorage/color-theory';
 import { expect, test } from 'bun:test';
 
 import {
@@ -11,7 +12,6 @@ import {
   materializeTemplateRevision,
   resolveCategoryDesignPreset,
   resolveTemplate,
-  TONE_PAIR_CATALOG,
   validateTemplateManifest,
 } from '../src/index';
 
