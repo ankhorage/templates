@@ -34,6 +34,32 @@ function expectCalendarMediaBindings(manifest: AppManifest): void {
   });
 }
 
+function expectCalendarProjectionBindings(manifest: AppManifest): void {
+  const { calendar } = manifest.screens;
+  if (calendar === undefined) throw new Error('Missing Social Media Manager calendar screen.');
+  expect(calendar.dataLoaders).toContainEqual({
+    capability: 'api.social-manager.projects.social.publications.calendar.list',
+    result: 'social-manager.projects.social.publications.calendar.list',
+  });
+  expect(manifest.dataBindings?.['calendar-schedule']?.props?.events).toMatchObject({
+    value: {
+      kind: 'fallback',
+      value: {
+        capability: 'api.social-manager.projects.social.publications.calendar.list',
+        result: 'social-manager.projects.social.publications.calendar.list',
+      },
+    },
+  });
+  expect(calendar.dataLoaders).toContainEqual({
+    capability: 'api.social-manager.projects.social.connections.list',
+    result: 'social-manager.projects.social.connections.list',
+  });
+  expect(calendar.dataLoaders).toContainEqual({
+    capability: 'api.social-manager.projects.social.media.list',
+    result: 'social-manager.projects.social.media.list',
+  });
+}
+
 test('Social Media Manager reconstructs the approved workspace around the retained Calendar owner node', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const { calendar } = manifest.screens;
@@ -66,14 +92,7 @@ test('Social Media Manager reconstructs the approved workspace around the retain
     type: 'Uploader',
     props: { type: 'image', accept: 'image/*' },
   });
-  expect(calendar.dataLoaders).toContainEqual({
-    capability: 'api.social-manager.projects.social.connections.list',
-    result: 'social-manager.projects.social.connections.list',
-  });
   expectCalendarMediaBindings(manifest);
-  expect(calendar.dataLoaders).toContainEqual({
-    capability: 'api.social-manager.projects.social.media.list',
-    result: 'social-manager.projects.social.media.list',
-  });
+  expectCalendarProjectionBindings(manifest);
   expect(JSON.stringify(manifest.navigator)).toContain('calendar-month');
 });
