@@ -113,10 +113,11 @@ const expectedCatalogEntries: ReturnType<typeof catalogEntries> = [
 ];
 
 test('discovers each portable template from the canonical directory tree', () => {
-  expect(catalogEntries(listTemplates())).toEqual([
-    ...expectedCatalogEntries,
-    socialMediaManagerCatalogEntry,
-  ]);
+  expect(catalogEntries(listTemplates())).toEqual(
+    expectedCatalogEntries.flatMap((entry) =>
+      entry.category === 'utilities_tools' ? [socialMediaManagerCatalogEntry, entry] : [entry],
+    ),
+  );
 });
 
 test('discovers a manifest factory for every portable template', () => {
