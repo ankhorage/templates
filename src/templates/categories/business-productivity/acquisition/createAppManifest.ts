@@ -641,30 +641,30 @@ const bindings: ComponentDataBindingRegistry = {
       },
     },
   },
-  'company-uid': createSelectedCompanyTextBinding('company-uid', '0.uid', 'UID unavailable.'),
+  'company-uid': createSelectedCompanyTextBinding('company-uid', 'uid', 'UID unavailable.'),
   'company-name-field': createSelectedCompanyTextBinding(
     'company-name-field',
-    '0.name',
+    'name',
     'No company selected.',
   ),
   'company-uid-field': createSelectedCompanyTextBinding(
     'company-uid-field',
-    '0.uid',
+    'uid',
     'UID unavailable.',
   ),
   'company-location-field': createSelectedCompanyTextBinding(
     'company-location-field',
-    '0.legalSeat',
+    'legalSeat',
     'Legal seat unavailable.',
   ),
   'company-legal-form-field': createSelectedCompanyTextBinding(
     'company-legal-form-field',
-    '0.legalForm.uid',
+    'legalForm.uid',
     'Legal form unavailable.',
   ),
   'company-status-field': createSelectedCompanyTextBinding(
     'company-status-field',
-    '0.status',
+    'status',
     'Status unavailable.',
   ),
   'company-back': {

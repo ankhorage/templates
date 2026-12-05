@@ -1,3 +1,4 @@
+import type { ComponentDataBindingRegistry, StateAdapter } from '@ankhorage/contracts';
 import {
   createRuntimeMemoryStateAdapter,
   resolveRuntimeBindingExpressionSync,
@@ -5,6 +6,14 @@ import {
 import { expect, test } from 'bun:test';
 
 import { resolveTemplate } from '../src/index.js';
+
+const selectedCompany = {
+  uid: 'CHE-123.456.789',
+  name: 'Example AG',
+  legalSeat: 'Zurich',
+  legalForm: { uid: 'CH-020.3.000.000-0' },
+  status: 'ACTIVE',
+};
 
 /** Resolve cached Zefix rows through the Acquisition table binding with one reactive session state. */
 function resolveAcquisitionRows(args: {
@@ -26,6 +35,64 @@ function resolveAcquisitionRows(args: {
       },
     }),
   });
+}
+
+function resolveSelectedCompanyDetailBinding(
+  componentId: string,
+  binding: ComponentDataBindingRegistry[string] | undefined,
+  stateAdapter: StateAdapter,
+): readonly [string, unknown] {
+  const expression = binding?.props?.text?.value;
+  if (expression === undefined) throw new Error(`${componentId} must bind detail text.`);
+  return [componentId, resolveRuntimeBindingExpressionSync(expression, { stateAdapter })];
+}
+
+function resolveSelectedCompanyDetailBindings(): Record<string, unknown> {
+  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const stateAdapter = createRuntimeMemoryStateAdapter({
+    initialState: {
+      acquisition: {
+        selectedCompany,
+      },
+    },
+  });
+  if (manifest.dataBindings === undefined)
+    throw new Error('Acquisition must bind company details.');
+  const detailBindings = manifest.dataBindings;
+
+  return Object.fromEntries([
+    resolveSelectedCompanyDetailBinding(
+      'company-title',
+      detailBindings['company-title'],
+      stateAdapter,
+    ),
+    resolveSelectedCompanyDetailBinding('company-uid', detailBindings['company-uid'], stateAdapter),
+    resolveSelectedCompanyDetailBinding(
+      'company-name-field',
+      detailBindings['company-name-field'],
+      stateAdapter,
+    ),
+    resolveSelectedCompanyDetailBinding(
+      'company-uid-field',
+      detailBindings['company-uid-field'],
+      stateAdapter,
+    ),
+    resolveSelectedCompanyDetailBinding(
+      'company-location-field',
+      detailBindings['company-location-field'],
+      stateAdapter,
+    ),
+    resolveSelectedCompanyDetailBinding(
+      'company-legal-form-field',
+      detailBindings['company-legal-form-field'],
+      stateAdapter,
+    ),
+    resolveSelectedCompanyDetailBinding(
+      'company-status-field',
+      detailBindings['company-status-field'],
+      stateAdapter,
+    ),
+  ]);
 }
 
 test('Acquisition locally filters only full-company UID results reactively', () => {
@@ -76,4 +143,16 @@ test('Acquisition activates one company independently of checkbox selection', ()
   expect(JSON.stringify(activation?.[2])).toContain('acquisition.activeCompanyUid');
   expect(JSON.stringify(activation?.[3])).toContain('acquisition.activePane');
   expect(JSON.stringify(bindings?.props?.rows)).toContain('"kind":"filter"');
+});
+
+test('Acquisition resolves detail projections from the selected company object', () => {
+  expect(resolveSelectedCompanyDetailBindings()).toEqual({
+    'company-title': 'Example AG',
+    'company-uid': 'CHE-123.456.789',
+    'company-name-field': 'Example AG',
+    'company-uid-field': 'CHE-123.456.789',
+    'company-location-field': 'Zurich',
+    'company-legal-form-field': 'CH-020.3.000.000-0',
+    'company-status-field': 'ACTIVE',
+  });
 });
