@@ -1,8 +1,12 @@
+import {
+  ACCENT_TONE_FAMILIES,
+  FOUNDATION_TONE_FAMILIES,
+  TONE_PAIR_CATALOG,
+} from '@ankhorage/color-theory';
 import type { AppNavigatorManifest, ScreenSpec } from '@ankhorage/contracts';
 import { describe, expect, test } from 'bun:test';
 
 import {
-  ACCENT_TONE_FAMILIES,
   APP_CATEGORIES,
   assertTemplateManifestReady,
   CATEGORY_PRESET_RECONCILIATION,
@@ -10,9 +14,7 @@ import {
   compileCategoryDesign,
   composeCategoryAppManifest,
   type ComposeCategoryAppManifestInput,
-  FOUNDATION_TONE_FAMILIES,
   resolveCategoryDesignPreset,
-  TONE_PAIR_CATALOG,
   validateTemplateManifest,
 } from '../src';
 
