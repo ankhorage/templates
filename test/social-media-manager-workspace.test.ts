@@ -1,4 +1,4 @@
-import type { UiNode } from '@ankhorage/contracts';
+import type { AppManifest, UiNode } from '@ankhorage/contracts';
 import { expect, test } from 'bun:test';
 
 import { resolveTemplate } from '../src/index';
@@ -11,6 +11,27 @@ function findNode(node: UiNode, id: string): UiNode | undefined {
     if (match !== undefined) return match;
   }
   return undefined;
+}
+
+function expectCalendarMediaBindings(manifest: AppManifest): void {
+  expect(
+    manifest.dataBindings?.['calendar-media-uploader']?.events?.uploadRequest?.[0]?.target,
+  ).toMatchObject({
+    capability: 'api.social-manager.projects.social.media.upload',
+    input: {
+      body: { capability: 'uploader.uploadRequest', path: 'payload.asset' },
+    },
+  });
+  expect(
+    manifest.dataBindings?.['calendar-media-choice']?.events?.press?.[0]?.target,
+  ).toMatchObject({
+    capability: 'api.social-manager.projects.social.media.content',
+    input: { mediaId: { capability: 'runtime.repeat.item', path: 'mediaId' } },
+  });
+  expect(manifest.dataBindings?.['calendar-media-preview']?.props?.source?.value).toMatchObject({
+    capability: 'api.social-manager.projects.social.media.content',
+    path: 'url',
+  });
 }
 
 test('Social Media Manager reconstructs the approved workspace around the retained Calendar owner node', () => {
@@ -40,7 +61,7 @@ test('Social Media Manager reconstructs the approved workspace around the retain
     capability: 'api.social-manager.projects.social.media.list',
   });
   expect(findNode(calendar.root, 'calendar-media-id')?.type).toBe('Text');
-  expect(findNode(calendar.root, 'calendar-media-thumbnail')).toBeUndefined();
+  expect(findNode(calendar.root, 'calendar-media-preview')?.type).toBe('Image');
   expect(findNode(calendar.root, 'calendar-media-uploader')).toMatchObject({
     type: 'Uploader',
     props: { type: 'image', accept: 'image/*' },
@@ -49,6 +70,7 @@ test('Social Media Manager reconstructs the approved workspace around the retain
     capability: 'api.social-manager.projects.social.connections.list',
     result: 'social-manager.projects.social.connections.list',
   });
+  expectCalendarMediaBindings(manifest);
   expect(calendar.dataLoaders).toContainEqual({
     capability: 'api.social-manager.projects.social.media.list',
     result: 'social-manager.projects.social.media.list',

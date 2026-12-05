@@ -76,6 +76,12 @@ const SOCIAL_MANAGER_OPERATIONS = {
     request: pathRequest('mediaId'),
     response: { status: 200, contentType: 'application/json', schema: mediaSchema() },
   },
+  'projects.social.media.content': {
+    intent: 'read',
+    method: 'GET',
+    path: '/media/:mediaId/content',
+    request: pathRequest('mediaId'),
+  },
   'projects.social.media.remove': {
     intent: 'delete',
     method: 'DELETE',
@@ -291,60 +297,6 @@ function mediaSchema() {
 /*** Declare the host list response for immutable selectable media. */
 function mediaListSchema() {
   return { type: 'array' as const, items: mediaSchema() };
-}
-
-/*** Preserve the approved calendar's visible editorial rhythm as portable, provider-neutral events. */
-function approvedCalendarEvents() {
-  return [
-    {
-      id: 'product-tip',
-      title: 'Product Tip',
-      tone: 'accent' as const,
-      status: 'confirmed' as const,
-      range: {
-        allDay: false as const,
-        start: '2026-12-16T09:00:00Z',
-        duration: 'PT1H',
-        timeZone: 'Europe/Zurich',
-      },
-    },
-    {
-      id: 'industry-insight',
-      title: 'Industry Insight',
-      tone: 'info' as const,
-      status: 'confirmed' as const,
-      range: {
-        allDay: false as const,
-        start: '2026-12-16T11:00:00Z',
-        duration: 'PT1H',
-        timeZone: 'Europe/Zurich',
-      },
-    },
-    {
-      id: 'behind-the-scenes',
-      title: 'Behind the scenes',
-      tone: 'positive' as const,
-      status: 'tentative' as const,
-      range: {
-        allDay: false as const,
-        start: '2026-12-16T13:00:00Z',
-        duration: 'PT1H',
-        timeZone: 'Europe/Zurich',
-      },
-    },
-    {
-      id: 'feature-launch',
-      title: 'Feature launch',
-      tone: 'critical' as const,
-      status: 'draft' as const,
-      range: {
-        allDay: false as const,
-        start: '2026-12-16T15:00:00Z',
-        duration: 'PT1H',
-        timeZone: 'Europe/Zurich',
-      },
-    },
-  ];
 }
 
 /*** Project the trusted host's scheduled publication queue into the reactive workspace table. */
@@ -884,15 +836,51 @@ const bindings: ComponentDataBindingRegistry = {
     componentType: 'Text',
     props: { text: { value: { capability: 'runtime.repeat.item', path: 'kind' } } },
   },
-  'calendar-media-uploader': setSessionValue(
-    'calendar-media-uploader',
-    'Uploader',
-    'valueChange',
-    'uploader.valueChange',
-    'payload.value',
-    'draft.uploadAsset',
-    null,
-  ),
+  'calendar-media-uploader': {
+    componentId: 'calendar-media-uploader',
+    componentType: 'Uploader',
+    events: {
+      uploadRequest: [
+        {
+          target: {
+            capability: 'api.social-manager.projects.social.media.upload',
+            input: {
+              body: { capability: 'uploader.uploadRequest', path: 'payload.asset' },
+            },
+            result: 'social-manager.projects.social.media.upload',
+          },
+        },
+      ],
+    },
+  },
+  'calendar-media-choice': {
+    componentId: 'calendar-media-choice',
+    componentType: 'Card',
+    events: {
+      press: [
+        {
+          target: {
+            capability: 'api.social-manager.projects.social.media.content',
+            input: { mediaId: { capability: 'runtime.repeat.item', path: 'mediaId' } },
+            result: 'social-manager.projects.social.media.content',
+          },
+        },
+      ],
+    },
+  },
+  'calendar-media-preview': {
+    componentId: 'calendar-media-preview',
+    componentType: 'Image',
+    props: {
+      source: {
+        value: {
+          capability: 'api.social-manager.projects.social.media.content',
+          result: 'social-manager.projects.social.media.content',
+          path: 'url',
+        },
+      },
+    },
+  },
   'calendar-library-media-id': {
     componentId: 'calendar-library-media-id',
     componentType: 'Text',
@@ -1590,7 +1578,6 @@ const manifest = {
                     density: 'compact',
                     timeZone: 'Europe/Zurich',
                     weekStartsOn: 1,
-                    events: approvedCalendarEvents(),
                   },
                 },
               ]),
@@ -1716,6 +1703,11 @@ const manifest = {
                       },
                     },
                     {
+                      id: 'calendar-media-preview',
+                      type: 'Image',
+                      props: { alt: 'Selected media', height: 160, fit: 'cover', radius: 'm' },
+                    },
+                    {
                       id: 'calendar-media-grid',
                       type: 'FlatList',
                       props: {
@@ -1731,7 +1723,7 @@ const manifest = {
                         keyPath: 'mediaId',
                       },
                       children: [
-                        card('library-media-choice', [
+                        card('calendar-media-choice', [
                           {
                             id: 'calendar-library-media-id',
                             type: 'Text',
