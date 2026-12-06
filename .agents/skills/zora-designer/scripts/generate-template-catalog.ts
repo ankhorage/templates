@@ -48,7 +48,7 @@ export async function generateTemplateCatalog(
   const imports = definitions
     .map(
       (definition, index) =>
-        `import createAppManifest${index} from './categories/${definition.categoryDirectory}/${definition.slug}/createAppManifest.js';`,
+        `import createAppManifest${index} from './categories/${definition.categoryDirectory}/${definition.slug}/createAppManifest';`,
     )
     .join('\n');
   const entries = definitions
@@ -63,7 +63,7 @@ export async function generateTemplateCatalog(
     .join('\n');
   const definitionsSource = definitions.length === 0 ? '[]' : `[\n${entries}\n]`;
 
-  const source = `${imports}${imports ? '\n\n' : ''}import type { TemplateDefinition } from './catalog.js';
+  const source = `${imports}${imports ? '\n\n' : ''}import type { TemplateDefinition } from './catalog';
 
 export const TEMPLATE_DEFINITIONS: readonly TemplateDefinition[] = ${definitionsSource};
 `;
