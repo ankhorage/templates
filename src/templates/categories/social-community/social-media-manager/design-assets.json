@@ -1,0 +1,18 @@
+{
+  "assets": [
+    {
+      "mediaId": "social-manager-flow-mark",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/social-manager-flow-mark.svg",
+      "targetPath": "assets/images/svg/social-manager-flow-mark.svg",
+      "contentType": "image/svg+xml",
+      "usages": ["/navigator/routes/1/navigator/appearance/branding/logo"]
+    }
+  ],
+  "screens": [
+    {
+      "sourcePath": "assets/screens/social-media-manager-approved-reference.png",
+      "targetPath": "assets/screens/social-media-manager-approved-reference.png"
+    }
+  ]
+}

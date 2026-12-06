@@ -262,6 +262,11 @@ const SOCIAL_MANAGER_OPERATIONS = {
     method: 'GET',
     path: '/publications/scheduled',
   },
+  'projects.social.publications.calendar.list': {
+    intent: 'read',
+    method: 'GET',
+    path: '/publications/calendar',
+  },
   'projects.social.publications.history.list': {
     intent: 'read',
     method: 'GET',
@@ -306,6 +311,18 @@ function scheduledPublicationRows(): BindingExpression {
     value: {
       capability: 'api.social-manager.projects.social.publications.scheduled.list',
       result: 'social-manager.projects.social.publications.scheduled.list',
+    },
+    fallback: { kind: 'literal', value: [] },
+  };
+}
+
+/*** Bind Calendar directly to Projects' released publication projection while preserving an empty first render. */
+function calendarPublicationEvents(): BindingExpression {
+  return {
+    kind: 'fallback',
+    value: {
+      capability: 'api.social-manager.projects.social.publications.calendar.list',
+      result: 'social-manager.projects.social.publications.calendar.list',
     },
     fallback: { kind: 'literal', value: [] },
   };
@@ -889,6 +906,7 @@ const bindings: ComponentDataBindingRegistry = {
   'calendar-schedule': {
     componentId: 'calendar-schedule',
     componentType: 'Calendar',
+    props: { events: { value: calendarPublicationEvents() } },
     events: {
       dateChange: [
         {
@@ -1307,6 +1325,18 @@ const manifest = {
     },
   },
   activeThemeId: 'studio-social',
+  media: {
+    assets: {
+      'social-manager-flow-mark': {
+        id: 'social-manager-flow-mark',
+        name: 'Ankhorage Flow mark',
+        kind: 'image',
+        contentType: 'image/svg+xml',
+        source: { kind: 'bundled', path: 'assets/images/svg/social-manager-flow-mark.svg' },
+        metadata: { width: 32, height: 32 },
+      },
+    },
+  },
   splashScreen: { backgroundColor: '#F7F4FF', dark: { backgroundColor: '#241334' } },
   infra: {
     ...createLocalInfra({
@@ -1336,6 +1366,7 @@ const manifest = {
             background: { themeRole: 'navigation.background' },
             foreground: { themeRole: 'navigation.foreground' },
             divider: { themeRole: 'navigation.divider' },
+            branding: { logo: { mediaId: 'social-manager-flow-mark' }, label: 'ankhorage/flow' },
             interaction: {
               selected: { themeRole: 'navigation.selected' },
               hover: { themeRole: 'navigation.hover' },
@@ -1491,6 +1522,10 @@ const manifest = {
       title: 'Content calendar',
       description: 'Local calendar overview with day, week, and month planning states.',
       dataLoaders: [
+        {
+          capability: 'api.social-manager.projects.social.publications.calendar.list',
+          result: 'social-manager.projects.social.publications.calendar.list',
+        },
         {
           capability: 'api.social-manager.projects.social.publications.scheduled.list',
           result: 'social-manager.projects.social.publications.scheduled.list',
