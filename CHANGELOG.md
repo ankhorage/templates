@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.0.6
+
+### Patch Changes
+
+- e952de4: Update dependencies: `@ankhorage/paradox`, `@ankhorage/zora`.
+- 3be9cca: Update dependencies: `@ankhorage/zora`.
+
 ## 13.0.5
 
 ### Patch Changes
