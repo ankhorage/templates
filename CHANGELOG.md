@@ -1,5 +1,42 @@
 # @ankhorage/templates
 
+## 13.0.6
+
+### Patch Changes
+
+- e952de4: Update dependencies: `@ankhorage/paradox`, `@ankhorage/zora`.
+- 3be9cca: Update dependencies: `@ankhorage/zora`.
+
+## 13.0.5
+
+### Patch Changes
+
+- 0271046: Update dependencies: `@ankhorage/runtime`.
+
+## 13.0.4
+
+### Patch Changes
+
+- 24be180: Update dependencies: `@ankhorage/zora`.
+
+## 13.0.3
+
+### Patch Changes
+
+- 60e0dce: Update dependencies: `@ankhorage/runtime`.
+
+## 13.0.2
+
+### Patch Changes
+
+- ab9ff13: Update dependencies: `@ankhorage/runtime`.
+
+## 13.0.1
+
+### Patch Changes
+
+- d5d0624: Update dependencies: `@ankhorage/contracts`.
+
 ## 13.0.0
 
 ### Major Changes

@@ -1,6 +1,6 @@
 {
   "name": "@ankhorage/templates",
-  "version": "13.0.0",
+  "version": "13.0.6",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ankhorage/templates.git"
@@ -8,10 +8,10 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "devDependencies": {
-    "@ankhorage/ankh": "^0.13.7",
-    "@ankhorage/devtools": "^2.14.2",
-    "@ankhorage/doctor": "^0.15.34",
-    "@ankhorage/paradox": "^0.7.0",
+    "@ankhorage/ankh": "^0.13.8",
+    "@ankhorage/devtools": "^2.15.1",
+    "@ankhorage/doctor": "^0.15.35",
+    "@ankhorage/paradox": "^0.7.2",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
@@ -142,11 +142,11 @@
   "dependencies": {
     "@ankhorage/capability": "^0.2.3",
     "@ankhorage/color-theory": "^0.4.0",
-    "@ankhorage/contracts": "^28.4.0",
+    "@ankhorage/contracts": "^28.5.0",
     "@ankhorage/data-sources": "^2.4.0",
     "@ankhorage/navigator": "^3.9.7",
-    "@ankhorage/runtime": "^5.9.2",
+    "@ankhorage/runtime": "^5.10.1",
     "@ankhorage/utility": "^1.11.0",
-    "@ankhorage/zora": "^28.12.1"
+    "@ankhorage/zora": "^28.12.3"
   }
 }

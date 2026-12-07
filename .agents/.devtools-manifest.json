@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "sourceDevtoolsVersion": "2.14.2",
+  "sourceDevtoolsVersion": "2.15.1",
   "skills": {
     "ankhorage-coding-rules": {
       "files": {
         ".agents/skills/ankhorage-coding-rules/agents/openai.yaml": "sha256:d4c418aba3af19bd7cab27ccf6f86a14af426646b0d9c66ae9535fc3b7f861bb",
-        ".agents/skills/ankhorage-coding-rules/SKILL.md": "sha256:408cc32dd0ffd10b9813651e0a7b727931457268c013fbe4124b43d02e5cfd30"
+        ".agents/skills/ankhorage-coding-rules/SKILL.md": "sha256:079887e513f515dc1e362b84c5e134624b2a30928c32f927949c090757acffc5"
       }
     },
     "ankhorage-project-structure": {
@@ -19,7 +19,7 @@
     },
     "zora-designer": {
       "files": {
-        ".agents/skills/zora-designer/agents/openai.yaml": "sha256:9179bd4c58e0773b50a26d0e861a06ae881740fd3faf5acda0c699fbe0fded39",
+        ".agents/skills/zora-designer/agents/openai.yaml": "sha256:c96139f0c3fe222d06e036be9656088000c6a053ddc1f2bae3dad5ad81a253f8",
         ".agents/skills/zora-designer/assets/audit-rubric.json": "sha256:b623da6896ef9ae740dced94586acf973b5f8ef12ed72ea66c1e5c1d7d654437",
         ".agents/skills/zora-designer/references/artifact.md": "sha256:0f43caa66063acaec6d1a02ce31cc7cd904eace1ed914c20d1533ec335d58856",
         ".agents/skills/zora-designer/references/audit.md": "sha256:c9247c62da4c0fb9c01f22fce770e78aea96a074cb775f4e9c6f2108fb06f1de",
@@ -34,7 +34,7 @@
         ".agents/skills/zora-designer/scripts/generate-template-catalog.ts": "sha256:640d23a158c74cd1d0c30749e37ab5693da93b80d036ce031eb27f67970fe35d",
         ".agents/skills/zora-designer/scripts/owner-api.ts": "sha256:f79cb6c36a2f8f7d82049cf43253750c24d8c9a9403841ce4c99bbbb8cfb5be9",
         ".agents/skills/zora-designer/scripts/scaffold-template.ts": "sha256:e858b93f8031809c2ffc961711b62032f238d6e33fa1025ac5752034a2cb3dbe",
-        ".agents/skills/zora-designer/SKILL.md": "sha256:ee9153978ad0185c757dfd42e577c6fa2be0a211ec0c284ad313cb4ef325a94d"
+        ".agents/skills/zora-designer/SKILL.md": "sha256:f2d0ace37e956932be1559632ccb796e83daab449f811e48fc7f995b3595db60"
       }
     }
   }

@@ -11,7 +11,9 @@
       "line": 50,
       "column": 22
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -29,7 +31,9 @@
       "line": 51,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -47,8 +51,12 @@
       "line": 288,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["CategoryAppManifestComposition"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CategoryAppManifestComposition"
+    ],
     "signatures": [
       {
         "label": "(composition: CategoryAppManifestComposition) => AppManifest",
@@ -79,7 +87,9 @@
       "line": 3,
       "column": 14
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -97,7 +107,9 @@
       "line": 110,
       "column": 14
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -115,7 +127,9 @@
       "line": 113,
       "column": 14
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -133,7 +147,9 @@
       "line": 58,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [
       "TemplateAuthoringState",
       "TemplateCompositionDiagnostic",
@@ -184,8 +200,12 @@
       "line": 21,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["CategoryDesignDiagnosticCode"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CategoryDesignDiagnosticCode"
+    ],
     "signatures": [],
     "members": [
       {
@@ -231,7 +251,9 @@
       "line": 18,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -249,7 +271,9 @@
       "line": 28,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [
@@ -345,7 +369,9 @@
       "line": 10,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [
@@ -476,8 +502,12 @@
       "line": 71,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["CategoryPresetReconciliationDecision"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CategoryPresetReconciliationDecision"
+    ],
     "signatures": [],
     "members": [
       {
@@ -516,7 +546,9 @@
       "line": 68,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -534,8 +566,12 @@
       "line": 77,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["CategoryPresetFieldReconciliation"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CategoryPresetFieldReconciliation"
+    ],
     "signatures": [],
     "members": [
       {
@@ -574,8 +610,13 @@
       "line": 207,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["CategoryDesignOverrides", "CompiledCategoryDesign"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CategoryDesignOverrides",
+      "CompiledCategoryDesign"
+    ],
     "signatures": [
       {
         "label": "(category: \"books_reading\" | \"business_productivity\" | \"developer_tools\" | \"education_learning\" | \"entertainment_media\" | \"finance_money\" | \"food_drink\" | \"games\" | \"graphics_design\" | \"health_fitness\" | \"kids_family\" | \"lifestyle\" | \"medical\" | \"music_audio\" | \"navigation_travel\" | \"news_magazines\" | \"photo_video\" | \"reference\" | \"shopping_commerce\" | \"social_community\" | \"sports\" | \"utilities_tools\" | \"weather\", overrides?: CategoryDesignOverrides) => CompiledCategoryDesign",
@@ -612,8 +653,13 @@
       "line": 54,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["CategoryDesignDiagnostic", "CategoryPreset"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CategoryDesignDiagnostic",
+      "CategoryPreset"
+    ],
     "signatures": [],
     "members": [
       {
@@ -701,8 +747,13 @@
       "line": 249,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["CategoryAppManifestComposition", "ComposeCategoryAppManifestInput"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CategoryAppManifestComposition",
+      "ComposeCategoryAppManifestInput"
+    ],
     "signatures": [
       {
         "label": "(input: ComposeCategoryAppManifestInput) => CategoryAppManifestComposition",
@@ -733,8 +784,13 @@
       "line": 44,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["CategoryDesignOverrides", "TemplateAuthoringState"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CategoryDesignOverrides",
+      "TemplateAuthoringState"
+    ],
     "signatures": [],
     "members": [
       {
@@ -829,7 +885,9 @@
       "line": 40,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [
@@ -862,8 +920,13 @@
       "line": 46,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["AppCategory", "TemplateArtifact"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "AppCategory",
+      "TemplateArtifact"
+    ],
     "signatures": [
       {
         "label": "(args: { readonly category: AppCategory; readonly slug: string; readonly name?: string; readonly projectSlug?: string; }) => TemplateArtifact",
@@ -894,7 +957,9 @@
       "line": 4,
       "column": 14
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -912,7 +977,9 @@
       "line": 7,
       "column": 14
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -930,7 +997,9 @@
       "line": 5,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -948,7 +1017,9 @@
       "line": 8,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -966,8 +1037,12 @@
       "line": 74,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["OAuthFixtureDefinition"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "OAuthFixtureDefinition"
+    ],
     "signatures": [
       {
         "label": "() => OAuthFixtureDefinition[]",
@@ -991,8 +1066,12 @@
       "line": 30,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["TemplateCatalogEntry"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "TemplateCatalogEntry"
+    ],
     "signatures": [
       {
         "label": "(category?: \"books_reading\" | \"business_productivity\" | \"developer_tools\" | \"education_learning\" | \"entertainment_media\" | \"finance_money\" | \"food_drink\" | \"games\" | \"graphics_design\" | \"health_fitness\" | \"kids_family\" | \"lifestyle\" | \"medical\" | \"music_audio\" | \"navigation_travel\" | \"news_magazines\" | \"photo_video\" | \"reference\" | \"shopping_commerce\" | \"social_community\" | \"sports\" | \"utilities_tools\" | \"weather\" | undefined) => readonly TemplateCatalogEntry[]",
@@ -1023,8 +1102,12 @@
       "line": 14,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["ManifestUiNodeAuthoringDiagnosticCode"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ManifestUiNodeAuthoringDiagnosticCode"
+    ],
     "signatures": [],
     "members": [
       {
@@ -1070,7 +1153,9 @@
       "line": 3,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -1088,8 +1173,13 @@
       "line": 64,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["CreateProjectSeedResult", "MaterializeTemplateRevisionRequest"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CreateProjectSeedResult",
+      "MaterializeTemplateRevisionRequest"
+    ],
     "signatures": [
       {
         "label": "(request: MaterializeTemplateRevisionRequest) => Promise<CreateProjectSeedResult>",
@@ -1120,8 +1210,12 @@
       "line": 46,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["AppCategory"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "AppCategory"
+    ],
     "signatures": [],
     "members": [
       {
@@ -1167,7 +1261,9 @@
       "line": 3,
       "column": 14
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -1185,7 +1281,9 @@
       "line": 4,
       "column": 14
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -1203,7 +1301,9 @@
       "line": 11,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [
@@ -1250,7 +1350,9 @@
       "line": 6,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -1268,8 +1370,13 @@
       "line": 124,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["CategoryDesignOverrides", "ResolvedCategoryDesignPreset"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CategoryDesignOverrides",
+      "ResolvedCategoryDesignPreset"
+    ],
     "signatures": [
       {
         "label": "(category: \"books_reading\" | \"business_productivity\" | \"developer_tools\" | \"education_learning\" | \"entertainment_media\" | \"finance_money\" | \"food_drink\" | \"games\" | \"graphics_design\" | \"health_fitness\" | \"kids_family\" | \"lifestyle\" | \"medical\" | \"music_audio\" | \"navigation_travel\" | \"news_magazines\" | \"photo_video\" | \"reference\" | \"shopping_commerce\" | \"social_community\" | \"sports\" | \"utilities_tools\" | \"weather\", overrides?: CategoryDesignOverrides) => ResolvedCategoryDesignPreset",
@@ -1306,8 +1413,13 @@
       "line": 42,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["CategoryDesignDiagnostic", "CategoryPreset"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CategoryDesignDiagnostic",
+      "CategoryPreset"
+    ],
     "signatures": [],
     "members": [
       {
@@ -1388,7 +1500,9 @@
       "line": 21,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [
@@ -1428,8 +1542,12 @@
       "line": 11,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["ResolveManifestUiNodeResult"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ResolveManifestUiNodeResult"
+    ],
     "signatures": [
       {
         "label": "(manifest: AppManifest, nodeId: string, screenId?: string | undefined) => ResolveManifestUiNodeResult",
@@ -1472,7 +1590,9 @@
       "line": 27,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -1490,8 +1610,12 @@
       "line": 78,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["OAuthFixtureDefinition"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "OAuthFixtureDefinition"
+    ],
     "signatures": [
       {
         "label": "(id: \"google\" | \"apple\" | \"google-apple\") => OAuthFixtureDefinition",
@@ -1522,8 +1646,12 @@
       "line": 37,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["TemplateCatalogEntry"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "TemplateCatalogEntry"
+    ],
     "signatures": [
       {
         "label": "(category: \"books_reading\" | \"business_productivity\" | \"developer_tools\" | \"education_learning\" | \"entertainment_media\" | \"finance_money\" | \"food_drink\" | \"games\" | \"graphics_design\" | \"health_fitness\" | \"kids_family\" | \"lifestyle\" | \"medical\" | \"music_audio\" | \"navigation_travel\" | \"news_magazines\" | \"photo_video\" | \"reference\" | \"shopping_commerce\" | \"social_community\" | \"sports\" | \"utilities_tools\" | \"weather\", slug: string) => TemplateCatalogEntry",
@@ -1560,7 +1688,9 @@
       "line": 129,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -1578,8 +1708,12 @@
       "line": 134,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["SplashScreenResizeMode"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "SplashScreenResizeMode"
+    ],
     "signatures": [],
     "members": [
       {
@@ -1632,8 +1766,12 @@
       "line": 24,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["TemplateImageAsset"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "TemplateImageAsset"
+    ],
     "signatures": [],
     "members": [
       {
@@ -1665,7 +1803,9 @@
       "line": 22,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -1683,7 +1823,9 @@
       "line": 12,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [
@@ -1744,8 +1886,12 @@
       "line": 35,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["TemplateCompositionDiagnosticCode"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "TemplateCompositionDiagnosticCode"
+    ],
     "signatures": [],
     "members": [
       {
@@ -1805,7 +1951,9 @@
       "line": 24,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -1823,7 +1971,9 @@
       "line": 23,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -1841,7 +1991,9 @@
       "line": 5,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [
@@ -1888,7 +2040,9 @@
       "line": 17,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [
@@ -1935,8 +2089,13 @@
       "line": 13,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["UpdateManifestUiNodePropertyInput", "UpdateManifestUiNodePropertyResult"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UpdateManifestUiNodePropertyInput",
+      "UpdateManifestUiNodePropertyResult"
+    ],
     "signatures": [
       {
         "label": "(manifest: AppManifest, input: UpdateManifestUiNodePropertyInput) => UpdateManifestUiNodePropertyResult",
@@ -1973,7 +2132,9 @@
       "line": 38,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [
@@ -2020,7 +2181,9 @@
       "line": 45,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
@@ -2038,8 +2201,13 @@
       "line": 66,
       "column": 1
     },
-    "exportPaths": ["src/index.ts"],
-    "relatedSymbols": ["CategoryAppManifestComposition", "TemplateAuthoringState"],
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CategoryAppManifestComposition",
+      "TemplateAuthoringState"
+    ],
     "signatures": [
       {
         "label": "(manifest: AppManifest, authoringState?: TemplateAuthoringState) => CategoryAppManifestComposition",
