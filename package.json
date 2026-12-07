@@ -11,7 +11,7 @@
     "@ankhorage/ankh": "^0.13.8",
     "@ankhorage/devtools": "^2.15.1",
     "@ankhorage/doctor": "^0.15.35",
-    "@ankhorage/paradox": "^0.7.1",
+    "@ankhorage/paradox": "^0.7.2",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
@@ -147,6 +147,6 @@
     "@ankhorage/navigator": "^3.9.7",
     "@ankhorage/runtime": "^5.10.1",
     "@ankhorage/utility": "^1.11.0",
-    "@ankhorage/zora": "^28.12.2"
+    "@ankhorage/zora": "^28.12.3"
   }
 }
