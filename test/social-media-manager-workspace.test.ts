@@ -13,6 +13,16 @@ function findNode(node: UiNode, id: string): UiNode | undefined {
   return undefined;
 }
 
+/*** Assert the Calendar column outweighs the stacked composer and side column on wide screens. */
+function expectCalendarDominantColumns(root: UiNode): void {
+  expect(findNode(root, 'calendar-dashboard-calendar-column')?.props).toMatchObject({ flex: 2 });
+  expect(findNode(root, 'calendar-dashboard-actions')?.props).toMatchObject({ flex: 1 });
+  expect(findNode(root, 'calendar-dashboard-actions')?.children?.map(({ id }) => id)).toEqual([
+    'calendar-dashboard-composer-column',
+    'calendar-dashboard-side',
+  ]);
+}
+
 function expectUploadAndThumbnailBindings(manifest: AppManifest): void {
   expect(
     manifest.dataBindings?.['calendar-media-uploader']?.events?.uploadRequest?.[0]?.target,
@@ -60,7 +70,7 @@ function expectDashboardLoaders(manifest: AppManifest): void {
   });
 }
 
-test('Social Media Manager composes the approved three-column workspace from real ZORA components', () => {
+test('Social Media Manager composes the approved workspace with a Calendar-dominant desktop column from real ZORA components', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const { calendar } = manifest.screens;
   if (calendar === undefined) throw new Error('Missing Social Media Manager calendar screen.');
@@ -71,9 +81,9 @@ test('Social Media Manager composes the approved three-column workspace from rea
   expect(workspace?.props).toMatchObject({ direction: { base: 'column', xl: 'row' } });
   expect(workspace?.children?.map(({ id }) => id)).toEqual([
     'calendar-dashboard-calendar-column',
-    'calendar-dashboard-composer-column',
-    'calendar-dashboard-side',
+    'calendar-dashboard-actions',
   ]);
+  expectCalendarDominantColumns(calendar.root);
   expect(findNode(calendar.root, 'calendar-schedule')).toMatchObject({
     type: 'Calendar',
     props: { view: 'week' },

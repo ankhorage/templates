@@ -1029,7 +1029,7 @@ function refreshMedia(): readonly EventBinding[] {
 
 const THUMBNAIL_COUNT = 4;
 
-/*** Compose the Calendar and the durable queues that act on its publication projection. */
+/*** Give the Calendar two thirds of the wide dashboard so its seven-day week fits, then stack the queues beneath it. */
 function calendarColumn(): UiNode {
   return view('calendar-dashboard-calendar-column', { gap: 'm', flex: 2, minWidth: 0 }, [
     card('calendar-dashboard-calendar', [
@@ -1125,7 +1125,7 @@ function calendarColumn(): UiNode {
 
 /*** Compose the integrated composer that creates drafts, previews channels, and requests publication. */
 function composerColumn(): UiNode {
-  return view('calendar-dashboard-composer-column', { gap: 'm', flex: 1.2, minWidth: 0 }, [
+  return view('calendar-dashboard-composer-column', { gap: 'm', minWidth: 0 }, [
     card('calendar-dashboard-composer', [
       sectionHeader('calendar-dashboard-composer', 'Create post', [
         {
@@ -1242,7 +1242,7 @@ function composerColumn(): UiNode {
 
 /*** Compose the channel, media, and history regions that reflect durable host state. */
 function sideColumn(): UiNode {
-  return view('calendar-dashboard-side', { gap: 'm', flex: 1, minWidth: 0 }, [
+  return view('calendar-dashboard-side', { gap: 'm', minWidth: 0 }, [
     card('calendar-dashboard-channels', [
       sectionHeader('calendar-dashboard-channels', 'Connected channels'),
       {
@@ -1851,7 +1851,13 @@ function calendarScreen(): ScreenSpec {
             align: { base: 'stretch', xl: 'flex-start' },
             accessibilityLabel: 'Social Media Manager workspace',
           },
-          [calendarColumn(), composerColumn(), sideColumn()],
+          [
+            calendarColumn(),
+            view('calendar-dashboard-actions', { gap: 'm', flex: 1, minWidth: 0 }, [
+              composerColumn(),
+              sideColumn(),
+            ]),
+          ],
         ),
       ],
     },
