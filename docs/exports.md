@@ -52,12 +52,12 @@ Source: `src/authoring/compose-category-manifest.ts:58:1`
 
 ### Members
 
-| Name           | Kind     | Type                                       | Required | Description |
-| -------------- | -------- | ------------------------------------------ | -------- | ----------- |
-| authoringState | property | `TemplateAuthoringState`                   | yes      |             |
-| diagnostics    | property | `readonly TemplateCompositionDiagnostic[]` | yes      |             |
-| manifest       | property | `AppManifest`                              | yes      |             |
-| status         | property | `TemplateCompositionStatus`                | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| authoringState | property | `TemplateAuthoringState` | yes |  |
+| diagnostics | property | `readonly TemplateCompositionDiagnostic[]` | yes |  |
+| manifest | property | `AppManifest` | yes |  |
+| status | property | `TemplateCompositionStatus` | yes |  |
 
 ## CategoryDesignDiagnostic
 
@@ -67,12 +67,12 @@ Source: `src/presets/category-design.ts:21:1`
 
 ### Members
 
-| Name     | Kind     | Type                           | Required | Description |
-| -------- | -------- | ------------------------------ | -------- | ----------- |
-| code     | property | `CategoryDesignDiagnosticCode` | yes      |             |
-| message  | property | `string`                       | yes      |             |
-| path     | property | `string`                       | yes      |             |
-| severity | property | `"error" \| "warning"`         | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| code | property | `CategoryDesignDiagnosticCode` | yes |  |
+| message | property | `string` | yes |  |
+| path | property | `string` | yes |  |
+| severity | property | `"error" \| "warning"` | yes |  |
 
 ## CategoryDesignDiagnosticCode
 
@@ -88,19 +88,19 @@ Source: `src/presets/category-design.ts:28:1`
 
 ### Members
 
-| Name         | Kind     | Type                                                                                                                                  | Required | Description |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------- |
-| dark         | property | `Partial<import("/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/types").ThemeModeConfig>`               | no       |             |
-| density      | property | `"compact" \| "comfortable" \| "spacious"`                                                                                            | no       |             |
-| harmony      | property | `"monochromatic" \| "analogous" \| "complementary" \| "splitComplementary" \| "triadic" \| "tetradic" \| "square"`                    | no       |             |
-| light        | property | `Partial<import("/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/types").ThemeModeConfig>`               | no       |             |
-| primaryColor | property | `string`                                                                                                                              | no       |             |
-| recipes      | property | `import("/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/theme").ThemeRecipeOverrides \| undefined`      | no       |             |
-| shape        | property | `"sharp" \| "neutral" \| "soft"`                                                                                                      | no       |             |
-| themeId      | property | `string`                                                                                                                              | no       |             |
-| themeName    | property | `string`                                                                                                                              | no       |             |
-| tokens       | property | `import("/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/theme").ThemeGlobalTokenOverrides \| undefined` | no       |             |
-| tonePairs    | property | `Partial<Record<ThemeMode, string>>`                                                                                                  | no       |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| dark | property | `Partial<import("/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/types").ThemeModeConfig>` | no |  |
+| density | property | `"compact" \| "comfortable" \| "spacious"` | no |  |
+| harmony | property | `"monochromatic" \| "analogous" \| "complementary" \| "splitComplementary" \| "triadic" \| "tetradic" \| "square"` | no |  |
+| light | property | `Partial<import("/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/types").ThemeModeConfig>` | no |  |
+| primaryColor | property | `string` | no |  |
+| recipes | property | `import("/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/theme").ThemeRecipeOverrides \| undefined` | no |  |
+| shape | property | `"sharp" \| "neutral" \| "soft"` | no |  |
+| themeId | property | `string` | no |  |
+| themeName | property | `string` | no |  |
+| tokens | property | `import("/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/theme").ThemeGlobalTokenOverrides \| undefined` | no |  |
+| tonePairs | property | `Partial<Record<ThemeMode, string>>` | no |  |
 
 ## CategoryPreset
 
@@ -110,24 +110,24 @@ Source: `src/design/category-types.ts:10:1`
 
 ### Members
 
-| Name                     | Kind     | Type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Required | Description |
-| ------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | ----------- |
-| bodyFontCandidates       | property | `readonly [string, ...string[]]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | yes      |             |
-| category                 | property | `"books_reading" \| "business_productivity" \| "developer_tools" \| "education_learning" \| "entertainment_media" \| "finance_money" \| "food_drink" \| "games" \| "graphics_design" \| "health_fitness" \| "kids_family" \| "lifestyle" \| "medical" \| "music_audio" \| "navigation_travel" \| "news_magazines" \| "photo_video" \| "reference" \| "shopping_commerce" \| "social_community" \| "sports" \| "utilities_tools" \| "weather"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | yes      |             |
-| defaultName              | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | yes      |             |
-| defaultSlug              | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | yes      |             |
-| density                  | property | `"compact" \| "comfortable" \| "spacious"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | yes      |             |
-| designIntent             | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | yes      |             |
-| focusAreas               | property | `readonly [string, string, string]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | yes      |             |
-| headingFontCandidates    | property | `readonly string[]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | yes      |             |
-| headingStrategy          | property | `"same" \| "auto-pair"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | yes      |             |
-| label                    | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | yes      |             |
-| recommendedHarmonies     | property | `readonly ["monochromatic" \| "analogous" \| "complementary" \| "splitComplementary" \| "triadic" \| "tetradic" \| "square", ...("monochromatic" \| "analogous" \| "complementary" \| "splitComplementary" \| "triadic" \| "tetradic" \| "square")[]]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | yes      |             |
-| recommendedPrimaryColors | property | `readonly [string, ...string[]]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | yes      |             |
-| shape                    | property | `"sharp" \| "neutral" \| "soft"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | yes      |             |
-| specialistFontCandidates | property | `readonly { readonly family: string; readonly usage: string; }[]`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | yes      |             |
-| summary                  | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | yes      |             |
-| tonePairs                | property | `Readonly<Record<"light" \| "dark", "neon-on-pastel" \| "neon-on-ice" \| "neon-on-neutral-light" \| "neon-on-muted-light" \| "neon-on-earthy-light" \| "neon-on-neutral-dark" \| "neon-on-jewel-dark" \| "jewel-on-pastel" \| "jewel-on-ice" \| "jewel-on-neutral-light" \| "jewel-on-muted-light" \| "jewel-on-earthy-light" \| "jewel-on-neutral-dark" \| "jewel-on-jewel-dark" \| "pastel-on-pastel" \| "pastel-on-ice" \| "pastel-on-neutral-light" \| "pastel-on-muted-light" \| "pastel-on-earthy-light" \| "pastel-on-neutral-dark" \| "pastel-on-jewel-dark" \| "earthy-on-pastel" \| "earthy-on-ice" \| "earthy-on-neutral-light" \| "earthy-on-muted-light" \| "earthy-on-earthy-light" \| "earthy-on-neutral-dark" \| "earthy-on-jewel-dark" \| "muted-on-pastel" \| "muted-on-ice" \| "muted-on-neutral-light" \| "muted-on-muted-light" \| "muted-on-earthy-light" \| "muted-on-neutral-dark" \| "muted-on-jewel-dark" \| "vivid-on-pastel" \| "vivid-on-ice" \| "vivid-on-neutral-light" \| "vivid-on-muted-light" \| "vivid-on-earthy-light" \| "vivid-on-neutral-dark" \| "vivid-on-jewel-dark" \| "bright-on-pastel" \| "bright-on-ice" \| "bright-on-neutral-light" \| "bright-on-muted-light" \| "bright-on-earthy-light" \| "bright-on-neutral-dark" \| "bright-on-jewel-dark" \| "fluorescent-on-pastel" \| "fluorescent-on-ice" \| "fluorescent-on-neutral-light" \| "fluorescent-on-muted-light" \| "fluorescent-on-earthy-light" \| "fluorescent-on-neutral-dark" \| "fluorescent-on-jewel-dark" \| "ice-on-pastel" \| "ice-on-ice" \| "ice-on-neutral-light" \| "ice-on-muted-light" \| "ice-on-earthy-light" \| "ice-on-neutral-dark" \| "ice-on-jewel-dark" \| "metallic-on-pastel" \| "metallic-on-ice" \| "metallic-on-neutral-light" \| "metallic-on-muted-light" \| "metallic-on-earthy-light" \| "metallic-on-neutral-dark" \| "metallic-on-jewel-dark">>` | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| bodyFontCandidates | property | `readonly [string, ...string[]]` | yes |  |
+| category | property | `"books_reading" \| "business_productivity" \| "developer_tools" \| "education_learning" \| "entertainment_media" \| "finance_money" \| "food_drink" \| "games" \| "graphics_design" \| "health_fitness" \| "kids_family" \| "lifestyle" \| "medical" \| "music_audio" \| "navigation_travel" \| "news_magazines" \| "photo_video" \| "reference" \| "shopping_commerce" \| "social_community" \| "sports" \| "utilities_tools" \| "weather"` | yes |  |
+| defaultName | property | `string` | yes |  |
+| defaultSlug | property | `string` | yes |  |
+| density | property | `"compact" \| "comfortable" \| "spacious"` | yes |  |
+| designIntent | property | `string` | yes |  |
+| focusAreas | property | `readonly [string, string, string]` | yes |  |
+| headingFontCandidates | property | `readonly string[]` | yes |  |
+| headingStrategy | property | `"same" \| "auto-pair"` | yes |  |
+| label | property | `string` | yes |  |
+| recommendedHarmonies | property | `readonly ["monochromatic" \| "analogous" \| "complementary" \| "splitComplementary" \| "triadic" \| "tetradic" \| "square", ...("monochromatic" \| "analogous" \| "complementary" \| "splitComplementary" \| "triadic" \| "tetradic" \| "square")[]]` | yes |  |
+| recommendedPrimaryColors | property | `readonly [string, ...string[]]` | yes |  |
+| shape | property | `"sharp" \| "neutral" \| "soft"` | yes |  |
+| specialistFontCandidates | property | `readonly { readonly family: string; readonly usage: string; }[]` | yes |  |
+| summary | property | `string` | yes |  |
+| tonePairs | property | `Readonly<Record<"light" \| "dark", "neon-on-pastel" \| "neon-on-ice" \| "neon-on-neutral-light" \| "neon-on-muted-light" \| "neon-on-earthy-light" \| "neon-on-neutral-dark" \| "neon-on-jewel-dark" \| "jewel-on-pastel" \| "jewel-on-ice" \| "jewel-on-neutral-light" \| "jewel-on-muted-light" \| "jewel-on-earthy-light" \| "jewel-on-neutral-dark" \| "jewel-on-jewel-dark" \| "pastel-on-pastel" \| "pastel-on-ice" \| "pastel-on-neutral-light" \| "pastel-on-muted-light" \| "pastel-on-earthy-light" \| "pastel-on-neutral-dark" \| "pastel-on-jewel-dark" \| "earthy-on-pastel" \| "earthy-on-ice" \| "earthy-on-neutral-light" \| "earthy-on-muted-light" \| "earthy-on-earthy-light" \| "earthy-on-neutral-dark" \| "earthy-on-jewel-dark" \| "muted-on-pastel" \| "muted-on-ice" \| "muted-on-neutral-light" \| "muted-on-muted-light" \| "muted-on-earthy-light" \| "muted-on-neutral-dark" \| "muted-on-jewel-dark" \| "vivid-on-pastel" \| "vivid-on-ice" \| "vivid-on-neutral-light" \| "vivid-on-muted-light" \| "vivid-on-earthy-light" \| "vivid-on-neutral-dark" \| "vivid-on-jewel-dark" \| "bright-on-pastel" \| "bright-on-ice" \| "bright-on-neutral-light" \| "bright-on-muted-light" \| "bright-on-earthy-light" \| "bright-on-neutral-dark" \| "bright-on-jewel-dark" \| "fluorescent-on-pastel" \| "fluorescent-on-ice" \| "fluorescent-on-neutral-light" \| "fluorescent-on-muted-light" \| "fluorescent-on-earthy-light" \| "fluorescent-on-neutral-dark" \| "fluorescent-on-jewel-dark" \| "ice-on-pastel" \| "ice-on-ice" \| "ice-on-neutral-light" \| "ice-on-muted-light" \| "ice-on-earthy-light" \| "ice-on-neutral-dark" \| "ice-on-jewel-dark" \| "metallic-on-pastel" \| "metallic-on-ice" \| "metallic-on-neutral-light" \| "metallic-on-muted-light" \| "metallic-on-earthy-light" \| "metallic-on-neutral-dark" \| "metallic-on-jewel-dark">>` | yes |  |
 
 ## CategoryPresetFieldReconciliation
 
@@ -137,11 +137,11 @@ Source: `src/design/category-types.ts:71:1`
 
 ### Members
 
-| Name     | Kind     | Type                                   | Required | Description |
-| -------- | -------- | -------------------------------------- | -------- | ----------- |
-| decision | property | `CategoryPresetReconciliationDecision` | yes      |             |
-| field    | property | `string`                               | yes      |             |
-| reason   | property | `string`                               | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| decision | property | `CategoryPresetReconciliationDecision` | yes |  |
+| field | property | `string` | yes |  |
+| reason | property | `string` | yes |  |
 
 ## CategoryPresetReconciliationDecision
 
@@ -157,11 +157,11 @@ Source: `src/design/category-types.ts:77:1`
 
 ### Members
 
-| Name     | Kind     | Type                                                                                                                                                                                                                                                                                                                                                                                                                                          | Required | Description |
-| -------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------- |
-| category | property | `"books_reading" \| "business_productivity" \| "developer_tools" \| "education_learning" \| "entertainment_media" \| "finance_money" \| "food_drink" \| "games" \| "graphics_design" \| "health_fitness" \| "kids_family" \| "lifestyle" \| "medical" \| "music_audio" \| "navigation_travel" \| "news_magazines" \| "photo_video" \| "reference" \| "shopping_commerce" \| "social_community" \| "sports" \| "utilities_tools" \| "weather"` | yes      |             |
-| fields   | property | `readonly CategoryPresetFieldReconciliation[]`                                                                                                                                                                                                                                                                                                                                                                                                | yes      |             |
-| source   | property | `CategoryPresetReconciliationSource`                                                                                                                                                                                                                                                                                                                                                                                                          | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| category | property | `"books_reading" \| "business_productivity" \| "developer_tools" \| "education_learning" \| "entertainment_media" \| "finance_money" \| "food_drink" \| "games" \| "graphics_design" \| "health_fitness" \| "kids_family" \| "lifestyle" \| "medical" \| "music_audio" \| "navigation_travel" \| "news_magazines" \| "photo_video" \| "reference" \| "shopping_commerce" \| "social_community" \| "sports" \| "utilities_tools" \| "weather"` | yes |  |
+| fields | property | `readonly CategoryPresetFieldReconciliation[]` | yes |  |
+| source | property | `CategoryPresetReconciliationSource` | yes |  |
 
 ## compileCategoryDesign
 
@@ -186,18 +186,18 @@ Source: `src/presets/category-design.ts:54:1`
 
 ### Members
 
-| Name          | Kind     | Type                                                                                                                                                                                                                                                                                                                                                                                                                                          | Required | Description |
-| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------- |
-| category      | property | `"books_reading" \| "business_productivity" \| "developer_tools" \| "education_learning" \| "entertainment_media" \| "finance_money" \| "food_drink" \| "games" \| "graphics_design" \| "health_fitness" \| "kids_family" \| "lifestyle" \| "medical" \| "music_audio" \| "navigation_travel" \| "news_magazines" \| "photo_video" \| "reference" \| "shopping_commerce" \| "social_community" \| "sports" \| "utilities_tools" \| "weather"` | yes      |             |
-| computedTheme | property | `ZoraComputedTheme`                                                                                                                                                                                                                                                                                                                                                                                                                           | yes      |             |
-| density       | property | `"compact" \| "comfortable" \| "spacious"`                                                                                                                                                                                                                                                                                                                                                                                                    | yes      |             |
-| diagnostics   | property | `readonly CategoryDesignDiagnostic[]`                                                                                                                                                                                                                                                                                                                                                                                                         | yes      |             |
-| harmony       | property | `"monochromatic" \| "analogous" \| "complementary" \| "splitComplementary" \| "triadic" \| "tetradic" \| "square"`                                                                                                                                                                                                                                                                                                                            | yes      |             |
-| preset        | property | `import("/home/runner/work/templates/templates/src/index").CategoryPreset`                                                                                                                                                                                                                                                                                                                                                                    | yes      |             |
-| primaryColor  | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                      | yes      |             |
-| shape         | property | `"sharp" \| "neutral" \| "soft"`                                                                                                                                                                                                                                                                                                                                                                                                              | yes      |             |
-| themeConfig   | property | `ThemeConfig`                                                                                                                                                                                                                                                                                                                                                                                                                                 | yes      |             |
-| tonePairs     | property | `Readonly<Record<ThemeMode, TonePairDefinition \| null>>`                                                                                                                                                                                                                                                                                                                                                                                     | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| category | property | `"books_reading" \| "business_productivity" \| "developer_tools" \| "education_learning" \| "entertainment_media" \| "finance_money" \| "food_drink" \| "games" \| "graphics_design" \| "health_fitness" \| "kids_family" \| "lifestyle" \| "medical" \| "music_audio" \| "navigation_travel" \| "news_magazines" \| "photo_video" \| "reference" \| "shopping_commerce" \| "social_community" \| "sports" \| "utilities_tools" \| "weather"` | yes |  |
+| computedTheme | property | `ZoraComputedTheme` | yes |  |
+| density | property | `"compact" \| "comfortable" \| "spacious"` | yes |  |
+| diagnostics | property | `readonly CategoryDesignDiagnostic[]` | yes |  |
+| harmony | property | `"monochromatic" \| "analogous" \| "complementary" \| "splitComplementary" \| "triadic" \| "tetradic" \| "square"` | yes |  |
+| preset | property | `import("/home/runner/work/templates/templates/src/index").CategoryPreset` | yes |  |
+| primaryColor | property | `string` | yes |  |
+| shape | property | `"sharp" \| "neutral" \| "soft"` | yes |  |
+| themeConfig | property | `ThemeConfig` | yes |  |
+| tonePairs | property | `Readonly<Record<ThemeMode, TonePairDefinition \| null>>` | yes |  |
 
 ## composeCategoryAppManifest
 
@@ -221,19 +221,19 @@ Source: `src/authoring/compose-category-manifest.ts:44:1`
 
 ### Members
 
-| Name           | Kind     | Type                                                                                                                                                                                                                                                                                                                                                                                                                                          | Required | Description |
-| -------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------- |
-| authoringState | property | `TemplateAuthoringState`                                                                                                                                                                                                                                                                                                                                                                                                                      | no       |             |
-| category       | property | `"books_reading" \| "business_productivity" \| "developer_tools" \| "education_learning" \| "entertainment_media" \| "finance_money" \| "food_drink" \| "games" \| "graphics_design" \| "health_fitness" \| "kids_family" \| "lifestyle" \| "medical" \| "music_audio" \| "navigation_travel" \| "news_magazines" \| "photo_video" \| "reference" \| "shopping_commerce" \| "social_community" \| "sports" \| "utilities_tools" \| "weather"` | yes      |             |
-| dataBindings   | property | `ComponentDataBindingRegistry`                                                                                                                                                                                                                                                                                                                                                                                                                | no       |             |
-| dataSources    | property | `DataSourceRegistry`                                                                                                                                                                                                                                                                                                                                                                                                                          | no       |             |
-| modules        | property | `import("/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/infra").InfraModuleRegistry`                                                                                                                                                                                                                                                                                                                            | no       |             |
-| name           | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                      | no       |             |
-| navigator      | property | `AppNavigatorManifest`                                                                                                                                                                                                                                                                                                                                                                                                                        | yes      |             |
-| screens        | property | `Readonly<Record<string, ScreenSpec>>`                                                                                                                                                                                                                                                                                                                                                                                                        | yes      |             |
-| slug           | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                      | no       |             |
-| theme          | property | `CategoryDesignOverrides`                                                                                                                                                                                                                                                                                                                                                                                                                     | no       |             |
-| version        | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                      | no       |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| authoringState | property | `TemplateAuthoringState` | no |  |
+| category | property | `"books_reading" \| "business_productivity" \| "developer_tools" \| "education_learning" \| "entertainment_media" \| "finance_money" \| "food_drink" \| "games" \| "graphics_design" \| "health_fitness" \| "kids_family" \| "lifestyle" \| "medical" \| "music_audio" \| "navigation_travel" \| "news_magazines" \| "photo_video" \| "reference" \| "shopping_commerce" \| "social_community" \| "sports" \| "utilities_tools" \| "weather"` | yes |  |
+| dataBindings | property | `ComponentDataBindingRegistry` | no |  |
+| dataSources | property | `DataSourceRegistry` | no |  |
+| modules | property | `import("/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/infra").InfraModuleRegistry` | no |  |
+| name | property | `string` | no |  |
+| navigator | property | `AppNavigatorManifest` | yes |  |
+| screens | property | `Readonly<Record<string, ScreenSpec>>` | yes |  |
+| slug | property | `string` | no |  |
+| theme | property | `CategoryDesignOverrides` | no |  |
+| version | property | `string` | no |  |
 
 ## CreateProjectSeedResult
 
@@ -243,10 +243,10 @@ Source: `src/projectSeed.ts:40:1`
 
 ### Members
 
-| Name         | Kind     | Type                | Required | Description |
-| ------------ | -------- | ------------------- | -------- | ----------- |
-| createdFiles | property | `readonly string[]` | yes      |             |
-| projectPath  | property | `string`            | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| createdFiles | property | `readonly string[]` | yes |  |
+| projectPath | property | `string` | yes |  |
 
 ## createTemplateArtifact
 
@@ -319,12 +319,12 @@ Source: `src/types/manifest-authoring.ts:14:1`
 
 ### Members
 
-| Name    | Kind     | Type                                    | Required | Description |
-| ------- | -------- | --------------------------------------- | -------- | ----------- |
-| code    | property | `ManifestUiNodeAuthoringDiagnosticCode` | yes      |             |
-| message | property | `string`                                | yes      |             |
-| nodeId  | property | `string`                                | yes      |             |
-| path    | property | `string`                                | no       |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| code | property | `ManifestUiNodeAuthoringDiagnosticCode` | yes |  |
+| message | property | `string` | yes |  |
+| nodeId | property | `string` | yes |  |
+| path | property | `string` | no |  |
 
 ## ManifestUiNodeAuthoringDiagnosticCode
 
@@ -354,12 +354,12 @@ Source: `src/projectSeed.ts:46:1`
 
 ### Members
 
-| Name        | Kind     | Type                                                         | Required | Description |
-| ----------- | -------- | ------------------------------------------------------------ | -------- | ----------- |
-| cwd         | property | `string`                                                     | yes      |             |
-| manifest    | property | `AppManifest`                                                | yes      |             |
-| projectSlug | property | `string`                                                     | yes      |             |
-| template    | property | `{ readonly category: AppCategory; readonly slug: string; }` | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| cwd | property | `string` | yes |  |
+| manifest | property | `AppManifest` | yes |  |
+| projectSlug | property | `string` | yes |  |
+| template | property | `{ readonly category: AppCategory; readonly slug: string; }` | yes |  |
 
 ## OAUTH_CALLBACK_ROUTE
 
@@ -381,12 +381,12 @@ Source: `src/fixtures/oauth.ts:11:1`
 
 ### Members
 
-| Name        | Kind     | Type                                                                                                          | Required | Description |
-| ----------- | -------- | ------------------------------------------------------------------------------------------------------------- | -------- | ----------- |
-| description | property | `string`                                                                                                      | yes      |             |
-| id          | property | `"google" \| "apple" \| "google-apple"`                                                                       | yes      |             |
-| label       | property | `string`                                                                                                      | yes      |             |
-| oauth       | property | `import("/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/auth").AuthOAuthConfig` | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| description | property | `string` | yes |  |
+| id | property | `"google" \| "apple" \| "google-apple"` | yes |  |
+| label | property | `string` | yes |  |
+| oauth | property | `import("/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/auth").AuthOAuthConfig` | yes |  |
 
 ## OAuthFixtureId
 
@@ -417,17 +417,17 @@ Source: `src/presets/category-design.ts:42:1`
 
 ### Members
 
-| Name         | Kind     | Type                                                                                                                                                                                                                                                                                                                                                                                                                                          | Required | Description |
-| ------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------- |
-| category     | property | `"books_reading" \| "business_productivity" \| "developer_tools" \| "education_learning" \| "entertainment_media" \| "finance_money" \| "food_drink" \| "games" \| "graphics_design" \| "health_fitness" \| "kids_family" \| "lifestyle" \| "medical" \| "music_audio" \| "navigation_travel" \| "news_magazines" \| "photo_video" \| "reference" \| "shopping_commerce" \| "social_community" \| "sports" \| "utilities_tools" \| "weather"` | yes      |             |
-| density      | property | `"compact" \| "comfortable" \| "spacious"`                                                                                                                                                                                                                                                                                                                                                                                                    | yes      |             |
-| diagnostics  | property | `readonly CategoryDesignDiagnostic[]`                                                                                                                                                                                                                                                                                                                                                                                                         | yes      |             |
-| harmony      | property | `"monochromatic" \| "analogous" \| "complementary" \| "splitComplementary" \| "triadic" \| "tetradic" \| "square"`                                                                                                                                                                                                                                                                                                                            | yes      |             |
-| preset       | property | `import("/home/runner/work/templates/templates/src/index").CategoryPreset`                                                                                                                                                                                                                                                                                                                                                                    | yes      |             |
-| primaryColor | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                      | yes      |             |
-| shape        | property | `"sharp" \| "neutral" \| "soft"`                                                                                                                                                                                                                                                                                                                                                                                                              | yes      |             |
-| themeConfig  | property | `ThemeConfig`                                                                                                                                                                                                                                                                                                                                                                                                                                 | yes      |             |
-| tonePairs    | property | `Readonly<Record<ThemeMode, TonePairDefinition \| null>>`                                                                                                                                                                                                                                                                                                                                                                                     | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| category | property | `"books_reading" \| "business_productivity" \| "developer_tools" \| "education_learning" \| "entertainment_media" \| "finance_money" \| "food_drink" \| "games" \| "graphics_design" \| "health_fitness" \| "kids_family" \| "lifestyle" \| "medical" \| "music_audio" \| "navigation_travel" \| "news_magazines" \| "photo_video" \| "reference" \| "shopping_commerce" \| "social_community" \| "sports" \| "utilities_tools" \| "weather"` | yes |  |
+| density | property | `"compact" \| "comfortable" \| "spacious"` | yes |  |
+| diagnostics | property | `readonly CategoryDesignDiagnostic[]` | yes |  |
+| harmony | property | `"monochromatic" \| "analogous" \| "complementary" \| "splitComplementary" \| "triadic" \| "tetradic" \| "square"` | yes |  |
+| preset | property | `import("/home/runner/work/templates/templates/src/index").CategoryPreset` | yes |  |
+| primaryColor | property | `string` | yes |  |
+| shape | property | `"sharp" \| "neutral" \| "soft"` | yes |  |
+| themeConfig | property | `ThemeConfig` | yes |  |
+| tonePairs | property | `Readonly<Record<ThemeMode, TonePairDefinition \| null>>` | yes |  |
 
 ## ResolvedManifestUiNode
 
@@ -437,11 +437,11 @@ Source: `src/types/manifest-authoring.ts:21:1`
 
 ### Members
 
-| Name     | Kind     | Type     | Required | Description |
-| -------- | -------- | -------- | -------- | ----------- |
-| node     | property | `UiNode` | yes      |             |
-| path     | property | `string` | yes      |             |
-| screenId | property | `string` | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| node | property | `UiNode` | yes |  |
+| path | property | `string` | yes |  |
+| screenId | property | `string` | yes |  |
 
 ## resolveManifestUiNode
 
@@ -506,13 +506,13 @@ Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:134:1`
 
 ### Members
 
-| Name            | Kind     | Type                     | Required | Description |
-| --------------- | -------- | ------------------------ | -------- | ----------- |
-| backgroundColor | property | `string`                 | no       |             |
-| dark            | property | `SplashScreenModeSpec`   | no       |             |
-| image           | property | `MediaAssetReference`    | no       |             |
-| imageWidth      | property | `number`                 | no       |             |
-| resizeMode      | property | `SplashScreenResizeMode` | no       |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| backgroundColor | property | `string` | no |  |
+| dark | property | `SplashScreenModeSpec` | no |  |
+| image | property | `MediaAssetReference` | no |  |
+| imageWidth | property | `number` | no |  |
+| resizeMode | property | `SplashScreenResizeMode` | no |  |
 
 ## TemplateArtifact
 
@@ -522,10 +522,10 @@ Source: `src/templates/catalog.ts:24:1`
 
 ### Members
 
-| Name     | Kind     | Type                            | Required | Description |
-| -------- | -------- | ------------------------------- | -------- | ----------- |
-| assets   | property | `readonly TemplateImageAsset[]` | yes      |             |
-| manifest | property | `AppManifest`                   | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| assets | property | `readonly TemplateImageAsset[]` | yes |  |
+| manifest | property | `AppManifest` | yes |  |
 
 ## TemplateAuthoringState
 
@@ -541,14 +541,14 @@ Source: `src/templates/catalog.ts:12:1`
 
 ### Members
 
-| Name              | Kind     | Type                                                                                                                                                                                                                                                                                                                                                                                                                                          | Required | Description |
-| ----------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------- |
-| category          | property | `"books_reading" \| "business_productivity" \| "developer_tools" \| "education_learning" \| "entertainment_media" \| "finance_money" \| "food_drink" \| "games" \| "graphics_design" \| "health_fitness" \| "kids_family" \| "lifestyle" \| "medical" \| "music_audio" \| "navigation_travel" \| "news_magazines" \| "photo_video" \| "reference" \| "shopping_commerce" \| "social_community" \| "sports" \| "utilities_tools" \| "weather"` | yes      |             |
-| createAppManifest | property | `() => AppManifest`                                                                                                                                                                                                                                                                                                                                                                                                                           | yes      |             |
-| name              | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                      | yes      |             |
-| selector          | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                      | yes      |             |
-| slug              | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                      | yes      |             |
-| sourceRoot        | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                      | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| category | property | `"books_reading" \| "business_productivity" \| "developer_tools" \| "education_learning" \| "entertainment_media" \| "finance_money" \| "food_drink" \| "games" \| "graphics_design" \| "health_fitness" \| "kids_family" \| "lifestyle" \| "medical" \| "music_audio" \| "navigation_travel" \| "news_magazines" \| "photo_video" \| "reference" \| "shopping_commerce" \| "social_community" \| "sports" \| "utilities_tools" \| "weather"` | yes |  |
+| createAppManifest | property | `() => AppManifest` | yes |  |
+| name | property | `string` | yes |  |
+| selector | property | `string` | yes |  |
+| slug | property | `string` | yes |  |
+| sourceRoot | property | `string` | yes |  |
 
 ## TemplateCompositionDiagnostic
 
@@ -558,14 +558,14 @@ Source: `src/authoring/compose-category-manifest.ts:35:1`
 
 ### Members
 
-| Name                | Kind     | Type                                | Required | Description |
-| ------------------- | -------- | ----------------------------------- | -------- | ----------- |
-| code                | property | `TemplateCompositionDiagnosticCode` | yes      |             |
-| message             | property | `string`                            | yes      |             |
-| nodeId              | property | `string`                            | no       |             |
-| path                | property | `string`                            | yes      |             |
-| requestedCapability | property | `string`                            | no       |             |
-| severity            | property | `"error" \| "warning"`              | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| code | property | `TemplateCompositionDiagnosticCode` | yes |  |
+| message | property | `string` | yes |  |
+| nodeId | property | `string` | no |  |
+| path | property | `string` | yes |  |
+| requestedCapability | property | `string` | no |  |
+| severity | property | `"error" \| "warning"` | yes |  |
 
 ## TemplateCompositionDiagnosticCode
 
@@ -587,12 +587,12 @@ Source: `src/templates/catalog.ts:5:1`
 
 ### Members
 
-| Name              | Kind     | Type                                                                                                                                                                                                                                                                                                                                                                                                                                          | Required | Description |
-| ----------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------- |
-| category          | property | `"books_reading" \| "business_productivity" \| "developer_tools" \| "education_learning" \| "entertainment_media" \| "finance_money" \| "food_drink" \| "games" \| "graphics_design" \| "health_fitness" \| "kids_family" \| "lifestyle" \| "medical" \| "music_audio" \| "navigation_travel" \| "news_magazines" \| "photo_video" \| "reference" \| "shopping_commerce" \| "social_community" \| "sports" \| "utilities_tools" \| "weather"` | yes      |             |
-| createAppManifest | property | `() => AppManifest`                                                                                                                                                                                                                                                                                                                                                                                                                           | yes      |             |
-| slug              | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                      | yes      |             |
-| sourceRoot        | property | `string`                                                                                                                                                                                                                                                                                                                                                                                                                                      | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| category | property | `"books_reading" \| "business_productivity" \| "developer_tools" \| "education_learning" \| "entertainment_media" \| "finance_money" \| "food_drink" \| "games" \| "graphics_design" \| "health_fitness" \| "kids_family" \| "lifestyle" \| "medical" \| "music_audio" \| "navigation_travel" \| "news_magazines" \| "photo_video" \| "reference" \| "shopping_commerce" \| "social_community" \| "sports" \| "utilities_tools" \| "weather"` | yes |  |
+| createAppManifest | property | `() => AppManifest` | yes |  |
+| slug | property | `string` | yes |  |
+| sourceRoot | property | `string` | yes |  |
 
 ## TemplateImageAsset
 
@@ -602,12 +602,12 @@ Source: `src/templates/catalog.ts:17:1`
 
 ### Members
 
-| Name        | Kind     | Type     | Required | Description |
-| ----------- | -------- | -------- | -------- | ----------- |
-| contentType | property | `string` | no       |             |
-| mediaId     | property | `string` | yes      |             |
-| sourcePath  | property | `string` | yes      |             |
-| targetPath  | property | `string` | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| contentType | property | `string` | no |  |
+| mediaId | property | `string` | yes |  |
+| sourcePath | property | `string` | yes |  |
+| targetPath | property | `string` | yes |  |
 
 ## updateManifestUiNodeProperty
 
@@ -632,12 +632,12 @@ Source: `src/types/manifest-authoring.ts:38:1`
 
 ### Members
 
-| Name     | Kind     | Type      | Required | Description |
-| -------- | -------- | --------- | -------- | ----------- |
-| nodeId   | property | `string`  | yes      |             |
-| property | property | `string`  | yes      |             |
-| screenId | property | `string`  | no       |             |
-| value    | property | `unknown` | yes      |             |
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| nodeId | property | `string` | yes |  |
+| property | property | `string` | yes |  |
+| screenId | property | `string` | no |  |
+| value | property | `unknown` | yes |  |
 
 ## UpdateManifestUiNodePropertyResult
 
