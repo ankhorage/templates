@@ -8,7 +8,7 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "devDependencies": {
-    "@ankhorage/ankh": "^0.13.7",
+    "@ankhorage/ankh": "^0.13.8",
     "@ankhorage/devtools": "^2.15.1",
     "@ankhorage/doctor": "^0.15.35",
     "@ankhorage/paradox": "^0.7.1",
