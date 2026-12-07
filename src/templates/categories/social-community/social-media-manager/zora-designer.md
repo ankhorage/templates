@@ -32,8 +32,9 @@
       }
     ],
     "limitations": [
-      "The manifest declares the released Projects 0.11.0 internal REST operation surface. Provider credentials remain host-owned and never enter the manifest or client bundle.",
-      "Projects 0.11.0 contains merged Projects PR #46, but its public materializer requires the consuming application to supply the Headless Tabs theme-role resolver required by this approved responsive sidebar. Templates is portable data and cannot own that application module."
+      "The manifest declares the released Projects 0.11.2 internal REST operation surface. Provider credentials remain host-owned and never enter the manifest or client bundle.",
+      "Released Navigator headless tabs do not render route icons, so the sidebar and bottom navigation show labels only. Released ZORA Calendar requires 96px per displayed day, so the week view shows only the days that fit its column (five at 1672px, three at 390px) and the Previous/Next controls move the visible week.",
+      "The released local host creates Fastify with its default 100-character route parameter limit, while uploaded media identities are longer; the authenticated content route therefore answers 414 and thumbnails cannot be displayed by the local host. The released Runtime also resolves array-index result paths literally, so first-item thumbnail loaders cannot address list entries."
     ]
   },
   "config": {
@@ -85,7 +86,7 @@
     ],
     "diagnostics": [],
     "assumptions": [
-      "Channel previews and campaign content remain design-time sample content until Runtime transports the host-authoritative result."
+      "Channel previews, publication status, history, and receipts display only host-authoritative results; no business state is simulated in client state."
     ],
     "unsupported": [
       "Advanced authoring and FlowCanvas remain outside this template. Real-provider acceptance remains outstanding; only deterministic local provider fixtures are authorized."
@@ -112,15 +113,8 @@
   "screens": [
     "onboarding",
     "calendar",
-    "campaigns",
     "library",
-    "composer",
-    "preview",
     "approvals",
-    "approval-detail",
-    "schedule",
-    "queue",
-    "notifications",
     "analytics",
     "audit",
     "automation"
@@ -148,16 +142,15 @@
     "gates": [
       "portable manifest: pass",
       "Projects operation declaration: pass",
-      "Projects 0.11.0 exact packed-candidate materialization: blocked by missing consuming-app theme-role resolver",
-      "generated Expo Web bundle: unexecuted",
-      "provider delivery: blocked",
+      "Projects 0.11.2 exact packed-candidate materialization: pass",
+      "generated Expo Web bundle: pass",
+      "local fixture provider delivery: pass",
       "FlowCanvas: blocked",
-      "executable app generation: blocked"
+      "executable app generation: pass"
     ],
-    "applicationGate": "blocked",
+    "applicationGate": "pass",
     "ownerRuntimeDrift": [],
     "blockers": [
-      "published application-level theme-role resolver required by the approved responsive sidebar",
       "manual owner design acceptance of the exact generated Expo Web application",
       "real-provider acceptance after credential security approval",
       "Published @ankhorage/zora/flow FlowCanvas API for deferred advanced authoring"

@@ -21,4 +21,5 @@ export function assertSocialMediaManagerWorkflowIsExposed(input: {
   expect(serializedManifest).toContain('composer-save-draft');
   expect(serializedManifest).toContain('schedule-confirm');
   expect(serializedManifest).toContain('state.set');
+  expect(serializedManifest).toContain('composer-publish-now');
 }
