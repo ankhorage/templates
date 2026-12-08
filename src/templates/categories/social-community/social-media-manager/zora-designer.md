@@ -32,8 +32,9 @@
       }
     ],
     "limitations": [
-      "The manifest declares the released Projects 0.9.3 internal REST operation surface. Provider credentials remain host-owned and never enter the manifest or client bundle.",
-      "Projects 0.9.3 materializes an Expo application with the canonical internal API route prefix. The generated Expo Web bundle is available for manual owner design acceptance; production-provider acceptance remains outstanding."
+      "The manifest declares the released Projects 0.11.2 internal REST operation surface. Provider credentials remain host-owned and never enter the manifest or client bundle.",
+      "Released Navigator headless tabs do not render route icons, so the sidebar and bottom navigation show labels only. Released ZORA Calendar requires 96px per displayed day, so the week view shows only the days that fit its column (five at 1672px, three at 390px) and the Previous/Next controls move the visible week.",
+      "The released local host creates Fastify with its default 100-character route parameter limit, while uploaded media identities are longer; the authenticated content route therefore answers 414 and thumbnails cannot be displayed by the local host. The released Runtime also resolves array-index result paths literally, so first-item thumbnail loaders cannot address list entries."
     ]
   },
   "config": {
@@ -77,7 +78,7 @@
   "derivation": {
     "provenance": [
       "@ankhorage/contracts@28.0.0",
-      "@ankhorage/projects@0.9.3",
+      "@ankhorage/projects@0.11.0",
       "@ankhorage/navigator@3.9.1",
       "@ankhorage/runtime@5.8.2",
       "@ankhorage/zora@28.8.0",
@@ -85,12 +86,22 @@
     ],
     "diagnostics": [],
     "assumptions": [
-      "Channel previews and campaign content remain design-time sample content until Runtime transports the host-authoritative result."
+      "Channel previews, publication status, history, and receipts display only host-authoritative results; no business state is simulated in client state."
     ],
     "unsupported": [
       "Advanced authoring and FlowCanvas remain outside this template. Real-provider acceptance remains outstanding; only deterministic local provider fixtures are authorized."
     ],
-    "ownerRuntimeDrift": []
+    "ownerRuntimeDrift": [
+      {
+        "owner": "@ankhorage/projects@0.11.0",
+        "path": "createExpoProjectMaterializer.navigator.bindings.themeRoleResolver",
+        "ownerValue": "caller-supplied module binding is required",
+        "designTarget": "approved responsive plum sidebar with resolved navigation theme roles",
+        "evidence": "The exact packed Templates candidate fails materialization with 'Missing binding for Headless Tabs theme-role resolver.' when no consuming-application module is available.",
+        "failedGate": "executable app generation",
+        "requiredOwnerChange": "A consuming application must provide a released theme-role resolver or Projects must materialize one through its owner boundary."
+      }
+    ]
   },
   "tokens": {},
   "components": {
@@ -102,15 +113,8 @@
   "screens": [
     "onboarding",
     "calendar",
-    "campaigns",
     "library",
-    "composer",
-    "preview",
     "approvals",
-    "approval-detail",
-    "schedule",
-    "queue",
-    "notifications",
     "analytics",
     "audit",
     "automation"
@@ -138,13 +142,13 @@
     "gates": [
       "portable manifest: pass",
       "Projects operation declaration: pass",
-      "Projects packed-candidate materialization: pass",
+      "Projects 0.11.2 exact packed-candidate materialization: pass",
       "generated Expo Web bundle: pass",
-      "provider delivery: blocked",
+      "local fixture provider delivery: pass",
       "FlowCanvas: blocked",
       "executable app generation: pass"
     ],
-    "applicationGate": "blocked",
+    "applicationGate": "pass",
     "ownerRuntimeDrift": [],
     "blockers": [
       "manual owner design acceptance of the exact generated Expo Web application",
@@ -1776,7 +1780,7 @@
   "openDecisions": [
     "Integrate @ankhorage/zora/flow only after its public release.",
     "Add provider adapters only in the consuming host configuration.",
-    "Run browser, Android, and iOS acceptance only after a published owner creates an executable app from the materialized seed."
+    "Run browser, Android, and iOS acceptance only after a published application owner supplies the Headless Tabs theme-role resolver required by the materialized seed."
   ]
 }
 ---

@@ -6,6 +6,7 @@ import type {
   ComponentDataBindingRegistry,
   EventBinding,
   InternalRestApiDefinition,
+  ScreenSpec,
   UiNode,
 } from '@ankhorage/contracts';
 import type { Capability } from '@ankhorage/contracts/capability';
@@ -155,7 +156,15 @@ const SOCIAL_MANAGER_OPERATIONS = {
         properties: { attemptId: { type: 'string' }, payload: { type: 'string' } },
       },
     },
-    response: { status: 200, contentType: 'application/json', schema: connectionSchema() },
+    response: {
+      status: 200,
+      contentType: 'application/json',
+      schema: {
+        type: 'object',
+        required: ['connection'],
+        properties: { connection: completedConnectionSchema() },
+      },
+    },
   },
   'projects.social.connections.cancel': {
     intent: 'delete',
@@ -262,6 +271,11 @@ const SOCIAL_MANAGER_OPERATIONS = {
     method: 'GET',
     path: '/publications/scheduled',
   },
+  'projects.social.publications.calendar.list': {
+    intent: 'read',
+    method: 'GET',
+    path: '/publications/calendar',
+  },
   'projects.social.publications.history.list': {
     intent: 'read',
     method: 'GET',
@@ -311,6 +325,18 @@ function scheduledPublicationRows(): BindingExpression {
   };
 }
 
+/*** Bind Calendar directly to Projects' released publication projection while preserving an empty first render. */
+function calendarPublicationEvents(): BindingExpression {
+  return {
+    kind: 'fallback',
+    value: {
+      capability: 'api.social-manager.projects.social.publications.calendar.list',
+      result: 'social-manager.projects.social.publications.calendar.list',
+    },
+    fallback: { kind: 'literal', value: [] },
+  };
+}
+
 /*** Declare one caller-owned connection projection without authorization material. */
 function connectionSchema() {
   return {
@@ -322,7 +348,20 @@ function connectionSchema() {
       accountId: { type: 'string' as const },
       status: { type: 'string' as const },
       scopes: { type: 'array' as const, items: { type: 'string' as const } },
-      revision: { type: 'integer' as const },
+      revision: { type: 'string' as const },
+    },
+  };
+}
+
+/*** Declare the completed authorization response, which carries the full trusted connection record. */
+function completedConnectionSchema() {
+  return {
+    type: 'object' as const,
+    required: ['connectionId', 'provider', 'status'],
+    properties: {
+      connectionId: { type: 'string' as const },
+      provider: { type: 'string' as const },
+      status: { type: 'string' as const },
     },
   };
 }
@@ -338,14 +377,19 @@ function destinationListSchema() {
     type: 'array' as const,
     items: {
       type: 'object' as const,
-      required: ['connectionId', 'provider', 'accountId', 'targetId'],
+      required: ['granted', 'target'],
       properties: {
-        connectionId: { type: 'string' as const },
-        provider: { type: 'string' as const },
-        accountId: { type: 'string' as const },
-        targetId: { type: 'string' as const },
-        roles: { type: 'array' as const, items: { type: 'string' as const } },
-        scopes: { type: 'array' as const, items: { type: 'string' as const } },
+        granted: { type: 'boolean' as const },
+        target: {
+          type: 'object' as const,
+          required: ['connectionId', 'provider', 'accountId', 'targetId'],
+          properties: {
+            connectionId: { type: 'string' as const },
+            provider: { type: 'string' as const },
+            accountId: { type: 'string' as const },
+            targetId: { type: 'string' as const },
+          },
+        },
       },
     },
   };
@@ -495,6 +539,8 @@ function createSocialManagerApi(): InternalRestApiDefinition {
 }
 
 /*** Convert serializable operation input into Runtime's portable binding input map. */
+
+/*** Convert serializable operation input into Runtime's portable binding input map. */
 function literalInput(input: Record<string, BindingExpression | BindingValue>): BindingInputMap {
   return Object.fromEntries(
     Object.entries(input).map(([key, value]) => [
@@ -514,12 +560,140 @@ function isBindingExpression(value: BindingExpression | BindingValue): value is 
   );
 }
 
-/*** Read a controlled session value while preserving the approved first-render sample. */
+const STATE_PREFIX = 'social-media-manager';
+
+/*** Name the Runtime result slots that connect host responses to later workspace actions. */
+const SLOTS = {
+  approval: 'social-manager.publication.approval',
+  calendar: 'social-manager.projects.social.publications.calendar.list',
+  cancellation: 'social-manager.publication.cancellation',
+  complete: 'social-manager.projects.social.connections.complete',
+  connect: 'social-manager.projects.social.connections.connect',
+  connections: 'social-manager.projects.social.connections.list',
+  destinations: 'social-manager.projects.social.connections.destinations.list',
+  draft: 'social-manager.draft.current',
+  history: 'social-manager.projects.social.publications.history.list',
+  media: 'social-manager.projects.social.media.list',
+  preview: 'social-manager.preview.current',
+  publication: 'social-manager.publication.current',
+  receipts: 'social-manager.projects.social.publications.receipts.list',
+  scheduled: 'social-manager.projects.social.publications.scheduled.list',
+  upload: 'social-manager.projects.social.media.upload',
+} as const;
+
+type SocialOperationId = keyof typeof SOCIAL_MANAGER_OPERATIONS;
+
+/*** Address one declared Projects operation through the generated Runtime capability namespace. */
+function apiCapability(operationId: SocialOperationId): Capability['id'] {
+  return `api.social-manager.${operationId}` as Capability['id'];
+}
+
+/*** Read one value from a host response retained under a named Runtime result slot. */
+function slotValue(operationId: SocialOperationId, slot: string, path?: string): BindingExpression {
+  return {
+    capability: apiCapability(operationId),
+    result: slot,
+    ...(path === undefined ? {} : { path }),
+  };
+}
+
+/*** Read a controlled session value without a first-render fallback. */
+function stateValue(path: string): BindingExpression {
+  return { capability: `state.${STATE_PREFIX}` as Capability['id'], path };
+}
+
+/*** Read a field of the current repeated host response item. */
+function itemValue(path?: string): BindingExpression {
+  return {
+    capability: 'context.item' as Capability['id'],
+    ...(path === undefined ? {} : { path }),
+  };
+}
+
+/*** Read a controlled session value while preserving an explicit first-render sample. */
 function sessionValue(path: string, fallback: BindingValue): BindingExpression {
   return {
     kind: 'fallback',
-    value: { capability: 'state.social-media-manager', path },
+    value: stateValue(path),
     fallback: { kind: 'literal', value: fallback },
+  };
+}
+
+/*** Read an optional expression and fall back to authored copy before the host responds. */
+function withFallback(value: BindingExpression, fallback: BindingValue): BindingExpression {
+  return { kind: 'fallback', value, fallback: { kind: 'literal', value: fallback } };
+}
+
+/*** Build one literal expression. */
+function literal(value: BindingValue): BindingExpression {
+  return { kind: 'literal', value };
+}
+
+/*** Address one thumbnail held in session state by its immutable media identity. */
+function thumbnailPath(mediaId: BindingExpression): BindingExpression {
+  return { kind: 'array', items: [literal(STATE_PREFIX), literal('thumbnail'), mediaId] };
+}
+
+/*** Match the selected session identity against the current repeated host response item. */
+function isSelected(itemPath: string, selectedStatePath: string): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: {
+      kind: 'transform',
+      value: {
+        kind: 'filter',
+        source: { kind: 'array', items: [itemValue()] },
+        rules: [{ path: itemPath, value: stateValue(selectedStatePath) }],
+      },
+      transforms: ['length'],
+    },
+    cases: [{ key: 1, value: literal(true) }],
+    fallback: literal(false),
+  };
+}
+
+/*** Map the released provider identity of a repeated host item to its operator-facing channel name. */
+function providerLabel(source: BindingExpression, fallback = 'Channel'): BindingExpression {
+  return {
+    kind: 'lookup',
+    source,
+    cases: [
+      { key: 'facebook-login', value: literal('Facebook Pages') },
+      { key: 'instagram-login', value: literal('Instagram') },
+      { key: 'linkedin', value: literal('LinkedIn') },
+      { key: 'pinterest', value: literal('Pinterest') },
+    ],
+    fallback: literal(fallback),
+  };
+}
+
+/*** Map a provider identity to the initials of its channel avatar. */
+function providerInitials(source: BindingExpression): BindingExpression {
+  return {
+    kind: 'lookup',
+    source,
+    cases: [
+      { key: 'facebook-login', value: literal('f') },
+      { key: 'instagram-login', value: literal('IG') },
+      { key: 'linkedin', value: literal('in') },
+      { key: 'pinterest', value: literal('P') },
+    ],
+    fallback: literal('?'),
+  };
+}
+
+/*** Map a provider identity to the semantic color of its channel avatar. */
+function providerColor(source: BindingExpression): BindingExpression {
+  return {
+    kind: 'lookup',
+    source,
+    cases: [
+      { key: 'facebook-login', value: literal('info') },
+      { key: 'instagram-login', value: literal('danger') },
+      { key: 'linkedin', value: literal('primary') },
+      { key: 'pinterest', value: literal('warning') },
+    ],
+    fallback: literal('neutral'),
   };
 }
 
@@ -529,29 +703,81 @@ function heading(id: string, text: string, level: 1 | 2 | 3 = 2): UiNode {
 }
 
 /*** Create explanatory copy, including explicit provider and runtime limitations. */
-function copy(id: string, text: string, variant: 'body' | 'bodySmall' | 'lead' = 'body'): UiNode {
-  return { id, type: 'Text', props: { text, variant } };
+function copy(
+  id: string,
+  text: string,
+  variant: 'body' | 'bodySmall' | 'lead' | 'caption' | 'label' = 'body',
+  extra: Record<string, unknown> = {},
+): UiNode {
+  return { id, type: 'Text', props: { text, variant, ...extra } };
 }
 
 /*** Create a touch-sized action without inventing a provider-backed result. */
-function action(id: string, label: string, disabled = false): UiNode {
+function action(
+  id: string,
+  label: string,
+  options: {
+    variant?: 'solid' | 'outline' | 'ghost' | 'soft';
+    size?: 's' | 'm' | 'l';
+    disabled?: boolean;
+  } = {},
+): UiNode {
   return {
     id,
     type: 'Button',
-    props: { children: label, variant: 'solid', size: 'l', disabled },
+    props: {
+      children: label,
+      variant: options.variant ?? 'solid',
+      size: options.size ?? 'm',
+      disabled: options.disabled ?? false,
+    },
     style: { minHeight: 44 },
   };
 }
 
 /*** Create one consistent card for the light lavender Studio shell. */
-function card(id: string, children: readonly UiNode[]): UiNode {
+function card(
+  id: string,
+  children: readonly UiNode[],
+  props: Record<string, unknown> = {},
+): UiNode {
   return {
     id,
     type: 'Card',
-    props: {},
+    props,
     children: [...children],
-    style: { borderRadius: 20, padding: 16, gap: 8 },
+    style: { borderRadius: 20, padding: 20, gap: 12 },
   };
+}
+
+/*** Create one vertical or horizontal layout region. */
+function view(
+  id: string,
+  props: Record<string, unknown>,
+  children: readonly UiNode[],
+  style?: Record<string, number | string>,
+): UiNode {
+  return {
+    id,
+    type: 'View',
+    props,
+    children: [...children],
+    ...(style === undefined ? {} : { style }),
+  };
+}
+
+/*** Create a workspace card header: title and optional trailing content. */
+function sectionHeader(id: string, title: string, trailing: readonly UiNode[] = []): UiNode {
+  return view(
+    `${id}-header`,
+    { direction: 'row', align: 'center', justify: 'space-between', gap: 's' },
+    [heading(`${id}-title`, title, 3), ...trailing],
+  );
+}
+
+/*** Create one labelled group inside the composer. */
+function field(id: string, label: string, children: readonly UiNode[]): UiNode {
+  return view(id, { gap: 'xs' }, [copy(`${id}-label`, label, 'label'), ...children]);
 }
 
 /*** Bind a released Button or Card event to an authored Navigator route. */
@@ -576,26 +802,56 @@ function navigate(
   };
 }
 
-/*** Invoke one declared Projects operation without locally representing a server-owned outcome. */
-function invokeSocialOperation(
-  componentId: string,
-  operationId: keyof typeof SOCIAL_MANAGER_OPERATIONS,
-  input: Record<string, BindingExpression | BindingValue>,
-): ComponentDataBindingRegistry[string] {
-  const invocation = {
-    target: {
-      capability: `api.social-manager.${operationId}`,
-      input: literalInput(input),
-      result: `social-manager.${operationId}`,
-    },
-  } satisfies EventBinding;
+/*** Create one portable state mutation invocation. */
+function setState(path: string, value: BindingExpression): EventBinding {
   return {
-    componentId,
-    componentType: 'Button',
-    events: {
-      press: [invocation],
+    target: {
+      capability: 'state.set',
+      input: { path: literal(`${STATE_PREFIX}.${path}`), value },
     },
   };
+}
+
+/*** Create one portable state deletion invocation. */
+function deleteState(path: string): EventBinding {
+  return {
+    target: { capability: 'state.delete', input: { path: literal(`${STATE_PREFIX}.${path}`) } },
+  };
+}
+
+/*** Invoke one declared Projects operation and retain only the host's response in a named slot. */
+function invoke(
+  operationId: SocialOperationId,
+  input: Record<string, BindingExpression | BindingValue>,
+  options: { result?: string; when?: EventBinding['when'] } = {},
+): EventBinding {
+  return {
+    target: {
+      capability: apiCapability(operationId),
+      input: literalInput(input),
+      result: options.result ?? `social-manager.${operationId}`,
+    },
+    ...(options.when === undefined ? {} : { when: options.when }),
+  };
+}
+
+/*** Bind a Button to an ordered list of invocations. */
+function pressBinding(
+  componentId: string,
+  componentType: string,
+  invocations: readonly EventBinding[],
+): ComponentDataBindingRegistry[string] {
+  return { componentId, componentType, events: { press: [...invocations] } };
+}
+
+/*** Bind a text component's content to one expression. */
+function textBinding(
+  componentId: string,
+  value: BindingExpression,
+  componentType = 'Text',
+  prop = 'text',
+): ComponentDataBindingRegistry[string] {
+  return { componentId, componentType, props: { [prop]: { value } } };
 }
 
 /*** Record the optional AI provider selection as session metadata without accepting credentials. */
@@ -642,109 +898,514 @@ function setSessionValue(
     props: { value: { value: sessionValue(path, fallback) } },
     events: {
       [eventName]: [
-        {
-          target: {
-            capability: 'state.set',
-            input: {
-              path: { kind: 'literal', value: `social-media-manager.${path}` },
-              value: { capability, path: valuePath },
-            },
-          },
-        },
+        setState(path, { capability: capability as Capability['id'], path: valuePath }),
       ],
     },
-  };
-}
-
-/*** Select one opaque identifier from the currently repeated trusted host response item. */
-function selectRepeatedHostValue(
-  componentId: string,
-  componentType: string,
-  path: string,
-  valuePath: string,
-): ComponentDataBindingRegistry[string] {
-  return {
-    componentId,
-    componentType,
-    events: {
-      press: [
-        {
-          target: {
-            capability: 'state.set',
-            input: {
-              path: { kind: 'literal', value: `social-media-manager.${path}` },
-              value: { capability: 'runtime.repeat.item', path: valuePath },
-            },
-          },
-        },
-      ],
-    },
-  };
-}
-
-/*** Read the latest exact draft identifier from the host create result. */
-function savedDraftValue(path: string): BindingExpression {
-  return {
-    capability: 'api.social-manager.projects.social.drafts.create',
-    result: 'social-manager.projects.social.drafts.create',
-    path,
   };
 }
 
 /*** Derive the deterministic local fixture callback only from the selected released provider. */
-function localFixtureCallback(): BindingExpression {
+function localFixtureCallback(providerPath: string): BindingExpression {
   return {
     kind: 'lookup',
-    source: sessionValue('connection.provider', 'instagram-login'),
+    source: sessionValue(providerPath, 'instagram-login'),
     cases: [
-      {
-        key: 'facebook-login',
-        value: { kind: 'literal', value: 'local-fixture:facebook-login:authorized' },
-      },
-      {
-        key: 'instagram-login',
-        value: { kind: 'literal', value: 'local-fixture:instagram-login:authorized' },
-      },
-      { key: 'linkedin', value: { kind: 'literal', value: 'local-fixture:linkedin:authorized' } },
-      { key: 'pinterest', value: { kind: 'literal', value: 'local-fixture:pinterest:authorized' } },
+      { key: 'facebook-login', value: literal('local-fixture:facebook-login:authorized') },
+      { key: 'instagram-login', value: literal('local-fixture:instagram-login:authorized') },
+      { key: 'linkedin', value: literal('local-fixture:linkedin:authorized') },
+      { key: 'pinterest', value: literal('local-fixture:pinterest:authorized') },
     ],
-    fallback: { kind: 'literal', value: '' },
+    fallback: literal(''),
   };
 }
 
-/*** Select the released delegated-authorization scopes for the provider chosen during onboarding. */
-function localFixtureRequestedScopes(): BindingExpression {
+/*** Select the released delegated-authorization scopes for the provider chosen in the workspace. */
+function localFixtureRequestedScopes(providerPath: string): BindingExpression {
   return {
     kind: 'lookup',
-    source: sessionValue('connection.provider', 'instagram-login'),
+    source: sessionValue(providerPath, 'instagram-login'),
     cases: [
       {
         key: 'facebook-login',
-        value: {
-          kind: 'literal',
-          value: ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts'],
-        },
+        value: literal(['pages_show_list', 'pages_read_engagement', 'pages_manage_posts']),
       },
       {
         key: 'instagram-login',
-        value: {
-          kind: 'literal',
-          value: ['instagram_business_basic', 'instagram_business_content_publishing'],
-        },
+        value: literal(['instagram_business_basic', 'instagram_business_content_publishing']),
       },
-      { key: 'linkedin', value: { kind: 'literal', value: ['w_member_social'] } },
-      {
-        key: 'pinterest',
-        value: { kind: 'literal', value: ['boards:read', 'pins:write', 'pins:read'] },
-      },
+      { key: 'linkedin', value: literal(['w_member_social']) },
+      { key: 'pinterest', value: literal(['boards:read', 'pins:write', 'pins:read']) },
     ],
-    fallback: {
-      kind: 'literal',
-      value: ['instagram_business_basic', 'instagram_business_content_publishing'],
+    fallback: literal(['instagram_business_basic', 'instagram_business_content_publishing']),
+  };
+}
+
+/*** Run the provider-owned authorization attempt and its deterministic local completion in order. */
+function connectProviderInvocations(providerPath: string): readonly EventBinding[] {
+  return [
+    invoke(
+      'projects.social.connections.connect',
+      {
+        provider: sessionValue(providerPath, 'instagram-login'),
+        requestedScopes: localFixtureRequestedScopes(providerPath),
+      },
+      { result: SLOTS.connect },
+    ),
+    invoke(
+      'projects.social.connections.complete',
+      {
+        attemptId: slotValue('projects.social.connections.connect', SLOTS.connect, 'attemptId'),
+        payload: localFixtureCallback(providerPath),
+      },
+      { result: SLOTS.complete },
+    ),
+    ...refreshConnections(),
+  ];
+}
+
+/*** Build the exact draft content shared by durable create and update requests. */
+function draftContentInput(): Record<string, BindingExpression | BindingValue> {
+  const mediaIds: BindingExpression = {
+    kind: 'array',
+    items: [stateValue('draft.mediaId')],
+  };
+  return {
+    title: sessionValue('draft.title', ''),
+    text: sessionValue('draft.text', ''),
+    mediaIds,
+    destinations: {
+      kind: 'array',
+      items: [
+        {
+          kind: 'object',
+          fields: {
+            connectionId: stateValue('draft.connectionId'),
+            targetId: stateValue('draft.targetId'),
+            text: sessionValue('draft.text', ''),
+            mediaIds,
+          },
+        },
+      ],
     },
   };
 }
 
+/*** Retain the exact durable draft identity and revision returned by the host. */
+function rememberDraft(): readonly EventBinding[] {
+  return [
+    setState('draft.id', slotValue('projects.social.drafts.create', SLOTS.draft, 'id')),
+    setState('draft.revision', slotValue('projects.social.drafts.create', SLOTS.draft, 'revision')),
+  ];
+}
+
+/*** Identify the exact saved draft revision selected for preview, publication, and scheduling. */
+function savedDraftSelection(): Record<string, BindingExpression | BindingValue> {
+  return {
+    draftId: stateValue('draft.id'),
+    revision: stateValue('draft.revision'),
+    destinationIndex: 0,
+  };
+}
+
+/*** Re-read the publication projections after a host mutation so every bound region shows durable truth. */
+function refreshPublications(): readonly EventBinding[] {
+  return [
+    invoke('projects.social.publications.calendar.list', {}, { result: SLOTS.calendar }),
+    invoke('projects.social.publications.scheduled.list', {}, { result: SLOTS.scheduled }),
+    invoke('projects.social.publications.history.list', {}, { result: SLOTS.history }),
+    invoke('projects.social.publications.receipts.list', {}, { result: SLOTS.receipts }),
+  ];
+}
+
+/*** Re-read the connected provider accounts after authorization completes. */
+function refreshConnections(): readonly EventBinding[] {
+  return [invoke('projects.social.connections.list', {}, { result: SLOTS.connections })];
+}
+
+/*** Re-read the persisted media listing after an upload returns. */
+function refreshMedia(): readonly EventBinding[] {
+  return [invoke('projects.social.media.list', {}, { result: SLOTS.media })];
+}
+
+const THUMBNAIL_COUNT = 4;
+
+/*** Give the Calendar two thirds of the wide dashboard so its seven-day week fits, then stack the queues beneath it. */
+function calendarColumn(): UiNode {
+  return view('calendar-dashboard-calendar-column', { gap: 'm', flex: 2, minWidth: 0 }, [
+    card('calendar-dashboard-calendar', [
+      sectionHeader('calendar-dashboard-calendar', 'Content calendar'),
+      {
+        id: 'calendar-schedule',
+        type: 'Calendar',
+        props: {
+          view: 'week',
+          density: 'compact',
+          timeZone: 'Europe/Zurich',
+          weekStartsOn: 1,
+        },
+      },
+    ]),
+    card('calendar-dashboard-approvals', [
+      sectionHeader('calendar-dashboard-approvals', 'Approval', [
+        {
+          id: 'approval-count',
+          type: 'Badge',
+          props: { children: '0 pending', color: 'primary', variant: 'soft' },
+        },
+        action('approval-refresh', 'Refresh', { variant: 'ghost', size: 's' }),
+      ]),
+      {
+        id: 'approval-list',
+        type: 'FlatList',
+        props: { emptyText: 'Nothing is waiting for approval.' },
+        repeat: {
+          source: {
+            kind: 'filter',
+            source: {
+              kind: 'fallback',
+              value: slotValue('projects.social.publications.scheduled.list', SLOTS.scheduled),
+              fallback: literal([]),
+            },
+            rules: [{ path: 'status', value: literal('waiting_for_approval') }],
+          },
+          itemAlias: 'item',
+          keyPath: 'id',
+        },
+        children: [
+          view('approval-item', { gap: 's' }, [
+            copy('approval-item-title', 'Awaiting your approval', 'label'),
+            copy('approval-item-created', 'Requested', 'caption'),
+            view('approval-item-actions', { direction: 'row', gap: 's' }, [
+              action('approval-approve', 'Approve'),
+              action('approval-reject', 'Reject', { variant: 'outline' }),
+            ]),
+          ]),
+        ],
+      },
+    ]),
+    card('calendar-dashboard-queue', [
+      sectionHeader('calendar-dashboard-queue', 'Scheduled publications'),
+      {
+        id: 'scheduled-list',
+        type: 'FlatList',
+        props: { emptyText: 'No publications are scheduled.' },
+        repeat: {
+          source: {
+            kind: 'fallback',
+            value: slotValue('projects.social.publications.calendar.list', SLOTS.calendar),
+            fallback: literal([]),
+          },
+          itemAlias: 'item',
+          keyPath: 'id',
+        },
+        children: [
+          view('scheduled-item', { gap: 'xs' }, [
+            view(
+              'scheduled-item-row',
+              { direction: 'row', justify: 'space-between', align: 'center', gap: 's' },
+              [
+                copy('scheduled-item-time', 'Scheduled', 'label'),
+                {
+                  id: 'scheduled-item-status',
+                  type: 'Badge',
+                  props: { children: 'status', color: 'neutral', variant: 'soft' },
+                },
+              ],
+            ),
+            action('scheduled-item-cancel', 'Cancel publication', {
+              variant: 'outline',
+              size: 's',
+            }),
+          ]),
+        ],
+      },
+    ]),
+  ]);
+}
+
+/*** Compose the integrated composer that creates drafts, previews channels, and requests publication. */
+function composerColumn(): UiNode {
+  return view('calendar-dashboard-composer-column', { gap: 'm', minWidth: 0 }, [
+    card('calendar-dashboard-composer', [
+      sectionHeader('calendar-dashboard-composer', 'Create post', [
+        {
+          id: 'composer-draft-status',
+          type: 'Badge',
+          props: { children: 'New draft', color: 'neutral', variant: 'soft' },
+        },
+      ]),
+      {
+        id: 'composer-title-input',
+        type: 'TextInput',
+        props: { placeholder: 'Internal title', value: '' },
+      },
+      {
+        id: 'composer-caption',
+        type: 'TextInput',
+        props: { placeholder: 'Write your post…', value: '', multiline: true },
+        style: { minHeight: 120 },
+      },
+      field('composer-channel-field', 'Channel', [
+        {
+          id: 'calendar-composer-connections',
+          type: 'FlatList',
+          props: {
+            horizontal: true,
+            emptyText: 'No channels connected yet.',
+          },
+          repeat: {
+            source: {
+              kind: 'fallback',
+              value: slotValue('projects.social.connections.list', SLOTS.connections),
+              fallback: literal([]),
+            },
+            itemAlias: 'item',
+            keyPath: 'connectionId',
+          },
+          children: [
+            { id: 'composer-connection-choice', type: 'Chip', props: { children: 'Channel' } },
+          ],
+        },
+      ]),
+      field('composer-destination-field', 'Destination', [
+        {
+          id: 'composer-destinations',
+          type: 'FlatList',
+          props: {
+            horizontal: true,
+            emptyText: 'Select a channel first.',
+          },
+          repeat: {
+            source: {
+              kind: 'fallback',
+              value: slotValue('projects.social.connections.destinations.list', SLOTS.destinations),
+              fallback: literal([]),
+            },
+            itemAlias: 'item',
+            keyPath: 'target.targetId',
+          },
+          children: [
+            { id: 'composer-destination-choice', type: 'Chip', props: { children: 'Destination' } },
+          ],
+        },
+      ]),
+      field('composer-media-field', 'Media', [
+        {
+          id: 'composer-selected-media',
+          type: 'Image',
+          props: { alt: 'Selected media', height: 120, width: 120, fit: 'cover', radius: 'm' },
+        },
+      ]),
+      field('composer-schedule-field', 'Publish at (UTC instant)', [
+        {
+          id: 'schedule-run-at',
+          type: 'TextInput',
+          props: { value: defaultPublishAt(), placeholder: 'YYYY-MM-DDTHH:mm:ss.000Z' },
+        },
+      ]),
+      view(
+        'composer-draft-actions',
+        { direction: 'row', gap: 's', justify: 'space-between', wrap: 'wrap' },
+        [
+          action('composer-new-draft', 'New draft', { variant: 'ghost' }),
+          view('composer-draft-actions-primary', { direction: 'row', gap: 's', wrap: 'wrap' }, [
+            action('composer-save-draft', 'Save draft', { variant: 'outline' }),
+            action('composer-preview-draft', 'Preview', { variant: 'outline' }),
+          ]),
+        ],
+      ),
+      view(
+        'composer-publish-actions',
+        { direction: 'row', gap: 's', justify: 'flex-end', wrap: 'wrap' },
+        [
+          action('composer-publish-now', 'Publish now', { variant: 'soft' }),
+          action('schedule-confirm', 'Schedule post'),
+        ],
+      ),
+      copy('composer-publication-status', 'No publication has been requested yet.', 'bodySmall'),
+      card(
+        'composer-preview',
+        [
+          copy('composer-preview-title', 'Channel preview', 'label'),
+          copy(
+            'composer-preview-provider',
+            'Save a draft, then prepare its provider preview.',
+            'bodySmall',
+          ),
+          copy('composer-preview-text', '', 'body'),
+        ],
+        { tone: 'subtle' },
+      ),
+    ]),
+  ]);
+}
+
+/*** Compose the channel, media, and history regions that reflect durable host state. */
+function sideColumn(): UiNode {
+  return view('calendar-dashboard-side', { gap: 'm', minWidth: 0 }, [
+    card('calendar-dashboard-channels', [
+      sectionHeader('calendar-dashboard-channels', 'Connected channels'),
+      {
+        id: 'calendar-connected-channels',
+        type: 'FlatList',
+        props: {
+          horizontal: true,
+          emptyText: 'No channels connected yet.',
+        },
+        repeat: {
+          source: {
+            kind: 'fallback',
+            value: slotValue('projects.social.connections.list', SLOTS.connections),
+            fallback: literal([]),
+          },
+          itemAlias: 'item',
+          keyPath: 'connectionId',
+        },
+        children: [
+          view('calendar-connected-channel-card', { gap: 'xs', align: 'center', width: 96 }, [
+            {
+              id: 'calendar-connected-channel-mark',
+              type: 'Avatar',
+              props: {
+                label: 'Channel',
+                initials: '?',
+                size: 'l',
+                shape: 'rounded',
+                color: 'primary',
+              },
+            },
+            copy('calendar-connected-channel-provider', 'Provider', 'label', { align: 'center' }),
+            {
+              id: 'calendar-connected-channel-status',
+              type: 'Badge',
+              props: { children: 'connected', color: 'success', variant: 'soft', size: 's' },
+            },
+          ]),
+        ],
+      },
+      view(
+        'calendar-connect-row',
+        { direction: 'row', gap: 's', align: 'flex-end', wrap: 'wrap' },
+        [
+          view('calendar-connect-select', { flex: 1, minWidth: 140 }, [
+            {
+              id: 'calendar-connect-provider',
+              type: 'Select',
+              props: {
+                defaultValue: 'instagram-login',
+                options: [
+                  { value: 'facebook-login', label: 'Facebook Pages' },
+                  { value: 'instagram-login', label: 'Instagram Professional' },
+                  { value: 'linkedin', label: 'LinkedIn' },
+                  { value: 'pinterest', label: 'Pinterest' },
+                ],
+              },
+            },
+          ]),
+          action('calendar-connect-channel', 'Connect'),
+        ],
+      ),
+    ]),
+    card('calendar-dashboard-media', [
+      sectionHeader('calendar-dashboard-media', 'Media library'),
+      {
+        id: 'calendar-media-uploader',
+        type: 'Uploader',
+        props: { type: 'image', accept: 'image/*', label: 'Upload media', aspectRatio: 3 },
+      },
+      {
+        id: 'calendar-media-grid',
+        type: 'FlatList',
+        props: { horizontal: true, emptyText: 'No media uploaded yet.' },
+        repeat: {
+          source: {
+            kind: 'fallback',
+            value: slotValue('projects.social.media.list', SLOTS.media),
+            fallback: literal([]),
+          },
+          itemAlias: 'item',
+          keyPath: 'mediaId',
+        },
+        children: [
+          card(
+            'calendar-media-choice',
+            [
+              {
+                id: 'calendar-media-thumbnail',
+                type: 'Image',
+                props: { alt: 'Uploaded media', width: 96, height: 96, fit: 'cover', radius: 'm' },
+              },
+              copy('calendar-media-kind', 'Media', 'caption'),
+            ],
+            { compact: true, padding: 's' },
+          ),
+        ],
+      },
+    ]),
+    card('calendar-dashboard-history', [
+      sectionHeader('calendar-dashboard-history', 'Publishing history'),
+      {
+        id: 'history-list',
+        type: 'FlatList',
+        props: { emptyText: 'Published and cancelled posts appear here.' },
+        repeat: {
+          source: {
+            kind: 'fallback',
+            value: slotValue('projects.social.publications.history.list', SLOTS.history),
+            fallback: literal([]),
+          },
+          itemAlias: 'item',
+          keyPath: 'id',
+        },
+        children: [
+          view(
+            'history-item',
+            { direction: 'row', justify: 'space-between', align: 'center', gap: 's' },
+            [
+              copy('history-item-time', 'Completed', 'caption'),
+              {
+                id: 'history-item-status',
+                type: 'Badge',
+                props: { children: 'status', color: 'neutral', variant: 'soft', size: 's' },
+              },
+            ],
+          ),
+        ],
+      },
+      copy('receipts-title', 'Receipts', 'label'),
+      {
+        id: 'receipt-list',
+        type: 'FlatList',
+        props: { emptyText: 'Provider receipts appear after a publication succeeds.' },
+        repeat: {
+          source: {
+            kind: 'fallback',
+            value: slotValue('projects.social.publications.receipts.list', SLOTS.receipts),
+            fallback: literal([]),
+          },
+          itemAlias: 'item',
+          keyPath: 'receiptId',
+        },
+        children: [
+          view('receipt-item', { gap: 'xs' }, [
+            copy('receipt-item-provider', 'Provider', 'label'),
+            copy('receipt-item-resource', 'Resource', 'caption'),
+          ]),
+        ],
+      },
+    ]),
+  ]);
+}
+
+/*** Create the date used as the initial publication instant for a newly generated application. */
+function defaultPublishAt(): string {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + 1);
+  date.setUTCHours(9, 0, 0, 0);
+  return date.toISOString();
+}
+
+/*** Bind every workspace control to released Runtime events and trusted-host operations. */
 const bindings: ComponentDataBindingRegistry = {
   'onboarding-continue': navigate('onboarding-continue', 'Button', '/calendar'),
   'onboarding-ai-provider': setAiProviderMetadata('onboarding-ai-provider'),
@@ -757,85 +1418,53 @@ const bindings: ComponentDataBindingRegistry = {
     'connection.provider',
     'instagram-login',
   ),
-  'onboarding-connect-provider': invokeSocialOperation(
-    'onboarding-connect-provider',
-    'projects.social.connections.connect',
-    {
-      provider: sessionValue('connection.provider', 'instagram-login'),
-      requestedScopes: localFixtureRequestedScopes(),
-    },
+  'onboarding-connect-provider': pressBinding('onboarding-connect-provider', 'Button', [
+    ...connectProviderInvocations('connection.provider'),
+  ]),
+  'onboarding-connection-attempt': textBinding(
+    'onboarding-connection-attempt',
+    withFallback(
+      slotValue('projects.social.connections.connect', SLOTS.connect, 'authorizationUrl'),
+      'No provider authorization request has been started.',
+    ),
   ),
-  'onboarding-complete-provider': invokeSocialOperation(
-    'onboarding-complete-provider',
-    'projects.social.connections.complete',
-    {
-      attemptId: {
-        capability: 'api.social-manager.projects.social.connections.connect',
-        result: 'social-manager.projects.social.connections.connect',
-        path: 'attemptId',
-      },
-      payload: localFixtureCallback(),
-    },
+  'onboarding-connection-status': textBinding(
+    'onboarding-connection-status',
+    withFallback(
+      slotValue('projects.social.connections.list', SLOTS.connections, '0.provider'),
+      'No connected provider accounts are available yet.',
+    ),
   ),
-  'onboarding-connection-attempt': {
-    componentId: 'onboarding-connection-attempt',
-    componentType: 'Text',
+  'calendar-connect-provider': setSessionValue(
+    'calendar-connect-provider',
+    'Select',
+    'valueChange',
+    'select.valueChange',
+    'payload.value',
+    'workspace.provider',
+    'instagram-login',
+  ),
+  'calendar-connect-channel': pressBinding('calendar-connect-channel', 'Button', [
+    ...connectProviderInvocations('workspace.provider'),
+  ]),
+  'calendar-connected-channel-mark': {
+    componentId: 'calendar-connected-channel-mark',
+    componentType: 'Avatar',
     props: {
-      text: {
-        value: {
-          kind: 'fallback',
-          value: {
-            capability: 'api.social-manager.projects.social.connections.connect',
-            result: 'social-manager.projects.social.connections.connect',
-            path: 'authorizationUrl',
-          },
-          fallback: {
-            kind: 'literal',
-            value: 'No provider authorization request has been started.',
-          },
-        },
-      },
+      initials: { value: providerInitials(itemValue('provider')) },
+      color: { value: providerColor(itemValue('provider')) },
     },
   },
-  'onboarding-connection-status': {
-    componentId: 'onboarding-connection-status',
-    componentType: 'Text',
-    props: {
-      text: {
-        value: {
-          kind: 'fallback',
-          value: {
-            capability: 'api.social-manager.projects.social.connections.list',
-            result: 'social-manager.projects.social.connections.list',
-            path: '0.provider',
-          },
-          fallback: { kind: 'literal', value: 'No connected provider accounts are available yet.' },
-        },
-      },
-    },
-  },
-  'calendar-new-post': navigate('calendar-new-post', 'Button', '/composer'),
-  'calendar-dashboard-compose': navigate('calendar-dashboard-compose', 'Button', '/composer'),
-  'calendar-connected-channel-provider': {
-    componentId: 'calendar-connected-channel-provider',
-    componentType: 'Text',
-    props: { text: { value: { capability: 'runtime.repeat.item', path: 'provider' } } },
-  },
-  'calendar-connected-channel-account': {
-    componentId: 'calendar-connected-channel-account',
-    componentType: 'Text',
-    props: { text: { value: { capability: 'runtime.repeat.item', path: 'accountId' } } },
-  },
-  'calendar-media-id': {
-    componentId: 'calendar-media-id',
-    componentType: 'Text',
-    props: { text: { value: { capability: 'runtime.repeat.item', path: 'mediaId' } } },
-  },
-  'calendar-media-kind': {
-    componentId: 'calendar-media-kind',
-    componentType: 'Text',
-    props: { text: { value: { capability: 'runtime.repeat.item', path: 'kind' } } },
-  },
+  'calendar-connected-channel-provider': textBinding(
+    'calendar-connected-channel-provider',
+    providerLabel(itemValue('provider')),
+  ),
+  'calendar-connected-channel-status': textBinding(
+    'calendar-connected-channel-status',
+    itemValue('status'),
+    'Badge',
+    'children',
+  ),
   'calendar-media-uploader': {
     componentId: 'calendar-media-uploader',
     componentType: 'Uploader',
@@ -843,118 +1472,170 @@ const bindings: ComponentDataBindingRegistry = {
       uploadRequest: [
         {
           target: {
-            capability: 'api.social-manager.projects.social.media.upload',
+            capability: apiCapability('projects.social.media.upload'),
             input: {
               body: { capability: 'uploader.uploadRequest', path: 'payload.asset' },
             },
-            result: 'social-manager.projects.social.media.upload',
+            result: SLOTS.upload,
           },
         },
+        invoke(
+          'projects.social.media.content',
+          { mediaId: slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId') },
+          { result: 'social-manager.projects.social.media.content' },
+        ),
+        {
+          target: {
+            capability: 'state.set',
+            input: {
+              path: thumbnailPath(
+                slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId'),
+              ),
+              value: slotValue(
+                'projects.social.media.content',
+                'social-manager.projects.social.media.content',
+                'url',
+              ),
+            },
+          },
+        },
+        setState(
+          'draft.mediaId',
+          slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId'),
+        ),
+        ...refreshMedia(),
       ],
     },
   },
+  'calendar-media-thumbnail': {
+    componentId: 'calendar-media-thumbnail',
+    componentType: 'Image',
+    props: { source: { value: { kind: 'state', path: thumbnailPath(itemValue('mediaId')) } } },
+  },
+  'calendar-media-kind': textBinding('calendar-media-kind', itemValue('contentType')),
   'calendar-media-choice': {
     componentId: 'calendar-media-choice',
     componentType: 'Card',
     events: {
       press: [
+        setState('draft.mediaId', itemValue('mediaId')),
+        invoke(
+          'projects.social.media.content',
+          { mediaId: itemValue('mediaId') },
+          { result: 'social-manager.projects.social.media.content' },
+        ),
         {
           target: {
-            capability: 'api.social-manager.projects.social.media.content',
-            input: { mediaId: { capability: 'runtime.repeat.item', path: 'mediaId' } },
-            result: 'social-manager.projects.social.media.content',
+            capability: 'state.set',
+            input: {
+              path: thumbnailPath(itemValue('mediaId')),
+              value: slotValue(
+                'projects.social.media.content',
+                'social-manager.projects.social.media.content',
+                'url',
+              ),
+            },
           },
         },
       ],
     },
   },
-  'calendar-media-preview': {
-    componentId: 'calendar-media-preview',
+  'composer-selected-media': {
+    componentId: 'composer-selected-media',
     componentType: 'Image',
     props: {
-      source: {
-        value: {
-          capability: 'api.social-manager.projects.social.media.content',
-          result: 'social-manager.projects.social.media.content',
-          path: 'url',
-        },
-      },
+      source: { value: { kind: 'state', path: thumbnailPath(stateValue('draft.mediaId')) } },
     },
-  },
-  'calendar-library-media-id': {
-    componentId: 'calendar-library-media-id',
-    componentType: 'Text',
-    props: { text: { value: { capability: 'runtime.repeat.item', path: 'mediaId' } } },
   },
   'calendar-schedule': {
     componentId: 'calendar-schedule',
     componentType: 'Calendar',
+    props: { events: { value: calendarPublicationEvents() } },
     events: {
       dateChange: [
-        {
-          target: {
-            capability: 'state.set',
-            input: {
-              path: { kind: 'literal', value: 'social-media-manager.calendar.date' },
-              value: { capability: 'calendar.dateChange', path: 'payload.date' },
-            },
-          },
-        },
+        setState('calendar.date', { capability: 'calendar.dateChange', path: 'payload.date' }),
       ],
       viewChange: [
-        {
-          target: {
-            capability: 'state.set',
-            input: {
-              path: { kind: 'literal', value: 'social-media-manager.calendar.view' },
-              value: { capability: 'calendar.viewChange', path: 'payload.view' },
-            },
-          },
-        },
-      ],
-      eventActivate: [
-        {
-          target: {
-            capability: 'navigator.navigate',
-            input: { route: { kind: 'literal', value: '/queue' } },
-          },
-        },
+        setState('calendar.view', { capability: 'calendar.viewChange', path: 'payload.view' }),
       ],
     },
   },
-  'calendar-publication-table': {
-    componentId: 'calendar-publication-table',
-    componentType: 'DataTable',
+  'approval-count': {
+    componentId: 'approval-count',
+    componentType: 'Badge',
     props: {
-      rows: {
-        value: scheduledPublicationRows(),
-        loading: { state: 'loading', value: { kind: 'literal', value: [] } },
-        empty: { state: 'empty', value: { kind: 'literal', value: [] } },
-        error: { state: 'error', value: { kind: 'literal', value: [] } },
+      children: {
+        value: {
+          kind: 'lookup',
+          source: {
+            kind: 'transform',
+            value: {
+              kind: 'filter',
+              source: {
+                kind: 'fallback',
+                value: slotValue('projects.social.publications.scheduled.list', SLOTS.scheduled),
+                fallback: literal([]),
+              },
+              rules: [{ path: 'status', value: literal('waiting_for_approval') }],
+            },
+            transforms: ['length'],
+          },
+          cases: [{ key: 0, value: literal('Nothing pending') }],
+          fallback: literal('Approval required'),
+        },
       },
     },
-    events: {
-      rowActivate: [
-        {
-          target: {
-            capability: 'state.set',
-            input: {
-              path: { kind: 'literal', value: 'social-media-manager.publication.id' },
-              value: { capability: 'dataTable.rowActivate', path: 'payload.rowId' },
-            },
-          },
-        },
-        {
-          target: {
-            capability: 'navigator.navigate',
-            input: { route: { kind: 'literal', value: '/queue' } },
-          },
-        },
-      ],
-    },
   },
-  'campaign-open-spring': navigate('campaign-open-spring', 'Card', '/composer'),
-  'library-compose': navigate('library-compose', 'Button', '/composer'),
+  'approval-item-created': textBinding('approval-item-created', itemValue('createdAt')),
+  'approval-refresh': pressBinding('approval-refresh', 'Button', [...refreshPublications()]),
+  'approval-approve': pressBinding('approval-approve', 'Button', [
+    invoke(
+      'projects.social.publications.approval.resolve',
+      { runId: itemValue('id'), approved: true },
+      { result: SLOTS.approval },
+    ),
+    ...refreshPublications(),
+    ...refreshPublications(),
+  ]),
+  'approval-reject': pressBinding('approval-reject', 'Button', [
+    invoke(
+      'projects.social.publications.approval.resolve',
+      { runId: itemValue('id'), approved: false },
+      { result: SLOTS.approval },
+    ),
+    ...refreshPublications(),
+    ...refreshPublications(),
+  ]),
+  'scheduled-item-time': textBinding('scheduled-item-time', itemValue('range.start')),
+  'scheduled-item-status': textBinding(
+    'scheduled-item-status',
+    itemValue('status'),
+    'Badge',
+    'children',
+  ),
+  'scheduled-item-cancel': pressBinding('scheduled-item-cancel', 'Button', [
+    invoke(
+      'projects.social.publications.cancel',
+      { runId: itemValue('id') },
+      { result: SLOTS.cancellation },
+    ),
+    ...refreshPublications(),
+  ]),
+  'history-item-time': textBinding(
+    'history-item-time',
+    withFallback(itemValue('completedAt'), 'Completed'),
+  ),
+  'history-item-status': textBinding(
+    'history-item-status',
+    itemValue('status'),
+    'Badge',
+    'children',
+  ),
+  'receipt-item-provider': textBinding(
+    'receipt-item-provider',
+    providerLabel(itemValue('provider')),
+  ),
+  'receipt-item-resource': textBinding('receipt-item-resource', itemValue('resourceId')),
   'composer-title-input': setSessionValue(
     'composer-title-input',
     'TextInput',
@@ -962,16 +1643,7 @@ const bindings: ComponentDataBindingRegistry = {
     'textInput.changeText',
     'payload.value',
     'draft.title',
-    'Design systems, in motion',
-  ),
-  'schedule-run-at': setSessionValue(
-    'schedule-run-at',
-    'TextInput',
-    'changeText',
-    'textInput.changeText',
-    'payload.value',
-    'schedule.runAt',
-    '2026-12-18T09:00:00.000Z',
+    '',
   ),
   'composer-caption': setSessionValue(
     'composer-caption',
@@ -980,311 +1652,364 @@ const bindings: ComponentDataBindingRegistry = {
     'textInput.changeText',
     'payload.value',
     'draft.text',
-    'A calmer way to coordinate every channel.',
+    '',
+  ),
+  'schedule-run-at': setSessionValue(
+    'schedule-run-at',
+    'TextInput',
+    'changeText',
+    'textInput.changeText',
+    'payload.value',
+    'schedule.runAt',
+    defaultPublishAt(),
   ),
   'composer-connection-choice': {
     componentId: 'composer-connection-choice',
-    componentType: 'Card',
+    componentType: 'Chip',
+    props: {
+      children: { value: providerLabel(itemValue('provider')) },
+      selected: { value: isSelected('connectionId', `draft.connectionId`) },
+    },
     events: {
       press: [
-        {
-          target: {
-            capability: 'state.set',
-            input: {
-              path: { kind: 'literal', value: 'social-media-manager.draft.connectionId' },
-              value: { capability: 'runtime.repeat.item', path: 'connectionId' },
-            },
-          },
-        },
-        {
-          target: {
-            capability: 'api.social-manager.projects.social.connections.destinations.list',
-            input: literalInput({
-              connectionId: { capability: 'runtime.repeat.item', path: 'connectionId' },
-              operation: 'publish',
-            }),
-            result: 'social-manager.projects.social.connections.destinations.list',
-          },
-        },
+        setState('draft.connectionId', itemValue('connectionId')),
+        deleteState('draft.targetId'),
+        invoke(
+          'projects.social.connections.destinations.list',
+          { connectionId: itemValue('connectionId'), operation: 'publish' },
+          { result: SLOTS.destinations },
+        ),
+        setState(
+          'draft.targetId',
+          slotValue(
+            'projects.social.connections.destinations.list',
+            SLOTS.destinations,
+            '0.target.targetId',
+          ),
+        ),
       ],
     },
   },
-  'composer-destination-choice': selectRepeatedHostValue(
-    'composer-destination-choice',
-    'Card',
-    'draft.targetId',
-    'targetId',
-  ),
-  'composer-media-choice': selectRepeatedHostValue(
-    'composer-media-choice',
-    'Card',
-    'draft.mediaId',
-    'mediaId',
-  ),
-  'library-media-choice': selectRepeatedHostValue(
-    'library-media-choice',
-    'Card',
-    'draft.mediaId',
-    'mediaId',
-  ),
-  'composer-connection-provider': {
-    componentId: 'composer-connection-provider',
-    componentType: 'Text',
-    props: { text: { value: { capability: 'runtime.repeat.item', path: 'provider' } } },
-  },
-  'composer-connection-account': {
-    componentId: 'composer-connection-account',
-    componentType: 'Text',
-    props: { text: { value: { capability: 'runtime.repeat.item', path: 'accountId' } } },
-  },
-  'composer-destination-provider': {
-    componentId: 'composer-destination-provider',
-    componentType: 'Text',
-    props: { text: { value: { capability: 'runtime.repeat.item', path: 'provider' } } },
-  },
-  'composer-destination-account': {
-    componentId: 'composer-destination-account',
-    componentType: 'Text',
-    props: { text: { value: { capability: 'runtime.repeat.item', path: 'targetId' } } },
-  },
-  'composer-media-kind': {
-    componentId: 'composer-media-kind',
-    componentType: 'Text',
-    props: { text: { value: { capability: 'runtime.repeat.item', path: 'kind' } } },
-  },
-  'composer-media-content-type': {
-    componentId: 'composer-media-content-type',
-    componentType: 'Text',
-    props: { text: { value: { capability: 'runtime.repeat.item', path: 'contentType' } } },
-  },
-  'library-media-kind': {
-    componentId: 'library-media-kind',
-    componentType: 'Text',
-    props: { text: { value: { capability: 'runtime.repeat.item', path: 'kind' } } },
-  },
-  'library-media-content-type': {
-    componentId: 'library-media-content-type',
-    componentType: 'Text',
-    props: { text: { value: { capability: 'runtime.repeat.item', path: 'contentType' } } },
-  },
-  'composer-save-draft': invokeSocialOperation(
-    'composer-save-draft',
-    'projects.social.drafts.create',
-    {
-      title: sessionValue('draft.title', 'Design systems, in motion'),
-      text: sessionValue('draft.text', 'A calmer way to coordinate every channel.'),
-      mediaIds: {
-        kind: 'array',
-        items: [{ capability: 'state.social-media-manager', path: 'draft.mediaId' }],
-      },
-      destinations: {
-        kind: 'array',
-        items: [
-          {
-            kind: 'object',
-            fields: {
-              connectionId: {
-                capability: 'state.social-media-manager',
-                path: 'draft.connectionId',
-              },
-              targetId: { capability: 'state.social-media-manager', path: 'draft.targetId' },
-              text: sessionValue('draft.text', 'A calmer way to coordinate every channel.'),
-              mediaIds: {
-                kind: 'array',
-                items: [{ capability: 'state.social-media-manager', path: 'draft.mediaId' }],
-              },
-            },
-          },
-        ],
-      },
-    },
-  ),
-  'composer-update-draft': invokeSocialOperation(
-    'composer-update-draft',
-    'projects.social.drafts.update',
-    {
-      draftId: savedDraftValue('id'),
-      expectedRevision: savedDraftValue('revision'),
-      title: sessionValue('draft.title', 'Design systems, in motion'),
-      text: sessionValue('draft.text', 'A calmer way to coordinate every channel.'),
-      mediaIds: {
-        kind: 'array',
-        items: [{ capability: 'state.social-media-manager', path: 'draft.mediaId' }],
-      },
-      destinations: {
-        kind: 'array',
-        items: [
-          {
-            kind: 'object',
-            fields: {
-              connectionId: {
-                capability: 'state.social-media-manager',
-                path: 'draft.connectionId',
-              },
-              targetId: { capability: 'state.social-media-manager', path: 'draft.targetId' },
-              text: sessionValue('draft.text', 'A calmer way to coordinate every channel.'),
-              mediaIds: {
-                kind: 'array',
-                items: [{ capability: 'state.social-media-manager', path: 'draft.mediaId' }],
-              },
-            },
-          },
-        ],
-      },
-    },
-  ),
-  'composer-preview-draft': invokeSocialOperation(
-    'composer-preview-draft',
-    'projects.social.preview.prepare',
-    {
-      draftId: {
-        capability: 'api.social-manager.projects.social.drafts.create',
-        result: 'social-manager.projects.social.drafts.create',
-        path: 'id',
-      },
-      revision: {
-        capability: 'api.social-manager.projects.social.drafts.create',
-        result: 'social-manager.projects.social.drafts.create',
-        path: 'revision',
-      },
-      destinationIndex: 0,
-    },
-  ),
-  'preview-instagram-handle': {
-    componentId: 'preview-instagram-handle',
-    componentType: 'Heading',
+  'composer-destination-choice': {
+    componentId: 'composer-destination-choice',
+    componentType: 'Chip',
     props: {
-      text: {
-        value: {
-          kind: 'fallback',
-          value: {
-            capability: 'api.social-manager.projects.social.preview.prepare',
-            result: 'social-manager.projects.social.preview.prepare',
-            path: 'target.accountId',
-          },
-          fallback: { kind: 'literal', value: 'Connected destination' },
-        },
-      },
+      children: { value: itemValue('target.accountId') },
+      selected: { value: isSelected('target.targetId', 'draft.targetId') },
     },
+    events: { press: [setState('draft.targetId', itemValue('target.targetId'))] },
   },
-  'preview-instagram-copy': {
-    componentId: 'preview-instagram-copy',
-    componentType: 'Text',
-    props: {
-      text: {
-        value: {
-          kind: 'fallback',
-          value: {
-            capability: 'api.social-manager.projects.social.preview.prepare',
-            result: 'social-manager.projects.social.preview.prepare',
-            path: 'text',
-          },
-          fallback: {
-            kind: 'literal',
-            value: 'Save a draft, then prepare its exact provider preview.',
-          },
-        },
-      },
-    },
-  },
-  'preview-linkedin-name': {
-    componentId: 'preview-linkedin-name',
-    componentType: 'Heading',
-    props: {
-      text: {
-        value: {
-          kind: 'fallback',
-          value: {
-            capability: 'api.social-manager.projects.social.preview.prepare',
-            result: 'social-manager.projects.social.preview.prepare',
-            path: 'target.provider',
-          },
-          fallback: { kind: 'literal', value: 'Provider-validated content' },
-        },
-      },
-    },
-  },
-  'preview-linkedin-copy': {
-    componentId: 'preview-linkedin-copy',
-    componentType: 'Text',
-    props: {
-      text: {
-        value: {
-          kind: 'fallback',
-          value: {
-            capability: 'api.social-manager.projects.social.preview.prepare',
-            result: 'social-manager.projects.social.preview.prepare',
-            path: 'text',
-          },
-          fallback: {
-            kind: 'literal',
-            value: 'The host returns redaction-safe preview content for the selected destination.',
-          },
-        },
-      },
-    },
-  },
-  'preview-request-approval': invokeSocialOperation(
-    'preview-request-approval',
-    'projects.social.publications.prepare',
+  'composer-draft-status': textBinding(
+    'composer-draft-status',
     {
-      draftId: savedDraftValue('id'),
-      revision: savedDraftValue('revision'),
-      destinationIndex: 0,
-      runAt: sessionValue('schedule.runAt', '2026-12-18T09:00:00.000Z'),
-    },
-  ),
-  'approval-open-design': navigate('approval-open-design', 'Button', '/approvals/design-systems'),
-  'approval-approve-design': invokeSocialOperation(
-    'approval-approve-design',
-    'projects.social.publications.approval.resolve',
-    {
-      runId: {
-        capability: 'api.social-manager.projects.social.publications.prepare',
-        result: 'social-manager.projects.social.publications.prepare',
-        path: 'id',
+      kind: 'lookup',
+      source: {
+        kind: 'transform',
+        value: withFallback(stateValue('draft.id'), ''),
+        transforms: ['length'],
       },
-      approved: true,
+      cases: [{ key: 0, value: literal('New draft') }],
+      fallback: literal('Draft saved'),
     },
+    'Badge',
+    'children',
   ),
-  'schedule-confirm': invokeSocialOperation(
-    'schedule-confirm',
-    'projects.social.publications.schedule',
-    {
-      draftId: savedDraftValue('id'),
-      revision: savedDraftValue('revision'),
-      destinationIndex: 0,
-      runAt: sessionValue('schedule.runAt', '2026-12-18T09:00:00.000Z'),
-    },
-  ),
-  'schedule-result': {
-    componentId: 'schedule-result',
-    componentType: 'Text',
-    props: {
-      text: {
-        value: {
-          kind: 'fallback',
-          value: {
-            capability: 'api.social-manager.projects.social.publications.schedule',
-            result: 'social-manager.projects.social.publications.schedule',
-            path: 'id',
-          },
-          fallback: {
-            kind: 'literal',
-            value: 'No durable scheduling receipt has been returned yet.',
-          },
-        },
+  'composer-new-draft': pressBinding('composer-new-draft', 'Button', [
+    deleteState('draft.id'),
+    deleteState('draft.revision'),
+    setState('draft.title', literal('')),
+    setState('draft.text', literal('')),
+  ]),
+  'composer-save-draft': pressBinding('composer-save-draft', 'Button', [
+    invoke(
+      'projects.social.drafts.update',
+      {
+        draftId: stateValue('draft.id'),
+        expectedRevision: stateValue('draft.revision'),
+        ...draftContentInput(),
       },
-    },
-  },
-  'queue-open-composer': navigate('queue-open-composer', 'Button', '/composer'),
-  'notifications-open-approval': navigate(
-    'notifications-open-approval',
-    'Button',
-    '/approvals/design-systems',
+      { result: SLOTS.draft, when: { source: stateValue('draft.id'), operator: 'exists' } },
+    ),
+    invoke('projects.social.drafts.create', draftContentInput(), {
+      result: SLOTS.draft,
+      when: { source: stateValue('draft.id'), operator: 'notExists' },
+    }),
+    ...rememberDraft(),
+  ]),
+  'composer-preview-draft': pressBinding('composer-preview-draft', 'Button', [
+    invoke('projects.social.preview.prepare', savedDraftSelection(), { result: SLOTS.preview }),
+  ]),
+  'composer-preview-provider': textBinding(
+    'composer-preview-provider',
+    providerLabel(
+      slotValue('projects.social.preview.prepare', SLOTS.preview, 'target.provider'),
+      'Save a draft, then prepare its provider preview.',
+    ),
   ),
+  'composer-preview-text': textBinding(
+    'composer-preview-text',
+    withFallback(slotValue('projects.social.preview.prepare', SLOTS.preview, 'text'), ''),
+  ),
+  'composer-publish-now': pressBinding('composer-publish-now', 'Button', [
+    invoke('projects.social.publications.publish', savedDraftSelection(), {
+      result: SLOTS.publication,
+    }),
+    ...refreshPublications(),
+    ...refreshPublications(),
+  ]),
+  'schedule-confirm': pressBinding('schedule-confirm', 'Button', [
+    invoke(
+      'projects.social.publications.schedule',
+      { ...savedDraftSelection(), runAt: sessionValue('schedule.runAt', defaultPublishAt()) },
+      { result: SLOTS.publication },
+    ),
+    ...refreshPublications(),
+    ...refreshPublications(),
+  ]),
+  'composer-publication-status': textBinding(
+    'composer-publication-status',
+    withFallback(
+      slotValue('projects.social.publications.publish', SLOTS.publication, 'run.status'),
+      'No publication has been requested yet.',
+    ),
+  ),
+  'library-compose': navigate('library-compose', 'Button', '/calendar'),
   'analytics-open-audit': navigate('analytics-open-audit', 'Button', '/audit'),
 };
+
+/*** Create the dashboard that composes Calendar, composer, channels, media, and publishing history. */
+function calendarScreen(): ScreenSpec {
+  return {
+    id: 'calendar',
+    name: 'Content calendar',
+    title: 'Content calendar',
+    description: 'Plan, create, approve, and publish content across connected channels.',
+    dataLoaders: [
+      {
+        capability: apiCapability('projects.social.publications.calendar.list'),
+        result: SLOTS.calendar,
+      },
+      {
+        capability: apiCapability('projects.social.publications.scheduled.list'),
+        result: SLOTS.scheduled,
+      },
+      {
+        capability: apiCapability('projects.social.publications.history.list'),
+        result: SLOTS.history,
+      },
+      {
+        capability: apiCapability('projects.social.publications.receipts.list'),
+        result: SLOTS.receipts,
+      },
+      {
+        capability: apiCapability('projects.social.connections.list'),
+        result: SLOTS.connections,
+      },
+      mediaListLoader(),
+      ...thumbnailLoaders(),
+    ],
+    root: {
+      id: 'calendar-root',
+      type: 'Screen',
+      props: { scroll: true, width: 'wide' },
+      children: [
+        view(
+          'workspace-header',
+          {
+            direction: { base: 'column', md: 'row' },
+            justify: 'space-between',
+            align: { base: 'flex-start', md: 'center' },
+            gap: 'm',
+          },
+          [
+            view(
+              'workspace-heading',
+              { direction: 'row', align: 'center', gap: 'm', flex: 1, minWidth: 0 },
+              [
+                view('workspace-heading-text', { gap: 'xs', flex: 1, minWidth: 0 }, [
+                  heading('calendar-title', 'Social Media Manager', 1),
+                  copy(
+                    'calendar-subtitle',
+                    'Plan, create and publish content across all your channels — powered by Ankhorage Flow.',
+                    'body',
+                  ),
+                ]),
+              ],
+            ),
+            {
+              id: 'workspace-badge',
+              type: 'Badge',
+              props: { children: 'Local workspace', color: 'primary', variant: 'soft', size: 'm' },
+            },
+          ],
+        ),
+        view(
+          'calendar-dashboard',
+          {
+            direction: { base: 'column', xl: 'row' },
+            gap: 'm',
+            align: { base: 'stretch', xl: 'flex-start' },
+            accessibilityLabel: 'Social Media Manager workspace',
+          },
+          [
+            calendarColumn(),
+            view('calendar-dashboard-actions', { gap: 'm', flex: 1, minWidth: 0 }, [
+              composerColumn(),
+              sideColumn(),
+            ]),
+          ],
+        ),
+      ],
+    },
+  };
+}
+
+/*** Load the persisted media listing; uploads re-read it through the event chain. */
+function mediaListLoader(): NonNullable<ScreenSpec['dataLoaders']>[number] {
+  return {
+    capability: apiCapability('projects.social.media.list'),
+    result: SLOTS.media,
+  };
+}
+
+/*** Fetch the first persisted images through the authenticated binary route and keep their object URLs by identity. */
+function thumbnailLoaders(): NonNullable<ScreenSpec['dataLoaders']> {
+  return Array.from({ length: THUMBNAIL_COUNT }, (_, index) => {
+    const mediaId = slotValue('projects.social.media.list', SLOTS.media, `${index}.mediaId`);
+    const slot = `social-manager.thumbnail.${index}`;
+    return [
+      {
+        capability: apiCapability('projects.social.media.content'),
+        input: { mediaId },
+        result: slot,
+      },
+      {
+        capability: 'state.set' as Capability['id'],
+        input: {
+          path: thumbnailPath(mediaId),
+          value: slotValue('projects.social.media.content', slot, 'url'),
+        },
+      },
+    ];
+  }).flat();
+}
+
+/*** Create the dedicated asset screen that reuses the dashboard's authenticated upload and thumbnail bindings. */
+function libraryScreen(): ScreenSpec {
+  return {
+    id: 'library',
+    name: 'Media library',
+    title: 'Media library',
+    description: 'Upload and review persisted media through the trusted host.',
+    dataLoaders: [mediaListLoader(), ...thumbnailLoaders()],
+    root: {
+      id: 'library-root',
+      type: 'Screen',
+      props: { scroll: true, width: 'default' },
+      children: [
+        heading('library-title', 'Media library', 1),
+        copy(
+          'library-copy',
+          'Choose host-persisted media for the active draft. Thumbnails load through authenticated host responses.',
+        ),
+        {
+          id: 'calendar-media-uploader',
+          type: 'Uploader',
+          props: { type: 'image', accept: 'image/*', label: 'Upload media', aspectRatio: 3 },
+        },
+        {
+          id: 'calendar-media-grid',
+          type: 'FlatList',
+          props: { horizontal: true, emptyText: 'No media uploaded yet.' },
+          repeat: {
+            source: {
+              kind: 'fallback',
+              value: slotValue('projects.social.media.list', SLOTS.media),
+              fallback: literal([]),
+            },
+            itemAlias: 'item',
+            keyPath: 'mediaId',
+          },
+          children: [
+            card(
+              'calendar-media-choice',
+              [
+                {
+                  id: 'calendar-media-thumbnail',
+                  type: 'Image',
+                  props: {
+                    alt: 'Uploaded media',
+                    width: 96,
+                    height: 96,
+                    fit: 'cover',
+                    radius: 'm',
+                  },
+                },
+                copy('calendar-media-kind', 'Media', 'caption'),
+              ],
+              { compact: true, padding: 's' },
+            ),
+          ],
+        },
+        action('library-compose', 'Compose with selected media'),
+      ],
+    },
+  };
+}
+
+/*** Create the approval inbox backed by the host's pending publication approvals. */
+function approvalsScreen(): ScreenSpec {
+  return {
+    id: 'approvals',
+    name: 'Approval inbox',
+    title: 'Approval inbox',
+    description: 'Approve or reject exact publication requests held by the trusted host.',
+    dataLoaders: [
+      {
+        capability: apiCapability('projects.social.publications.scheduled.list'),
+        result: SLOTS.scheduled,
+      },
+    ],
+    root: {
+      id: 'approvals-root',
+      type: 'Screen',
+      props: { scroll: true, width: 'default' },
+      children: [
+        heading('approvals-title', 'Approval inbox', 1),
+        card('approvals-card', [
+          {
+            id: 'approval-list',
+            type: 'FlatList',
+            props: { emptyText: 'Nothing is waiting for approval.' },
+            repeat: {
+              source: {
+                kind: 'filter',
+                source: {
+                  kind: 'fallback',
+                  value: slotValue('projects.social.publications.scheduled.list', SLOTS.scheduled),
+                  fallback: literal([]),
+                },
+                rules: [{ path: 'status', value: literal('waiting_for_approval') }],
+              },
+              itemAlias: 'item',
+              keyPath: 'id',
+            },
+            children: [
+              view('approval-item', { gap: 's' }, [
+                copy('approval-item-title', 'Awaiting your approval', 'label'),
+                copy('approval-item-created', 'Requested', 'caption'),
+                view('approval-item-actions', { direction: 'row', gap: 's' }, [
+                  action('approval-approve', 'Approve'),
+                  action('approval-reject', 'Reject', { variant: 'outline' }),
+                ]),
+              ]),
+            ],
+          },
+        ]),
+      ],
+    },
+  };
+}
 
 const manifest = {
   metadata: {
@@ -1307,6 +2032,18 @@ const manifest = {
     },
   },
   activeThemeId: 'studio-social',
+  media: {
+    assets: {
+      'social-manager-flow-mark': {
+        id: 'social-manager-flow-mark',
+        name: 'Ankhorage Flow mark',
+        kind: 'image',
+        contentType: 'image/svg+xml',
+        source: { kind: 'bundled', path: 'assets/images/svg/social-manager-flow-mark.svg' },
+        metadata: { width: 32, height: 32 },
+      },
+    },
+  },
   splashScreen: { backgroundColor: '#F7F4FF', dark: { backgroundColor: '#241334' } },
   infra: {
     ...createLocalInfra({
@@ -1336,6 +2073,7 @@ const manifest = {
             background: { themeRole: 'navigation.background' },
             foreground: { themeRole: 'navigation.foreground' },
             divider: { themeRole: 'navigation.divider' },
+            branding: { logo: { mediaId: 'social-manager-flow-mark' }, label: 'ankhorage/flow' },
             interaction: {
               selected: { themeRole: 'navigation.selected' },
               hover: { themeRole: 'navigation.hover' },
@@ -1352,13 +2090,6 @@ const manifest = {
               label: 'Calendar',
               icon: { name: 'calendar-month' },
               screenId: 'calendar',
-            },
-            {
-              name: 'campaigns',
-              path: '/campaigns',
-              label: 'Campaigns',
-              icon: { name: 'campaign' },
-              screenId: 'campaigns',
             },
             {
               name: 'library',
@@ -1384,12 +2115,6 @@ const manifest = {
           ],
         },
       },
-      { name: 'composer', path: '/composer', screenId: 'composer' },
-      { name: 'preview', path: '/preview', screenId: 'preview' },
-      { name: 'approval-detail', path: '/approvals/design-systems', screenId: 'approval-detail' },
-      { name: 'schedule', path: '/schedule', screenId: 'schedule' },
-      { name: 'queue', path: '/queue', screenId: 'queue' },
-      { name: 'notifications', path: '/notifications', screenId: 'notifications' },
       { name: 'audit', path: '/audit', screenId: 'audit' },
       { name: 'automation', path: '/automation', screenId: 'automation' },
     ],
@@ -1485,696 +2210,9 @@ const manifest = {
         ],
       },
     },
-    calendar: {
-      id: 'calendar',
-      name: 'Content calendar',
-      title: 'Content calendar',
-      description: 'Local calendar overview with day, week, and month planning states.',
-      dataLoaders: [
-        {
-          capability: 'api.social-manager.projects.social.publications.scheduled.list',
-          result: 'social-manager.projects.social.publications.scheduled.list',
-        },
-        {
-          capability: 'api.social-manager.projects.social.connections.list',
-          result: 'social-manager.projects.social.connections.list',
-        },
-        {
-          capability: 'api.social-manager.projects.social.media.list',
-          result: 'social-manager.projects.social.media.list',
-        },
-      ],
-      root: {
-        id: 'calendar-root',
-        type: 'Screen',
-        props: { scroll: true, width: 'wide' },
-        children: [
-          {
-            id: 'workspace-header',
-            type: 'View',
-            props: {
-              direction: { base: 'column', sm: 'row', md: 'row', lg: 'row', xl: 'row' },
-              justify: 'space-between',
-              gap: 'm',
-            },
-            children: [
-              {
-                id: 'workspace-heading',
-                type: 'View',
-                props: { gap: 'xs' },
-                children: [
-                  copy('workspace-brand', 'ankhorage/flow', 'bodySmall'),
-                  heading('calendar-title', 'Social Media Manager', 1),
-                  copy(
-                    'calendar-subtitle',
-                    'Plan, create and publish content across every channel.',
-                    'lead',
-                  ),
-                ],
-              },
-              action('calendar-new-post', 'Create post'),
-            ],
-          },
-          {
-            id: 'workspace-navigation',
-            type: 'Tabs',
-            props: { defaultValue: 'calendar', accessibilityLabel: 'Workspace views' },
-            children: [
-              {
-                id: 'workspace-navigation-list',
-                type: 'TabList',
-                props: { fill: true },
-                children: [
-                  {
-                    id: 'workspace-overview-tab',
-                    type: 'Tab',
-                    props: { value: 'overview', label: 'Overview' },
-                  },
-                  {
-                    id: 'workspace-calendar-tab',
-                    type: 'Tab',
-                    props: { value: 'calendar', label: 'Calendar' },
-                  },
-                  {
-                    id: 'workspace-composer-tab',
-                    type: 'Tab',
-                    props: { value: 'composer', label: 'Composer' },
-                  },
-                  {
-                    id: 'workspace-channels-tab',
-                    type: 'Tab',
-                    props: { value: 'channels', label: 'Channels' },
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            id: 'calendar-dashboard',
-            type: 'Grid',
-            props: {
-              cols: { base: 1, sm: 1, md: 2, lg: 3, xl: 3 },
-              gap: 'm',
-              minItemWidth: { base: 280, sm: 280, md: 300, lg: 300, xl: 300 },
-              accessibilityLabel: 'Social Media Manager workspace',
-            },
-            children: [
-              card('calendar-dashboard-calendar', [
-                heading('calendar-dashboard-title', 'Content calendar', 2),
-                {
-                  id: 'calendar-schedule',
-                  type: 'Calendar',
-                  props: {
-                    defaultDisplayedDate: '2026-12-16',
-                    view: 'week',
-                    density: 'compact',
-                    timeZone: 'Europe/Zurich',
-                    weekStartsOn: 1,
-                  },
-                },
-              ]),
-              card('calendar-dashboard-composer', [
-                heading('calendar-dashboard-composer-title', 'Create post', 2),
-                {
-                  id: 'composer-title-input',
-                  type: 'TextInput',
-                  props: { label: 'Internal title', value: 'Design systems, in motion' },
-                },
-                {
-                  id: 'composer-caption',
-                  type: 'TextInput',
-                  props: {
-                    label: 'Caption',
-                    value: 'A calmer way to coordinate every channel.',
-                    multiline: true,
-                    placeholder: 'Write your post',
-                  },
-                },
-                heading('calendar-composer-channels-title', 'Connected channels', 3),
-                {
-                  id: 'calendar-composer-connections',
-                  type: 'FlatList',
-                  props: {
-                    horizontal: true,
-                    emptyText: 'Connect a provider to choose an authorized account.',
-                  },
-                  repeat: {
-                    source: {
-                      capability: 'api.social-manager.projects.social.connections.list',
-                      result: 'social-manager.projects.social.connections.list',
-                    },
-                    itemAlias: 'connection',
-                    keyPath: 'connectionId',
-                  },
-                  children: [
-                    card('composer-connection-choice', [
-                      copy('composer-connection-provider', 'Provider'),
-                      copy('composer-connection-account', 'Authorized account'),
-                    ]),
-                  ],
-                },
-                heading('calendar-composer-media-title', 'Media library', 3),
-                {
-                  id: 'calendar-composer-media-grid',
-                  type: 'FlatList',
-                  props: {
-                    horizontal: true,
-                    emptyText: 'Upload media with the trusted host to select it here.',
-                  },
-                  repeat: {
-                    source: {
-                      capability: 'api.social-manager.projects.social.media.list',
-                      result: 'social-manager.projects.social.media.list',
-                    },
-                    itemAlias: 'media',
-                    keyPath: 'mediaId',
-                  },
-                  children: [
-                    card('composer-media-choice', [
-                      {
-                        id: 'calendar-media-id',
-                        type: 'Text',
-                        props: { text: 'Host media' },
-                      },
-                      {
-                        id: 'calendar-media-kind',
-                        type: 'Text',
-                        props: { text: 'Media' },
-                      },
-                    ]),
-                  ],
-                },
-                action('composer-save-draft', 'Save draft'),
-                action('composer-preview-draft', 'Preview draft'),
-              ]),
-              {
-                id: 'calendar-dashboard-side',
-                type: 'View',
-                props: { gap: 'm' },
-                children: [
-                  card('calendar-dashboard-channels', [
-                    heading('calendar-dashboard-channels-title', 'Connected channels', 2),
-                    {
-                      id: 'calendar-connected-channels',
-                      type: 'FlatList',
-                      props: {
-                        horizontal: true,
-                        emptyText: 'Connect a publishing provider to populate this workspace.',
-                      },
-                      repeat: {
-                        source: {
-                          capability: 'api.social-manager.projects.social.connections.list',
-                          result: 'social-manager.projects.social.connections.list',
-                        },
-                        itemAlias: 'connection',
-                        keyPath: 'connectionId',
-                      },
-                      children: [
-                        card('calendar-connected-channel-card', [
-                          copy('calendar-connected-channel-provider', 'Provider'),
-                          copy(
-                            'calendar-connected-channel-account',
-                            'Authorized account',
-                            'bodySmall',
-                          ),
-                        ]),
-                      ],
-                    },
-                  ]),
-                  card('calendar-dashboard-media', [
-                    heading('calendar-dashboard-media-title', 'Media library', 2),
-                    {
-                      id: 'calendar-media-uploader',
-                      type: 'Uploader',
-                      props: {
-                        type: 'image',
-                        accept: 'image/*',
-                        label: 'Select media',
-                        helperText:
-                          'Your selected image stays in this session until the trusted host receives an encoded upload.',
-                      },
-                    },
-                    {
-                      id: 'calendar-media-preview',
-                      type: 'Image',
-                      props: { alt: 'Selected media', height: 160, fit: 'cover', radius: 'm' },
-                    },
-                    {
-                      id: 'calendar-media-grid',
-                      type: 'FlatList',
-                      props: {
-                        horizontal: true,
-                        emptyText: 'No host-backed media is available yet.',
-                      },
-                      repeat: {
-                        source: {
-                          capability: 'api.social-manager.projects.social.media.list',
-                          result: 'social-manager.projects.social.media.list',
-                        },
-                        itemAlias: 'media',
-                        keyPath: 'mediaId',
-                      },
-                      children: [
-                        card('calendar-media-choice', [
-                          {
-                            id: 'calendar-library-media-id',
-                            type: 'Text',
-                            props: { text: 'Host media' },
-                          },
-                        ]),
-                      ],
-                    },
-                  ]),
-                ],
-              },
-            ],
-          },
-          {
-            id: 'calendar-publication-table',
-            type: 'DataTable',
-            props: {
-              rows: [],
-              rowKey: 'id',
-              density: 'compact',
-              emptyTitle: 'No scheduled publications',
-              emptyDescription:
-                'Schedule an approved draft to populate the durable, host-owned publishing queue.',
-              columns: [
-                { id: 'id', header: 'Publication', accessor: 'id', minWidth: 180, sortable: true },
-                {
-                  id: 'runAt',
-                  header: 'Scheduled for',
-                  accessor: 'runAt',
-                  minWidth: 210,
-                  sortable: true,
-                },
-                {
-                  id: 'status',
-                  header: 'Status',
-                  accessor: 'status',
-                  minWidth: 120,
-                  sortable: true,
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    campaigns: {
-      id: 'campaigns',
-      name: 'Campaigns',
-      title: 'Campaign overview',
-      description: 'Sample campaign board with no claimed delivery results.',
-      root: {
-        id: 'campaigns-root',
-        type: 'Screen',
-        props: { scroll: true, width: 'default' },
-        children: [
-          heading('campaigns-title', 'Campaign overview', 1),
-          card('campaign-open-spring', [
-            heading('campaign-spring-title', 'Spring product story', 2),
-            copy(
-              'campaign-spring-copy',
-              '3 drafts · 1 awaiting approval · channel delivery requires a configured provider.',
-            ),
-          ]),
-          card('campaign-community', [
-            heading('campaign-community-title', 'Community pulse', 2),
-            copy(
-              'campaign-community-copy',
-              'Brief ready. Performance data is unavailable until an analytics adapter is connected.',
-            ),
-          ]),
-        ],
-      },
-    },
-    library: {
-      id: 'library',
-      name: 'Media library',
-      title: 'Media library',
-      description: 'A local asset inventory with honest upload and provider limits.',
-      dataLoaders: [
-        {
-          capability: 'api.social-manager.projects.social.media.list',
-          result: 'social-manager.projects.social.media.list',
-        },
-      ],
-      root: {
-        id: 'library-root',
-        type: 'Screen',
-        props: { scroll: true, width: 'default' },
-        children: [
-          heading('library-title', 'Media library', 1),
-          copy(
-            'library-copy',
-            'Choose provider-validated media for the active draft. The host owns uploads, bytes, and access policy.',
-          ),
-          {
-            id: 'library-media-grid',
-            type: 'FlatList',
-            props: {
-              horizontal: true,
-              emptyText:
-                'No host-owned media is available yet. Upload it through the trusted host, then return here.',
-            },
-            repeat: {
-              source: {
-                capability: 'api.social-manager.projects.social.media.list',
-                result: 'social-manager.projects.social.media.list',
-              },
-              itemAlias: 'media',
-              keyPath: 'mediaId',
-            },
-            children: [
-              card('library-media-choice', [
-                copy('library-media-kind', 'Media item'),
-                copy('library-media-content-type', 'Provider-validated media'),
-              ]),
-            ],
-          },
-          action('library-compose', 'Compose with local preview'),
-        ],
-      },
-    },
-    composer: {
-      id: 'composer',
-      name: 'Composer',
-      title: 'Compose post',
-      description: 'Draft content locally before any provider-backed publishing step.',
-      dataLoaders: [
-        {
-          capability: 'api.social-manager.projects.social.connections.list',
-          result: 'social-manager.projects.social.connections.list',
-        },
-        {
-          capability: 'api.social-manager.projects.social.media.list',
-          result: 'social-manager.projects.social.media.list',
-        },
-      ],
-      root: {
-        id: 'composer-root',
-        type: 'Screen',
-        props: { scroll: true, width: 'default' },
-        children: [
-          heading('composer-title', 'Compose post', 1),
-          {
-            id: 'composer-title-input',
-            type: 'TextInput',
-            props: { label: 'Internal title', value: 'Design systems, in motion' },
-          },
-          {
-            id: 'composer-caption',
-            type: 'TextInput',
-            props: {
-              label: 'Caption',
-              value: 'A calmer way to coordinate every channel.',
-              multiline: true,
-              placeholder: 'Write your post',
-            },
-          },
-          heading('composer-accounts-title', 'Connected channels', 2),
-          {
-            id: 'composer-connections',
-            type: 'FlatList',
-            props: {
-              horizontal: true,
-              emptyText: 'Connect a provider to choose an authorized account.',
-            },
-            repeat: {
-              source: {
-                capability: 'api.social-manager.projects.social.connections.list',
-                result: 'social-manager.projects.social.connections.list',
-              },
-              itemAlias: 'connection',
-              keyPath: 'connectionId',
-            },
-            children: [
-              card('composer-connection-choice', [
-                copy('composer-connection-provider', 'Provider'),
-                copy('composer-connection-account', 'Authorized account'),
-              ]),
-            ],
-          },
-          heading('composer-destinations-title', 'Authorized destination', 2),
-          {
-            id: 'composer-destinations',
-            type: 'FlatList',
-            props: {
-              horizontal: true,
-              emptyText: 'Choose an account to discover its publishing destinations.',
-            },
-            repeat: {
-              source: {
-                capability: 'api.social-manager.projects.social.connections.destinations.list',
-                result: 'social-manager.projects.social.connections.destinations.list',
-              },
-              itemAlias: 'destination',
-              keyPath: 'targetId',
-            },
-            children: [
-              card('composer-destination-choice', [
-                copy('composer-destination-provider', 'Provider destination'),
-                copy('composer-destination-account', 'Authorized target'),
-              ]),
-            ],
-          },
-          heading('composer-media-title', 'Media library', 2),
-          {
-            id: 'composer-media-grid',
-            type: 'FlatList',
-            props: {
-              horizontal: true,
-              emptyText: 'Upload media in the trusted host to select it here.',
-            },
-            repeat: {
-              source: {
-                capability: 'api.social-manager.projects.social.media.list',
-                result: 'social-manager.projects.social.media.list',
-              },
-              itemAlias: 'media',
-              keyPath: 'mediaId',
-            },
-            children: [
-              card('composer-media-choice', [
-                copy('composer-media-kind', 'Media item'),
-                copy('composer-media-content-type', 'Provider-validated media'),
-              ]),
-            ],
-          },
-          card('composer-provider-state', [
-            copy(
-              'composer-provider-copy',
-              'Save an exact host-owned draft with a connected account and destination. The host validates provider capabilities before it prepares a preview.',
-            ),
-          ]),
-          action('composer-save-draft', 'Save draft'),
-          action('composer-update-draft', 'Update saved draft'),
-          action('composer-preview-draft', 'Preview draft'),
-        ],
-      },
-    },
-    preview: {
-      id: 'preview',
-      name: 'Channel preview',
-      title: 'Review channel previews',
-      description: 'Channel-specific local content preview.',
-      root: {
-        id: 'preview-root',
-        type: 'Screen',
-        props: { scroll: true, width: 'default' },
-        children: [
-          heading('preview-title', 'Review channel previews', 1),
-          {
-            id: 'preview-channels',
-            type: 'Tabs',
-            props: { defaultValue: 'instagram', accessibilityLabel: 'Channel previews' },
-            children: [
-              {
-                id: 'preview-channel-list',
-                type: 'TabList',
-                props: { fill: true },
-                children: [
-                  {
-                    id: 'preview-instagram-tab',
-                    type: 'Tab',
-                    props: { value: 'instagram', label: 'Instagram' },
-                  },
-                  {
-                    id: 'preview-linkedin-tab',
-                    type: 'Tab',
-                    props: { value: 'linkedin', label: 'LinkedIn' },
-                  },
-                ],
-              },
-              {
-                id: 'preview-instagram-panel',
-                type: 'TabPanel',
-                props: { value: 'instagram' },
-                children: [
-                  card('preview-instagram-card', [
-                    heading('preview-instagram-handle', 'Connected destination', 3),
-                    copy(
-                      'preview-instagram-copy',
-                      'Save a draft, then prepare its exact provider preview.',
-                    ),
-                  ]),
-                ],
-              },
-              {
-                id: 'preview-linkedin-panel',
-                type: 'TabPanel',
-                props: { value: 'linkedin' },
-                children: [
-                  card('preview-linkedin-card', [
-                    heading('preview-linkedin-name', 'Provider-validated content', 3),
-                    copy(
-                      'preview-linkedin-copy',
-                      'The host returns redaction-safe preview content for the selected destination.',
-                    ),
-                  ]),
-                ],
-              },
-            ],
-          },
-          action('preview-request-approval', 'Send for approval'),
-        ],
-      },
-    },
-    approvals: {
-      id: 'approvals',
-      name: 'Approval inbox',
-      title: 'Approval inbox',
-      description: 'Collaborative review queue backed by exact host-owned publication approvals.',
-      root: {
-        id: 'approvals-root',
-        type: 'Screen',
-        props: { scroll: true, width: 'default' },
-        children: [
-          heading('approvals-title', 'Approval inbox', 1),
-          copy(
-            'approvals-mobile-hint',
-            'Touch review keeps the decision close: open an item, inspect both channel previews, then approve or request changes.',
-            'bodySmall',
-          ),
-          card('approval-design-card', [
-            heading('approval-design-title', 'Design systems, in motion', 2),
-            copy(
-              'approval-design-copy',
-              'Requested by Maya · Instagram + LinkedIn · waiting for your decision.',
-            ),
-            action('approval-open-design', 'Review post'),
-          ]),
-        ],
-      },
-    },
-    'approval-detail': {
-      id: 'approval-detail',
-      name: 'Approval detail',
-      title: 'Review post',
-      description: 'Collaborative approval detail with explicit external-delivery boundary.',
-      root: {
-        id: 'approval-detail-root',
-        type: 'Screen',
-        props: { scroll: true, width: 'narrow' },
-        children: [
-          heading('approval-detail-title', 'Design systems, in motion', 1),
-          copy(
-            'approval-detail-copy',
-            'The author requested approval for Instagram and LinkedIn. Approval is recorded only for this runtime session.',
-          ),
-          {
-            id: 'approval-comment',
-            type: 'TextInput',
-            props: {
-              label: 'Comment',
-              placeholder: 'Optional feedback',
-              value: '',
-              multiline: true,
-            },
-          },
-          action('approval-approve-design', 'Approve and schedule'),
-        ],
-      },
-    },
-    schedule: {
-      id: 'schedule',
-      name: 'Schedule post',
-      title: 'Schedule post',
-      description:
-        'Schedule selection is submitted to the trusted host; no client-side publication is asserted.',
-      root: {
-        id: 'schedule-root',
-        type: 'Screen',
-        props: { scroll: true, width: 'narrow' },
-        children: [
-          heading('schedule-title', 'Schedule post', 1),
-          {
-            id: 'schedule-run-at',
-            type: 'TextInput',
-            props: {
-              label: 'Publish at (UTC)',
-              value: '2026-12-18T09:00:00.000Z',
-              helperText:
-                'Use one RFC 3339 UTC instant so the trusted host can schedule the exact requested time.',
-            },
-          },
-          copy(
-            'schedule-boundary',
-            'Scheduling requests an exact host-owned approval and Flow run. Only its durable receipt can confirm delivery.',
-          ),
-          action('schedule-confirm', 'Add to scheduled queue'),
-          copy(
-            'schedule-result',
-            'No durable scheduling receipt has been returned yet.',
-            'bodySmall',
-          ),
-        ],
-      },
-    },
-    queue: {
-      id: 'queue',
-      name: 'Scheduled queue',
-      title: 'Scheduled queue',
-      description: 'Session-local scheduled queue, not proof of remote publishing.',
-      root: {
-        id: 'queue-root',
-        type: 'Screen',
-        props: { scroll: true, width: 'default' },
-        children: [
-          heading('queue-title', 'Scheduled queue', 1),
-          card('queue-design-card', [
-            heading('queue-design-title', 'Tue 18 Nov · 10:00', 2),
-            copy(
-              'queue-design-copy',
-              'Design systems, in motion · Instagram + LinkedIn · awaiting server-authoritative queue status.',
-            ),
-          ]),
-          action('queue-open-composer', 'Create another post'),
-        ],
-      },
-    },
-    notifications: {
-      id: 'notifications',
-      name: 'Notifications',
-      title: 'Notifications',
-      description: 'Local notification feed without invented remote events.',
-      root: {
-        id: 'notifications-root',
-        type: 'Screen',
-        props: { scroll: true, width: 'default' },
-        children: [
-          heading('notifications-title', 'Notifications', 1),
-          card('notifications-approval-card', [
-            copy(
-              'notifications-approval-copy',
-              'Maya requested your approval for “Design systems, in motion”.',
-            ),
-            action('notifications-open-approval', 'Open review'),
-          ]),
-        ],
-      },
-    },
+    calendar: calendarScreen(),
+    library: libraryScreen(),
+    approvals: approvalsScreen(),
     analytics: {
       id: 'analytics',
       name: 'Analytics',
@@ -2259,7 +2297,7 @@ const manifest = {
             'automation-copy',
             'Automation authoring is unavailable until @ankhorage/zora/flow publishes its public FlowCanvas API. Everyday drafting, review, and scheduling do not require a graph.',
           ),
-          action('automation-unavailable', 'FlowCanvas unavailable', true),
+          action('automation-unavailable', 'FlowCanvas unavailable', { disabled: true }),
         ],
       },
     },

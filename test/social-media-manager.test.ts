@@ -1,4 +1,10 @@
-import type { AppManifest, BindingValue, StateAdapter, UiNode } from '@ankhorage/contracts';
+import type {
+  AppManifest,
+  BindingInvocation,
+  BindingValue,
+  StateAdapter,
+  UiNode,
+} from '@ankhorage/contracts';
 import { createNavigatorPlan } from '@ankhorage/navigator';
 import { expect, mock, test } from 'bun:test';
 
@@ -20,6 +26,12 @@ function findNode(node: UiNode, id: string): UiNode | undefined {
     if (match !== undefined) return match;
   }
   return undefined;
+}
+
+/*** Read the ordered invocation targets authored for one component press event. */
+function pressTargets(manifest: AppManifest, componentId: string): readonly BindingInvocation[] {
+  const binding = new Map(Object.entries(manifest.dataBindings ?? {})).get(componentId);
+  return (binding?.events?.press ?? []).map(({ target }) => target);
 }
 
 /*** Dispatch one supported workflow action through the released Runtime state boundary. */
@@ -68,15 +80,8 @@ test('Social Media Manager is a release-valid portable social community template
   expect(Object.keys(manifest.screens)).toEqual([
     'onboarding',
     'calendar',
-    'campaigns',
     'library',
-    'composer',
-    'preview',
     'approvals',
-    'approval-detail',
-    'schedule',
-    'queue',
-    'notifications',
     'analytics',
     'audit',
     'automation',
@@ -95,7 +100,7 @@ test('Social Media Manager declares server-authoritative Social Manager operatio
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const stateAdapter = runtime.createRuntimeMemoryStateAdapter();
 
-  await dispatchWorkflowAction(manifest, stateAdapter, 'composer', 'composer-save-draft');
+  await dispatchWorkflowAction(manifest, stateAdapter, 'calendar', 'composer-save-draft');
 
   expect(JSON.stringify(stateAdapter.get('social-media-manager.workflow'))).not.toContain(
     '"stage":"draft"',
@@ -114,11 +119,14 @@ test('Social Media Manager declares server-authoritative Social Manager operatio
       },
     },
   });
-  expect(
-    manifest.dataBindings?.['composer-save-draft']?.events?.press?.[0]?.target.capability,
-  ).toBe('api.social-manager.projects.social.drafts.create');
-  expect(manifest.dataBindings?.['schedule-confirm']?.events?.press?.[0]?.target.capability).toBe(
+  const saveDraft = pressTargets(manifest, 'composer-save-draft');
+  expect(saveDraft[0]?.capability).toBe('api.social-manager.projects.social.drafts.update');
+  expect(saveDraft[1]?.capability).toBe('api.social-manager.projects.social.drafts.create');
+  expect(pressTargets(manifest, 'schedule-confirm')[0]?.capability).toBe(
     'api.social-manager.projects.social.publications.schedule',
+  );
+  expect(pressTargets(manifest, 'composer-publish-now')[0]?.capability).toBe(
+    'api.social-manager.projects.social.publications.publish',
   );
   expect(JSON.stringify(manifest)).not.toContain('published successfully');
 });
@@ -154,7 +162,7 @@ test('Social Media Manager retains actual draft input in the active Runtime sess
   await dispatchWorkflowAction(
     manifest,
     stateAdapter,
-    'composer',
+    'calendar',
     'composer-title-input',
     'changeText',
     { value: 'Launch day' },
@@ -162,7 +170,7 @@ test('Social Media Manager retains actual draft input in the active Runtime sess
   await dispatchWorkflowAction(
     manifest,
     stateAdapter,
-    'composer',
+    'calendar',
     'composer-caption',
     'changeText',
     { value: 'A real provider-backed draft.' },
@@ -178,37 +186,31 @@ test('Social Media Manager retains actual draft input in the active Runtime sess
   });
 });
 
-test('Social Media Manager binds host draft and preview results', () => {
+test('Social Media Manager creates, updates, previews, and publishes exact host-owned draft revisions', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const saveDraft = pressTargets(manifest, 'composer-save-draft');
 
-  expect(
-    manifest.dataBindings?.['composer-save-draft']?.events?.press?.[0]?.target.input,
-  ).toMatchObject({
-    destinations: { kind: 'array' },
-    text: {
-      value: { capability: 'state.social-media-manager', path: 'draft.text' },
-    },
-    title: {
-      value: { capability: 'state.social-media-manager', path: 'draft.title' },
-    },
+  expect(saveDraft[0]?.input).toMatchObject({
+    draftId: { capability: 'state.social-media-manager', path: 'draft.id' },
+    expectedRevision: { capability: 'state.social-media-manager', path: 'draft.revision' },
   });
-  expect(
-    manifest.dataBindings?.['composer-preview-draft']?.events?.press?.[0]?.target.input,
-  ).toMatchObject({
-    draftId: {
-      result: 'social-manager.projects.social.drafts.create',
-      path: 'id',
-    },
-    revision: {
-      result: 'social-manager.projects.social.drafts.create',
-      path: 'revision',
-    },
+  expect(saveDraft[1]?.input).toMatchObject({ destinations: { kind: 'array' } });
+  expect(JSON.stringify(saveDraft[1]?.input)).toContain('draft.text');
+  expect(JSON.stringify(saveDraft[1]?.input)).toContain('draft.title');
+  expect(pressTargets(manifest, 'composer-preview-draft')[0]?.input).toMatchObject({
+    draftId: { capability: 'state.social-media-manager', path: 'draft.id' },
+    revision: { capability: 'state.social-media-manager', path: 'draft.revision' },
   });
-  expect(manifest.dataBindings?.['preview-instagram-copy']?.props?.text?.value).toMatchObject({
+  expect(manifest.dataBindings?.['composer-preview-text']?.props?.text?.value).toMatchObject({
+    kind: 'fallback',
     value: {
-      result: 'social-manager.projects.social.preview.prepare',
+      capability: 'api.social-manager.projects.social.preview.prepare',
       path: 'text',
     },
+  });
+  expect(pressTargets(manifest, 'composer-publish-now')[0]?.input).toMatchObject({
+    draftId: { capability: 'state.social-media-manager', path: 'draft.id' },
+    revision: { capability: 'state.social-media-manager', path: 'draft.revision' },
   });
 });
 
@@ -221,18 +223,10 @@ test('Social Media Manager binds host-owned provider connections without exposin
     capability: 'api.social-manager.projects.social.connections.list',
     result: 'social-manager.projects.social.connections.list',
   });
-  expect(
-    manifest.dataBindings?.['onboarding-connect-provider']?.events?.press?.[0]?.target,
-  ).toMatchObject({
+  const [connectionAction] = pressTargets(manifest, 'onboarding-connect-provider');
+  expect(connectionAction).toMatchObject({
     capability: 'api.social-manager.projects.social.connections.connect',
-    input: {
-      provider: {
-        value: { capability: 'state.social-media-manager', path: 'connection.provider' },
-      },
-    },
   });
-  const connectionAction =
-    manifest.dataBindings?.['onboarding-connect-provider']?.events?.press?.[0]?.target;
   if (connectionAction?.input === undefined) {
     throw new Error('Missing Social Media Manager connection action.');
   }
@@ -248,47 +242,52 @@ test('Social Media Manager selects released host accounts, destinations, and med
 
   expect(serialized).not.toContain('composer-connection-id');
   expect(serialized).not.toContain('composer-target-id');
-  expect(manifest.screens.composer?.dataLoaders).toContainEqual({
+  expect(manifest.screens.calendar?.dataLoaders).toContainEqual({
     capability: 'api.social-manager.projects.social.connections.list',
     result: 'social-manager.projects.social.connections.list',
   });
   expect(
-    manifest.dataBindings?.['composer-connection-choice']?.events?.press?.[1]?.target,
-  ).toMatchObject({
-    capability: 'api.social-manager.projects.social.connections.destinations.list',
-    input: { operation: { value: 'publish' } },
+    pressTargets(manifest, 'composer-connection-choice').map(({ capability }) => capability),
+  ).toContain('api.social-manager.projects.social.connections.destinations.list');
+  expect(pressTargets(manifest, 'calendar-media-choice')[0]?.input).toMatchObject({
+    value: { capability: 'context.item', path: 'mediaId' },
   });
-  expect(
-    manifest.dataBindings?.['composer-media-choice']?.events?.press?.[0]?.target.input,
-  ).toMatchObject({ value: { capability: 'runtime.repeat.item', path: 'mediaId' } });
 });
 
 test('Social Media Manager offers all released fixture providers and completes their lifecycle', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const providerNode = findNode(
-    manifest.screens.onboarding?.root ?? { id: '', type: '' },
-    'onboarding-provider',
+    manifest.screens.calendar?.root ?? { id: '', type: '' },
+    'calendar-connect-provider',
   );
+  const press = pressTargets(manifest, 'calendar-connect-channel');
 
   expect(
     (providerNode?.props?.options as readonly { readonly value: string }[]).map(
       ({ value }) => value,
     ),
   ).toEqual(['facebook-login', 'instagram-login', 'linkedin', 'pinterest']);
-  expect(
-    manifest.dataBindings?.['onboarding-complete-provider']?.events?.press?.[0]?.target.capability,
-  ).toBe('api.social-manager.projects.social.connections.complete');
+  expect(press[0]?.capability).toBe('api.social-manager.projects.social.connections.connect');
+  expect(press[1]?.capability).toBe('api.social-manager.projects.social.connections.complete');
+  expect(press[2]?.capability).toBe('api.social-manager.projects.social.connections.list');
 });
 
-test('Social Media Manager updates an exact host-owned draft revision', () => {
+test('Social Media Manager resolves approvals and cancellations through released host operations', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
 
-  expect(
-    manifest.dataBindings?.['composer-update-draft']?.events?.press?.[0]?.target.input,
-  ).toMatchObject({
-    draftId: { result: 'social-manager.projects.social.drafts.create', path: 'id' },
-    expectedRevision: { result: 'social-manager.projects.social.drafts.create', path: 'revision' },
+  expect(pressTargets(manifest, 'approval-approve')[0]).toMatchObject({
+    capability: 'api.social-manager.projects.social.publications.approval.resolve',
+    input: { approved: { value: true } },
   });
+  expect(pressTargets(manifest, 'approval-reject')[0]?.capability).toBe(
+    'api.social-manager.projects.social.publications.approval.resolve',
+  );
+  expect(pressTargets(manifest, 'scheduled-item-cancel')[0]?.capability).toBe(
+    'api.social-manager.projects.social.publications.cancel',
+  );
+  const bound = Object.keys(manifest.dataBindings ?? {});
+  expect(bound).toContain('history-item-status');
+  expect(bound).toContain('receipt-item-resource');
 });
 
 test('Social Media Manager uses actual REST declarations', () => {
