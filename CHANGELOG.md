@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.1.0
+
+### Minor Changes
+
+- 727e834: Finalize the Social Media Manager workspace as a ZORA dashboard whose Calendar receives two thirds of the wide layout beside the stacked composer, channels, media, and history that connects fixture providers, uploads media, saves drafts, previews, approves, publishes, schedules, cancels, and shows history and receipts through the released Social Manager host.
+
 ## 13.0.8
 
 ### Patch Changes
