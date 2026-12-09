@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.1.1
+
+### Patch Changes
+
+- db1e233: Update dependencies: `@ankhorage/navigator`.
+
 ## 13.1.0
 
 ### Minor Changes
