@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.1.2
+
+### Patch Changes
+
+- 7739fcf: Update dependencies: `@ankhorage/navigator`.
+
 ## 13.1.1
 
 ### Patch Changes
