@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.1.6
+
+### Patch Changes
+
+- fba6572: Update dependencies: `@ankhorage/zora`.
+- 13ab071: Update dependencies: `@ankhorage/zora`.
+
 ## 13.1.5
 
 ### Patch Changes
