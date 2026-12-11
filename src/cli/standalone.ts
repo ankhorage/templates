@@ -60,5 +60,6 @@ function isVersionToken(value: string): boolean {
 
 if (import.meta.main) {
   const result = await runCli(process.argv.slice(2));
-  process.exit(result.exitCode);
+  // Do not call process.exit: it can discard stdout still queued on a pipe and truncate large output.
+  process.exitCode = result.exitCode;
 }
