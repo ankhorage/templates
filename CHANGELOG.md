@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.1.9
+
+### Patch Changes
+
+- da8e39b: Fix the standalone CLI truncating large piped stdout output.
+- 6c6e96f: Update dependencies: `@ankhorage/zora`.
+
 ## 13.1.8
 
 ### Patch Changes
