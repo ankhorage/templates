@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.2.3
+
+### Patch Changes
+
+- ef765be: Update dependencies: `@ankhorage/doctor`, `@ankhorage/paradox`, `@ankhorage/runtime`.
+- 10d822b: Update dependencies: `@ankhorage/runtime`.
+
 ## 13.2.2
 
 ### Patch Changes
