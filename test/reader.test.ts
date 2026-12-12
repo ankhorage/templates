@@ -1,10 +1,19 @@
 import { readdirSync } from 'node:fs';
 
+import type { UiNode } from '@ankhorage/contracts';
 import { createNavigatorPlan } from '@ankhorage/navigator';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
-import { expect, test } from 'bun:test';
+import { expect, mock, test } from 'bun:test';
 
 import { resolveTemplate, validateTemplateManifest } from '../src/index';
+
+await mock.module('react-native', () => ({
+  StyleSheet: { create: <T>(styles: T) => styles },
+  Text: () => null,
+  View: () => null,
+}));
+
+const runtime = await import('@ankhorage/runtime');
 
 function hasMediaReference(value: unknown, mediaId: string): boolean {
   if (typeof value !== 'object' || value === null || !('thumbnailUri' in value)) return false;
@@ -71,7 +80,7 @@ test('Reader composes released explorer, rail, and filter contracts without plac
     },
   });
   expect(filter?.type).toBe('ChipGroup');
-  expect(filter?.props?.disabled).toBe(true);
+  expect(filter?.props?.disabled).toBeUndefined();
   expect(Array.isArray(filter?.props?.items)).toBe(true);
   expect(homeRail).toMatchObject({
     type: 'ContentRail',
@@ -166,4 +175,61 @@ test('Reader declares the public-domain Project Gutenberg EPUB source', () => {
     hostname: 'www.gutenberg.org',
     pathname: '/ebooks/236.epub3.images',
   });
+});
+
+function requiredNode(root: UiNode | undefined, id: string): UiNode {
+  const found = root?.children?.find((child) => child.id === id);
+  if (found === undefined) throw new Error(`Expected Reader node: ${id}`);
+  return found;
+}
+
+test('Reader settings and filters persist through released Runtime state bindings', async () => {
+  const manifest = resolveTemplate('books_reading', 'reader').createAppManifest();
+  const { dataBindings } = manifest;
+  const settings = manifest.screens.settings?.root;
+  const library = manifest.screens.library?.root;
+  const node = requiredNode;
+  if (dataBindings === undefined) throw new Error('Reader requires component bindings.');
+  const stateAdapter = runtime.createRuntimeMemoryStateAdapter();
+  const executeCapability = runtime.composeRuntimeCapabilityExecutor({
+    apiCapabilityExecutor: () => Promise.resolve({ diagnostics: [], ok: false as const }),
+    stateAdapter,
+  });
+  const dispatch = (
+    root: UiNode | undefined,
+    id: string,
+    eventName: string,
+    type: string,
+    payload: Record<string, unknown>,
+  ) =>
+    runtime.dispatchRuntimeComponentEvent({
+      dataBindings,
+      event: { payload, sourceNodeId: id, type },
+      eventName,
+      executeCapability,
+      node: node(root, id),
+    });
+  const resolve = (root: UiNode | undefined, id: string) =>
+    runtime.resolveRuntimeBindings({
+      dataBindings,
+      node: node(root, id),
+      props: node(root, id).props ?? {},
+      stateAdapter,
+    }).props;
+
+  expect(resolve(settings, 'settings-releases')).toMatchObject({ checked: false });
+  await dispatch(settings, 'settings-releases', 'checkedChange', 'switch.checkedChange', {
+    checked: true,
+  });
+  await dispatch(settings, 'settings-progress', 'valueChange', 'radioGroup.valueChange', {
+    value: 'percent',
+  });
+  await dispatch(library, 'library-filter', 'valueChange', 'chipGroup.valueChange', {
+    value: 'finished',
+  });
+
+  expect(resolve(settings, 'settings-releases')).toMatchObject({ checked: true });
+  expect(resolve(settings, 'settings-progress')).toMatchObject({ value: 'percent' });
+  expect(stateAdapter.get('reeda.library.filter')).toEqual({ ok: true, data: 'finished' });
+  expect(node(settings, 'settings-delete').props?.disabled).toBe(true);
 });

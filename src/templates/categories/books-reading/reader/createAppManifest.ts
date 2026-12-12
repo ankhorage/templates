@@ -1,4 +1,10 @@
-import type { AppManifest, ComponentDataBindingRegistry, UiNode } from '@ankhorage/contracts';
+import type {
+  AppManifest,
+  BindingExpression,
+  ComponentDataBindingRegistry,
+  EventBinding,
+  UiNode,
+} from '@ankhorage/contracts';
 import { validateNavigatorManifest } from '@ankhorage/navigator';
 
 import { BASE_INFRA } from '../../../../internal/defaults.js';
@@ -39,7 +45,133 @@ function jungleBookCover(id: string, alt: string): UiNode {
   };
 }
 
+/*** Read one Reeda preference from app state while keeping the authored default before interaction. */
+function preference(path: string, fallback: boolean | string): BindingExpression {
+  return {
+    kind: 'fallback',
+    value: { capability: 'state.reeda', path },
+    fallback: { kind: 'literal', value: fallback },
+  };
+}
+
+/*** Persist one released component event payload field under the Reeda state namespace. */
+function setPreference(
+  path: string,
+  eventType: `${string}.${string}`,
+  payloadPath: string,
+): EventBinding {
+  return {
+    target: {
+      capability: 'state.set',
+      input: {
+        path: { kind: 'literal', value: `reeda.${path}` },
+        value: { capability: eventType, path: `payload.${payloadPath}` },
+      },
+    },
+  };
+}
+
+/*** Bind one released control to a Reeda preference through its owner-defined event. */
+function controlBinding(
+  componentId: string,
+  componentType: string,
+  prop: 'value' | 'checked' | undefined,
+  path: string,
+  fallback: boolean | string,
+  eventType: `${string}.${string}`,
+  payloadPath: string,
+): ComponentDataBindingRegistry[string] {
+  const event = eventType.slice(eventType.indexOf('.') + 1);
+  return {
+    componentId,
+    componentType,
+    ...(prop === undefined ? {} : { props: { [prop]: { value: preference(path, fallback) } } }),
+    events: { [event]: [setPreference(path, eventType, payloadPath)] },
+  };
+}
+
 const bindings: ComponentDataBindingRegistry = {
+  'home-search': controlBinding(
+    'home-search',
+    'SearchInput',
+    'value',
+    'home.query',
+    '',
+    'searchInput.valueChange',
+    'value',
+  ),
+  'discover-search': controlBinding(
+    'discover-search',
+    'SearchInput',
+    'value',
+    'discover.query',
+    '',
+    'searchInput.valueChange',
+    'value',
+  ),
+  'library-filter': controlBinding(
+    'library-filter',
+    'ChipGroup',
+    undefined,
+    'library.filter',
+    'all',
+    'chipGroup.valueChange',
+    'value',
+  ),
+  'discover-filters': controlBinding(
+    'discover-filters',
+    'ChipGroup',
+    undefined,
+    'discover.filter',
+    'for-you',
+    'chipGroup.valueChange',
+    'value',
+  ),
+  'settings-awake': controlBinding(
+    'settings-awake',
+    'Switch',
+    'checked',
+    'settings.awake',
+    true,
+    'switch.checkedChange',
+    'checked',
+  ),
+  'settings-download': controlBinding(
+    'settings-download',
+    'Switch',
+    'checked',
+    'settings.download',
+    true,
+    'switch.checkedChange',
+    'checked',
+  ),
+  'settings-reminders': controlBinding(
+    'settings-reminders',
+    'Switch',
+    'checked',
+    'settings.reminders',
+    true,
+    'switch.checkedChange',
+    'checked',
+  ),
+  'settings-releases': controlBinding(
+    'settings-releases',
+    'Switch',
+    'checked',
+    'settings.releases',
+    false,
+    'switch.checkedChange',
+    'checked',
+  ),
+  'settings-progress': controlBinding(
+    'settings-progress',
+    'RadioGroup',
+    'value',
+    'settings.progress',
+    'pages-percent',
+    'radioGroup.valueChange',
+    'value',
+  ),
   'home-featured-book': navigateBinding('home-featured-book', 'Card', '/book-details'),
   'home-read-sample': navigateBinding('home-read-sample', 'Button', '/reader'),
   'library-continue': navigateBinding('library-continue', 'Button', '/reader'),
@@ -170,7 +302,7 @@ const manifest = {
           {
             id: 'home-search',
             type: 'SearchInput',
-            props: { placeholder: 'Search books, authors, ISBN', disabled: true },
+            props: { placeholder: 'Search books, authors, ISBN' },
           },
           {
             id: 'home-featured-book',
@@ -247,7 +379,6 @@ const manifest = {
                 { value: 'finished', label: 'Finished' },
                 { value: 'unread', label: 'Unread' },
               ],
-              disabled: true,
             },
           },
           {
@@ -284,7 +415,7 @@ const manifest = {
           {
             id: 'discover-search',
             type: 'SearchInput',
-            props: { placeholder: 'Title, author, genre, ISBN', disabled: true },
+            props: { placeholder: 'Title, author, genre, ISBN' },
           },
           {
             id: 'discover-filters',
@@ -297,7 +428,6 @@ const manifest = {
                 { value: 'fantasy', label: 'Fantasy' },
                 { value: 'history', label: 'History' },
               ],
-              disabled: true,
             },
           },
           {
@@ -408,17 +538,17 @@ const manifest = {
                   {
                     id: 'book-tab-overview',
                     type: 'Tab',
-                    props: { value: 'overview', label: 'Overview', disabled: true },
+                    props: { value: 'overview', label: 'Overview' },
                   },
                   {
                     id: 'book-tab-reviews',
                     type: 'Tab',
-                    props: { value: 'reviews', label: 'Reviews', disabled: true },
+                    props: { value: 'reviews', label: 'Reviews' },
                   },
                   {
                     id: 'book-tab-details',
                     type: 'Tab',
-                    props: { value: 'details', label: 'Details', disabled: true },
+                    props: { value: 'details', label: 'Details' },
                   },
                 ],
               },
@@ -506,14 +636,13 @@ const manifest = {
           {
             id: 'settings-awake',
             type: 'Switch',
-            props: { children: 'Keep screen awake', checked: true, disabled: true },
+            props: { children: 'Keep screen awake', checked: true },
           },
           {
             id: 'settings-progress',
             type: 'RadioGroup',
             props: {
               defaultValue: 'pages-percent',
-              disabled: true,
               options: [
                 { value: 'pages-percent', label: 'Pages & percent' },
                 { value: 'percent', label: 'Percent only' },
@@ -524,13 +653,13 @@ const manifest = {
           {
             id: 'settings-download',
             type: 'Switch',
-            props: { children: 'Auto-download purchases', checked: true, disabled: true },
+            props: { children: 'Auto-download purchases', checked: true },
           },
           heading('settings-notifications', 'Notifications'),
           {
             id: 'settings-reminders',
             type: 'Switch',
-            props: { children: 'Reading reminders', checked: true, disabled: true },
+            props: { children: 'Reading reminders', checked: true },
           },
           {
             id: 'settings-releases',
@@ -538,7 +667,6 @@ const manifest = {
             props: {
               children: 'New releases from followed authors',
               checked: false,
-              disabled: true,
             },
           },
           heading('settings-privacy', 'Privacy & account'),
