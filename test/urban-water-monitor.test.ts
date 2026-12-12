@@ -141,7 +141,7 @@ test('Urban Water Monitor binds each primary demo journey to a valid route', () 
     createNavigatorPlan(manifest.navigator, {
       platform: 'web',
       responsiveSize: 'expanded',
-      expoRouterVersion: '57.0.18',
+      expoRouterVersion: '58.1.0',
     }).diagnostics.filter(({ severity }) => severity === 'error'),
   ).toEqual([]);
 });

@@ -165,7 +165,7 @@ test('Reader uses a release-valid Navigator plan and does not claim an EPUB loca
     createNavigatorPlan(manifest.navigator, {
       platform: 'web',
       responsiveSize: 'compact',
-      expoRouterVersion: '57.0.18',
+      expoRouterVersion: '58.1.0',
     }).diagnostics.filter(({ severity }) => severity === 'error'),
   ).toEqual([]);
 });

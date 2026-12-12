@@ -158,7 +158,7 @@ test('GrossMeister resolves every authored screen through the Navigator topology
   const plan = createNavigatorPlan(manifest.navigator, {
     platform: 'web',
     responsiveSize: 'expanded',
-    expoRouterVersion: '57.0.18',
+    expoRouterVersion: '58.1.0',
   });
   const screenIds = [
     ...plan.root.routes.flatMap((route) =>

@@ -7,7 +7,7 @@ import { BASE_INFRA } from '../../../../internal/defaults.js';
 export default function createAppManifest(): AppManifest {
   const diagnostics = validateNavigatorManifest(manifest.navigator, {
     platform: 'ios',
-    expoRouterVersion: '57.0.18',
+    expoRouterVersion: '58.1.0',
   });
   if (diagnostics.some((diagnostic) => diagnostic.severity === 'error')) {
     throw new Error(diagnostics.map((diagnostic) => diagnostic.message).join(' '));

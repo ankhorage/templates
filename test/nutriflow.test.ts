@@ -75,7 +75,7 @@ test('NutriFlow exposes standalone assets and responsive navigation', () => {
     createNavigatorPlan(manifest.navigator, {
       platform: 'web',
       responsiveSize: 'compact',
-      expoRouterVersion: '57.0.18',
+      expoRouterVersion: '58.1.0',
     }).diagnostics.filter(({ severity }) => severity === 'error'),
   ).toEqual([]);
   expect(artifact.assets).toHaveLength(8);
