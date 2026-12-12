@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.1.9",
+      "value": "v13.2.0",
       "color": "cb3837"
     },
     {
@@ -3631,7 +3631,7 @@
       "description": "Return the complete portable Reeda reading application manifest.",
       "sourceLocation": {
         "filePath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
-        "line": 7,
+        "line": 15,
         "column": 1
       }
     },
@@ -3640,7 +3640,7 @@
       "description": "Create a semantic heading node with the shared reading-template hierarchy.",
       "sourceLocation": {
         "filePath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
-        "line": 19,
+        "line": 27,
         "column": 1
       }
     },
@@ -3649,7 +3649,7 @@
       "description": "Create body copy without duplicating the owner-backed Text node shape.",
       "sourceLocation": {
         "filePath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
-        "line": 24,
+        "line": 32,
         "column": 1
       }
     },
@@ -3658,7 +3658,7 @@
       "description": "Create a routed primary action and retain one explicit binding owner for it.",
       "sourceLocation": {
         "filePath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
-        "line": 29,
+        "line": 37,
         "column": 1
       }
     },
@@ -3667,7 +3667,97 @@
       "description": "Render the canonical public-domain sample-book cover through bundled media.",
       "sourceLocation": {
         "filePath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
-        "line": 34,
+        "line": 42,
+        "column": 1
+      }
+    },
+    {
+      "name": "preference",
+      "description": "Read one Reeda preference from app state while keeping the authored default before interaction.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
+        "line": 51,
+        "column": 1
+      }
+    },
+    {
+      "name": "setPreference",
+      "description": "Persist one released component event payload field under the Reeda state namespace.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
+        "line": 60,
+        "column": 1
+      }
+    },
+    {
+      "name": "controlBinding",
+      "description": "Bind one released control to a Reeda preference through its owner-defined event.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
+        "line": 77,
+        "column": 1
+      }
+    },
+    {
+      "name": "substrings",
+      "description": "List every non-empty contiguous substring of a term so equality lookups match partial queries.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
+        "line": 104,
+        "column": 1
+      }
+    },
+    {
+      "name": "normalisedQuery",
+      "description": "Normalise one stored query so matching ignores surrounding whitespace and letter case.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
+        "line": 113,
+        "column": 1
+      }
+    },
+    {
+      "name": "queryRule",
+      "description": "Match catalogue ids whose title, author, or genre contains the stored query; blank queries match all.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
+        "line": 118,
+        "column": 1
+      }
+    },
+    {
+      "name": "choiceRule",
+      "description": "Match one catalogue field against the stored chip selection unless the neutral choice is active.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
+        "line": 142,
+        "column": 1
+      }
+    },
+    {
+      "name": "catalogueSource",
+      "description": "Resolve the sample catalogue through the supplied released equality filter rules.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
+        "line": 155,
+        "column": 1
+      }
+    },
+    {
+      "name": "catalogueRepeat",
+      "description": "Render a repeated template once per matching catalogue record, or an explicit empty message.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
+        "line": 160,
+        "column": 1
+      }
+    },
+    {
+      "name": "catalogueList",
+      "description": "Wrap one catalogue-backed card so Runtime repeats it only for matching records.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
+        "line": 169,
         "column": 1
       }
     },
@@ -3676,7 +3766,7 @@
       "description": "Bind a metadata-backed component interaction to a canonical Navigator route.",
       "sourceLocation": {
         "filePath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
-        "line": 62,
+        "line": 247,
         "column": 1
       }
     },
@@ -6090,6 +6180,72 @@
         "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
       },
       {
+        "fromSymbol": "controlBinding",
+        "toSymbol": "preference",
+        "callExpression": "preference",
+        "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "controlBinding",
+        "toSymbol": "setPreference",
+        "callExpression": "setPreference",
+        "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "normalisedQuery",
+        "toSymbol": "preference",
+        "callExpression": "preference",
+        "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "queryRule",
+        "toSymbol": "normalisedQuery",
+        "callExpression": "normalisedQuery",
+        "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "choiceRule",
+        "toSymbol": "preference",
+        "callExpression": "preference",
+        "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "catalogueRepeat",
+        "toSymbol": "catalogueSource",
+        "callExpression": "catalogueSource",
+        "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "catalogueRepeat",
+        "toSymbol": "text",
+        "callExpression": "text",
+        "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "catalogueList",
+        "toSymbol": "catalogueRepeat",
+        "callExpression": "catalogueRepeat",
+        "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/books-reading/reader/createAppManifest.ts",
+        "toSymbol": "queryRule",
+        "callExpression": "queryRule",
+        "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/books-reading/reader/createAppManifest.ts",
+        "toSymbol": "choiceRule",
+        "callExpression": "choiceRule",
+        "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/books-reading/reader/createAppManifest.ts",
+        "toSymbol": "controlBinding",
+        "callExpression": "controlBinding",
+        "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
+      },
+      {
         "fromSymbol": "src/templates/categories/books-reading/reader/createAppManifest.ts",
         "toSymbol": "navigateBinding",
         "callExpression": "navigateBinding",
@@ -6099,6 +6255,12 @@
         "fromSymbol": "src/templates/categories/books-reading/reader/createAppManifest.ts",
         "toSymbol": "heading",
         "callExpression": "heading",
+        "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/books-reading/reader/createAppManifest.ts",
+        "toSymbol": "catalogueList",
+        "callExpression": "catalogueList",
         "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
       },
       {
@@ -6117,6 +6279,12 @@
         "fromSymbol": "src/templates/categories/books-reading/reader/createAppManifest.ts",
         "toSymbol": "action",
         "callExpression": "action",
+        "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/books-reading/reader/createAppManifest.ts",
+        "toSymbol": "catalogueRepeat",
+        "callExpression": "catalogueRepeat",
         "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
       },
       {

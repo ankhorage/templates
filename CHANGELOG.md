@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.2.0
+
+### Minor Changes
+
+- 6d84f52: Connect the Reader template's library and discover filters and its home and discover searches to the sample catalogue through released Runtime bindings. Settings without a released effect stay disabled.
+
 ## 13.1.9
 
 ### Patch Changes
