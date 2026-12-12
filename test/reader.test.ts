@@ -1,10 +1,30 @@
 import { readdirSync } from 'node:fs';
 
+import type { UiNode } from '@ankhorage/contracts';
 import { createNavigatorPlan } from '@ankhorage/navigator';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
-import { expect, test } from 'bun:test';
+import { expect, mock, test } from 'bun:test';
 
 import { resolveTemplate, validateTemplateManifest } from '../src/index';
+
+await mock.module('react-native', () => ({
+  StyleSheet: { create: <T>(styles: T) => styles },
+  Text: () => null,
+  View: () => null,
+}));
+
+const runtime = await import('@ankhorage/runtime');
+
+function findNode(node: UiNode | undefined, id: string): UiNode | undefined {
+  if (node === undefined || node.id === id) return node;
+  return (node.children ?? []).map((child) => findNode(child, id)).find((found) => found);
+}
+
+function requiredNode(root: UiNode | undefined, id: string): UiNode {
+  const found = findNode(root, id);
+  if (found === undefined) throw new Error(`Expected Reader node: ${id}`);
+  return found;
+}
 
 function hasMediaReference(value: unknown, mediaId: string): boolean {
   if (typeof value !== 'object' || value === null || !('thumbnailUri' in value)) return false;
@@ -46,12 +66,10 @@ test('Reader is a complete books-reading template with the released ebook reader
 
 test('Reader composes released explorer, rail, and filter contracts without placeholder props', () => {
   const manifest = resolveTemplate('books_reading', 'reader').createAppManifest();
-  const libraryChildren = manifest.screens.library?.root.children ?? [];
-  const explorer = libraryChildren.find(({ id }) => id === 'library-jungle-book');
-  const filter = libraryChildren.find(({ id }) => id === 'library-filter');
-  const homeRail = manifest.screens.home?.root.children?.find(
-    ({ id }) => id === 'home-recommendations',
-  );
+  const library = manifest.screens.library?.root;
+  const explorer = requiredNode(library, 'library-jungle-book');
+  const filter = requiredNode(library, 'library-filter');
+  const homeRail = requiredNode(manifest.screens.home?.root, 'home-recommendations');
   const itemSchema = ZORA_COMPONENT_META.MediaExplorer?.props.items?.itemSchema;
 
   if (itemSchema === undefined) throw new Error('MediaExplorer item schema is unavailable.');
@@ -70,9 +88,9 @@ test('Reader composes released explorer, rail, and filter contracts without plac
       ],
     },
   });
-  expect(filter?.type).toBe('ChipGroup');
-  expect(filter?.props?.disabled).toBe(true);
-  expect(Array.isArray(filter?.props?.items)).toBe(true);
+  expect(filter.type).toBe('ChipGroup');
+  expect(filter.props?.disabled).toBeUndefined();
+  expect(Array.isArray(filter.props?.items)).toBe(true);
   expect(homeRail).toMatchObject({
     type: 'ContentRail',
     props: { itemSize: 'regular' },
@@ -82,11 +100,9 @@ test('Reader composes released explorer, rail, and filter contracts without plac
 
 test('Reader resolves the library cover through the canonical runtime media reference', () => {
   const manifest = resolveTemplate('books_reading', 'reader').createAppManifest();
-  const explorer = manifest.screens.library?.root.children?.find(
-    ({ id }) => id === 'library-jungle-book',
-  );
+  const explorer = requiredNode(manifest.screens.library?.root, 'library-jungle-book');
   const cover = manifest.media?.assets['the-jungle-book-cover'];
-  const items: unknown = explorer?.props?.items;
+  const items: unknown = explorer.props?.items;
   const normalizedItems: readonly unknown[] = Array.isArray(items) ? items : [];
   const [item] = normalizedItems;
 
@@ -166,4 +182,98 @@ test('Reader declares the public-domain Project Gutenberg EPUB source', () => {
     hostname: 'www.gutenberg.org',
     pathname: '/ebooks/236.epub3.images',
   });
+});
+
+function createReaderRuntime() {
+  const manifest = resolveTemplate('books_reading', 'reader').createAppManifest();
+  const { dataBindings } = manifest;
+  if (dataBindings === undefined) throw new Error('Reader requires component bindings.');
+  const screens = new Map(Object.entries(manifest.screens));
+  const screenRoot = (screen: string) => screens.get(screen)?.root;
+  const stateAdapter = runtime.createRuntimeMemoryStateAdapter();
+  const executeCapability = runtime.composeRuntimeCapabilityExecutor({
+    apiCapabilityExecutor: () => Promise.resolve({ diagnostics: [], ok: false as const }),
+    stateAdapter,
+  });
+  const type = (
+    screen: string,
+    id: string,
+    eventType: `${string}.${string}`,
+    payload: Record<string, unknown>,
+  ) =>
+    runtime.dispatchRuntimeComponentEvent({
+      dataBindings,
+      event: { payload, sourceNodeId: id, type: eventType },
+      eventName: eventType.slice(eventType.indexOf('.') + 1),
+      executeCapability,
+      node: requiredNode(screenRoot(screen), id),
+    });
+  /** Count the books a repeated Reader node currently renders from the sample catalogue. */
+  const matches = (screen: string, id: string): number => {
+    const { repeat } = requiredNode(screenRoot(screen), id);
+    if (repeat === undefined) throw new Error(`Expected repeated Reader node: ${id}`);
+    const items = runtime.resolveRuntimeBindingExpressionSync(repeat.source, {
+      dataBindings,
+      stateAdapter,
+    });
+    return Array.isArray(items) ? items.length : -1;
+  };
+  return { manifest, matches, type };
+}
+
+test('Reader search and filters change which sample-catalogue books render', async () => {
+  const { matches, type } = createReaderRuntime();
+  const search = (screen: string, id: string, value: string) =>
+    type(screen, id, 'searchInput.valueChange', { value });
+  const choose = (screen: string, id: string, value: string) =>
+    type(screen, id, 'chipGroup.valueChange', { value });
+
+  expect(matches('home', 'home-recommendations')).toBe(1);
+  expect(matches('home', 'home-featured-list')).toBe(1);
+  await search('home', 'home-search', '  KIPLING ');
+  expect(matches('home', 'home-recommendations')).toBe(1);
+  await search('home', 'home-search', 'jungle');
+  expect(matches('home', 'home-featured-list')).toBe(1);
+  await search('home', 'home-search', 'moby');
+  expect(matches('home', 'home-recommendations')).toBe(0);
+  expect(matches('home', 'home-featured-list')).toBe(0);
+  await search('home', 'home-search', '');
+  expect(matches('home', 'home-recommendations')).toBe(1);
+
+  await search('discover', 'discover-search', 'fiction');
+  expect(matches('discover', 'discover-recommendations')).toBe(1);
+  await search('discover', 'discover-search', 'zzz');
+  expect(matches('discover', 'discover-recommendations')).toBe(0);
+  await search('discover', 'discover-search', '');
+  await choose('discover', 'discover-filters', 'fiction');
+  expect(matches('discover', 'discover-release-list')).toBe(1);
+  await choose('discover', 'discover-filters', 'mystery');
+  expect(matches('discover', 'discover-release-list')).toBe(0);
+  expect(matches('discover', 'discover-recommendations')).toBe(0);
+  await choose('discover', 'discover-filters', 'for-you');
+  expect(matches('discover', 'discover-release-list')).toBe(1);
+
+  await choose('library', 'library-filter', 'reading');
+  expect(matches('library', 'library-books')).toBe(1);
+  await choose('library', 'library-filter', 'finished');
+  expect(matches('library', 'library-books')).toBe(0);
+  await choose('library', 'library-filter', 'all');
+  expect(matches('library', 'library-books')).toBe(1);
+});
+
+test('Reader keeps settings without a released effect disabled and unbound', () => {
+  const { manifest } = createReaderRuntime();
+  const settings = manifest.screens.settings?.root;
+
+  for (const id of [
+    'settings-awake',
+    'settings-progress',
+    'settings-download',
+    'settings-reminders',
+    'settings-releases',
+    'settings-delete',
+  ]) {
+    expect(requiredNode(settings, id).props?.disabled).toBe(true);
+    expect(Object.keys(manifest.dataBindings ?? {})).not.toContain(id);
+  }
 });

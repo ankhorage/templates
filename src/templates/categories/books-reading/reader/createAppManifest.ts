@@ -1,4 +1,12 @@
-import type { AppManifest, ComponentDataBindingRegistry, UiNode } from '@ankhorage/contracts';
+import type {
+  AppManifest,
+  BindingArrayFilterRule,
+  BindingExpression,
+  ComponentDataBindingRegistry,
+  EventBinding,
+  UiNode,
+  UiNodeRepeatSpec,
+} from '@ankhorage/contracts';
 import { validateNavigatorManifest } from '@ankhorage/navigator';
 
 import { BASE_INFRA } from '../../../../internal/defaults.js';
@@ -39,7 +47,184 @@ function jungleBookCover(id: string, alt: string): UiNode {
   };
 }
 
+/*** Read one Reeda preference from app state while keeping the authored default before interaction. */
+function preference(path: string, fallback: boolean | string): BindingExpression {
+  return {
+    kind: 'fallback',
+    value: { capability: 'state.reeda', path },
+    fallback: { kind: 'literal', value: fallback },
+  };
+}
+
+/*** Persist one released component event payload field under the Reeda state namespace. */
+function setPreference(
+  path: string,
+  eventType: `${string}.${string}`,
+  payloadPath: string,
+): EventBinding {
+  return {
+    target: {
+      capability: 'state.set',
+      input: {
+        path: { kind: 'literal', value: `reeda.${path}` },
+        value: { capability: eventType, path: `payload.${payloadPath}` },
+      },
+    },
+  };
+}
+
+/*** Bind one released control to a Reeda preference through its owner-defined event. */
+function controlBinding(
+  componentId: string,
+  componentType: string,
+  prop: 'value' | 'checked' | undefined,
+  path: string,
+  fallback: boolean | string,
+  eventType: `${string}.${string}`,
+  payloadPath: string,
+): ComponentDataBindingRegistry[string] {
+  const event = eventType.slice(eventType.indexOf('.') + 1);
+  return {
+    componentId,
+    componentType,
+    ...(prop === undefined ? {} : { props: { [prop]: { value: preference(path, fallback) } } }),
+    events: { [event]: [setPreference(path, eventType, payloadPath)] },
+  };
+}
+
+/*** One sample-catalogue record; only the fields that search and filters compare. */
+const catalogue = [{ id: 'the-jungle-book', genre: 'fiction', status: 'reading' }];
+
+/*** Terms a reader can type to find each catalogue record: its title, author, and genre. */
+const searchTerms: Readonly<Record<string, readonly string[]>> = {
+  'the-jungle-book': ['the jungle book', 'rudyard kipling', 'fiction'],
+};
+
+/*** List every non-empty contiguous substring of a term so equality lookups match partial queries. */
+function substrings(term: string): readonly string[] {
+  return Array.from({ length: term.length }, (_, start) =>
+    Array.from({ length: term.length - start }, (_unused, size) =>
+      term.slice(start, start + size + 1),
+    ),
+  ).flat();
+}
+
+/*** Normalise one stored query so matching ignores surrounding whitespace and letter case. */
+function normalisedQuery(path: string): BindingExpression {
+  return { kind: 'transform', value: preference(path, ''), transforms: ['trim', 'lowercase'] };
+}
+
+/*** Match catalogue ids whose title, author, or genre contains the stored query; blank queries match all. */
+function queryRule(path: string): BindingArrayFilterRule {
+  const cases = Object.entries(searchTerms).flatMap(([id, terms]) =>
+    [...new Set(terms.flatMap(substrings))].map((key) => ({
+      key,
+      value: { kind: 'literal', value: id } as const,
+    })),
+  );
+  return {
+    path: 'id',
+    value: {
+      kind: 'lookup',
+      source: normalisedQuery(path),
+      cases,
+      fallback: { kind: 'literal', value: '' },
+    },
+    when: {
+      source: normalisedQuery(path),
+      operator: 'neq',
+      value: { kind: 'literal', value: '' },
+    },
+  };
+}
+
+/*** Match one catalogue field against the stored chip selection unless the neutral choice is active. */
+function choiceRule(field: string, path: string, neutral: string): BindingArrayFilterRule {
+  return {
+    path: field,
+    value: preference(path, neutral),
+    when: {
+      source: preference(path, neutral),
+      operator: 'neq',
+      value: { kind: 'literal', value: neutral },
+    },
+  };
+}
+
+/*** Resolve the sample catalogue through the supplied released equality filter rules. */
+function catalogueSource(rules: readonly BindingArrayFilterRule[]): BindingExpression {
+  return { kind: 'filter', source: { kind: 'literal', value: catalogue }, rules };
+}
+
+/*** Render a repeated template once per matching catalogue record, or an explicit empty message. */
+function catalogueRepeat(id: string, rules: readonly BindingArrayFilterRule[]): UiNodeRepeatSpec {
+  return {
+    source: catalogueSource(rules),
+    itemAlias: 'book',
+    empty: [text(`${id}-empty`, 'No books match your search or filter.')],
+  };
+}
+
+/*** Wrap one catalogue-backed card so Runtime repeats it only for matching records. */
+function catalogueList(
+  id: string,
+  label: string,
+  rules: readonly BindingArrayFilterRule[],
+  template: UiNode,
+): UiNode {
+  return {
+    id,
+    type: 'List',
+    props: { accessibilityLabel: label },
+    repeat: catalogueRepeat(id, rules),
+    children: [template],
+  };
+}
+
+const homeRules = [queryRule('home.query')];
+const discoverRules = [
+  queryRule('discover.query'),
+  choiceRule('genre', 'discover.filter', 'for-you'),
+];
+const libraryRules = [choiceRule('status', 'library.filter', 'all')];
+
 const bindings: ComponentDataBindingRegistry = {
+  'home-search': controlBinding(
+    'home-search',
+    'SearchInput',
+    'value',
+    'home.query',
+    '',
+    'searchInput.valueChange',
+    'value',
+  ),
+  'discover-search': controlBinding(
+    'discover-search',
+    'SearchInput',
+    'value',
+    'discover.query',
+    '',
+    'searchInput.valueChange',
+    'value',
+  ),
+  'library-filter': controlBinding(
+    'library-filter',
+    'ChipGroup',
+    undefined,
+    'library.filter',
+    'all',
+    'chipGroup.valueChange',
+    'value',
+  ),
+  'discover-filters': controlBinding(
+    'discover-filters',
+    'ChipGroup',
+    undefined,
+    'discover.filter',
+    'for-you',
+    'chipGroup.valueChange',
+    'value',
+  ),
   'home-featured-book': navigateBinding('home-featured-book', 'Card', '/book-details'),
   'home-read-sample': navigateBinding('home-read-sample', 'Button', '/reader'),
   'library-continue': navigateBinding('library-continue', 'Button', '/reader'),
@@ -170,9 +355,9 @@ const manifest = {
           {
             id: 'home-search',
             type: 'SearchInput',
-            props: { placeholder: 'Search books, authors, ISBN', disabled: true },
+            props: { placeholder: 'Search books, authors' },
           },
-          {
+          catalogueList('home-featured-list', 'Featured book', homeRules, {
             id: 'home-featured-book',
             type: 'Card',
             props: { title: 'The Jungle Book' },
@@ -181,7 +366,7 @@ const manifest = {
               text('home-featured-author', 'Rudyard Kipling', 'lead'),
               action('home-read-sample', 'Read a sample'),
             ],
-          },
+          }),
           heading('home-made-for-you', 'Made for you'),
           {
             id: 'home-recommendations',
@@ -190,6 +375,7 @@ const manifest = {
               itemSize: 'regular',
               accessibilityLabel: 'Recommended books',
             },
+            repeat: catalogueRepeat('home-recommendations', homeRules),
             children: [
               {
                 id: 'home-jungle-book',
@@ -247,10 +433,9 @@ const manifest = {
                 { value: 'finished', label: 'Finished' },
                 { value: 'unread', label: 'Unread' },
               ],
-              disabled: true,
             },
           },
-          {
+          catalogueList('library-books', 'All books', libraryRules, {
             id: 'library-jungle-book',
             type: 'MediaExplorer',
             props: {
@@ -265,7 +450,7 @@ const manifest = {
                 },
               ],
             },
-          },
+          }),
         ],
       },
     },
@@ -284,7 +469,7 @@ const manifest = {
           {
             id: 'discover-search',
             type: 'SearchInput',
-            props: { placeholder: 'Title, author, genre, ISBN', disabled: true },
+            props: { placeholder: 'Title, author, genre' },
           },
           {
             id: 'discover-filters',
@@ -297,10 +482,9 @@ const manifest = {
                 { value: 'fantasy', label: 'Fantasy' },
                 { value: 'history', label: 'History' },
               ],
-              disabled: true,
             },
           },
-          {
+          catalogueList('discover-release-list', 'New release', discoverRules, {
             id: 'discover-release',
             type: 'Card',
             props: { title: 'The Jungle Book' },
@@ -309,7 +493,7 @@ const manifest = {
               text('discover-release-author', 'Rudyard Kipling · Public domain'),
               action('discover-featured-book', 'View book'),
             ],
-          },
+          }),
           heading('discover-because', 'A reading classic'),
           {
             id: 'discover-recommendations',
@@ -318,6 +502,7 @@ const manifest = {
               itemSize: 'regular',
               accessibilityLabel: 'Featured reading',
             },
+            repeat: catalogueRepeat('discover-recommendations', discoverRules),
             children: [
               {
                 id: 'discover-jungle-book',
@@ -408,17 +593,17 @@ const manifest = {
                   {
                     id: 'book-tab-overview',
                     type: 'Tab',
-                    props: { value: 'overview', label: 'Overview', disabled: true },
+                    props: { value: 'overview', label: 'Overview' },
                   },
                   {
                     id: 'book-tab-reviews',
                     type: 'Tab',
-                    props: { value: 'reviews', label: 'Reviews', disabled: true },
+                    props: { value: 'reviews', label: 'Reviews' },
                   },
                   {
                     id: 'book-tab-details',
                     type: 'Tab',
-                    props: { value: 'details', label: 'Details', disabled: true },
+                    props: { value: 'details', label: 'Details' },
                   },
                 ],
               },
