@@ -355,7 +355,7 @@ const manifest = {
           {
             id: 'home-search',
             type: 'SearchInput',
-            props: { placeholder: 'Search books, authors, ISBN' },
+            props: { placeholder: 'Search books, authors' },
           },
           catalogueList('home-featured-list', 'Featured book', homeRules, {
             id: 'home-featured-book',
@@ -469,7 +469,7 @@ const manifest = {
           {
             id: 'discover-search',
             type: 'SearchInput',
-            props: { placeholder: 'Title, author, genre, ISBN' },
+            props: { placeholder: 'Title, author, genre' },
           },
           {
             id: 'discover-filters',
