@@ -2,11 +2,12 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { expect, test } from 'bun:test';
+
 import { type AppManifest, isAppManifest } from '@ankhorage/contracts';
 import type { InfraAuthSpec } from '@ankhorage/contracts/infra';
 import { createZefixPublicRestApi } from '@ankhorage/data-sources';
 import { createNavigatorPlan } from '@ankhorage/navigator';
-import { expect, test } from 'bun:test';
 
 import {
   createTemplateArtifact,
@@ -73,10 +74,10 @@ test('Acquisition uses separate Neon development and production databases and Ne
     provider: 'neon',
     scope: 'global',
     flow: {
-      signInRoute: 'sign-in',
-      signOutRoute: 'sign-out',
       forgotPasswordRoute: 'forgot-password',
       postSignInRoute: '/',
+      signInRoute: 'sign-in',
+      signOutRoute: 'sign-out',
       unauthorizedRoute: 'sign-in',
     },
     signIn: { identifiers: ['email'] },
@@ -150,16 +151,16 @@ test('Acquisition declares a Workers and Neon production environment with creden
   expect(production?.deployment).toEqual({
     runtime: {
       provider: 'workers',
-      credentials: { source: 'control-plane', name: 'cloudflare' },
+      credentials: { name: 'cloudflare', source: 'control-plane' },
       compatibilityDate: '2026-11-01',
       assets: { directory: 'dist/web' },
       apiRoutes: ['/api/*'],
       secrets: {
-        DATABASE_URL: { source: 'control-plane', name: 'neon-database-url' },
-        ZEFIX_CREDENTIALS: { source: 'control-plane', name: 'zefix-credentials' },
+        DATABASE_URL: { name: 'neon-database-url', source: 'control-plane' },
+        ZEFIX_CREDENTIALS: { name: 'zefix-credentials', source: 'control-plane' },
         ANKH_AUTH_ALLOWED_SUBJECTS: {
-          source: 'control-plane',
           name: 'acquisition-allowed-subjects',
+          source: 'control-plane',
         },
       },
     },

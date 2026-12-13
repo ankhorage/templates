@@ -1,9 +1,10 @@
+import { expect, test } from 'bun:test';
+
 import type {
   NavigatorResponsiveSize,
   NavigatorRuntimePlatform,
 } from '@ankhorage/contracts/navigator';
 import { createNavigatorPlan, getNavigatorCatalog } from '@ankhorage/navigator';
-import { expect, test } from 'bun:test';
 
 import { listTemplates } from '../src/index';
 

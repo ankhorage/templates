@@ -1,9 +1,10 @@
+import { describe, expect, mock, test } from 'bun:test';
+
 import type {
   AnkhCommandExecutionContext,
   AnkhCommandExecutionRequest,
   AnkhRuntimeCommandProvider,
 } from '@ankhorage/ankh';
-import { describe, expect, mock, test } from 'bun:test';
 
 import provider, { createTemplatesRuntimeProvider } from '../src/cli/index.js';
 import { type RunTemplatesCommandImpl, TEMPLATES_COMMANDS } from '../src/commands.js';
@@ -13,6 +14,7 @@ import {
   TEMPLATES_PACKAGE_NAME,
   TEMPLATES_PACKAGE_VERSION,
 } from '../src/packageMetadata.js';
+
 import { createCapturedContext } from './testSupport.js';
 
 describe('ankh provider', () => {
@@ -132,8 +134,8 @@ function createRuntimeCommandDescriptors() {
 
 function createExecutionRequest(args: {
   readonly argv: readonly string[];
-  readonly category: string;
   readonly capability: (typeof TEMPLATES_CAPABILITIES)[number]['id'];
+  readonly category: string;
   readonly context: AnkhCommandExecutionContext;
   readonly path: readonly [string];
   readonly providerId: string;

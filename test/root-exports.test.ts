@@ -1,5 +1,6 @@
-import { TONE_PAIR_CATALOG } from '@ankhorage/color-theory';
 import { expect, test } from 'bun:test';
+
+import { TONE_PAIR_CATALOG } from '@ankhorage/color-theory';
 
 import {
   APP_CATEGORIES,

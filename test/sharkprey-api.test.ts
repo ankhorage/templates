@@ -1,3 +1,5 @@
+import { expect, test } from 'bun:test';
+
 import type {
   AppManifest,
   ComponentDataBinding,
@@ -6,7 +8,6 @@ import type {
   UiNode,
 } from '@ankhorage/contracts';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
-import { expect, test } from 'bun:test';
 
 import createAppManifest from '../src/templates/categories/education-learning/sharkprey/createAppManifest';
 
@@ -92,8 +93,8 @@ test('SharkPrey loads API data through a capability invocation and named result 
   expect(findNode(screen.root, 'decision-answers').repeat).toEqual({
     source: {
       capability: 'api.poker-training.getPokerTrainingTaskById',
-      result: 'task',
       path: 'options',
+      result: 'task',
     },
     itemAlias: 'option',
     keyPath: 'id',
@@ -144,8 +145,8 @@ test('SharkPrey evaluates result conditions through Contracts 26 expressions', (
     input: {
       taskId: {
         capability: 'api.poker-training.getPokerTrainingTaskById',
-        result: 'task',
         path: 'task.id',
+        result: 'task',
       },
       selectedOptionValue: { capability: 'context.route', path: 'option.value' },
     },
@@ -154,8 +155,8 @@ test('SharkPrey evaluates result conditions through Contracts 26 expressions', (
     {
       source: {
         capability: 'api.poker-training.checkPokerTrainingTaskAnswer',
-        result: 'answer',
         path: 'correct',
+        result: 'answer',
       },
       operator: 'eq',
       value: { kind: 'literal', value: true },
@@ -163,8 +164,8 @@ test('SharkPrey evaluates result conditions through Contracts 26 expressions', (
     {
       source: {
         capability: 'api.poker-training.checkPokerTrainingTaskAnswer',
-        result: 'answer',
         path: 'correct',
+        result: 'answer',
       },
       operator: 'eq',
       value: { kind: 'literal', value: false },

@@ -7,7 +7,7 @@ test('Social Media Manager uses Navigator’s approved responsive plum sidebar a
 
   expect(manifest.navigator.routes[1]?.navigator).toMatchObject({
     presentation: 'responsive',
-    responsive: { compact: 'bottom', medium: 'rail', expanded: 'sidebar' },
+    responsive: { compact: 'bottom', expanded: 'sidebar', medium: 'rail' },
     appearance: {
       background: { themeRole: 'navigation.background' },
       foreground: { themeRole: 'navigation.foreground' },

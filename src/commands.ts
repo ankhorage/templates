@@ -42,9 +42,9 @@ type TemplatesCommandImplementation = (
 export interface TemplatesCommandDefinition {
   readonly capability: Capability['id'];
   readonly path: readonly [TemplatesCommandName];
+  readonly run: TemplatesCommandImplementation;
   readonly standaloneName: TemplatesCommandName;
   readonly summary: string;
-  readonly run: TemplatesCommandImplementation;
 }
 
 export interface TemplatesCommandInvocation {
@@ -55,12 +55,12 @@ export interface TemplatesCommandInvocation {
 
 interface TemplatesCommandServices {
   readonly createTemplateArtifactForSelector: typeof createTemplateArtifactForSelector;
+  readonly resolveTemplateCatalogEntry: typeof resolveTemplateCatalogEntry;
   readonly createProjectSeed: (
     request: CreateProjectSeedRequest,
     dependencies?: Partial<ProjectSeedDependencies>,
   ) => Promise<CreateProjectSeedResult>;
   readonly listTemplateCatalog: (category?: AppCategory) => readonly TemplateCatalogEntry[];
-  readonly resolveTemplateCatalogEntry: typeof resolveTemplateCatalogEntry;
 }
 
 export interface RunTemplatesCommandOptions {
@@ -131,7 +131,7 @@ export function createProviderCommandDescriptors() {
 
 export function findTemplatesCommandByStandaloneName(
   value: string,
-): TemplatesCommandDefinition | null {
+): null | TemplatesCommandDefinition {
   return TEMPLATES_COMMANDS.find((command) => command.standaloneName === value) ?? null;
 }
 

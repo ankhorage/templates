@@ -6,6 +6,7 @@ import {
   TEMPLATES_COMMANDS,
 } from '../src/commands.js';
 import type { CreateProjectSeedRequest } from '../src/projectSeed.js';
+
 import { createCapturedContext } from './testSupport.js';
 
 describe('templates commands', () => {

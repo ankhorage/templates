@@ -1,5 +1,6 @@
-import type { AppManifest, ComponentDataBindingRegistry, ScreenSpec } from '@ankhorage/contracts';
 import { expect, test } from 'bun:test';
+
+import type { AppManifest, ComponentDataBindingRegistry, ScreenSpec } from '@ankhorage/contracts';
 
 import { resolveManifestUiNode, resolveTemplate, updateManifestUiNodeProperty } from '../src';
 

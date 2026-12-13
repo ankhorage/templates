@@ -2,8 +2,8 @@ import { APP_CATEGORIES, type AppCategory } from '@ankhorage/contracts';
 
 export interface ParsedTemplateSelector {
   readonly category: AppCategory;
-  readonly slug: string;
   readonly selector: string;
+  readonly slug: string;
 }
 
 const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/u;

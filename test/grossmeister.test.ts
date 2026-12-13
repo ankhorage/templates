@@ -1,6 +1,7 @@
+import { expect, mock, test } from 'bun:test';
+
 import type { AppManifest, StateAdapter, UiNode } from '@ankhorage/contracts';
 import { createNavigatorPlan } from '@ankhorage/navigator';
-import { expect, mock, test } from 'bun:test';
 
 import { createTemplateArtifact, resolveTemplate, validateTemplateManifest } from '../src/index';
 

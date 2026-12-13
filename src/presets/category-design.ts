@@ -13,6 +13,7 @@ import {
 } from '@ankhorage/zora/theme';
 
 import type { DesignDensity, DesignShape } from '../design/category-types.js';
+
 import { CATEGORY_PRESETS } from './category-presets.js';
 
 export type CategoryDesignDiagnosticCode =
@@ -20,35 +21,35 @@ export type CategoryDesignDiagnosticCode =
 
 export interface CategoryDesignDiagnostic {
   readonly code: CategoryDesignDiagnosticCode;
-  readonly severity: 'error' | 'warning';
-  readonly path: string;
   readonly message: string;
+  readonly path: string;
+  readonly severity: 'error' | 'warning';
 }
 
 export interface CategoryDesignOverrides {
-  readonly themeId?: string;
-  readonly themeName?: string;
-  readonly primaryColor?: string;
+  readonly dark?: Partial<ThemeConfig['dark']>;
+  readonly density?: DesignDensity;
   readonly harmony?: ThemeConfig['light']['harmony'];
   readonly light?: Partial<ThemeConfig['light']>;
-  readonly dark?: Partial<ThemeConfig['dark']>;
-  readonly tonePairs?: Partial<Record<ThemeMode, string>>;
-  readonly density?: DesignDensity;
-  readonly shape?: DesignShape;
-  readonly tokens?: ThemeConfig['tokens'];
+  readonly primaryColor?: string;
   readonly recipes?: ThemeConfig['recipes'];
+  readonly shape?: DesignShape;
+  readonly themeId?: string;
+  readonly themeName?: string;
+  readonly tokens?: ThemeConfig['tokens'];
+  readonly tonePairs?: Partial<Record<ThemeMode, string>>;
 }
 
 export interface ResolvedCategoryDesignPreset {
   readonly category: AppCategory;
+  readonly density: DesignDensity;
+  readonly diagnostics: readonly CategoryDesignDiagnostic[];
+  readonly harmony: ThemeConfig['light']['harmony'];
   readonly preset: (typeof CATEGORY_PRESETS)[AppCategory];
   readonly primaryColor: string;
-  readonly harmony: ThemeConfig['light']['harmony'];
-  readonly tonePairs: Readonly<Record<ThemeMode, TonePairDefinition | null>>;
-  readonly density: DesignDensity;
   readonly shape: DesignShape;
   readonly themeConfig: ThemeConfig;
-  readonly diagnostics: readonly CategoryDesignDiagnostic[];
+  readonly tonePairs: Readonly<Record<ThemeMode, null | TonePairDefinition>>;
 }
 
 export interface CompiledCategoryDesign extends ResolvedCategoryDesignPreset {
@@ -90,7 +91,7 @@ function resolveModeTonePair(
   mode: ThemeMode,
   id: string,
   diagnostics: CategoryDesignDiagnostic[],
-): TonePairDefinition | null {
+): null | TonePairDefinition {
   const pair = resolveTonePair(id);
   if (!pair) {
     diagnostics.push({
@@ -169,7 +170,7 @@ export function resolveCategoryDesignPreset(
 /*** Create compiler selection targets for the measurable accent and foundation direction. */
 function createSelectionTargets(
   mode: ThemeMode,
-  pair: TonePairDefinition | null,
+  pair: null | TonePairDefinition,
 ): readonly ZoraThemeSelectionTarget[] {
   if (!pair) return [];
   const darkMode = mode === 'dark';

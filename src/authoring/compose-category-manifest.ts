@@ -12,6 +12,7 @@ import {
 
 import { BASE_INFRA, BASE_SETTINGS, DEFAULT_TEMPLATE_VERSION } from '../internal/defaults.js';
 import { type CategoryDesignOverrides, compileCategoryDesign } from '../presets/category-design.js';
+
 import {
   collectComponentDiagnostics,
   isMissingElementNode,
@@ -28,38 +29,38 @@ export type TemplateCompositionDiagnosticCode =
   | 'missing-element'
   | 'missing-initial-route'
   | 'missing-route-screen'
-  | 'unknown-component'
   | 'theme-compilation-error'
-  | 'theme-intent-warning';
+  | 'theme-intent-warning'
+  | 'unknown-component';
 
 export interface TemplateCompositionDiagnostic {
   readonly code: TemplateCompositionDiagnosticCode;
-  readonly severity: 'error' | 'warning';
-  readonly path: string;
   readonly message: string;
+  readonly path: string;
+  readonly severity: 'error' | 'warning';
   readonly nodeId?: string;
   readonly requestedCapability?: string;
 }
 
 export interface ComposeCategoryAppManifestInput {
   readonly category: AppCategory;
-  readonly name?: string;
-  readonly slug?: string;
-  readonly version?: string;
   readonly navigator: AppNavigatorManifest;
   readonly screens: Readonly<Record<string, ScreenSpec>>;
-  readonly dataSources?: DataSourceRegistry;
-  readonly dataBindings?: ComponentDataBindingRegistry;
-  readonly modules?: AppManifest['infra']['modules'];
-  readonly theme?: CategoryDesignOverrides;
   readonly authoringState?: TemplateAuthoringState;
+  readonly dataBindings?: ComponentDataBindingRegistry;
+  readonly dataSources?: DataSourceRegistry;
+  readonly modules?: AppManifest['infra']['modules'];
+  readonly name?: string;
+  readonly slug?: string;
+  readonly theme?: CategoryDesignOverrides;
+  readonly version?: string;
 }
 
 export interface CategoryAppManifestComposition {
-  readonly manifest: AppManifest;
-  readonly diagnostics: readonly TemplateCompositionDiagnostic[];
-  readonly status: TemplateCompositionStatus;
   readonly authoringState: TemplateAuthoringState;
+  readonly diagnostics: readonly TemplateCompositionDiagnostic[];
+  readonly manifest: AppManifest;
+  readonly status: TemplateCompositionStatus;
 }
 
 /*** Validate one canonical manifest for catalog registration or release finalization. */

@@ -1,6 +1,7 @@
 import type { AnkhCommandCategory } from '@ankhorage/contracts/cli';
 
 import packageJson from '../package.json';
+
 import { CAPABILITIES } from './capabilities/index.js';
 
 export const TEMPLATES_PACKAGE_NAME = packageJson.name;

@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs';
 
+import { expect, test } from 'bun:test';
+
 import { createNavigatorPlan } from '@ankhorage/navigator';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
-import { expect, test } from 'bun:test';
 
 import { createTemplateArtifact, resolveTemplate, validateTemplateManifest } from '../src/index';
 

@@ -1,9 +1,10 @@
+import { expect, test } from 'bun:test';
+
 import type { ComponentDataBindingRegistry, StateAdapter } from '@ankhorage/contracts';
 import {
   createRuntimeMemoryStateAdapter,
   resolveRuntimeBindingExpressionSync,
 } from '@ankhorage/runtime';
-import { expect, test } from 'bun:test';
 
 import { resolveTemplate } from '../src/index.js';
 
@@ -17,8 +18,8 @@ const selectedCompany = {
 
 /** Resolve cached Zefix rows through the Acquisition table binding with one reactive session state. */
 function resolveAcquisitionRows(args: {
-  readonly state: Record<string, string>;
   readonly rows: readonly Record<string, string>[];
+  readonly state: Record<string, string>;
 }) {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
   const expression = manifest.dataBindings?.['zefix-search-results']?.props?.rows?.value;
@@ -97,14 +98,14 @@ function resolveSelectedCompanyDetailBindings(): Record<string, unknown> {
 
 test('Acquisition locally filters only full-company UID results reactively', () => {
   const rows: readonly Record<string, string>[] = [
-    { uid: 'CHE-1', canton: 'ZH', status: 'ACTIVE' },
-    { uid: 'CHE-2', canton: 'ZH', status: 'CANCELLED' },
-    { uid: 'CHE-3', canton: 'BE', status: 'ACTIVE' },
-    { uid: 'CHE-4', status: 'ACTIVE' },
+    { canton: 'ZH', status: 'ACTIVE', uid: 'CHE-1' },
+    { canton: 'ZH', status: 'CANCELLED', uid: 'CHE-2' },
+    { canton: 'BE', status: 'ACTIVE', uid: 'CHE-3' },
+    { status: 'ACTIVE', uid: 'CHE-4' },
   ];
   const nameState = {
-    'acquisition.lastSearchMode': 'name',
     'acquisition.canton': 'ZH',
+    'acquisition.lastSearchMode': 'name',
     'acquisition.status': 'active',
   };
   const uidState = { ...nameState, 'acquisition.lastSearchMode': 'uid' };

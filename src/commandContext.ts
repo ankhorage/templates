@@ -4,8 +4,8 @@ export interface TemplatesCommandContext {
   readonly cwd: string;
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly version: string;
-  writeStdout(text: string): void;
   writeStderr(text: string): void;
+  writeStdout(text: string): void;
 }
 
 export interface TemplatesCommandRunResult {

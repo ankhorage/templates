@@ -1,6 +1,7 @@
+import { describe, expect, test } from 'bun:test';
+
 import { parseCapabilityCatalog } from '@ankhorage/capability';
 import type { AnkhPackageMetadata } from '@ankhorage/contracts/cli';
-import { describe, expect, test } from 'bun:test';
 
 import packageJson from '../package.json';
 import { CAPABILITIES } from '../src/capabilities/index.js';
