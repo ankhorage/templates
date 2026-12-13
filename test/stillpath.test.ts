@@ -1,9 +1,10 @@
+import { expect, test } from 'bun:test';
+
 import type {
   NavigatorResponsiveSize,
   NavigatorRuntimePlatform,
 } from '@ankhorage/contracts/navigator';
 import { createNavigatorPlan, generateNavigator, getNavigatorCatalog } from '@ankhorage/navigator';
-import { expect, test } from 'bun:test';
 
 import { validateTemplateManifest } from '../src/index';
 import createAppManifest from '../src/templates/categories/lifestyle/stillpath/createAppManifest';
@@ -35,7 +36,7 @@ for (const platform of platforms) {
           ]),
         ),
         guards: {},
-        iconSourceResolver: { module: '@/media', exportName: 'resolveIconSource' },
+        iconSourceResolver: { exportName: 'resolveIconSource', module: '@/media' },
       });
       expect(result.support).toBe('supported');
       expect(result.diagnostics).toEqual([]);

@@ -1,7 +1,8 @@
 import '@ankhorage/contracts/flow';
 
-import type { FlowDefinition, FlowRunSnapshot } from '@ankhorage/contracts/flow';
 import { expect, test } from 'bun:test';
+
+import type { FlowDefinition, FlowRunSnapshot } from '@ankhorage/contracts/flow';
 
 const workflow: FlowDefinition = {
   id: 'template-publication',
@@ -10,12 +11,12 @@ const workflow: FlowDefinition = {
   nodes: [
     {
       id: 'publish',
-      capability: { providerId: 'templates', capabilityId: 'template.publish' },
+      capability: { capabilityId: 'template.publish', providerId: 'templates' },
       config: {
         template: { kind: 'inline', value: { category: 'food_drink', slug: 'nutriflow' } },
         credential: { kind: 'secret', ref: 'template-publisher-token' },
       },
-      ports: [{ id: 'published', direction: 'output' }],
+      ports: [{ direction: 'output', id: 'published' }],
     },
   ],
   edges: [],
@@ -26,7 +27,7 @@ const run: FlowRunSnapshot = {
   id: 'template-publication-run',
   flow: { id: workflow.id, version: workflow.version },
   status: 'succeeded',
-  trigger: { triggerId: 'publish-manually', kind: 'manual' },
+  trigger: { kind: 'manual', triggerId: 'publish-manually' },
   createdAt: '2026-11-12T08:00:00.000Z',
   steps: [
     {

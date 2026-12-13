@@ -7,6 +7,7 @@ import type {
   UpdateManifestUiNodePropertyInput,
   UpdateManifestUiNodePropertyResult,
 } from '../types/manifest-authoring.js';
+
 import { resolveManifestUiNode } from './resolve-manifest-ui-node.js';
 
 /*** Immutably update one literal instance-authorable manifest property through ZORA metadata. */

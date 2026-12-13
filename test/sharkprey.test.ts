@@ -1,8 +1,9 @@
+import { expect, test } from 'bun:test';
+
 import type { UiNode } from '@ankhorage/contracts';
 import { validateNavigatorManifest } from '@ankhorage/navigator';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 import { compileZoraTheme } from '@ankhorage/zora/theme';
-import { expect, test } from 'bun:test';
 
 import { createTemplateArtifact, validateTemplateManifest } from '../src/index';
 import createAppManifest from '../src/templates/categories/education-learning/sharkprey/createAppManifest';

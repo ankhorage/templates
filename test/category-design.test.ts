@@ -1,10 +1,11 @@
+import { describe, expect, test } from 'bun:test';
+
 import {
   ACCENT_TONE_FAMILIES,
   FOUNDATION_TONE_FAMILIES,
   TONE_PAIR_CATALOG,
 } from '@ankhorage/color-theory';
 import type { AppNavigatorManifest, ScreenSpec } from '@ankhorage/contracts';
-import { describe, expect, test } from 'bun:test';
 
 import {
   APP_CATEGORIES,
@@ -45,7 +46,7 @@ function createMissingElementScreens(): Record<string, ScreenSpec> {
           {
             id: 'missing-chart',
             type: 'MissingElement',
-            props: { requestedCapability: 'polar-area-chart', reason: 'No ZORA element.' },
+            props: { reason: 'No ZORA element.', requestedCapability: 'polar-area-chart' },
           },
         ],
         repeat: {
@@ -54,7 +55,7 @@ function createMissingElementScreens(): Record<string, ScreenSpec> {
             {
               id: 'missing-map',
               type: 'MissingElement',
-              props: { requestedCapability: 'indoor-map', reason: 'No ZORA element.' },
+              props: { reason: 'No ZORA element.', requestedCapability: 'indoor-map' },
             },
           ],
         },
@@ -137,8 +138,8 @@ describe('category design resolution', () => {
     const result = resolveCategoryDesignPreset('finance_money', {
       primaryColor: '#112233',
       harmony: 'square',
-      light: { primaryColor: '#223344', harmony: 'triadic' },
-      dark: { primaryColor: '#DDEEFF', harmony: 'monochromatic' },
+      light: { harmony: 'triadic', primaryColor: '#223344' },
+      dark: { harmony: 'monochromatic', primaryColor: '#DDEEFF' },
       density: 'spacious',
       shape: 'soft',
       tokens: { spacing: { m: 99 }, radii: { l: 77 } },

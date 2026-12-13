@@ -1,3 +1,5 @@
+import { expect, mock, test } from 'bun:test';
+
 import type {
   AppManifest,
   BindingInvocation,
@@ -6,7 +8,6 @@ import type {
   UiNode,
 } from '@ankhorage/contracts';
 import { createNavigatorPlan } from '@ankhorage/navigator';
-import { expect, mock, test } from 'bun:test';
 
 import { resolveTemplate, validateTemplateManifest } from '../src/index';
 
@@ -40,7 +41,7 @@ async function dispatchWorkflowAction(
   stateAdapter: StateAdapter,
   screenId: string,
   nodeId: string,
-  eventName: 'press' | 'valueChange' | 'changeText' = 'press',
+  eventName: 'changeText' | 'press' | 'valueChange' = 'press',
   payload: Record<string, BindingValue> = {},
 ): Promise<void> {
   const screen = Object.values(manifest.screens).find(({ id }) => id === screenId);

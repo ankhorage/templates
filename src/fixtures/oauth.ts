@@ -9,9 +9,9 @@ type OAuthConfig = NonNullable<InfraAuthSpec['oauth']>;
 type OAuthProviderConfig = OAuthConfig['providers'][number];
 
 export interface OAuthFixtureDefinition {
+  readonly description: string;
   readonly id: OAuthFixtureId;
   readonly label: string;
-  readonly description: string;
   readonly oauth: OAuthConfig;
 }
 
@@ -33,8 +33,8 @@ const GOOGLE_PROVIDER: OAuthProviderConfig = {
     prompt: 'select_account',
   },
   icon: {
-    provider: 'FontAwesome',
     name: 'google',
+    provider: 'FontAwesome',
   },
 };
 
@@ -45,8 +45,8 @@ const APPLE_PROVIDER: OAuthProviderConfig = {
   credentialsRef: 'auth/oauth/apple',
   scopes: ['name', 'email'],
   icon: {
-    provider: 'FontAwesome',
     name: 'apple',
+    provider: 'FontAwesome',
   },
 };
 

@@ -8,55 +8,55 @@ export const DESIGN_SHAPES = ['sharp', 'neutral', 'soft'] as const;
 export type DesignShape = (typeof DESIGN_SHAPES)[number];
 
 export interface CategoryPreset {
+  readonly bodyFontCandidates: readonly [string, ...string[]];
   readonly category: AppCategory;
-  readonly label: string;
   readonly defaultName: string;
   readonly defaultSlug: string;
-  readonly summary: string;
-  readonly focusAreas: readonly [string, string, string];
+  readonly density: DesignDensity;
   readonly designIntent: string;
-  readonly recommendedPrimaryColors: readonly [string, ...string[]];
+  readonly focusAreas: readonly [string, string, string];
+  readonly headingFontCandidates: readonly string[];
+  readonly headingStrategy: 'auto-pair' | 'same';
+  readonly label: string;
   readonly recommendedHarmonies: readonly [
     ThemeConfig['light']['harmony'],
     ...ThemeConfig['light']['harmony'][],
   ];
-  readonly tonePairs: Readonly<Record<'light' | 'dark', TonePairId>>;
-  readonly bodyFontCandidates: readonly [string, ...string[]];
-  readonly headingStrategy: 'same' | 'auto-pair';
-  readonly headingFontCandidates: readonly string[];
+  readonly recommendedPrimaryColors: readonly [string, ...string[]];
+  readonly shape: DesignShape;
   readonly specialistFontCandidates: readonly {
     readonly family: string;
     readonly usage: string;
   }[];
-  readonly density: DesignDensity;
-  readonly shape: DesignShape;
+  readonly summary: string;
+  readonly tonePairs: Readonly<Record<'dark' | 'light', TonePairId>>;
 }
 
 interface ExistingCategoryPresetSnapshot {
-  readonly label: string;
   readonly defaultName: string;
   readonly defaultSlug: string;
-  readonly primaryColor: string;
-  readonly harmony: ThemeConfig['light']['harmony'];
-  readonly summary: string;
   readonly focusAreas: readonly [string, string, string];
+  readonly harmony: ThemeConfig['light']['harmony'];
+  readonly label: string;
+  readonly primaryColor: string;
+  readonly summary: string;
 }
 
 interface SuppliedCategoryPresetSnapshot {
-  readonly designIntent: string;
-  readonly primaryColor: string;
-  readonly harmony: ThemeConfig['light']['harmony'];
-  readonly lightTonePair: TonePairId;
-  readonly darkTonePair: TonePairId;
   readonly bodyFontCandidates: readonly [string, ...string[]];
-  readonly headingStrategy: 'same' | 'auto-pair';
+  readonly darkTonePair: TonePairId;
+  readonly density: DesignDensity;
+  readonly designIntent: string;
+  readonly harmony: ThemeConfig['light']['harmony'];
   readonly headingFontCandidates: readonly string[];
+  readonly headingStrategy: 'auto-pair' | 'same';
+  readonly lightTonePair: TonePairId;
+  readonly primaryColor: string;
+  readonly shape: DesignShape;
   readonly specialistFontCandidates: readonly {
     readonly family: string;
     readonly usage: string;
   }[];
-  readonly density: DesignDensity;
-  readonly shape: DesignShape;
 }
 
 export interface CategoryPresetReconciliationSource {
@@ -69,13 +69,13 @@ export type CategoryPresetReconciliationDecision =
   'adopted-supplied' | 'ordered-both' | 'preserved-existing' | 'sources-agree';
 
 export interface CategoryPresetFieldReconciliation {
-  readonly field: string;
   readonly decision: CategoryPresetReconciliationDecision;
+  readonly field: string;
   readonly reason: string;
 }
 
 export interface CategoryPresetReconciliationReport {
   readonly category: AppCategory;
-  readonly source: CategoryPresetReconciliationSource;
   readonly fields: readonly CategoryPresetFieldReconciliation[];
+  readonly source: CategoryPresetReconciliationSource;
 }

@@ -14,13 +14,13 @@ const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 const PACKAGED_TEMPLATE_ROOT = path.join(PACKAGE_ROOT, 'src', 'templates', 'categories');
 
 interface TemplateSeedMetadata {
-  readonly package: string;
-  readonly version: string;
-  readonly projectSlug: string;
-  readonly displayName: string;
   readonly category: AppCategory;
-  readonly templateSlug: string;
+  readonly displayName: string;
+  readonly package: string;
+  readonly projectSlug: string;
   readonly selector: string;
+  readonly templateSlug: string;
+  readonly version: string;
 }
 
 interface MaterializedTemplateAsset {
@@ -29,35 +29,35 @@ interface MaterializedTemplateAsset {
 }
 
 export interface CreateProjectSeedRequest {
+  readonly assets: readonly TemplateImageAsset[];
   readonly cwd: string;
+  readonly manifest: AppManifest;
+  readonly metadata: TemplateSeedMetadata;
   readonly projectSlug: string;
   readonly readmeText: string;
-  readonly metadata: TemplateSeedMetadata;
-  readonly manifest: AppManifest;
-  readonly assets: readonly TemplateImageAsset[];
 }
 
 export interface CreateProjectSeedResult {
-  readonly projectPath: string;
   readonly createdFiles: readonly string[];
+  readonly projectPath: string;
 }
 
 /** Materialize one approved manifest revision with assets from its selected published template. */
 export interface MaterializeTemplateRevisionRequest {
   readonly cwd: string;
+  readonly manifest: AppManifest;
   readonly projectSlug: string;
   readonly template: {
     readonly category: AppCategory;
     readonly slug: string;
   };
-  readonly manifest: AppManifest;
 }
 
 export interface ProjectSeedDependencies {
   readonly mkdir: typeof mkdir;
+  readonly writeFile: typeof writeFile;
   readonly pathExists: (targetPath: string) => Promise<boolean>;
   readonly readTemplateAsset: (asset: TemplateImageAsset) => Promise<Uint8Array>;
-  readonly writeFile: typeof writeFile;
 }
 
 /*** Materialize an approved manifest revision without regenerating it or accepting caller-supplied asset paths. */

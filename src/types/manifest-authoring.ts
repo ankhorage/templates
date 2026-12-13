@@ -5,8 +5,8 @@ export type ManifestUiNodeAuthoringDiagnosticCode =
   | 'bound-property'
   | 'invalid-manifest'
   | 'invalid-property-value'
-  | 'missing-screen'
   | 'missing-node'
+  | 'missing-screen'
   | 'non-instance-property'
   | 'unknown-component'
   | 'unknown-property';
@@ -26,30 +26,30 @@ export interface ResolvedManifestUiNode {
 
 export type ResolveManifestUiNodeResult =
   | {
-      readonly status: 'resolved';
       readonly diagnostics: readonly [];
       readonly resolved: ResolvedManifestUiNode;
+      readonly status: 'resolved';
     }
   | {
-      readonly status: 'rejected';
       readonly diagnostics: readonly ManifestUiNodeAuthoringDiagnostic[];
+      readonly status: 'rejected';
     };
 
 export interface UpdateManifestUiNodePropertyInput {
   readonly nodeId: string;
-  readonly screenId?: string;
   readonly property: string;
   readonly value: unknown;
+  readonly screenId?: string;
 }
 
 export type UpdateManifestUiNodePropertyResult =
   | {
-      readonly status: 'updated';
       readonly diagnostics: readonly [];
       readonly manifest: AppManifest;
       readonly resolved: ResolvedManifestUiNode;
+      readonly status: 'updated';
     }
   | {
-      readonly status: 'rejected';
       readonly diagnostics: readonly ManifestUiNodeAuthoringDiagnostic[];
+      readonly status: 'rejected';
     };

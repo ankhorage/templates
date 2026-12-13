@@ -1,5 +1,6 @@
-import type { AppManifest, UiNode } from '@ankhorage/contracts';
 import { expect, test } from 'bun:test';
+
+import type { AppManifest, UiNode } from '@ankhorage/contracts';
 
 import { resolveTemplate } from '../src/index';
 
@@ -100,7 +101,7 @@ test('Social Media Manager composes the approved workspace with a Calendar-domin
   expect(findNode(calendar.root, 'calendar-media-thumbnail')?.type).toBe('Image');
   expect(findNode(calendar.root, 'calendar-media-uploader')).toMatchObject({
     type: 'Uploader',
-    props: { type: 'image', accept: 'image/*' },
+    props: { accept: 'image/*', type: 'image' },
   });
   expectUploadAndThumbnailBindings(manifest);
   expectDashboardLoaders(manifest);

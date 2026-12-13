@@ -1,20 +1,21 @@
 import type { AppCategory, AppManifest, ThemeConfig } from '@ankhorage/contracts';
 
 import { BASE_INFRA, BASE_SETTINGS } from '../internal/defaults.js';
+
 import { type AppManifestWithSplashScreen, createSplashScreen } from './splash-screen.js';
 
 interface ManifestShellSeed {
-  category: AppCategory;
   appName: string;
+  category: AppCategory;
   slug: string;
 }
 
 export function createManifestShell(args: {
+  navigator: AppManifest['navigator'];
+  screens: AppManifest['screens'];
   seed: ManifestShellSeed;
   theme: ThemeConfig;
   version: string;
-  navigator: AppManifest['navigator'];
-  screens: AppManifest['screens'];
 }): AppManifestWithSplashScreen {
   return {
     metadata: {

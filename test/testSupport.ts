@@ -2,8 +2,8 @@ import type { TemplatesCommandContext } from '../src/commandContext.js';
 
 export interface CapturedContext {
   readonly context: TemplatesCommandContext;
-  readStdout(): string;
   readStderr(): string;
+  readStdout(): string;
 }
 
 export function createCapturedContext(

@@ -1,9 +1,10 @@
 import { readdirSync } from 'node:fs';
 
+import { expect, mock, test } from 'bun:test';
+
 import type { UiNode } from '@ankhorage/contracts';
 import { createNavigatorPlan } from '@ankhorage/navigator';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
-import { expect, mock, test } from 'bun:test';
 
 import { resolveTemplate, validateTemplateManifest } from '../src/index';
 

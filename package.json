@@ -1,26 +1,38 @@
 {
   "name": "@ankhorage/templates",
   "version": "13.2.12",
+  "description": "Portable Ankhorage app templates, presets, and manifest authoring helpers.",
+  "keywords": [
+    "ankhorage",
+    "app-generator",
+    "app-templates",
+    "expo",
+    "manifest",
+    "react-native",
+    "secret-store",
+    "supabase",
+    "templates",
+    "typescript",
+    "vault"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/ankhorage/templates#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ankhorage/templates.git"
   },
+  "bugs": {
+    "url": "https://github.com/ankhorage/templates/issues"
+  },
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
   "main": "./dist/index.js",
   "module": "./dist/index.js",
-  "devDependencies": {
-    "@ankhorage/ankh": "^0.13.8",
-    "@ankhorage/devtools": "^2.17.1",
-    "@ankhorage/doctor": "^0.15.40",
-    "@ankhorage/paradox": "^0.7.7",
-    "@types/bun": "^1.4.5",
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "playwright": "^1.66.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "typescript": "^6.0.3"
-  },
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -42,6 +54,14 @@
       "import": "./dist/authoring/index.js"
     }
   },
+  "bin": {
+    "ankhorage-templates": "./dist/cli/standalone.js"
+  },
+  "files": [
+    "dist",
+    "src/templates/categories/**/assets/**",
+    "CHANGELOG.md"
+  ],
   "ankh": {
     "category": "templates",
     "provider": "./dist/cli/index.js",
@@ -87,58 +107,24 @@
       }
     ]
   },
-  "bin": {
-    "ankhorage-templates": "./dist/cli/standalone.js"
-  },
-  "bugs": {
-    "url": "https://github.com/ankhorage/templates/issues"
-  },
-  "description": "Portable Ankhorage app templates, presets, and manifest authoring helpers.",
-  "files": [
-    "dist",
-    "src/templates/categories/**/assets/**",
-    "CHANGELOG.md"
-  ],
-  "homepage": "https://github.com/ankhorage/templates#readme",
-  "keywords": [
-    "ankhorage",
-    "app-generator",
-    "app-templates",
-    "expo",
-    "manifest",
-    "react-native",
-    "secret-store",
-    "supabase",
-    "templates",
-    "typescript",
-    "vault"
-  ],
-  "license": "MIT",
-  "packageManager": "bun@1.4.5",
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
-    "templates:catalog": "bun .agents/skills/zora-designer/scripts/generate-template-catalog.ts .",
     "build": "bun run templates:catalog && bun x tsc -p tsconfig.json && bun build src/index.ts --target node --format esm --outdir dist && bun build src/authoring/index.ts --target browser --format esm --outdir dist/authoring",
     "changeset": "ankhorage-changeset",
     "changeset:status": "ankhorage-changeset status --since=origin/main",
     "docs": "bunx @ankhorage/paradox@0.1.16 && ankhorage-prettier --write docs README.md",
-    "lint": "ankhorage-eslint . --max-warnings=0",
-    "lint:fix": "ankhorage-eslint . --fix --max-warnings=0",
     "format": "ankhorage-prettier --write .",
     "format:check": "ankhorage-prettier --check .",
-    "typecheck": "bun x tsc -p tsconfig.json --noEmit && bun x tsc -p tsconfig.test.json --noEmit",
+    "knip:check": "ankhorage-knip",
+    "lint": "ankhorage-eslint . --max-warnings=0",
+    "lint:fix": "ankhorage-eslint . --fix --max-warnings=0",
+    "templates:catalog": "bun .agents/skills/zora-designer/scripts/generate-template-catalog.ts .",
     "test": "bun test --path-ignore-patterns 'test/grossmeister.chromium.test.ts' && bun run test:packed-consumer",
     "test:chromium": "bun test ./test/grossmeister.chromium.test.ts",
     "test:packed-consumer": "bun run build && bun test ./test/packedConsumer.ts",
-    "version-packages": "ankhorage-changeset version",
-    "knip:check": "ankhorage-knip",
-    "test:standalone": "bun test test/root-exports.test.ts test/commands.test.ts"
+    "test:standalone": "bun test test/root-exports.test.ts test/commands.test.ts",
+    "typecheck": "bun x tsc -p tsconfig.json --noEmit && bun x tsc -p tsconfig.test.json --noEmit",
+    "version-packages": "ankhorage-changeset version"
   },
-  "sideEffects": false,
-  "type": "module",
-  "types": "./dist/index.d.ts",
   "dependencies": {
     "@ankhorage/capability": "^0.2.3",
     "@ankhorage/color-theory": "^0.4.0",
@@ -148,5 +134,19 @@
     "@ankhorage/runtime": "^6.0.0",
     "@ankhorage/utility": "^1.12.0",
     "@ankhorage/zora": "^30.0.0"
+  },
+  "devDependencies": {
+    "@ankhorage/ankh": "^0.13.8",
+    "@ankhorage/devtools": "^2.17.1",
+    "@ankhorage/doctor": "^0.15.40",
+    "@ankhorage/paradox": "^0.7.7",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "playwright": "^1.66.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "^6.0.3"
   }
 }

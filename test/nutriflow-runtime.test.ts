@@ -1,7 +1,8 @@
-import type { AppManifest, BindingValue, StateAdapter, UiNode } from '@ankhorage/contracts';
 import { expect, mock, test } from 'bun:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+
+import type { AppManifest, BindingValue, StateAdapter, UiNode } from '@ankhorage/contracts';
 
 import { resolveTemplate } from '../src/index';
 
@@ -61,7 +62,7 @@ function createDispatcher(manifest: AppManifest, stateAdapter: StateAdapter) {
   const executeCapability = runtime.composeRuntimeCapabilityExecutor({
     apiCapabilityExecutor: () => Promise.resolve({ diagnostics: [], ok: false as const }),
     capabilityExecutor: ({ capability, input }) => {
-      const route = (input as { readonly route?: unknown } | undefined)?.route;
+      const route = (input as undefined | { readonly route?: unknown })?.route;
       if (capability !== 'navigator.navigate' || typeof route !== 'string') {
         return Promise.resolve({ diagnostics: [], ok: false as const });
       }

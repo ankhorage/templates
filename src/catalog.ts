@@ -9,10 +9,10 @@ import type { ParsedTemplateSelector } from './templateSelector.js';
 import { createTemplateSelector } from './templateSelector.js';
 
 export interface TemplateCatalogEntry {
-  readonly selector: string;
   readonly category: AppCategory;
-  readonly slug: string;
   readonly label: string;
+  readonly selector: string;
+  readonly slug: string;
 }
 
 export function listTemplateCatalog(category?: AppCategory): readonly TemplateCatalogEntry[] {
@@ -49,9 +49,9 @@ export function resolveTemplateCatalogEntry(
 }
 
 export function createTemplateArtifactForSelector(args: {
-  readonly selector: ParsedTemplateSelector;
-  readonly projectSlug: string;
   readonly displayName: string;
+  readonly projectSlug: string;
+  readonly selector: ParsedTemplateSelector;
 }): TemplateArtifact {
   return createTemplateArtifact({
     category: args.selector.category,
