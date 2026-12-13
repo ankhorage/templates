@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.2.7
+
+### Patch Changes
+
+- 4000a38: Update dependencies: `@ankhorage/utility`.
+
 ## 13.2.6
 
 ### Patch Changes
