@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.2.4
+
+### Patch Changes
+
+- 2d75b82: Update dependencies: `@ankhorage/navigator`.
+- b60dd97: Update dependencies: `@ankhorage/contracts`.
+
 ## 13.2.3
 
 ### Patch Changes
