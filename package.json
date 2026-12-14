@@ -132,7 +132,7 @@
     "@ankhorage/data-sources": "^2.4.0",
     "@ankhorage/navigator": "^3.9.14",
     "@ankhorage/runtime": "^6.0.0",
-    "@ankhorage/utility": "^1.13.0",
+    "@ankhorage/utility": "^1.14.0",
     "@ankhorage/zora": "^30.0.0"
   },
   "devDependencies": {
