@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.2.12",
+      "value": "v13.2.13",
       "color": "cb3837"
     },
     {
@@ -647,7 +647,7 @@
       "modulePath": "src/authoring/compose-category-manifest.ts",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 288,
+        "line": 289,
         "column": 1
       },
       "exportPaths": [
@@ -743,7 +743,7 @@
       "modulePath": "src/authoring/compose-category-manifest.ts",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 58,
+        "line": 59,
         "column": 1
       },
       "exportPaths": [
@@ -796,7 +796,7 @@
       "modulePath": "src/presets/category-design.ts",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 21,
+        "line": 22,
         "column": 1
       },
       "exportPaths": [
@@ -847,7 +847,7 @@
       "modulePath": "src/presets/category-design.ts",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 18,
+        "line": 19,
         "column": 1
       },
       "exportPaths": [
@@ -867,7 +867,7 @@
       "modulePath": "src/presets/category-design.ts",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 28,
+        "line": 29,
         "column": 1
       },
       "exportPaths": [
@@ -1033,7 +1033,7 @@
         {
           "name": "headingStrategy",
           "kind": "property",
-          "type": "\"same\" | \"auto-pair\"",
+          "type": "\"auto-pair\" | \"same\"",
           "required": true,
           "description": null
         },
@@ -1082,7 +1082,7 @@
         {
           "name": "tonePairs",
           "kind": "property",
-          "type": "Readonly<Record<\"light\" | \"dark\", \"neon-on-pastel\" | \"neon-on-ice\" | \"neon-on-neutral-light\" | \"neon-on-muted-light\" | \"neon-on-earthy-light\" | \"neon-on-neutral-dark\" | \"neon-on-jewel-dark\" | \"jewel-on-pastel\" | \"jewel-on-ice\" | \"jewel-on-neutral-light\" | \"jewel-on-muted-light\" | \"jewel-on-earthy-light\" | \"jewel-on-neutral-dark\" | \"jewel-on-jewel-dark\" | \"pastel-on-pastel\" | \"pastel-on-ice\" | \"pastel-on-neutral-light\" | \"pastel-on-muted-light\" | \"pastel-on-earthy-light\" | \"pastel-on-neutral-dark\" | \"pastel-on-jewel-dark\" | \"earthy-on-pastel\" | \"earthy-on-ice\" | \"earthy-on-neutral-light\" | \"earthy-on-muted-light\" | \"earthy-on-earthy-light\" | \"earthy-on-neutral-dark\" | \"earthy-on-jewel-dark\" | \"muted-on-pastel\" | \"muted-on-ice\" | \"muted-on-neutral-light\" | \"muted-on-muted-light\" | \"muted-on-earthy-light\" | \"muted-on-neutral-dark\" | \"muted-on-jewel-dark\" | \"vivid-on-pastel\" | \"vivid-on-ice\" | \"vivid-on-neutral-light\" | \"vivid-on-muted-light\" | \"vivid-on-earthy-light\" | \"vivid-on-neutral-dark\" | \"vivid-on-jewel-dark\" | \"bright-on-pastel\" | \"bright-on-ice\" | \"bright-on-neutral-light\" | \"bright-on-muted-light\" | \"bright-on-earthy-light\" | \"bright-on-neutral-dark\" | \"bright-on-jewel-dark\" | \"fluorescent-on-pastel\" | \"fluorescent-on-ice\" | \"fluorescent-on-neutral-light\" | \"fluorescent-on-muted-light\" | \"fluorescent-on-earthy-light\" | \"fluorescent-on-neutral-dark\" | \"fluorescent-on-jewel-dark\" | \"ice-on-pastel\" | \"ice-on-ice\" | \"ice-on-neutral-light\" | \"ice-on-muted-light\" | \"ice-on-earthy-light\" | \"ice-on-neutral-dark\" | \"ice-on-jewel-dark\" | \"metallic-on-pastel\" | \"metallic-on-ice\" | \"metallic-on-neutral-light\" | \"metallic-on-muted-light\" | \"metallic-on-earthy-light\" | \"metallic-on-neutral-dark\" | \"metallic-on-jewel-dark\">>",
+          "type": "Readonly<Record<\"dark\" | \"light\", \"neon-on-pastel\" | \"neon-on-ice\" | \"neon-on-neutral-light\" | \"neon-on-muted-light\" | \"neon-on-earthy-light\" | \"neon-on-neutral-dark\" | \"neon-on-jewel-dark\" | \"jewel-on-pastel\" | \"jewel-on-ice\" | \"jewel-on-neutral-light\" | \"jewel-on-muted-light\" | \"jewel-on-earthy-light\" | \"jewel-on-neutral-dark\" | \"jewel-on-jewel-dark\" | \"pastel-on-pastel\" | \"pastel-on-ice\" | \"pastel-on-neutral-light\" | \"pastel-on-muted-light\" | \"pastel-on-earthy-light\" | \"pastel-on-neutral-dark\" | \"pastel-on-jewel-dark\" | \"earthy-on-pastel\" | \"earthy-on-ice\" | \"earthy-on-neutral-light\" | \"earthy-on-muted-light\" | \"earthy-on-earthy-light\" | \"earthy-on-neutral-dark\" | \"earthy-on-jewel-dark\" | \"muted-on-pastel\" | \"muted-on-ice\" | \"muted-on-neutral-light\" | \"muted-on-muted-light\" | \"muted-on-earthy-light\" | \"muted-on-neutral-dark\" | \"muted-on-jewel-dark\" | \"vivid-on-pastel\" | \"vivid-on-ice\" | \"vivid-on-neutral-light\" | \"vivid-on-muted-light\" | \"vivid-on-earthy-light\" | \"vivid-on-neutral-dark\" | \"vivid-on-jewel-dark\" | \"bright-on-pastel\" | \"bright-on-ice\" | \"bright-on-neutral-light\" | \"bright-on-muted-light\" | \"bright-on-earthy-light\" | \"bright-on-neutral-dark\" | \"bright-on-jewel-dark\" | \"fluorescent-on-pastel\" | \"fluorescent-on-ice\" | \"fluorescent-on-neutral-light\" | \"fluorescent-on-muted-light\" | \"fluorescent-on-earthy-light\" | \"fluorescent-on-neutral-dark\" | \"fluorescent-on-jewel-dark\" | \"ice-on-pastel\" | \"ice-on-ice\" | \"ice-on-neutral-light\" | \"ice-on-muted-light\" | \"ice-on-earthy-light\" | \"ice-on-neutral-dark\" | \"ice-on-jewel-dark\" | \"metallic-on-pastel\" | \"metallic-on-ice\" | \"metallic-on-neutral-light\" | \"metallic-on-muted-light\" | \"metallic-on-earthy-light\" | \"metallic-on-neutral-dark\" | \"metallic-on-jewel-dark\">>",
           "required": true,
           "description": null
         }
@@ -1206,7 +1206,7 @@
       "modulePath": "src/presets/category-design.ts",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 207,
+        "line": 208,
         "column": 1
       },
       "exportPaths": [
@@ -1249,7 +1249,7 @@
       "modulePath": "src/presets/category-design.ts",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 54,
+        "line": 55,
         "column": 1
       },
       "exportPaths": [
@@ -1343,7 +1343,7 @@
       "modulePath": "src/authoring/compose-category-manifest.ts",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 249,
+        "line": 250,
         "column": 1
       },
       "exportPaths": [
@@ -1380,7 +1380,7 @@
       "modulePath": "src/authoring/compose-category-manifest.ts",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 44,
+        "line": 45,
         "column": 1
       },
       "exportPaths": [
@@ -1966,7 +1966,7 @@
       "modulePath": "src/presets/category-design.ts",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 124,
+        "line": 125,
         "column": 1
       },
       "exportPaths": [
@@ -2009,7 +2009,7 @@
       "modulePath": "src/presets/category-design.ts",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 42,
+        "line": 43,
         "column": 1
       },
       "exportPaths": [
@@ -2138,7 +2138,7 @@
       "modulePath": "src/authoring/resolve-manifest-ui-node.ts",
       "sourceLocation": {
         "filePath": "src/authoring/resolve-manifest-ui-node.ts",
-        "line": 11,
+        "line": 12,
         "column": 1
       },
       "exportPaths": [
@@ -2399,7 +2399,7 @@
       "modulePath": "src/authoring/compose-category-manifest.ts",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 22,
+        "line": 23,
         "column": 1
       },
       "exportPaths": [
@@ -2482,7 +2482,7 @@
       "modulePath": "src/authoring/compose-category-manifest.ts",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 35,
+        "line": 36,
         "column": 1
       },
       "exportPaths": [
@@ -2547,7 +2547,7 @@
       "modulePath": "src/authoring/compose-category-manifest.ts",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 24,
+        "line": 25,
         "column": 1
       },
       "exportPaths": [
@@ -2567,7 +2567,7 @@
       "modulePath": "src/authoring/compose-category-manifest.ts",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 23,
+        "line": 24,
         "column": 1
       },
       "exportPaths": [
@@ -2685,7 +2685,7 @@
       "modulePath": "src/authoring/update-manifest-ui-node-property.ts",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 13,
+        "line": 14,
         "column": 1
       },
       "exportPaths": [
@@ -2797,7 +2797,7 @@
       "modulePath": "src/authoring/compose-category-manifest.ts",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 66,
+        "line": 67,
         "column": 1
       },
       "exportPaths": [
@@ -2866,7 +2866,7 @@
       "description": "Validate one canonical manifest for catalog registration or release finalization.",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 66,
+        "line": 67,
         "column": 1
       }
     },
@@ -2875,7 +2875,7 @@
       "description": "Normalize one configured route or generated route path for exact comparison.",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 97,
+        "line": 98,
         "column": 1
       }
     },
@@ -2884,7 +2884,7 @@
       "description": "Resolve one route's generated path relative to its parent navigator.",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 103,
+        "line": 104,
         "column": 1
       }
     },
@@ -2893,7 +2893,7 @@
       "description": "Collect every concrete screen path produced by a navigator tree.",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 115,
+        "line": 116,
         "column": 1
       }
     },
@@ -2902,7 +2902,7 @@
       "description": "Report navigator initial-route names that do not resolve among their sibling routes.",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 129,
+        "line": 130,
         "column": 1
       }
     },
@@ -2911,7 +2911,7 @@
       "description": "Report an authenticated landing route that has no concrete screen in the navigator tree.",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 155,
+        "line": 156,
         "column": 1
       }
     },
@@ -2920,7 +2920,7 @@
       "description": "Read a manifest string prop without treating arbitrary values as valid authoring metadata.",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 176,
+        "line": 177,
         "column": 1
       }
     },
@@ -2929,7 +2929,7 @@
       "description": "Report every canonical ZORA MissingElement with its requested capability and location.",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 182,
+        "line": 183,
         "column": 1
       }
     },
@@ -2938,7 +2938,7 @@
       "description": "Validate every route target recursively against the canonical screen registry.",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 205,
+        "line": 206,
         "column": 1
       }
     },
@@ -2947,7 +2947,7 @@
       "description": "Convert owner theme evidence into template composition diagnostics.",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 230,
+        "line": 231,
         "column": 1
       }
     },
@@ -2956,7 +2956,7 @@
       "description": "Compose canonical manifest inputs with a category/theme shell and explicit diagnostics.",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 249,
+        "line": 250,
         "column": 1
       }
     },
@@ -2965,7 +2965,7 @@
       "description": "Fail catalog registration or release finalization while any blocker remains.",
       "sourceLocation": {
         "filePath": "src/authoring/compose-category-manifest.ts",
-        "line": 288,
+        "line": 289,
         "column": 1
       }
     },
@@ -2974,7 +2974,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/authoring/create-manifest-shell.ts",
-        "line": 12,
+        "line": 13,
         "column": 1
       }
     },
@@ -2983,7 +2983,7 @@
       "description": "Resolve one unambiguous UI node, optionally within one explicit canonical manifest screen.",
       "sourceLocation": {
         "filePath": "src/authoring/resolve-manifest-ui-node.ts",
-        "line": 11,
+        "line": 12,
         "column": 1
       }
     },
@@ -2992,7 +2992,7 @@
       "description": "Select canonical screen-registry entries by their validated registry key.",
       "sourceLocation": {
         "filePath": "src/authoring/resolve-manifest-ui-node.ts",
-        "line": 59,
+        "line": 60,
         "column": 1
       }
     },
@@ -3001,7 +3001,7 @@
       "description": "Create the explicit rejected result returned by manifest-node authoring operations.",
       "sourceLocation": {
         "filePath": "src/authoring/resolve-manifest-ui-node.ts",
-        "line": 70,
+        "line": 71,
         "column": 1
       }
     },
@@ -3019,7 +3019,7 @@
       "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 13,
+        "line": 14,
         "column": 1
       }
     },
@@ -3028,7 +3028,7 @@
       "description": "Reject a mutation that is not authorized by the selected component's published metadata.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 35,
+        "line": 36,
         "column": 1
       }
     },
@@ -3037,7 +3037,7 @@
       "description": "Copy the selected screen root after the unique node has been resolved.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 80,
+        "line": 81,
         "column": 1
       }
     },
@@ -3046,7 +3046,7 @@
       "description": "Copy only the selected node's branch while retaining every unrelated manifest value.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 100,
+        "line": 101,
         "column": 1
       }
     },
@@ -3055,7 +3055,7 @@
       "description": "Identify a literal property that has a retained manifest binding.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 130,
+        "line": 131,
         "column": 1
       }
     },
@@ -3064,7 +3064,7 @@
       "description": "Build a consistent diagnostic for one rejected authoring request.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 137,
+        "line": 138,
         "column": 1
       }
     },
@@ -3073,7 +3073,7 @@
       "description": "Create the explicit rejected result returned by manifest-node authoring operations.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 147,
+        "line": 148,
         "column": 1
       }
     },
@@ -3361,7 +3361,7 @@
       "description": "Resolve canonical spacing token overrides for one density profile.",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 59,
+        "line": 60,
         "column": 1
       }
     },
@@ -3370,7 +3370,7 @@
       "description": "Resolve canonical radius token overrides for one shape profile.",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 68,
+        "line": 69,
         "column": 1
       }
     },
@@ -3379,7 +3379,7 @@
       "description": "Create canonical Contracts token overrides from reviewed density and shape direction.",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 75,
+        "line": 76,
         "column": 1
       }
     },
@@ -3388,7 +3388,7 @@
       "description": "Resolve one requested tone pair and retain unsupported intent as diagnostics.",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 89,
+        "line": 90,
         "column": 1
       }
     },
@@ -3397,7 +3397,7 @@
       "description": "Resolve category defaults and explicit overrides into canonical compact ThemeConfig source.",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 124,
+        "line": 125,
         "column": 1
       }
     },
@@ -3406,7 +3406,7 @@
       "description": "Create compiler selection targets for the measurable accent and foundation direction.",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 170,
+        "line": 171,
         "column": 1
       }
     },
@@ -3415,7 +3415,7 @@
       "description": "Resolve and compile a category theme through the released ZORA owner pipeline.",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 207,
+        "line": 208,
         "column": 1
       }
     },

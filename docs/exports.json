@@ -48,7 +48,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 288,
+      "line": 289,
       "column": 1
     },
     "exportPaths": [
@@ -144,7 +144,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 58,
+      "line": 59,
       "column": 1
     },
     "exportPaths": [
@@ -197,7 +197,7 @@
     "modulePath": "src/presets/category-design.ts",
     "sourceLocation": {
       "filePath": "src/presets/category-design.ts",
-      "line": 21,
+      "line": 22,
       "column": 1
     },
     "exportPaths": [
@@ -248,7 +248,7 @@
     "modulePath": "src/presets/category-design.ts",
     "sourceLocation": {
       "filePath": "src/presets/category-design.ts",
-      "line": 18,
+      "line": 19,
       "column": 1
     },
     "exportPaths": [
@@ -268,7 +268,7 @@
     "modulePath": "src/presets/category-design.ts",
     "sourceLocation": {
       "filePath": "src/presets/category-design.ts",
-      "line": 28,
+      "line": 29,
       "column": 1
     },
     "exportPaths": [
@@ -434,7 +434,7 @@
       {
         "name": "headingStrategy",
         "kind": "property",
-        "type": "\"same\" | \"auto-pair\"",
+        "type": "\"auto-pair\" | \"same\"",
         "required": true,
         "description": null
       },
@@ -483,7 +483,7 @@
       {
         "name": "tonePairs",
         "kind": "property",
-        "type": "Readonly<Record<\"light\" | \"dark\", \"neon-on-pastel\" | \"neon-on-ice\" | \"neon-on-neutral-light\" | \"neon-on-muted-light\" | \"neon-on-earthy-light\" | \"neon-on-neutral-dark\" | \"neon-on-jewel-dark\" | \"jewel-on-pastel\" | \"jewel-on-ice\" | \"jewel-on-neutral-light\" | \"jewel-on-muted-light\" | \"jewel-on-earthy-light\" | \"jewel-on-neutral-dark\" | \"jewel-on-jewel-dark\" | \"pastel-on-pastel\" | \"pastel-on-ice\" | \"pastel-on-neutral-light\" | \"pastel-on-muted-light\" | \"pastel-on-earthy-light\" | \"pastel-on-neutral-dark\" | \"pastel-on-jewel-dark\" | \"earthy-on-pastel\" | \"earthy-on-ice\" | \"earthy-on-neutral-light\" | \"earthy-on-muted-light\" | \"earthy-on-earthy-light\" | \"earthy-on-neutral-dark\" | \"earthy-on-jewel-dark\" | \"muted-on-pastel\" | \"muted-on-ice\" | \"muted-on-neutral-light\" | \"muted-on-muted-light\" | \"muted-on-earthy-light\" | \"muted-on-neutral-dark\" | \"muted-on-jewel-dark\" | \"vivid-on-pastel\" | \"vivid-on-ice\" | \"vivid-on-neutral-light\" | \"vivid-on-muted-light\" | \"vivid-on-earthy-light\" | \"vivid-on-neutral-dark\" | \"vivid-on-jewel-dark\" | \"bright-on-pastel\" | \"bright-on-ice\" | \"bright-on-neutral-light\" | \"bright-on-muted-light\" | \"bright-on-earthy-light\" | \"bright-on-neutral-dark\" | \"bright-on-jewel-dark\" | \"fluorescent-on-pastel\" | \"fluorescent-on-ice\" | \"fluorescent-on-neutral-light\" | \"fluorescent-on-muted-light\" | \"fluorescent-on-earthy-light\" | \"fluorescent-on-neutral-dark\" | \"fluorescent-on-jewel-dark\" | \"ice-on-pastel\" | \"ice-on-ice\" | \"ice-on-neutral-light\" | \"ice-on-muted-light\" | \"ice-on-earthy-light\" | \"ice-on-neutral-dark\" | \"ice-on-jewel-dark\" | \"metallic-on-pastel\" | \"metallic-on-ice\" | \"metallic-on-neutral-light\" | \"metallic-on-muted-light\" | \"metallic-on-earthy-light\" | \"metallic-on-neutral-dark\" | \"metallic-on-jewel-dark\">>",
+        "type": "Readonly<Record<\"dark\" | \"light\", \"neon-on-pastel\" | \"neon-on-ice\" | \"neon-on-neutral-light\" | \"neon-on-muted-light\" | \"neon-on-earthy-light\" | \"neon-on-neutral-dark\" | \"neon-on-jewel-dark\" | \"jewel-on-pastel\" | \"jewel-on-ice\" | \"jewel-on-neutral-light\" | \"jewel-on-muted-light\" | \"jewel-on-earthy-light\" | \"jewel-on-neutral-dark\" | \"jewel-on-jewel-dark\" | \"pastel-on-pastel\" | \"pastel-on-ice\" | \"pastel-on-neutral-light\" | \"pastel-on-muted-light\" | \"pastel-on-earthy-light\" | \"pastel-on-neutral-dark\" | \"pastel-on-jewel-dark\" | \"earthy-on-pastel\" | \"earthy-on-ice\" | \"earthy-on-neutral-light\" | \"earthy-on-muted-light\" | \"earthy-on-earthy-light\" | \"earthy-on-neutral-dark\" | \"earthy-on-jewel-dark\" | \"muted-on-pastel\" | \"muted-on-ice\" | \"muted-on-neutral-light\" | \"muted-on-muted-light\" | \"muted-on-earthy-light\" | \"muted-on-neutral-dark\" | \"muted-on-jewel-dark\" | \"vivid-on-pastel\" | \"vivid-on-ice\" | \"vivid-on-neutral-light\" | \"vivid-on-muted-light\" | \"vivid-on-earthy-light\" | \"vivid-on-neutral-dark\" | \"vivid-on-jewel-dark\" | \"bright-on-pastel\" | \"bright-on-ice\" | \"bright-on-neutral-light\" | \"bright-on-muted-light\" | \"bright-on-earthy-light\" | \"bright-on-neutral-dark\" | \"bright-on-jewel-dark\" | \"fluorescent-on-pastel\" | \"fluorescent-on-ice\" | \"fluorescent-on-neutral-light\" | \"fluorescent-on-muted-light\" | \"fluorescent-on-earthy-light\" | \"fluorescent-on-neutral-dark\" | \"fluorescent-on-jewel-dark\" | \"ice-on-pastel\" | \"ice-on-ice\" | \"ice-on-neutral-light\" | \"ice-on-muted-light\" | \"ice-on-earthy-light\" | \"ice-on-neutral-dark\" | \"ice-on-jewel-dark\" | \"metallic-on-pastel\" | \"metallic-on-ice\" | \"metallic-on-neutral-light\" | \"metallic-on-muted-light\" | \"metallic-on-earthy-light\" | \"metallic-on-neutral-dark\" | \"metallic-on-jewel-dark\">>",
         "required": true,
         "description": null
       }
@@ -607,7 +607,7 @@
     "modulePath": "src/presets/category-design.ts",
     "sourceLocation": {
       "filePath": "src/presets/category-design.ts",
-      "line": 207,
+      "line": 208,
       "column": 1
     },
     "exportPaths": [
@@ -650,7 +650,7 @@
     "modulePath": "src/presets/category-design.ts",
     "sourceLocation": {
       "filePath": "src/presets/category-design.ts",
-      "line": 54,
+      "line": 55,
       "column": 1
     },
     "exportPaths": [
@@ -744,7 +744,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 249,
+      "line": 250,
       "column": 1
     },
     "exportPaths": [
@@ -781,7 +781,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 44,
+      "line": 45,
       "column": 1
     },
     "exportPaths": [
@@ -1367,7 +1367,7 @@
     "modulePath": "src/presets/category-design.ts",
     "sourceLocation": {
       "filePath": "src/presets/category-design.ts",
-      "line": 124,
+      "line": 125,
       "column": 1
     },
     "exportPaths": [
@@ -1410,7 +1410,7 @@
     "modulePath": "src/presets/category-design.ts",
     "sourceLocation": {
       "filePath": "src/presets/category-design.ts",
-      "line": 42,
+      "line": 43,
       "column": 1
     },
     "exportPaths": [
@@ -1539,7 +1539,7 @@
     "modulePath": "src/authoring/resolve-manifest-ui-node.ts",
     "sourceLocation": {
       "filePath": "src/authoring/resolve-manifest-ui-node.ts",
-      "line": 11,
+      "line": 12,
       "column": 1
     },
     "exportPaths": [
@@ -1800,7 +1800,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 22,
+      "line": 23,
       "column": 1
     },
     "exportPaths": [
@@ -1883,7 +1883,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 35,
+      "line": 36,
       "column": 1
     },
     "exportPaths": [
@@ -1948,7 +1948,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 24,
+      "line": 25,
       "column": 1
     },
     "exportPaths": [
@@ -1968,7 +1968,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 23,
+      "line": 24,
       "column": 1
     },
     "exportPaths": [
@@ -2086,7 +2086,7 @@
     "modulePath": "src/authoring/update-manifest-ui-node-property.ts",
     "sourceLocation": {
       "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-      "line": 13,
+      "line": 14,
       "column": 1
     },
     "exportPaths": [
@@ -2198,7 +2198,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 66,
+      "line": 67,
       "column": 1
     },
     "exportPaths": [

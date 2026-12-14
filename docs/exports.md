@@ -16,7 +16,7 @@ Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:51:1`
 
 Kind: `function`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:288:1`
+Source: `src/authoring/compose-category-manifest.ts:289:1`
 
 Fail catalog registration or release finalization while any blocker remains.
 
@@ -48,7 +48,7 @@ Source: `src/presets/category-presets.ts:113:14`
 
 Kind: `type`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:58:1`
+Source: `src/authoring/compose-category-manifest.ts:59:1`
 
 ### Members
 
@@ -63,7 +63,7 @@ Source: `src/authoring/compose-category-manifest.ts:58:1`
 
 Kind: `type`
 Module: `src/presets/category-design.ts`
-Source: `src/presets/category-design.ts:21:1`
+Source: `src/presets/category-design.ts:22:1`
 
 ### Members
 
@@ -78,13 +78,13 @@ Source: `src/presets/category-design.ts:21:1`
 
 Kind: `unknown`
 Module: `src/presets/category-design.ts`
-Source: `src/presets/category-design.ts:18:1`
+Source: `src/presets/category-design.ts:19:1`
 
 ## CategoryDesignOverrides
 
 Kind: `type`
 Module: `src/presets/category-design.ts`
-Source: `src/presets/category-design.ts:28:1`
+Source: `src/presets/category-design.ts:29:1`
 
 ### Members
 
@@ -120,14 +120,14 @@ Source: `src/design/category-types.ts:10:1`
 | designIntent | property | `string` | yes |  |
 | focusAreas | property | `readonly [string, string, string]` | yes |  |
 | headingFontCandidates | property | `readonly string[]` | yes |  |
-| headingStrategy | property | `"same" \| "auto-pair"` | yes |  |
+| headingStrategy | property | `"auto-pair" \| "same"` | yes |  |
 | label | property | `string` | yes |  |
 | recommendedHarmonies | property | `readonly ["monochromatic" \| "analogous" \| "complementary" \| "splitComplementary" \| "triadic" \| "tetradic" \| "square", ...("monochromatic" \| "analogous" \| "complementary" \| "splitComplementary" \| "triadic" \| "tetradic" \| "square")[]]` | yes |  |
 | recommendedPrimaryColors | property | `readonly [string, ...string[]]` | yes |  |
 | shape | property | `"sharp" \| "neutral" \| "soft"` | yes |  |
 | specialistFontCandidates | property | `readonly { readonly family: string; readonly usage: string; }[]` | yes |  |
 | summary | property | `string` | yes |  |
-| tonePairs | property | `Readonly<Record<"light" \| "dark", "neon-on-pastel" \| "neon-on-ice" \| "neon-on-neutral-light" \| "neon-on-muted-light" \| "neon-on-earthy-light" \| "neon-on-neutral-dark" \| "neon-on-jewel-dark" \| "jewel-on-pastel" \| "jewel-on-ice" \| "jewel-on-neutral-light" \| "jewel-on-muted-light" \| "jewel-on-earthy-light" \| "jewel-on-neutral-dark" \| "jewel-on-jewel-dark" \| "pastel-on-pastel" \| "pastel-on-ice" \| "pastel-on-neutral-light" \| "pastel-on-muted-light" \| "pastel-on-earthy-light" \| "pastel-on-neutral-dark" \| "pastel-on-jewel-dark" \| "earthy-on-pastel" \| "earthy-on-ice" \| "earthy-on-neutral-light" \| "earthy-on-muted-light" \| "earthy-on-earthy-light" \| "earthy-on-neutral-dark" \| "earthy-on-jewel-dark" \| "muted-on-pastel" \| "muted-on-ice" \| "muted-on-neutral-light" \| "muted-on-muted-light" \| "muted-on-earthy-light" \| "muted-on-neutral-dark" \| "muted-on-jewel-dark" \| "vivid-on-pastel" \| "vivid-on-ice" \| "vivid-on-neutral-light" \| "vivid-on-muted-light" \| "vivid-on-earthy-light" \| "vivid-on-neutral-dark" \| "vivid-on-jewel-dark" \| "bright-on-pastel" \| "bright-on-ice" \| "bright-on-neutral-light" \| "bright-on-muted-light" \| "bright-on-earthy-light" \| "bright-on-neutral-dark" \| "bright-on-jewel-dark" \| "fluorescent-on-pastel" \| "fluorescent-on-ice" \| "fluorescent-on-neutral-light" \| "fluorescent-on-muted-light" \| "fluorescent-on-earthy-light" \| "fluorescent-on-neutral-dark" \| "fluorescent-on-jewel-dark" \| "ice-on-pastel" \| "ice-on-ice" \| "ice-on-neutral-light" \| "ice-on-muted-light" \| "ice-on-earthy-light" \| "ice-on-neutral-dark" \| "ice-on-jewel-dark" \| "metallic-on-pastel" \| "metallic-on-ice" \| "metallic-on-neutral-light" \| "metallic-on-muted-light" \| "metallic-on-earthy-light" \| "metallic-on-neutral-dark" \| "metallic-on-jewel-dark">>` | yes |  |
+| tonePairs | property | `Readonly<Record<"dark" \| "light", "neon-on-pastel" \| "neon-on-ice" \| "neon-on-neutral-light" \| "neon-on-muted-light" \| "neon-on-earthy-light" \| "neon-on-neutral-dark" \| "neon-on-jewel-dark" \| "jewel-on-pastel" \| "jewel-on-ice" \| "jewel-on-neutral-light" \| "jewel-on-muted-light" \| "jewel-on-earthy-light" \| "jewel-on-neutral-dark" \| "jewel-on-jewel-dark" \| "pastel-on-pastel" \| "pastel-on-ice" \| "pastel-on-neutral-light" \| "pastel-on-muted-light" \| "pastel-on-earthy-light" \| "pastel-on-neutral-dark" \| "pastel-on-jewel-dark" \| "earthy-on-pastel" \| "earthy-on-ice" \| "earthy-on-neutral-light" \| "earthy-on-muted-light" \| "earthy-on-earthy-light" \| "earthy-on-neutral-dark" \| "earthy-on-jewel-dark" \| "muted-on-pastel" \| "muted-on-ice" \| "muted-on-neutral-light" \| "muted-on-muted-light" \| "muted-on-earthy-light" \| "muted-on-neutral-dark" \| "muted-on-jewel-dark" \| "vivid-on-pastel" \| "vivid-on-ice" \| "vivid-on-neutral-light" \| "vivid-on-muted-light" \| "vivid-on-earthy-light" \| "vivid-on-neutral-dark" \| "vivid-on-jewel-dark" \| "bright-on-pastel" \| "bright-on-ice" \| "bright-on-neutral-light" \| "bright-on-muted-light" \| "bright-on-earthy-light" \| "bright-on-neutral-dark" \| "bright-on-jewel-dark" \| "fluorescent-on-pastel" \| "fluorescent-on-ice" \| "fluorescent-on-neutral-light" \| "fluorescent-on-muted-light" \| "fluorescent-on-earthy-light" \| "fluorescent-on-neutral-dark" \| "fluorescent-on-jewel-dark" \| "ice-on-pastel" \| "ice-on-ice" \| "ice-on-neutral-light" \| "ice-on-muted-light" \| "ice-on-earthy-light" \| "ice-on-neutral-dark" \| "ice-on-jewel-dark" \| "metallic-on-pastel" \| "metallic-on-ice" \| "metallic-on-neutral-light" \| "metallic-on-muted-light" \| "metallic-on-earthy-light" \| "metallic-on-neutral-dark" \| "metallic-on-jewel-dark">>` | yes |  |
 
 ## CategoryPresetFieldReconciliation
 
@@ -167,7 +167,7 @@ Source: `src/design/category-types.ts:77:1`
 
 Kind: `function`
 Module: `src/presets/category-design.ts`
-Source: `src/presets/category-design.ts:207:1`
+Source: `src/presets/category-design.ts:208:1`
 
 Resolve and compile a category theme through the released ZORA owner pipeline.
 
@@ -182,7 +182,7 @@ Resolve and compile a category theme through the released ZORA owner pipeline.
 
 Kind: `type`
 Module: `src/presets/category-design.ts`
-Source: `src/presets/category-design.ts:54:1`
+Source: `src/presets/category-design.ts:55:1`
 
 ### Members
 
@@ -203,7 +203,7 @@ Source: `src/presets/category-design.ts:54:1`
 
 Kind: `function`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:249:1`
+Source: `src/authoring/compose-category-manifest.ts:250:1`
 
 Compose canonical manifest inputs with a category/theme shell and explicit diagnostics.
 
@@ -217,7 +217,7 @@ Compose canonical manifest inputs with a category/theme shell and explicit diagn
 
 Kind: `type`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:44:1`
+Source: `src/authoring/compose-category-manifest.ts:45:1`
 
 ### Members
 
@@ -398,7 +398,7 @@ Source: `src/fixtures/oauth.ts:6:1`
 
 Kind: `function`
 Module: `src/presets/category-design.ts`
-Source: `src/presets/category-design.ts:124:1`
+Source: `src/presets/category-design.ts:125:1`
 
 Resolve category defaults and explicit overrides into canonical compact ThemeConfig source.
 
@@ -413,7 +413,7 @@ Resolve category defaults and explicit overrides into canonical compact ThemeCon
 
 Kind: `type`
 Module: `src/presets/category-design.ts`
-Source: `src/presets/category-design.ts:42:1`
+Source: `src/presets/category-design.ts:43:1`
 
 ### Members
 
@@ -447,7 +447,7 @@ Source: `src/types/manifest-authoring.ts:21:1`
 
 Kind: `function`
 Module: `src/authoring/resolve-manifest-ui-node.ts`
-Source: `src/authoring/resolve-manifest-ui-node.ts:11:1`
+Source: `src/authoring/resolve-manifest-ui-node.ts:12:1`
 
 Resolve one unambiguous UI node, optionally within one explicit canonical manifest screen.
 
@@ -531,7 +531,7 @@ Source: `src/templates/catalog.ts:24:1`
 
 Kind: `unknown`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:22:1`
+Source: `src/authoring/compose-category-manifest.ts:23:1`
 
 ## TemplateCatalogEntry
 
@@ -554,7 +554,7 @@ Source: `src/templates/catalog.ts:12:1`
 
 Kind: `type`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:35:1`
+Source: `src/authoring/compose-category-manifest.ts:36:1`
 
 ### Members
 
@@ -571,13 +571,13 @@ Source: `src/authoring/compose-category-manifest.ts:35:1`
 
 Kind: `unknown`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:24:1`
+Source: `src/authoring/compose-category-manifest.ts:25:1`
 
 ## TemplateCompositionStatus
 
 Kind: `unknown`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:23:1`
+Source: `src/authoring/compose-category-manifest.ts:24:1`
 
 ## TemplateDefinition
 
@@ -613,7 +613,7 @@ Source: `src/templates/catalog.ts:17:1`
 
 Kind: `function`
 Module: `src/authoring/update-manifest-ui-node-property.ts`
-Source: `src/authoring/update-manifest-ui-node-property.ts:13:1`
+Source: `src/authoring/update-manifest-ui-node-property.ts:14:1`
 
 Immutably update one literal instance-authorable manifest property through ZORA metadata.
 
@@ -649,7 +649,7 @@ Source: `src/types/manifest-authoring.ts:45:1`
 
 Kind: `function`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:66:1`
+Source: `src/authoring/compose-category-manifest.ts:67:1`
 
 Validate one canonical manifest for catalog registration or release finalization.
 
