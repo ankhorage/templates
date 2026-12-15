@@ -9,6 +9,23 @@ export {
   type TemplateCompositionStatus,
   validateTemplateManifest,
 } from './authoring/compose-category-manifest.js';
+export type {
+  MediaAssetRemovalResult,
+  MediaAssetUsage,
+  ScreenAuthoringResult,
+  UrlMediaAssetResult,
+} from './authoring/index.js';
+export {
+  collectMediaAssetUsages,
+  createMediaAssetId,
+  createMediaAssetReference,
+  createUrlMediaAsset,
+  listMediaAssets,
+  removeMediaAsset,
+  updateScreenMetadata,
+  updateScreenRequirements,
+  upsertMediaAsset,
+} from './authoring/index.js';
 export { resolveManifestUiNode } from './authoring/resolve-manifest-ui-node.js';
 export { updateManifestUiNodeProperty } from './authoring/update-manifest-ui-node-property.js';
 export { CAPABILITIES } from './capabilities/index.js';

@@ -1,10 +1,23 @@
 export type {
   ManifestUiNodeAuthoringDiagnostic,
   ManifestUiNodeAuthoringDiagnosticCode,
+  MediaAssetRemovalResult,
+  MediaAssetUsage,
   ResolvedManifestUiNode,
   ResolveManifestUiNodeResult,
+  ScreenAuthoringResult,
   UpdateManifestUiNodePropertyInput,
   UpdateManifestUiNodePropertyResult,
+  UrlMediaAssetResult,
 } from '../types/manifest-authoring.js';
+export { collectMediaAssetUsages } from './collectMediaAssetUsages.js';
+export { createMediaAssetId } from './createMediaAssetId.js';
+export { createMediaAssetReference } from './createMediaAssetReference.js';
+export { createUrlMediaAsset } from './createUrlMediaAsset.js';
+export { listMediaAssets } from './listMediaAssets.js';
+export { removeMediaAsset } from './removeMediaAsset.js';
 export { resolveManifestUiNode } from './resolve-manifest-ui-node.js';
 export { updateManifestUiNodeProperty } from './update-manifest-ui-node-property.js';
+export { updateScreenMetadata } from './updateScreenMetadata.js';
+export { updateScreenRequirements } from './updateScreenRequirements.js';
+export { upsertMediaAsset } from './upsertMediaAsset.js';
