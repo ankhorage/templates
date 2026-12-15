@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.3.0
+
+### Minor Changes
+
+- 2b364bd: Add pure manifest authoring operations for screen metadata, screen requirements, and the media registry, including reference-checked media removal.
+
 ## 13.2.15
 
 ### Patch Changes

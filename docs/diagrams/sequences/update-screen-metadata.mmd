@@ -1,0 +1,5 @@
+sequenceDiagram
+  participant participant_readOwnProperty as readOwnProperty
+  participant participant_updateScreenMetadata as updateScreenMetadata
+  participant_updateScreenMetadata->>participant_readOwnProperty: readOwnProperty()
+  participant_readOwnProperty-->>participant_updateScreenMetadata: return

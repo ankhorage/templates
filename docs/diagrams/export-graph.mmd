@@ -1,12 +1,21 @@
 graph LR
   module_package_json["package.json"]
+  module_src_authoring_collectMediaAssetUsages_ts["src/authoring/collectMediaAssetUsages.ts"]
   module_src_authoring_component_validation_ts["src/authoring/component-validation.ts"]
   module_src_authoring_compose_category_manifest_ts["src/authoring/compose-category-manifest.ts"]
   module_src_authoring_create_manifest_shell_ts["src/authoring/create-manifest-shell.ts"]
+  module_src_authoring_createMediaAssetId_ts["src/authoring/createMediaAssetId.ts"]
+  module_src_authoring_createMediaAssetReference_ts["src/authoring/createMediaAssetReference.ts"]
+  module_src_authoring_createUrlMediaAsset_ts["src/authoring/createUrlMediaAsset.ts"]
   module_src_authoring_index_ts["src/authoring/index.ts"]
+  module_src_authoring_listMediaAssets_ts["src/authoring/listMediaAssets.ts"]
+  module_src_authoring_removeMediaAsset_ts["src/authoring/removeMediaAsset.ts"]
   module_src_authoring_resolve_manifest_ui_node_ts["src/authoring/resolve-manifest-ui-node.ts"]
   module_src_authoring_splash_screen_ts["src/authoring/splash-screen.ts"]
   module_src_authoring_update_manifest_ui_node_property_ts["src/authoring/update-manifest-ui-node-property.ts"]
+  module_src_authoring_updateScreenMetadata_ts["src/authoring/updateScreenMetadata.ts"]
+  module_src_authoring_updateScreenRequirements_ts["src/authoring/updateScreenRequirements.ts"]
+  module_src_authoring_upsertMediaAsset_ts["src/authoring/upsertMediaAsset.ts"]
   module_src_capabilities_index_ts["src/capabilities/index.ts"]
   module_src_catalog_ts["src/catalog.ts"]
   module_src_cli_index_ts["src/cli/index.ts"]
@@ -72,6 +81,9 @@ graph LR
   export_CategoryPresetReconciliationReport["CategoryPresetReconciliationReport"]
   module_src_design_category_types_ts --> export_CategoryPresetReconciliationReport
   export_CategoryPresetReconciliationReport -.-> export_CategoryPresetFieldReconciliation
+  export_collectMediaAssetUsages["collectMediaAssetUsages"]
+  module_src_authoring_collectMediaAssetUsages_ts --> export_collectMediaAssetUsages
+  export_collectMediaAssetUsages -.-> export_MediaAssetUsage
   export_compileCategoryDesign["compileCategoryDesign"]
   module_src_presets_category_design_ts --> export_compileCategoryDesign
   export_compileCategoryDesign -.-> export_CategoryDesignOverrides
@@ -88,12 +100,19 @@ graph LR
   module_src_authoring_compose_category_manifest_ts --> export_ComposeCategoryAppManifestInput
   export_ComposeCategoryAppManifestInput -.-> export_CategoryDesignOverrides
   export_ComposeCategoryAppManifestInput -.-> export_TemplateAuthoringState
+  export_createMediaAssetId["createMediaAssetId"]
+  module_src_authoring_createMediaAssetId_ts --> export_createMediaAssetId
+  export_createMediaAssetReference["createMediaAssetReference"]
+  module_src_authoring_createMediaAssetReference_ts --> export_createMediaAssetReference
   export_CreateProjectSeedResult["CreateProjectSeedResult"]
   module_src_projectSeed_ts --> export_CreateProjectSeedResult
   export_createTemplateArtifact["createTemplateArtifact"]
   module_src_templates_catalog_ts --> export_createTemplateArtifact
   export_createTemplateArtifact -.-> export_AppCategory
   export_createTemplateArtifact -.-> export_TemplateArtifact
+  export_createUrlMediaAsset["createUrlMediaAsset"]
+  module_src_authoring_createUrlMediaAsset_ts --> export_createUrlMediaAsset
+  export_createUrlMediaAsset -.-> export_UrlMediaAssetResult
   export_DESIGN_DENSITIES["DESIGN_DENSITIES"]
   module_src_design_category_types_ts --> export_DESIGN_DENSITIES
   export_DESIGN_SHAPES["DESIGN_SHAPES"]
@@ -102,6 +121,8 @@ graph LR
   module_src_design_category_types_ts --> export_DesignDensity
   export_DesignShape["DesignShape"]
   module_src_design_category_types_ts --> export_DesignShape
+  export_listMediaAssets["listMediaAssets"]
+  module_src_authoring_listMediaAssets_ts --> export_listMediaAssets
   export_listOAuthFixtures["listOAuthFixtures"]
   module_src_fixtures_oauth_ts --> export_listOAuthFixtures
   export_listOAuthFixtures -.-> export_OAuthFixtureDefinition
@@ -120,6 +141,10 @@ graph LR
   export_MaterializeTemplateRevisionRequest["MaterializeTemplateRevisionRequest"]
   module_src_projectSeed_ts --> export_MaterializeTemplateRevisionRequest
   export_MaterializeTemplateRevisionRequest -.-> export_AppCategory
+  export_MediaAssetRemovalResult["MediaAssetRemovalResult"]
+  module_src_types_manifest_authoring_ts --> export_MediaAssetRemovalResult
+  export_MediaAssetUsage["MediaAssetUsage"]
+  module_src_types_manifest_authoring_ts --> export_MediaAssetUsage
   export_OAUTH_CALLBACK_ROUTE["OAUTH_CALLBACK_ROUTE"]
   module_src_fixtures_oauth_ts --> export_OAUTH_CALLBACK_ROUTE
   export_OAUTH_FIXTURE_IDS["OAUTH_FIXTURE_IDS"]
@@ -128,6 +153,9 @@ graph LR
   module_src_fixtures_oauth_ts --> export_OAuthFixtureDefinition
   export_OAuthFixtureId["OAuthFixtureId"]
   module_src_fixtures_oauth_ts --> export_OAuthFixtureId
+  export_removeMediaAsset["removeMediaAsset"]
+  module_src_authoring_removeMediaAsset_ts --> export_removeMediaAsset
+  export_removeMediaAsset -.-> export_MediaAssetRemovalResult
   export_resolveCategoryDesignPreset["resolveCategoryDesignPreset"]
   module_src_presets_category_design_ts --> export_resolveCategoryDesignPreset
   export_resolveCategoryDesignPreset -.-> export_CategoryDesignOverrides
@@ -149,6 +177,8 @@ graph LR
   export_resolveTemplate["resolveTemplate"]
   module_src_templates_catalog_ts --> export_resolveTemplate
   export_resolveTemplate -.-> export_TemplateCatalogEntry
+  export_ScreenAuthoringResult["ScreenAuthoringResult"]
+  module_src_types_manifest_authoring_ts --> export_ScreenAuthoringResult
   export_SplashScreenResizeMode["SplashScreenResizeMode"]
   module_node_modules__ankhorage_contracts_dist_types_d_ts --> export_SplashScreenResizeMode
   export_SplashScreenSpec["SplashScreenSpec"]
@@ -180,6 +210,16 @@ graph LR
   module_src_types_manifest_authoring_ts --> export_UpdateManifestUiNodePropertyInput
   export_UpdateManifestUiNodePropertyResult["UpdateManifestUiNodePropertyResult"]
   module_src_types_manifest_authoring_ts --> export_UpdateManifestUiNodePropertyResult
+  export_updateScreenMetadata["updateScreenMetadata"]
+  module_src_authoring_updateScreenMetadata_ts --> export_updateScreenMetadata
+  export_updateScreenMetadata -.-> export_ScreenAuthoringResult
+  export_updateScreenRequirements["updateScreenRequirements"]
+  module_src_authoring_updateScreenRequirements_ts --> export_updateScreenRequirements
+  export_updateScreenRequirements -.-> export_ScreenAuthoringResult
+  export_upsertMediaAsset["upsertMediaAsset"]
+  module_src_authoring_upsertMediaAsset_ts --> export_upsertMediaAsset
+  export_UrlMediaAssetResult["UrlMediaAssetResult"]
+  module_src_types_manifest_authoring_ts --> export_UrlMediaAssetResult
   export_validateTemplateManifest["validateTemplateManifest"]
   module_src_authoring_compose_category_manifest_ts --> export_validateTemplateManifest
   export_validateTemplateManifest -.-> export_CategoryAppManifestComposition

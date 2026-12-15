@@ -1,12 +1,21 @@
 graph LR
   module_package_json["package.json"]
+  module_src_authoring_collectMediaAssetUsages_ts["src/authoring/collectMediaAssetUsages.ts"]
   module_src_authoring_component_validation_ts["src/authoring/component-validation.ts"]
   module_src_authoring_compose_category_manifest_ts["src/authoring/compose-category-manifest.ts"]
   module_src_authoring_create_manifest_shell_ts["src/authoring/create-manifest-shell.ts"]
+  module_src_authoring_createMediaAssetId_ts["src/authoring/createMediaAssetId.ts"]
+  module_src_authoring_createMediaAssetReference_ts["src/authoring/createMediaAssetReference.ts"]
+  module_src_authoring_createUrlMediaAsset_ts["src/authoring/createUrlMediaAsset.ts"]
   module_src_authoring_index_ts["src/authoring/index.ts"]
+  module_src_authoring_listMediaAssets_ts["src/authoring/listMediaAssets.ts"]
+  module_src_authoring_removeMediaAsset_ts["src/authoring/removeMediaAsset.ts"]
   module_src_authoring_resolve_manifest_ui_node_ts["src/authoring/resolve-manifest-ui-node.ts"]
   module_src_authoring_splash_screen_ts["src/authoring/splash-screen.ts"]
   module_src_authoring_update_manifest_ui_node_property_ts["src/authoring/update-manifest-ui-node-property.ts"]
+  module_src_authoring_updateScreenMetadata_ts["src/authoring/updateScreenMetadata.ts"]
+  module_src_authoring_updateScreenRequirements_ts["src/authoring/updateScreenRequirements.ts"]
+  module_src_authoring_upsertMediaAsset_ts["src/authoring/upsertMediaAsset.ts"]
   module_src_capabilities_index_ts["src/capabilities/index.ts"]
   module_src_catalog_ts["src/catalog.ts"]
   module_src_cli_index_ts["src/cli/index.ts"]
@@ -37,6 +46,8 @@ graph LR
   module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts["src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts"]
   module_src_templateSelector_ts["src/templateSelector.ts"]
   module_src_types_manifest_authoring_ts["src/types/manifest-authoring.ts"]
+  module_src_authoring_collectMediaAssetUsages_ts --> module_src_authoring_component_validation_ts
+  module_src_authoring_collectMediaAssetUsages_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_component_validation_ts --> module_src_authoring_compose_category_manifest_ts
   module_src_authoring_compose_category_manifest_ts --> module_src_authoring_component_validation_ts
   module_src_authoring_compose_category_manifest_ts --> module_src_authoring_create_manifest_shell_ts
@@ -44,10 +55,15 @@ graph LR
   module_src_authoring_compose_category_manifest_ts --> module_src_presets_category_design_ts
   module_src_authoring_create_manifest_shell_ts --> module_src_authoring_splash_screen_ts
   module_src_authoring_create_manifest_shell_ts --> module_src_internal_defaults_ts
+  module_src_authoring_createUrlMediaAsset_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_removeMediaAsset_ts --> module_src_authoring_collectMediaAssetUsages_ts
+  module_src_authoring_removeMediaAsset_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_resolve_manifest_ui_node_ts --> module_src_authoring_component_validation_ts
   module_src_authoring_resolve_manifest_ui_node_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_update_manifest_ui_node_property_ts --> module_src_authoring_resolve_manifest_ui_node_ts
   module_src_authoring_update_manifest_ui_node_property_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_updateScreenMetadata_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_updateScreenRequirements_ts --> module_src_types_manifest_authoring_ts
   module_src_catalog_ts --> module_src_templates_catalog_ts
   module_src_catalog_ts --> module_src_templateSelector_ts
   module_src_cli_index_ts --> module_src_commands_ts

@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant participant_createMediaAssetId as createMediaAssetId
+  participant participant_isFree as isFree
+  participant participant_readOwnProperty as readOwnProperty
+  participant participant_slugifyAscii as slugifyAscii
+  participant_createMediaAssetId->>participant_slugifyAscii: slugifyAscii()
+  participant_slugifyAscii-->>participant_createMediaAssetId: return
+  participant_createMediaAssetId->>participant_isFree: isFree()
+  participant_isFree->>participant_readOwnProperty: readOwnProperty()
+  participant_readOwnProperty-->>participant_isFree: return
+  participant_isFree-->>participant_createMediaAssetId: return

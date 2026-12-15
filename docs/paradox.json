@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.2.15",
+      "value": "v13.3.0",
       "color": "cb3837"
     },
     {
@@ -80,6 +80,17 @@
       "exports": []
     },
     {
+      "path": "src/authoring/collectMediaAssetUsages.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/component-validation.ts",
+        "src/types/manifest-authoring.ts"
+      ],
+      "exports": [
+        "collectMediaAssetUsages"
+      ]
+    },
+    {
       "path": "src/authoring/component-validation.ts",
       "isEntrypoint": false,
       "dependencies": [
@@ -124,18 +135,76 @@
       ]
     },
     {
+      "path": "src/authoring/createMediaAssetId.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "createMediaAssetId"
+      ]
+    },
+    {
+      "path": "src/authoring/createMediaAssetReference.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "createMediaAssetReference"
+      ]
+    },
+    {
+      "path": "src/authoring/createUrlMediaAsset.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/types/manifest-authoring.ts"
+      ],
+      "exports": [
+        "createUrlMediaAsset"
+      ]
+    },
+    {
       "path": "src/authoring/index.ts",
       "isEntrypoint": false,
       "dependencies": [],
       "exports": [
+        "collectMediaAssetUsages",
+        "createMediaAssetId",
+        "createMediaAssetReference",
+        "createUrlMediaAsset",
+        "listMediaAssets",
         "ManifestUiNodeAuthoringDiagnostic",
         "ManifestUiNodeAuthoringDiagnosticCode",
+        "MediaAssetRemovalResult",
+        "MediaAssetUsage",
+        "removeMediaAsset",
         "ResolvedManifestUiNode",
         "resolveManifestUiNode",
         "ResolveManifestUiNodeResult",
+        "ScreenAuthoringResult",
         "updateManifestUiNodeProperty",
         "UpdateManifestUiNodePropertyInput",
-        "UpdateManifestUiNodePropertyResult"
+        "UpdateManifestUiNodePropertyResult",
+        "updateScreenMetadata",
+        "updateScreenRequirements",
+        "upsertMediaAsset",
+        "UrlMediaAssetResult"
+      ]
+    },
+    {
+      "path": "src/authoring/listMediaAssets.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "listMediaAssets"
+      ]
+    },
+    {
+      "path": "src/authoring/removeMediaAsset.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/collectMediaAssetUsages.ts",
+        "src/types/manifest-authoring.ts"
+      ],
+      "exports": [
+        "removeMediaAsset"
       ]
     },
     {
@@ -167,6 +236,34 @@
       ],
       "exports": [
         "updateManifestUiNodeProperty"
+      ]
+    },
+    {
+      "path": "src/authoring/updateScreenMetadata.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/types/manifest-authoring.ts"
+      ],
+      "exports": [
+        "updateScreenMetadata"
+      ]
+    },
+    {
+      "path": "src/authoring/updateScreenRequirements.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/types/manifest-authoring.ts"
+      ],
+      "exports": [
+        "updateScreenRequirements"
+      ]
+    },
+    {
+      "path": "src/authoring/upsertMediaAsset.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "upsertMediaAsset"
       ]
     },
     {
@@ -309,26 +406,34 @@
         "CategoryPresetFieldReconciliation",
         "CategoryPresetReconciliationDecision",
         "CategoryPresetReconciliationReport",
+        "collectMediaAssetUsages",
         "compileCategoryDesign",
         "CompiledCategoryDesign",
         "composeCategoryAppManifest",
         "ComposeCategoryAppManifestInput",
+        "createMediaAssetId",
+        "createMediaAssetReference",
         "CreateProjectSeedResult",
         "createTemplateArtifact",
+        "createUrlMediaAsset",
         "DESIGN_DENSITIES",
         "DESIGN_SHAPES",
         "DesignDensity",
         "DesignShape",
+        "listMediaAssets",
         "listOAuthFixtures",
         "listTemplates",
         "ManifestUiNodeAuthoringDiagnostic",
         "ManifestUiNodeAuthoringDiagnosticCode",
         "materializeTemplateRevision",
         "MaterializeTemplateRevisionRequest",
+        "MediaAssetRemovalResult",
+        "MediaAssetUsage",
         "OAUTH_CALLBACK_ROUTE",
         "OAUTH_FIXTURE_IDS",
         "OAuthFixtureDefinition",
         "OAuthFixtureId",
+        "removeMediaAsset",
         "resolveCategoryDesignPreset",
         "ResolvedCategoryDesignPreset",
         "ResolvedManifestUiNode",
@@ -336,6 +441,7 @@
         "ResolveManifestUiNodeResult",
         "resolveOAuthFixture",
         "resolveTemplate",
+        "ScreenAuthoringResult",
         "SplashScreenResizeMode",
         "SplashScreenSpec",
         "TemplateArtifact",
@@ -349,6 +455,10 @@
         "updateManifestUiNodeProperty",
         "UpdateManifestUiNodePropertyInput",
         "UpdateManifestUiNodePropertyResult",
+        "updateScreenMetadata",
+        "updateScreenRequirements",
+        "upsertMediaAsset",
+        "UrlMediaAssetResult",
         "validateTemplateManifest"
       ]
     },
@@ -590,10 +700,14 @@
       "exports": [
         "ManifestUiNodeAuthoringDiagnostic",
         "ManifestUiNodeAuthoringDiagnosticCode",
+        "MediaAssetRemovalResult",
+        "MediaAssetUsage",
         "ResolvedManifestUiNode",
         "ResolveManifestUiNodeResult",
+        "ScreenAuthoringResult",
         "UpdateManifestUiNodePropertyInput",
-        "UpdateManifestUiNodePropertyResult"
+        "UpdateManifestUiNodePropertyResult",
+        "UrlMediaAssetResult"
       ]
     }
   ],
@@ -1198,6 +1312,48 @@
       "structuredRows": []
     },
     {
+      "name": "collectMediaAssetUsages",
+      "description": "Collect every media reference to one asset: node properties (including repeat empty states), the splash screen, and the navigator tree (branding logos and route icons).",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/collectMediaAssetUsages.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/collectMediaAssetUsages.ts",
+        "line": 9,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "MediaAssetUsage"
+      ],
+      "signatures": [
+        {
+          "label": "(manifest: AppManifest, mediaId: string) => readonly MediaAssetUsage[]",
+          "parameters": [
+            {
+              "name": "manifest",
+              "type": "AppManifest",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "mediaId",
+              "type": "string",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "readonly MediaAssetUsage[]",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
       "name": "compileCategoryDesign",
       "description": "Resolve and compile a category theme through the released ZORA owner pipeline.",
       "isReadme": false,
@@ -1473,6 +1629,80 @@
       "structuredRows": []
     },
     {
+      "name": "createMediaAssetId",
+      "description": "Create a slug-like media id from a name that is unique within the keyed registry.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/createMediaAssetId.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/createMediaAssetId.ts",
+        "line": 6,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [
+        {
+          "label": "(name: string, registry?: MediaAssetRegistry) => string",
+          "parameters": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "registry",
+              "type": "MediaAssetRegistry",
+              "required": false,
+              "description": null
+            }
+          ],
+          "returnType": "string",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "createMediaAssetReference",
+      "description": "Create the canonical media-reference object for one media id.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/createMediaAssetReference.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/createMediaAssetReference.ts",
+        "line": 4,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [
+        {
+          "label": "(mediaId: string) => MediaAssetReference",
+          "parameters": [
+            {
+              "name": "mediaId",
+              "type": "string",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "MediaAssetReference",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
       "name": "CreateProjectSeedResult",
       "description": null,
       "isReadme": false,
@@ -1538,6 +1768,42 @@
             }
           ],
           "returnType": "TemplateArtifact",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "createUrlMediaAsset",
+      "description": "Create a URL-backed media asset after validating and normalizing its credential-free HTTP URL.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/createUrlMediaAsset.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/createUrlMediaAsset.ts",
+        "line": 7,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "UrlMediaAssetResult"
+      ],
+      "signatures": [
+        {
+          "label": "(args: { readonly id: string; readonly kind: MediaAssetKind; readonly name: string; readonly url: string; }) => UrlMediaAssetResult",
+          "parameters": [
+            {
+              "name": "args",
+              "type": "{ readonly id: string; readonly kind: MediaAssetKind; readonly name: string; readonly url: string; }",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "UrlMediaAssetResult",
           "returnDescription": null
         }
       ],
@@ -1621,6 +1887,46 @@
       ],
       "relatedSymbols": [],
       "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "listMediaAssets",
+      "description": "List manifest media assets, optionally filtered by kind, sorted by name.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/listMediaAssets.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/listMediaAssets.ts",
+        "line": 5,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [
+        {
+          "label": "(manifest: AppManifest, mediaKinds?: readonly (\"image\" | \"audio\" | \"video\" | \"font\" | \"file\")[] | undefined) => readonly MediaAsset[]",
+          "parameters": [
+            {
+              "name": "manifest",
+              "type": "AppManifest",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "mediaKinds",
+              "type": "readonly (\"image\" | \"audio\" | \"video\" | \"font\" | \"file\")[] | undefined",
+              "required": false,
+              "description": null
+            }
+          ],
+          "returnType": "readonly MediaAsset[]",
+          "returnDescription": null
+        }
+      ],
       "members": [],
       "structuredRows": []
     },
@@ -1849,6 +2155,46 @@
       "structuredRows": []
     },
     {
+      "name": "MediaAssetRemovalResult",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 70,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "MediaAssetUsage",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 61,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
       "name": "OAUTH_CALLBACK_ROUTE",
       "description": null,
       "isReadme": false,
@@ -1954,6 +2300,48 @@
       ],
       "relatedSymbols": [],
       "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "removeMediaAsset",
+      "description": "Remove an unused media asset; reject when it is missing or still referenced by a node property, splash screen, or navigator branding or icon.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/removeMediaAsset.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/removeMediaAsset.ts",
+        "line": 9,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "MediaAssetRemovalResult"
+      ],
+      "signatures": [
+        {
+          "label": "(manifest: AppManifest, mediaId: string) => MediaAssetRemovalResult",
+          "parameters": [
+            {
+              "name": "manifest",
+              "type": "AppManifest",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "mediaId",
+              "type": "string",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "MediaAssetRemovalResult",
+          "returnDescription": null
+        }
+      ],
       "members": [],
       "structuredRows": []
     },
@@ -2272,6 +2660,26 @@
           "returnDescription": null
         }
       ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "ScreenAuthoringResult",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 57,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
       "members": [],
       "structuredRows": []
     },
@@ -2789,6 +3197,162 @@
       "structuredRows": []
     },
     {
+      "name": "updateScreenMetadata",
+      "description": "Immutably update one screen's metadata without changing its identity, UI tree, or requirements.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/updateScreenMetadata.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/updateScreenMetadata.ts",
+        "line": 7,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "ScreenAuthoringResult"
+      ],
+      "signatures": [
+        {
+          "label": "(manifest: TManifest, screenId: string, metadata: ScreenMetadataSpec) => ScreenAuthoringResult<TManifest>",
+          "parameters": [
+            {
+              "name": "manifest",
+              "type": "TManifest",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "metadata",
+              "type": "ScreenMetadataSpec",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "screenId",
+              "type": "string",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "ScreenAuthoringResult<TManifest>",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "updateScreenRequirements",
+      "description": "Immutably replace one screen's explicit requirements and omit empty requirement families.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/updateScreenRequirements.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/updateScreenRequirements.ts",
+        "line": 7,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "ScreenAuthoringResult"
+      ],
+      "signatures": [
+        {
+          "label": "(manifest: TManifest, screenId: string, requirements: ScreenRequirements | undefined) => ScreenAuthoringResult<TManifest>",
+          "parameters": [
+            {
+              "name": "manifest",
+              "type": "TManifest",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "requirements",
+              "type": "ScreenRequirements | undefined",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "screenId",
+              "type": "string",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "ScreenAuthoringResult<TManifest>",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "upsertMediaAsset",
+      "description": "Immutably insert or replace a keyed media asset in the manifest media registry.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/upsertMediaAsset.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/upsertMediaAsset.ts",
+        "line": 5,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [
+        {
+          "label": "(manifest: AppManifest, asset: MediaAsset) => AppManifest",
+          "parameters": [
+            {
+              "name": "asset",
+              "type": "MediaAsset",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "manifest",
+              "type": "AppManifest",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "AppManifest",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "UrlMediaAssetResult",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 78,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
       "name": "validateTemplateManifest",
       "description": "Validate one canonical manifest for catalog registration or release finalization.",
       "isReadme": false,
@@ -2834,6 +3398,24 @@
   ],
   "components": [],
   "sourceFunctions": [
+    {
+      "name": "collectMediaAssetUsages",
+      "description": "Collect every media reference to one asset: node properties (including repeat empty states), the splash screen, and the navigator tree (branding logos and route icons).",
+      "sourceLocation": {
+        "filePath": "src/authoring/collectMediaAssetUsages.ts",
+        "line": 9,
+        "column": 1
+      }
+    },
+    {
+      "name": "collectReferencePaths",
+      "description": "Return the paths of all references to one media asset within an arbitrary serializable value.",
+      "sourceLocation": {
+        "filePath": "src/authoring/collectMediaAssetUsages.ts",
+        "line": 33,
+        "column": 1
+      }
+    },
     {
       "name": "isMissingElementNode",
       "description": "Ask composed ZORA metadata whether a manifest node is the canonical draft placeholder.",
@@ -2979,6 +3561,60 @@
       }
     },
     {
+      "name": "createMediaAssetId",
+      "description": "Create a slug-like media id from a name that is unique within the keyed registry.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createMediaAssetId.ts",
+        "line": 6,
+        "column": 1
+      }
+    },
+    {
+      "name": "isFree",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/authoring/createMediaAssetId.ts",
+        "line": 8,
+        "column": 9
+      }
+    },
+    {
+      "name": "createMediaAssetReference",
+      "description": "Create the canonical media-reference object for one media id.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createMediaAssetReference.ts",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "name": "createUrlMediaAsset",
+      "description": "Create a URL-backed media asset after validating and normalizing its credential-free HTTP URL.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createUrlMediaAsset.ts",
+        "line": 7,
+        "column": 1
+      }
+    },
+    {
+      "name": "listMediaAssets",
+      "description": "List manifest media assets, optionally filtered by kind, sorted by name.",
+      "sourceLocation": {
+        "filePath": "src/authoring/listMediaAssets.ts",
+        "line": 5,
+        "column": 1
+      }
+    },
+    {
+      "name": "removeMediaAsset",
+      "description": "Remove an unused media asset; reject when it is missing or still referenced by a node property, splash screen, or navigator branding or icon.",
+      "sourceLocation": {
+        "filePath": "src/authoring/removeMediaAsset.ts",
+        "line": 9,
+        "column": 1
+      }
+    },
+    {
       "name": "resolveManifestUiNode",
       "description": "Resolve one unambiguous UI node, optionally within one explicit canonical manifest screen.",
       "sourceLocation": {
@@ -3074,6 +3710,42 @@
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
         "line": 148,
+        "column": 1
+      }
+    },
+    {
+      "name": "updateScreenMetadata",
+      "description": "Immutably update one screen's metadata without changing its identity, UI tree, or requirements.",
+      "sourceLocation": {
+        "filePath": "src/authoring/updateScreenMetadata.ts",
+        "line": 7,
+        "column": 1
+      }
+    },
+    {
+      "name": "updateScreenRequirements",
+      "description": "Immutably replace one screen's explicit requirements and omit empty requirement families.",
+      "sourceLocation": {
+        "filePath": "src/authoring/updateScreenRequirements.ts",
+        "line": 7,
+        "column": 1
+      }
+    },
+    {
+      "name": "normalizeRequirements",
+      "description": "Remove empty requirement families so the portable manifest stays canonical.",
+      "sourceLocation": {
+        "filePath": "src/authoring/updateScreenRequirements.ts",
+        "line": 24,
+        "column": 1
+      }
+    },
+    {
+      "name": "upsertMediaAsset",
+      "description": "Immutably insert or replace a keyed media asset in the manifest media registry.",
+      "sourceLocation": {
+        "filePath": "src/authoring/upsertMediaAsset.ts",
+        "line": 5,
         "column": 1
       }
     },
@@ -4933,6 +5605,14 @@
     },
     {
       "kind": "export",
+      "name": "collectMediaAssetUsages",
+      "sourcePath": "src/authoring/collectMediaAssetUsages.ts",
+      "symbolName": "collectMediaAssetUsages",
+      "description": "Collect every media reference to one asset: node properties (including repeat empty states), the splash screen, and the navigator tree (branding logos and route icons).",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
       "name": "compileCategoryDesign",
       "sourcePath": "src/presets/category-design.ts",
       "symbolName": "compileCategoryDesign",
@@ -4949,10 +5629,42 @@
     },
     {
       "kind": "export",
+      "name": "createMediaAssetId",
+      "sourcePath": "src/authoring/createMediaAssetId.ts",
+      "symbolName": "createMediaAssetId",
+      "description": "Create a slug-like media id from a name that is unique within the keyed registry.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
+      "name": "createMediaAssetReference",
+      "sourcePath": "src/authoring/createMediaAssetReference.ts",
+      "symbolName": "createMediaAssetReference",
+      "description": "Create the canonical media-reference object for one media id.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
       "name": "createTemplateArtifact",
       "sourcePath": "src/templates/catalog.ts",
       "symbolName": "createTemplateArtifact",
       "description": "Create an isolated manifest and the local image files referenced by that template.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
+      "name": "createUrlMediaAsset",
+      "sourcePath": "src/authoring/createUrlMediaAsset.ts",
+      "symbolName": "createUrlMediaAsset",
+      "description": "Create a URL-backed media asset after validating and normalizing its credential-free HTTP URL.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
+      "name": "listMediaAssets",
+      "sourcePath": "src/authoring/listMediaAssets.ts",
+      "symbolName": "listMediaAssets",
+      "description": "List manifest media assets, optionally filtered by kind, sorted by name.",
       "isReadme": false
     },
     {
@@ -4977,6 +5689,14 @@
       "sourcePath": "src/projectSeed.ts",
       "symbolName": "materializeTemplateRevision",
       "description": "Materialize an approved manifest revision without regenerating it or accepting caller-supplied asset paths.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
+      "name": "removeMediaAsset",
+      "sourcePath": "src/authoring/removeMediaAsset.ts",
+      "symbolName": "removeMediaAsset",
+      "description": "Remove an unused media asset; reject when it is missing or still referenced by a node property, splash screen, or navigator branding or icon.",
       "isReadme": false
     },
     {
@@ -5017,6 +5737,30 @@
       "sourcePath": "src/authoring/update-manifest-ui-node-property.ts",
       "symbolName": "updateManifestUiNodeProperty",
       "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
+      "name": "updateScreenMetadata",
+      "sourcePath": "src/authoring/updateScreenMetadata.ts",
+      "symbolName": "updateScreenMetadata",
+      "description": "Immutably update one screen's metadata without changing its identity, UI tree, or requirements.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
+      "name": "updateScreenRequirements",
+      "sourcePath": "src/authoring/updateScreenRequirements.ts",
+      "symbolName": "updateScreenRequirements",
+      "description": "Immutably replace one screen's explicit requirements and omit empty requirement families.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
+      "name": "upsertMediaAsset",
+      "sourcePath": "src/authoring/upsertMediaAsset.ts",
+      "symbolName": "upsertMediaAsset",
+      "description": "Immutably insert or replace a keyed media asset in the manifest media registry.",
       "isReadme": false
     },
     {
@@ -5073,6 +5817,11 @@
       {
         "fromPath": "src/index.ts",
         "toPath": "src/authoring/compose-category-manifest.ts",
+        "sourcePath": "src/index.ts"
+      },
+      {
+        "fromPath": "src/index.ts",
+        "toPath": "src/authoring/index.ts",
         "sourcePath": "src/index.ts"
       },
       {
@@ -5151,6 +5900,16 @@
         "sourcePath": "src/projectSeed.ts"
       },
       {
+        "fromPath": "src/authoring/collectMediaAssetUsages.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/collectMediaAssetUsages.ts"
+      },
+      {
+        "fromPath": "src/authoring/collectMediaAssetUsages.ts",
+        "toPath": "src/authoring/component-validation.ts",
+        "sourcePath": "src/authoring/collectMediaAssetUsages.ts"
+      },
+      {
         "fromPath": "src/authoring/component-validation.ts",
         "toPath": "src/authoring/compose-category-manifest.ts",
         "sourcePath": "src/authoring/component-validation.ts"
@@ -5186,8 +5945,43 @@
         "sourcePath": "src/authoring/create-manifest-shell.ts"
       },
       {
+        "fromPath": "src/authoring/createUrlMediaAsset.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/createUrlMediaAsset.ts"
+      },
+      {
         "fromPath": "src/authoring/index.ts",
         "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/collectMediaAssetUsages.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/createMediaAssetId.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/createMediaAssetReference.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/createUrlMediaAsset.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/listMediaAssets.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/removeMediaAsset.ts",
         "sourcePath": "src/authoring/index.ts"
       },
       {
@@ -5199,6 +5993,31 @@
         "fromPath": "src/authoring/index.ts",
         "toPath": "src/authoring/update-manifest-ui-node-property.ts",
         "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/updateScreenMetadata.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/updateScreenRequirements.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/upsertMediaAsset.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/removeMediaAsset.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/removeMediaAsset.ts"
+      },
+      {
+        "fromPath": "src/authoring/removeMediaAsset.ts",
+        "toPath": "src/authoring/collectMediaAssetUsages.ts",
+        "sourcePath": "src/authoring/removeMediaAsset.ts"
       },
       {
         "fromPath": "src/authoring/resolve-manifest-ui-node.ts",
@@ -5219,6 +6038,16 @@
         "fromPath": "src/authoring/update-manifest-ui-node-property.ts",
         "toPath": "src/authoring/resolve-manifest-ui-node.ts",
         "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromPath": "src/authoring/updateScreenMetadata.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/updateScreenMetadata.ts"
+      },
+      {
+        "fromPath": "src/authoring/updateScreenRequirements.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/updateScreenRequirements.ts"
       },
       {
         "fromPath": "src/cli/index.ts",
@@ -5736,6 +6565,36 @@
         "sourcePath": "src/templateSelector.ts"
       },
       {
+        "fromSymbol": "collectMediaAssetUsages",
+        "toSymbol": "visitUiNode",
+        "callExpression": "visitUiNode",
+        "sourcePath": "src/authoring/collectMediaAssetUsages.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/collectMediaAssetUsages.ts",
+        "toSymbol": "collectReferencePaths",
+        "callExpression": "collectReferencePaths",
+        "sourcePath": "src/authoring/collectMediaAssetUsages.ts"
+      },
+      {
+        "fromSymbol": "collectMediaAssetUsages",
+        "toSymbol": "collectReferencePaths",
+        "callExpression": "collectReferencePaths",
+        "sourcePath": "src/authoring/collectMediaAssetUsages.ts"
+      },
+      {
+        "fromSymbol": "collectReferencePaths",
+        "toSymbol": "walkNestedValues",
+        "callExpression": "walkNestedValues",
+        "sourcePath": "src/authoring/collectMediaAssetUsages.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/collectMediaAssetUsages.ts",
+        "toSymbol": "isMediaAssetReference",
+        "callExpression": "isMediaAssetReference",
+        "sourcePath": "src/authoring/collectMediaAssetUsages.ts"
+      },
+      {
         "fromSymbol": "collectComponentDiagnostics",
         "toSymbol": "visitUiNode",
         "callExpression": "visitUiNode",
@@ -5886,6 +6745,66 @@
         "sourcePath": "src/authoring/create-manifest-shell.ts"
       },
       {
+        "fromSymbol": "createMediaAssetId",
+        "toSymbol": "slugifyAscii",
+        "callExpression": "slugifyAscii",
+        "sourcePath": "src/authoring/createMediaAssetId.ts"
+      },
+      {
+        "fromSymbol": "isFree",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createMediaAssetId.ts"
+      },
+      {
+        "fromSymbol": "createMediaAssetId",
+        "toSymbol": "isFree",
+        "callExpression": "isFree",
+        "sourcePath": "src/authoring/createMediaAssetId.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createMediaAssetId.ts",
+        "toSymbol": "isFree",
+        "callExpression": "isFree",
+        "sourcePath": "src/authoring/createMediaAssetId.ts"
+      },
+      {
+        "fromSymbol": "createUrlMediaAsset",
+        "toSymbol": "normalizeCredentialFreeHttpUrl",
+        "callExpression": "normalizeCredentialFreeHttpUrl",
+        "sourcePath": "src/authoring/createUrlMediaAsset.ts"
+      },
+      {
+        "fromSymbol": "listMediaAssets",
+        "toSymbol": "filterAndSort",
+        "callExpression": "filterAndSort",
+        "sourcePath": "src/authoring/listMediaAssets.ts"
+      },
+      {
+        "fromSymbol": "removeMediaAsset",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/removeMediaAsset.ts"
+      },
+      {
+        "fromSymbol": "removeMediaAsset",
+        "toSymbol": "collectMediaAssetUsages",
+        "callExpression": "collectMediaAssetUsages",
+        "sourcePath": "src/authoring/removeMediaAsset.ts"
+      },
+      {
+        "fromSymbol": "removeMediaAsset",
+        "toSymbol": "withoutOwnProperty",
+        "callExpression": "withoutOwnProperty",
+        "sourcePath": "src/authoring/removeMediaAsset.ts"
+      },
+      {
+        "fromSymbol": "removeMediaAsset",
+        "toSymbol": "isEmptyRecord",
+        "callExpression": "isEmptyRecord",
+        "sourcePath": "src/authoring/removeMediaAsset.ts"
+      },
+      {
         "fromSymbol": "resolveManifestUiNode",
         "toSymbol": "parseAppManifest",
         "callExpression": "parseAppManifest",
@@ -5956,6 +6875,36 @@
         "toSymbol": "updateNodeProperty",
         "callExpression": "updateNodeProperty",
         "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromSymbol": "updateScreenMetadata",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/updateScreenMetadata.ts"
+      },
+      {
+        "fromSymbol": "updateScreenRequirements",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/updateScreenRequirements.ts"
+      },
+      {
+        "fromSymbol": "updateScreenRequirements",
+        "toSymbol": "normalizeRequirements",
+        "callExpression": "normalizeRequirements",
+        "sourcePath": "src/authoring/updateScreenRequirements.ts"
+      },
+      {
+        "fromSymbol": "normalizeRequirements",
+        "toSymbol": "isEmptyRecord",
+        "callExpression": "isEmptyRecord",
+        "sourcePath": "src/authoring/updateScreenRequirements.ts"
+      },
+      {
+        "fromSymbol": "upsertMediaAsset",
+        "toSymbol": "withOwnProperty",
+        "callExpression": "withOwnProperty",
+        "sourcePath": "src/authoring/upsertMediaAsset.ts"
       },
       {
         "fromSymbol": "createTemplatesRuntimeProvider",
@@ -7744,6 +8693,96 @@
         "fromSymbol": "validateTemplateManifest",
         "toType": "TemplateAuthoringState",
         "sourcePath": "src/authoring/compose-category-manifest.ts"
+      },
+      {
+        "fromSymbol": "collectMediaAssetUsages",
+        "toType": "AppManifest",
+        "sourcePath": "src/authoring/collectMediaAssetUsages.ts"
+      },
+      {
+        "fromSymbol": "collectMediaAssetUsages",
+        "toType": "MediaAssetUsage",
+        "sourcePath": "src/authoring/collectMediaAssetUsages.ts"
+      },
+      {
+        "fromSymbol": "createMediaAssetId",
+        "toType": "MediaAssetRegistry",
+        "sourcePath": "src/authoring/createMediaAssetId.ts"
+      },
+      {
+        "fromSymbol": "createMediaAssetReference",
+        "toType": "MediaAssetReference",
+        "sourcePath": "src/authoring/createMediaAssetReference.ts"
+      },
+      {
+        "fromSymbol": "createUrlMediaAsset",
+        "toType": "MediaAssetKind",
+        "sourcePath": "src/authoring/createUrlMediaAsset.ts"
+      },
+      {
+        "fromSymbol": "createUrlMediaAsset",
+        "toType": "UrlMediaAssetResult",
+        "sourcePath": "src/authoring/createUrlMediaAsset.ts"
+      },
+      {
+        "fromSymbol": "listMediaAssets",
+        "toType": "AppManifest",
+        "sourcePath": "src/authoring/listMediaAssets.ts"
+      },
+      {
+        "fromSymbol": "listMediaAssets",
+        "toType": "MediaAsset",
+        "sourcePath": "src/authoring/listMediaAssets.ts"
+      },
+      {
+        "fromSymbol": "removeMediaAsset",
+        "toType": "AppManifest",
+        "sourcePath": "src/authoring/removeMediaAsset.ts"
+      },
+      {
+        "fromSymbol": "removeMediaAsset",
+        "toType": "MediaAssetRemovalResult",
+        "sourcePath": "src/authoring/removeMediaAsset.ts"
+      },
+      {
+        "fromSymbol": "updateScreenMetadata",
+        "toType": "ScreenAuthoringResult",
+        "sourcePath": "src/authoring/updateScreenMetadata.ts"
+      },
+      {
+        "fromSymbol": "updateScreenMetadata",
+        "toType": "ScreenMetadataSpec",
+        "sourcePath": "src/authoring/updateScreenMetadata.ts"
+      },
+      {
+        "fromSymbol": "updateScreenMetadata",
+        "toType": "TManifest",
+        "sourcePath": "src/authoring/updateScreenMetadata.ts"
+      },
+      {
+        "fromSymbol": "updateScreenRequirements",
+        "toType": "ScreenAuthoringResult",
+        "sourcePath": "src/authoring/updateScreenRequirements.ts"
+      },
+      {
+        "fromSymbol": "updateScreenRequirements",
+        "toType": "ScreenRequirements",
+        "sourcePath": "src/authoring/updateScreenRequirements.ts"
+      },
+      {
+        "fromSymbol": "updateScreenRequirements",
+        "toType": "TManifest",
+        "sourcePath": "src/authoring/updateScreenRequirements.ts"
+      },
+      {
+        "fromSymbol": "upsertMediaAsset",
+        "toType": "AppManifest",
+        "sourcePath": "src/authoring/upsertMediaAsset.ts"
+      },
+      {
+        "fromSymbol": "upsertMediaAsset",
+        "toType": "MediaAsset",
+        "sourcePath": "src/authoring/upsertMediaAsset.ts"
       },
       {
         "fromSymbol": "resolveManifestUiNode",

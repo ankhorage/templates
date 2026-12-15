@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant participant_isEmptyRecord as isEmptyRecord
+  participant participant_normalizeRequirements as normalizeRequirements
+  participant participant_readOwnProperty as readOwnProperty
+  participant participant_updateScreenRequirements as updateScreenRequirements
+  participant_updateScreenRequirements->>participant_readOwnProperty: readOwnProperty()
+  participant_readOwnProperty-->>participant_updateScreenRequirements: return
+  participant_updateScreenRequirements->>participant_normalizeRequirements: normalizeRequirements()
+  participant_normalizeRequirements->>participant_isEmptyRecord: isEmptyRecord()
+  participant_isEmptyRecord-->>participant_normalizeRequirements: return
+  participant_normalizeRequirements-->>participant_updateScreenRequirements: return

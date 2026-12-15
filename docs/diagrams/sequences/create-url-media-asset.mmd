@@ -1,0 +1,5 @@
+sequenceDiagram
+  participant participant_createUrlMediaAsset as createUrlMediaAsset
+  participant participant_normalizeCredentialFreeHttpUrl as normalizeCredentialFreeHttpUrl
+  participant_createUrlMediaAsset->>participant_normalizeCredentialFreeHttpUrl: normalizeCredentialFreeHttpUrl()
+  participant_normalizeCredentialFreeHttpUrl-->>participant_createUrlMediaAsset: return

@@ -4,6 +4,10 @@ graph TD
   package__ankhorage_templates --> entrypoint_src_index_ts
   module_package_json["package.json"]
   package__ankhorage_templates -.-> module_package_json
+  module_src_authoring_collectMediaAssetUsages_ts["src/authoring/collectMediaAssetUsages.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_collectMediaAssetUsages_ts
+  module_src_authoring_collectMediaAssetUsages_ts --> module_src_authoring_component_validation_ts
+  module_src_authoring_collectMediaAssetUsages_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_component_validation_ts["src/authoring/component-validation.ts"]
   package__ankhorage_templates -.-> module_src_authoring_component_validation_ts
   module_src_authoring_component_validation_ts --> module_src_authoring_compose_category_manifest_ts
@@ -17,8 +21,21 @@ graph TD
   package__ankhorage_templates -.-> module_src_authoring_create_manifest_shell_ts
   module_src_authoring_create_manifest_shell_ts --> module_src_authoring_splash_screen_ts
   module_src_authoring_create_manifest_shell_ts --> module_src_internal_defaults_ts
+  module_src_authoring_createMediaAssetId_ts["src/authoring/createMediaAssetId.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createMediaAssetId_ts
+  module_src_authoring_createMediaAssetReference_ts["src/authoring/createMediaAssetReference.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createMediaAssetReference_ts
+  module_src_authoring_createUrlMediaAsset_ts["src/authoring/createUrlMediaAsset.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createUrlMediaAsset_ts
+  module_src_authoring_createUrlMediaAsset_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_index_ts["src/authoring/index.ts"]
   package__ankhorage_templates -.-> module_src_authoring_index_ts
+  module_src_authoring_listMediaAssets_ts["src/authoring/listMediaAssets.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_listMediaAssets_ts
+  module_src_authoring_removeMediaAsset_ts["src/authoring/removeMediaAsset.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_removeMediaAsset_ts
+  module_src_authoring_removeMediaAsset_ts --> module_src_authoring_collectMediaAssetUsages_ts
+  module_src_authoring_removeMediaAsset_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_resolve_manifest_ui_node_ts["src/authoring/resolve-manifest-ui-node.ts"]
   package__ankhorage_templates -.-> module_src_authoring_resolve_manifest_ui_node_ts
   module_src_authoring_resolve_manifest_ui_node_ts --> module_src_authoring_component_validation_ts
@@ -29,6 +46,14 @@ graph TD
   package__ankhorage_templates -.-> module_src_authoring_update_manifest_ui_node_property_ts
   module_src_authoring_update_manifest_ui_node_property_ts --> module_src_authoring_resolve_manifest_ui_node_ts
   module_src_authoring_update_manifest_ui_node_property_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_updateScreenMetadata_ts["src/authoring/updateScreenMetadata.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_updateScreenMetadata_ts
+  module_src_authoring_updateScreenMetadata_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_updateScreenRequirements_ts["src/authoring/updateScreenRequirements.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_updateScreenRequirements_ts
+  module_src_authoring_updateScreenRequirements_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_upsertMediaAsset_ts["src/authoring/upsertMediaAsset.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_upsertMediaAsset_ts
   module_src_capabilities_index_ts["src/capabilities/index.ts"]
   package__ankhorage_templates -.-> module_src_capabilities_index_ts
   module_src_catalog_ts["src/catalog.ts"]

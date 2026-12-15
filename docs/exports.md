@@ -163,6 +163,21 @@ Source: `src/design/category-types.ts:77:1`
 | fields | property | `readonly CategoryPresetFieldReconciliation[]` | yes |  |
 | source | property | `CategoryPresetReconciliationSource` | yes |  |
 
+## collectMediaAssetUsages
+
+Kind: `function`
+Module: `src/authoring/collectMediaAssetUsages.ts`
+Source: `src/authoring/collectMediaAssetUsages.ts:9:1`
+
+Collect every media reference to one asset: node properties (including repeat empty states), the splash screen, and the navigator tree (branding logos and route icons).
+
+### Signatures
+
+- `(manifest: AppManifest, mediaId: string) => readonly MediaAssetUsage[]`
+  - manifest: `AppManifest`
+  - mediaId: `string`
+  - returns: `readonly MediaAssetUsage[]`
+
 ## compileCategoryDesign
 
 Kind: `function`
@@ -235,6 +250,35 @@ Source: `src/authoring/compose-category-manifest.ts:45:1`
 | theme | property | `CategoryDesignOverrides` | no |  |
 | version | property | `string` | no |  |
 
+## createMediaAssetId
+
+Kind: `function`
+Module: `src/authoring/createMediaAssetId.ts`
+Source: `src/authoring/createMediaAssetId.ts:6:1`
+
+Create a slug-like media id from a name that is unique within the keyed registry.
+
+### Signatures
+
+- `(name: string, registry?: MediaAssetRegistry) => string`
+  - name: `string`
+  - registry: `MediaAssetRegistry` (optional)
+  - returns: `string`
+
+## createMediaAssetReference
+
+Kind: `function`
+Module: `src/authoring/createMediaAssetReference.ts`
+Source: `src/authoring/createMediaAssetReference.ts:4:1`
+
+Create the canonical media-reference object for one media id.
+
+### Signatures
+
+- `(mediaId: string) => MediaAssetReference`
+  - mediaId: `string`
+  - returns: `MediaAssetReference`
+
 ## CreateProjectSeedResult
 
 Kind: `type`
@@ -262,6 +306,20 @@ Create an isolated manifest and the local image files referenced by that templat
   - args: `{ readonly category: AppCategory; readonly slug: string; readonly name?: string; readonly projectSlug?: string; }`
   - returns: `TemplateArtifact`
 
+## createUrlMediaAsset
+
+Kind: `function`
+Module: `src/authoring/createUrlMediaAsset.ts`
+Source: `src/authoring/createUrlMediaAsset.ts:7:1`
+
+Create a URL-backed media asset after validating and normalizing its credential-free HTTP URL.
+
+### Signatures
+
+- `(args: { readonly id: string; readonly kind: MediaAssetKind; readonly name: string; readonly url: string; }) => UrlMediaAssetResult`
+  - args: `{ readonly id: string; readonly kind: MediaAssetKind; readonly name: string; readonly url: string; }`
+  - returns: `UrlMediaAssetResult`
+
 ## DESIGN_DENSITIES
 
 Kind: `value`
@@ -285,6 +343,21 @@ Source: `src/design/category-types.ts:5:1`
 Kind: `unknown`
 Module: `src/design/category-types.ts`
 Source: `src/design/category-types.ts:8:1`
+
+## listMediaAssets
+
+Kind: `function`
+Module: `src/authoring/listMediaAssets.ts`
+Source: `src/authoring/listMediaAssets.ts:5:1`
+
+List manifest media assets, optionally filtered by kind, sorted by name.
+
+### Signatures
+
+- `(manifest: AppManifest, mediaKinds?: readonly ("image" | "audio" | "video" | "font" | "file")[] | undefined) => readonly MediaAsset[]`
+  - manifest: `AppManifest`
+  - mediaKinds: `readonly ("image" | "audio" | "video" | "font" | "file")[] | undefined` (optional)
+  - returns: `readonly MediaAsset[]`
 
 ## listOAuthFixtures
 
@@ -361,6 +434,18 @@ Source: `src/projectSeed.ts:46:1`
 | projectSlug | property | `string` | yes |  |
 | template | property | `{ readonly category: AppCategory; readonly slug: string; }` | yes |  |
 
+## MediaAssetRemovalResult
+
+Kind: `unknown`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:70:1`
+
+## MediaAssetUsage
+
+Kind: `unknown`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:61:1`
+
 ## OAUTH_CALLBACK_ROUTE
 
 Kind: `value`
@@ -393,6 +478,21 @@ Source: `src/fixtures/oauth.ts:11:1`
 Kind: `unknown`
 Module: `src/fixtures/oauth.ts`
 Source: `src/fixtures/oauth.ts:6:1`
+
+## removeMediaAsset
+
+Kind: `function`
+Module: `src/authoring/removeMediaAsset.ts`
+Source: `src/authoring/removeMediaAsset.ts:9:1`
+
+Remove an unused media asset; reject when it is missing or still referenced by a node property, splash screen, or navigator branding or icon.
+
+### Signatures
+
+- `(manifest: AppManifest, mediaId: string) => MediaAssetRemovalResult`
+  - manifest: `AppManifest`
+  - mediaId: `string`
+  - returns: `MediaAssetRemovalResult`
 
 ## resolveCategoryDesignPreset
 
@@ -491,6 +591,12 @@ Resolve one standalone template by category and slug.
   - category: `"books_reading" | "business_productivity" | "developer_tools" | "education_learning" | "entertainment_media" | "finance_money" | "food_drink" | "games" | "graphics_design" | "health_fitness" | "kids_family" | "lifestyle" | "medical" | "music_audio" | "navigation_travel" | "news_magazines" | "photo_video" | "reference" | "shopping_commerce" | "social_community" | "sports" | "utilities_tools" | "weather"`
   - slug: `string`
   - returns: `TemplateCatalogEntry`
+
+## ScreenAuthoringResult
+
+Kind: `unknown`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:57:1`
 
 ## SplashScreenResizeMode
 
@@ -644,6 +750,59 @@ Source: `src/types/manifest-authoring.ts:38:1`
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
 Source: `src/types/manifest-authoring.ts:45:1`
+
+## updateScreenMetadata
+
+Kind: `function`
+Module: `src/authoring/updateScreenMetadata.ts`
+Source: `src/authoring/updateScreenMetadata.ts:7:1`
+
+Immutably update one screen's metadata without changing its identity, UI tree, or requirements.
+
+### Signatures
+
+- `(manifest: TManifest, screenId: string, metadata: ScreenMetadataSpec) => ScreenAuthoringResult<TManifest>`
+  - manifest: `TManifest`
+  - metadata: `ScreenMetadataSpec`
+  - screenId: `string`
+  - returns: `ScreenAuthoringResult<TManifest>`
+
+## updateScreenRequirements
+
+Kind: `function`
+Module: `src/authoring/updateScreenRequirements.ts`
+Source: `src/authoring/updateScreenRequirements.ts:7:1`
+
+Immutably replace one screen's explicit requirements and omit empty requirement families.
+
+### Signatures
+
+- `(manifest: TManifest, screenId: string, requirements: ScreenRequirements | undefined) => ScreenAuthoringResult<TManifest>`
+  - manifest: `TManifest`
+  - requirements: `ScreenRequirements | undefined`
+  - screenId: `string`
+  - returns: `ScreenAuthoringResult<TManifest>`
+
+## upsertMediaAsset
+
+Kind: `function`
+Module: `src/authoring/upsertMediaAsset.ts`
+Source: `src/authoring/upsertMediaAsset.ts:5:1`
+
+Immutably insert or replace a keyed media asset in the manifest media registry.
+
+### Signatures
+
+- `(manifest: AppManifest, asset: MediaAsset) => AppManifest`
+  - asset: `MediaAsset`
+  - manifest: `AppManifest`
+  - returns: `AppManifest`
+
+## UrlMediaAssetResult
+
+Kind: `unknown`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:78:1`
 
 ## validateTemplateManifest
 
