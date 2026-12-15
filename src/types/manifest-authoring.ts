@@ -1,4 +1,4 @@
-import type { AppManifest, UiNode } from '@ankhorage/contracts';
+import type { AppManifest, MediaAsset, UiNode } from '@ankhorage/contracts';
 
 export type ManifestUiNodeAuthoringDiagnosticCode =
   | 'ambiguous-node'
@@ -53,3 +53,25 @@ export type UpdateManifestUiNodePropertyResult =
       readonly diagnostics: readonly ManifestUiNodeAuthoringDiagnostic[];
       readonly status: 'rejected';
     };
+
+export type ScreenAuthoringResult<TManifest extends Pick<AppManifest, 'screens'>> =
+  | { readonly manifest: TManifest; readonly ok: false }
+  | { readonly manifest: TManifest; readonly ok: true };
+
+export interface MediaAssetUsage {
+  readonly nodeId: string;
+  readonly propertyPath: string;
+  readonly screenId: string;
+}
+
+export type MediaAssetRemovalResult =
+  | { readonly manifest: AppManifest; readonly ok: true }
+  | {
+      readonly ok: false;
+      readonly reason: 'in-use' | 'not-found';
+      readonly usages: readonly MediaAssetUsage[];
+    };
+
+export type UrlMediaAssetResult =
+  | { readonly asset: MediaAsset; readonly ok: true }
+  | { readonly error: 'invalid-url'; readonly ok: false };
