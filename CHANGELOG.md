@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.2.15
+
+### Patch Changes
+
+- 7e25deb: Update dependencies: `@ankhorage/data-sources`.
+
 ## 13.2.14
 
 ### Patch Changes
