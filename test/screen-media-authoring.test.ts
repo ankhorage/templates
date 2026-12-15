@@ -123,10 +123,10 @@ test('collects usages in nested properties and repeat empty states', () => {
   const authored = manifest();
 
   expect(collectMediaAssetUsages(authored, 'hero')).toEqual([
-    { screenId: 'home', nodeId: 'image', propertyPath: 'gallery[0]' },
+    { kind: 'node', screenId: 'home', nodeId: 'image', propertyPath: 'gallery[0]' },
   ]);
   expect(collectMediaAssetUsages(authored, 'logo')).toEqual([
-    { screenId: 'home', nodeId: 'empty-image', propertyPath: 'source' },
+    { kind: 'node', screenId: 'home', nodeId: 'empty-image', propertyPath: 'source' },
   ]);
 });
 
@@ -148,4 +148,37 @@ test('rejects removal of referenced or missing media and removes unused media', 
   const onlyUnused: AppManifest = { ...authored, media: { assets: { spare: hero } } };
   const last = removeMediaAsset(onlyUnused, 'spare');
   expect(last.ok && 'media' in last.manifest).toBe(false);
+});
+
+test('collects and protects splash-screen, navigator branding, and route icon references', () => {
+  const base = manifest();
+  const authored: AppManifest = {
+    ...base,
+    media: { assets: { hero, logo, splash: hero, brand: logo, icon: logo, darkSplash: hero } },
+    splashScreen: { image: { mediaId: 'splash' }, dark: { image: { mediaId: 'darkSplash' } } },
+    navigator: {
+      type: 'tabs',
+      routes: [{ name: 'home', icon: { source: { mediaId: 'icon' } } }],
+      implementation: {
+        kind: 'headless',
+        appearance: { branding: { logo: { mediaId: 'brand' } } },
+      },
+    } as unknown as AppManifest['navigator'],
+  };
+
+  expect(collectMediaAssetUsages(authored, 'splash')).toEqual([
+    { kind: 'splash-screen', path: 'splashScreen.image' },
+  ]);
+  expect(collectMediaAssetUsages(authored, 'darkSplash')).toEqual([
+    { kind: 'splash-screen', path: 'splashScreen.dark.image' },
+  ]);
+  expect(collectMediaAssetUsages(authored, 'icon')).toEqual([
+    { kind: 'navigator', path: 'navigator.routes[0].icon.source' },
+  ]);
+  expect(collectMediaAssetUsages(authored, 'brand')).toEqual([
+    { kind: 'navigator', path: 'navigator.implementation.appearance.branding.logo' },
+  ]);
+  for (const mediaId of ['splash', 'darkSplash', 'icon', 'brand']) {
+    expect(removeMediaAsset(authored, mediaId)).toMatchObject({ ok: false, reason: 'in-use' });
+  }
 });

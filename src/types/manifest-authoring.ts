@@ -58,11 +58,14 @@ export type ScreenAuthoringResult<TManifest extends Pick<AppManifest, 'screens'>
   | { readonly manifest: TManifest; readonly ok: false }
   | { readonly manifest: TManifest; readonly ok: true };
 
-export interface MediaAssetUsage {
-  readonly nodeId: string;
-  readonly propertyPath: string;
-  readonly screenId: string;
-}
+export type MediaAssetUsage =
+  | { readonly kind: 'navigator' | 'splash-screen'; readonly path: string }
+  | {
+      readonly kind: 'node';
+      readonly nodeId: string;
+      readonly propertyPath: string;
+      readonly screenId: string;
+    };
 
 export type MediaAssetRemovalResult =
   | { readonly manifest: AppManifest; readonly ok: true }

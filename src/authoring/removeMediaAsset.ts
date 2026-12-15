@@ -5,7 +5,7 @@ import type { MediaAssetRemovalResult } from '../types/manifest-authoring.js';
 
 import { collectMediaAssetUsages } from './collectMediaAssetUsages.js';
 
-/*** Remove an unused media asset; reject when it is missing or still referenced by a node property. */
+/*** Remove an unused media asset; reject when it is missing or still referenced by a node property, splash screen, or navigator branding or icon. */
 export function removeMediaAsset(manifest: AppManifest, mediaId: string): MediaAssetRemovalResult {
   const { media, ...withoutMedia } = manifest;
   if (!media || !readOwnProperty(media.assets, mediaId)) {
