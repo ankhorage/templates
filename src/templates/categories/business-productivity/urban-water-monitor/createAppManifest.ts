@@ -1,4 +1,10 @@
-import type { AppManifest, ComponentDataBindingRegistry, UiNode } from '@ankhorage/contracts';
+import type {
+  AppManifest,
+  BindingExpression,
+  ComponentDataBindingRegistry,
+  SerializableValue,
+  UiNode,
+} from '@ankhorage/contracts';
 import { validateNavigatorManifest } from '@ankhorage/navigator';
 
 import { BASE_INFRA } from '../../../../internal/defaults.js';
@@ -68,7 +74,228 @@ function navigateBinding(
   };
 }
 
+type MapSiteKind = 'issues' | 'monitoring' | 'projects';
+
+interface MapSite {
+  readonly id: string;
+  readonly kind: MapSiteKind;
+  readonly latitude: number;
+  readonly longitude: number;
+  readonly title: string;
+  readonly eyebrow: string;
+  readonly description: string;
+  readonly ph?: string;
+  readonly turbidity?: string;
+  readonly nitrate?: string;
+}
+
+const MAP_STATE_NAMESPACE = 'urbanWater';
+const DEFAULT_MAP_SITE_ID = 'riverside-park';
+const MAP_FILTER_KINDS: readonly MapSiteKind[] = ['monitoring', 'issues', 'projects'];
+
+/** Deterministic demonstration sites. Context and modelled risk are decision support, not verified measurements. */
+const MAP_SITES: readonly MapSite[] = [
+  {
+    id: 'riverside-park',
+    kind: 'monitoring',
+    latitude: 47.3769,
+    longitude: 8.5417,
+    title: 'Riverside Park',
+    eyebrow: 'Monitoring site',
+    description: 'Field observation · updated 2 hours ago · demo data, not a live feed.',
+    ph: '7.1',
+    turbidity: '2.4 NTU',
+    nitrate: '1.2 mg/L',
+  },
+  {
+    id: 'canal-lock',
+    kind: 'monitoring',
+    latitude: 47.3801,
+    longitude: 8.5352,
+    title: 'Canal lock',
+    eyebrow: 'Monitoring site',
+    description: 'Sensor measurement · updated yesterday · demo data, not a live feed.',
+    ph: '7.4',
+    turbidity: '3.1 NTU',
+  },
+  {
+    id: 'stormwater-outfall',
+    kind: 'issues',
+    latitude: 47.3722,
+    longitude: 8.5489,
+    title: 'Stormwater outfall',
+    eyebrow: 'Reported issue',
+    description:
+      'Community field observation of discoloured discharge. Unverified: not a laboratory result.',
+  },
+  {
+    id: 'litter-hotspot',
+    kind: 'issues',
+    latitude: 47.3743,
+    longitude: 8.5301,
+    title: 'Litter hotspot',
+    eyebrow: 'Reported issue',
+    description: 'Modelled risk from public context. Decision support, not a verified measurement.',
+  },
+  {
+    id: 'wetland-restoration',
+    kind: 'projects',
+    latitude: 47.3835,
+    longitude: 8.5462,
+    title: 'Wetland restoration',
+    eyebrow: 'Community project',
+    description: 'Planned project area from public context. No water-quality measurement attached.',
+  },
+];
+
+/** Authored camera for the Map node; the released Map is uncontrolled after mount. */
+const MAP_CAMERA = {
+  center: { latitude: 47.3772, longitude: 8.5405 },
+  zoom: 13,
+  bearing: 0,
+  pitch: 0,
+};
+
+/*** Create a literal binding expression. */
+function literal(value: SerializableValue): BindingExpression {
+  return { kind: 'literal', value };
+}
+
+/*** Read one Urban Water Monitor map state entry with a deterministic fallback. */
+function mapState(path: string, fallback: string): BindingExpression {
+  return {
+    kind: 'fallback',
+    value: { capability: `state.${MAP_STATE_NAMESPACE}`, path },
+    fallback: literal(fallback),
+  };
+}
+
+/*** Convert a demonstration site to the released serializable Map marker contract. */
+function toMarker(site: MapSite): SerializableValue {
+  return {
+    id: site.id,
+    latitude: site.latitude,
+    longitude: site.longitude,
+    title: site.title,
+    description: `${site.eyebrow} · ${site.description}`,
+  };
+}
+
+/*** Select the markers shown for one filter value. */
+function markersFor(filter: 'all' | MapSiteKind): SerializableValue {
+  return MAP_SITES.filter((site) => filter === 'all' || site.kind === filter).map(toMarker);
+}
+
+/*** Resolve a per-site field from the selected site id; absent fields use the given fallback. */
+function selectedSiteField(
+  read: (site: MapSite) => string | undefined,
+  fallback: string,
+): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: mapState('selectedSiteId', DEFAULT_MAP_SITE_ID),
+    cases: MAP_SITES.map((site) => ({ key: site.id, value: literal(read(site) ?? fallback) })),
+    fallback: literal(fallback),
+  };
+}
+
+/*** Bind one selected-site card or metric prop to the selected site. */
+function selectedSiteBinding(
+  componentId: string,
+  componentType: string,
+  props: Readonly<Record<string, BindingExpression>>,
+): ComponentDataBindingRegistry[string] {
+  return {
+    componentId,
+    componentType,
+    props: Object.fromEntries(Object.entries(props).map(([name, value]) => [name, { value }])),
+  };
+}
+
+/*** Create the Map, filter and selected-site bindings that use only released owner events and props. */
+function createMapBindings(): ComponentDataBindingRegistry {
+  const noMeasurement = 'No measurement';
+  return {
+    'map-view': {
+      componentId: 'map-view',
+      componentType: 'Map',
+      props: {
+        markers: {
+          value: {
+            kind: 'lookup',
+            source: mapState('filter', 'all'),
+            cases: MAP_FILTER_KINDS.map((kind) => ({
+              key: kind,
+              value: literal(markersFor(kind)),
+            })),
+            fallback: literal(markersFor('all')),
+          },
+        },
+        selectedMarkerId: { value: mapState('selectedSiteId', DEFAULT_MAP_SITE_ID) },
+      },
+      events: {
+        markerPress: [
+          {
+            target: {
+              capability: 'state.set',
+              input: {
+                path: literal(`${MAP_STATE_NAMESPACE}.selectedSiteId`),
+                value: { capability: 'map.markerPress', path: 'payload.id' },
+              },
+            },
+          },
+        ],
+      },
+    },
+    'map-filters': {
+      componentId: 'map-filters',
+      componentType: 'ChipGroup',
+      props: { value: { value: mapState('filter', 'all') } },
+      events: {
+        valueChange: [
+          {
+            target: {
+              capability: 'state.set',
+              input: {
+                path: literal(`${MAP_STATE_NAMESPACE}.filter`),
+                value: { capability: 'chipGroup.valueChange', path: 'payload.value' },
+              },
+            },
+          },
+        ],
+      },
+    },
+    'map-site-summary': selectedSiteBinding('map-site-summary', 'Card', {
+      title: selectedSiteField((site) => site.title, 'Select a site'),
+      eyebrow: selectedSiteField((site) => site.eyebrow, 'Demo site'),
+      description: selectedSiteField((site) => site.description, 'Select a marker on the map.'),
+    }),
+    'map-ph': selectedSiteBinding('map-ph', 'MetricCard', {
+      value: selectedSiteField((site) => site.ph, '–'),
+      description: selectedSiteField(
+        (site) => (site.ph ? 'field observation' : undefined),
+        noMeasurement,
+      ),
+    }),
+    'map-turbidity': selectedSiteBinding('map-turbidity', 'MetricCard', {
+      value: selectedSiteField((site) => site.turbidity, '–'),
+      description: selectedSiteField(
+        (site) => (site.turbidity ? 'sensor measurement' : undefined),
+        noMeasurement,
+      ),
+    }),
+    'map-nitrate': selectedSiteBinding('map-nitrate', 'MetricCard', {
+      value: selectedSiteField((site) => site.nitrate, '–'),
+      description: selectedSiteField(
+        (site) => (site.nitrate ? 'laboratory result' : undefined),
+        noMeasurement,
+      ),
+    }),
+  };
+}
+
 const bindings: ComponentDataBindingRegistry = {
+  ...createMapBindings(),
   'dashboard-map': navigateBinding('dashboard-map', 'Button', '/map'),
   'dashboard-capture': navigateBinding('dashboard-capture', 'Button', '/capture'),
   'dashboard-campaigns': navigateBinding('dashboard-campaigns', 'Button', '/campaigns'),
@@ -121,6 +348,7 @@ const manifest = {
   activeThemeId: 'urban-water-monitor',
   activeThemeMode: 'light',
   settings: { localization: { defaultLocale: 'en', locales: ['en'] } },
+  state: { provider: 'legend', persistence: false },
   infra: structuredClone(BASE_INFRA),
   media: {
     assets: {
@@ -260,7 +488,7 @@ const manifest = {
       id: 'map',
       name: 'Map',
       title: 'Water map',
-      description: 'A static visual preview of monitoring context.',
+      description: 'Interactive map of monitoring sites, reported issues, and projects.',
       root: {
         id: 'map-root',
         type: 'Screen',
@@ -268,8 +496,8 @@ const manifest = {
         children: [
           heading('map-title', 'Water map', 1),
           copy(
-            'map-static-note',
-            'Static demo map: markers, search, and filters are visual only. Interactive maps follow after ZORA #981 is released.',
+            'map-demo-note',
+            'Demo data, not a live feed. Public context and modelled risk are decision support, not verified measurements. Search is visual only.',
             'bodySmall',
           ),
           {
@@ -292,19 +520,29 @@ const manifest = {
                 { value: 'issues', label: 'Issues' },
                 { value: 'projects', label: 'Projects' },
               ],
-              disabled: true,
               size: 's',
               wrap: true,
             },
           },
-          mapImage('map-image'),
+          {
+            id: 'map-view',
+            type: 'Map',
+            props: {
+              camera: MAP_CAMERA,
+              markers: markersFor('all'),
+              selectedMarkerId: DEFAULT_MAP_SITE_ID,
+              height: 360,
+              accessibilityLabel:
+                'Map of demonstration monitoring sites, reported issues, and projects.',
+            },
+          },
           {
             id: 'map-site-summary',
             type: 'Card',
             props: {
               title: 'Riverside Park',
-              eyebrow: 'Selected demo site',
-              description: 'Field observation · updated 2 hours ago · visual selection only.',
+              eyebrow: 'Monitoring site',
+              description: 'Field observation · updated 2 hours ago · demo data, not a live feed.',
             },
             children: [
               {

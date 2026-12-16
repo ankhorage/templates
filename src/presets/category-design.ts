@@ -140,7 +140,6 @@ export function resolveCategoryDesignPreset(
   const base = createZoraThemeConfig({
     id: overrides.themeId ?? 'default',
     name: overrides.themeName ?? 'Default',
-    appCategory: category,
     primaryColor,
     harmony,
   });

@@ -6,10 +6,7 @@
       "sourcePath": "assets/images/urban-water-map.png",
       "targetPath": "assets/images/urban-water-map.png",
       "contentType": "image/png",
-      "usages": [
-        "/screens/map/root/children/4/props/source",
-        "/screens/site-detail/root/children/1/props/source"
-      ]
+      "usages": ["/screens/site-detail/root/children/1/props/source"]
     }
   ],
   "screens": [
