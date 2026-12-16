@@ -12,7 +12,7 @@ test('templates serialize their reviewed auth flows exactly', () => {
   };
 
   expect(JSON.stringify(flows)).toBe(
-    '{"sharkprey":{"signInRoute":"sign-in","signUpRoute":"sign-up","signOutRoute":"sign-out","forgotPasswordRoute":"forgot-password","postSignInRoute":"onboarding","unauthorizedRoute":"sign-in"},"stillpath":{"signInRoute":"sign-in","signUpRoute":"sign-up","signOutRoute":"sign-out","postSignInRoute":"/","unauthorizedRoute":"sign-in"},"chat":{"signInRoute":"sign-in","signUpRoute":"sign-up","signOutRoute":"sign-out","forgotPasswordRoute":"forgot-password","postSignInRoute":"/","unauthorizedRoute":"sign-in"}}',
+    '{"sharkprey":{"forgotPasswordRoute":"forgot-password","postSignInRoute":"onboarding","signInRoute":"sign-in","signOutRoute":"sign-out","signUpRoute":"sign-up","unauthorizedRoute":"sign-in"},"stillpath":{"signInRoute":"sign-in","signUpRoute":"sign-up","signOutRoute":"sign-out","postSignInRoute":"/","unauthorizedRoute":"sign-in"},"chat":{"forgotPasswordRoute":"forgot-password","postSignInRoute":"/","signInRoute":"sign-in","signOutRoute":"sign-out","signUpRoute":"sign-up","unauthorizedRoute":"sign-in"}}',
   );
   const stillpathFlow = flows.stillpath;
   if (stillpathFlow === undefined) throw new Error('Stillpath auth flow is unavailable.');

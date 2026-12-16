@@ -1,5 +1,29 @@
 # @ankhorage/templates
 
+## 13.3.4
+
+### Patch Changes
+
+- 56ad0d9: Update dependencies: `@ankhorage/navigator`.
+
+## 13.3.3
+
+### Patch Changes
+
+- 74f542f: Update dependencies: `@ankhorage/runtime`.
+
+## 13.3.2
+
+### Patch Changes
+
+- 67f7a05: Update dependencies: `@ankhorage/data-sources`.
+
+## 13.3.1
+
+### Patch Changes
+
+- 282ded0: Update dependencies: `@ankhorage/contracts`.
+
 ## 13.3.0
 
 ### Minor Changes
