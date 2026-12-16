@@ -8,7 +8,7 @@
         "@ankhorage/capability": "^0.2.3",
         "@ankhorage/color-theory": "^0.4.0",
         "@ankhorage/contracts": "^29.2.0",
-        "@ankhorage/data-sources": "^2.4.3",
+        "@ankhorage/data-sources": "^2.4.4",
         "@ankhorage/navigator": "^3.10.1",
         "@ankhorage/runtime": "^6.1.0",
         "@ankhorage/utility": "^1.14.0",
