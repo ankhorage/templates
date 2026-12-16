@@ -1,5 +1,15 @@
 # @ankhorage/templates
 
+## 13.4.0
+
+### Minor Changes
+
+- 4b03a06: Replace the Urban Water Monitor static map image with the released ZORA `Map`, with filterable markers, marker selection, authored camera, and provenance-preserving selected-site details. Remove `appCategory` from the category theme seed to match the released ZORA theme contract.
+
+### Patch Changes
+
+- 4b03a06: Update dependencies: `@ankhorage/zora`.
+
 ## 13.3.4
 
 ### Patch Changes

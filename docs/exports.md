@@ -182,7 +182,7 @@ Collect every media reference to one asset: node properties (including repeat em
 
 Kind: `function`
 Module: `src/presets/category-design.ts`
-Source: `src/presets/category-design.ts:208:1`
+Source: `src/presets/category-design.ts:207:1`
 
 Resolve and compile a category theme through the released ZORA owner pipeline.
 

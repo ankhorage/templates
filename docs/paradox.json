@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.3.4",
+      "value": "v13.4.0",
       "color": "cb3837"
     },
     {
@@ -1362,7 +1362,7 @@
       "modulePath": "src/presets/category-design.ts",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 208,
+        "line": 207,
         "column": 1
       },
       "exportPaths": [
@@ -4078,7 +4078,7 @@
       "description": "Create compiler selection targets for the measurable accent and foundation direction.",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 171,
+        "line": 170,
         "column": 1
       }
     },
@@ -4087,7 +4087,7 @@
       "description": "Resolve and compile a category theme through the released ZORA owner pipeline.",
       "sourceLocation": {
         "filePath": "src/presets/category-design.ts",
-        "line": 208,
+        "line": 207,
         "column": 1
       }
     },
@@ -4564,7 +4564,7 @@
       "description": "Return the complete portable Urban Water Monitor demonstration manifest.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
-        "line": 7,
+        "line": 13,
         "column": 1
       }
     },
@@ -4573,7 +4573,7 @@
       "description": "Create a semantic heading in the shared screen hierarchy.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
-        "line": 19,
+        "line": 25,
         "column": 1
       }
     },
@@ -4582,7 +4582,7 @@
       "description": "Create concise copy using the released Text manifest node.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
-        "line": 24,
+        "line": 30,
         "column": 1
       }
     },
@@ -4591,7 +4591,7 @@
       "description": "Create a primary route-backed action without implying a remote operation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
-        "line": 29,
+        "line": 35,
         "column": 1
       }
     },
@@ -4600,7 +4600,7 @@
       "description": "Render the static map asset through the portable runtime media contract.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
-        "line": 34,
+        "line": 40,
         "column": 1
       }
     },
@@ -4609,7 +4609,70 @@
       "description": "Bind one owner-supported event to a route in the local Navigator.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
-        "line": 49,
+        "line": 55,
+        "column": 1
+      }
+    },
+    {
+      "name": "literal",
+      "description": "Create a literal binding expression.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
+        "line": 160,
+        "column": 1
+      }
+    },
+    {
+      "name": "mapState",
+      "description": "Read one Urban Water Monitor map state entry with a deterministic fallback.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
+        "line": 165,
+        "column": 1
+      }
+    },
+    {
+      "name": "toMarker",
+      "description": "Convert a demonstration site to the released serializable Map marker contract.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
+        "line": 174,
+        "column": 1
+      }
+    },
+    {
+      "name": "markersFor",
+      "description": "Select the markers shown for one filter value.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
+        "line": 185,
+        "column": 1
+      }
+    },
+    {
+      "name": "selectedSiteField",
+      "description": "Resolve a per-site field from the selected site id; absent fields use the given fallback.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
+        "line": 190,
+        "column": 1
+      }
+    },
+    {
+      "name": "selectedSiteBinding",
+      "description": "Bind one selected-site card or metric prop to the selected site.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
+        "line": 203,
+        "column": 1
+      }
+    },
+    {
+      "name": "createMapBindings",
+      "description": "Create the Map, filter and selected-site bindings that use only released owner events and props.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
+        "line": 216,
         "column": 1
       }
     },
@@ -7336,6 +7399,78 @@
         "fromSymbol": "createAppManifest",
         "toSymbol": "validateNavigatorManifest",
         "callExpression": "validateNavigatorManifest",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "mapState",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectedSiteField",
+        "toSymbol": "mapState",
+        "callExpression": "mapState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
+        "toSymbol": "read",
+        "callExpression": "read",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectedSiteField",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "createMapBindings",
+        "toSymbol": "mapState",
+        "callExpression": "mapState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
+        "toSymbol": "markersFor",
+        "callExpression": "markersFor",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "createMapBindings",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "createMapBindings",
+        "toSymbol": "markersFor",
+        "callExpression": "markersFor",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "createMapBindings",
+        "toSymbol": "selectedSiteBinding",
+        "callExpression": "selectedSiteBinding",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "createMapBindings",
+        "toSymbol": "selectedSiteField",
+        "callExpression": "selectedSiteField",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
+        "toSymbol": "createMapBindings",
+        "callExpression": "createMapBindings",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
       },
       {
