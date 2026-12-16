@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.4.11
+
+### Patch Changes
+
+- 2cb1d45: Update dependencies: `@ankhorage/data-sources`.
+- 8ffadbe: Update dependencies: `@ankhorage/runtime`.
+
 ## 13.4.10
 
 ### Patch Changes
