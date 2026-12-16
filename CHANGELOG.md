@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.4.9
+
+### Patch Changes
+
+- cf0e049: Update dependencies: `@ankhorage/contracts`.
+
 ## 13.4.8
 
 ### Patch Changes
