@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.4.12
+
+### Patch Changes
+
+- daac2fd: Update dependencies: `@ankhorage/runtime`.
+
 ## 13.4.11
 
 ### Patch Changes
