@@ -300,3 +300,12 @@ test('Acquisition wraps search controls and filters through the published View c
   expect(searchControls?.props?.wrap).toBe('wrap');
   expect(filters?.props?.wrap).toBe('wrap');
 });
+
+test('Acquisition carries the released Zefix legal-form operation without binding unavailable options', () => {
+  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const legalForm = findNode(manifest.screens.acquisition?.root, 'filter-legal-form');
+
+  expect(JSON.stringify(manifest.infra.apis?.zefix)).toContain('legal-form.list');
+  expect(legalForm?.props?.disabled).toBe(true);
+  expect(manifest.dataBindings?.['filter-legal-form']).toBeUndefined();
+});

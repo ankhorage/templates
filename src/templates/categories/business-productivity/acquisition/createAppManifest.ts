@@ -1033,7 +1033,7 @@ const manifest = {
                 props: {
                   label: 'Legal form',
                   disabled: true,
-                  options: [{ value: '', label: 'Requires Zefix legal-form catalog' }],
+                  options: [{ value: '', label: 'Legal-form options unavailable' }],
                 },
               },
               {
