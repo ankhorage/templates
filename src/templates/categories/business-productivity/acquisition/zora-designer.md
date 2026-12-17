@@ -51,7 +51,7 @@ derivation:
     contracts: 29.9.0
     navigator: 3.10.9
     runtime: 6.3.4
-    zora: 32.9.4
+    zora: 33.0.3
     data-sources: 2.5.5
     api: 0.10.0
     projects: 1.3.0
@@ -65,7 +65,7 @@ derivation:
     - "Every save status (saving, saved, failed) derives from the confirmed result slot of the executed operation: a status is written as saved only when the result exists and as failed when it does not. Dependent reloads run only after confirmation."
     - "Contacts and activities are append-only: the published database executor requires an identifier for update and delete, and neither Runtime nor the database declaration can generate one. Activity dates are entered by the user; the history is ordered newest first by that date."
     - "ZORA publishes AppBar as a direct manifest node with branding, workspace, search, and actions slots; Contracts 29.6.1 UiNode.slots and Runtime 6.3.0 render them. The manifest assigns only the branding slot. Workspace selection, global search, Preview, Create, notifications, and the avatar from the desktop reference have no owner-backed behavior in this template and are not rendered, so no inert controls pretend to work."
-    - "The legal-form Select options are a generic project BindingExpression over the api.zefix.legal-form.list result stored by a screen data loader ({ value: uid, label: name.en }); labels are the provider-supplied English names. The selected UID is Runtime session state and is sent as legalFormUid in the name search only while a legal form is selected; the Clear legal form button deletes that state so the parameter is omitted."
+    - "The legal-form Select filters the api.zefix.legal-form.list result to published identities and English labels, then projects { value: uid, label: name.en } with the released language fallbacks. The selected UID is Runtime session state and is sent as legalFormUid in the name search only while a legal form is selected; the Clear legal form button deletes that state so the parameter is omitted."
   assumptions:
     - "Zefix result activation stores the released UID lookup result and switches the compact MasterDetail pane to detail."
     - "Production contains no fictional company, contact, or history records."

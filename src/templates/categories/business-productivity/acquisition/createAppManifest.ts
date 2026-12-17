@@ -157,9 +157,23 @@ function zefixSearchRows(): BindingExpression {
 /*** Project the published Zefix legal-form list into Select options using the provider-supplied English labels. */
 function zefixLegalFormOptions(): BindingExpression {
   return {
-    kind: 'project',
-    source: { capability: 'api.zefix.legal-form.list', result: ZEFIX_LEGAL_FORMS_RESULT },
-    fields: { value: 'uid', label: 'name.en' },
+    kind: 'filter',
+    source: {
+      kind: 'project',
+      source: {
+        kind: 'filter',
+        source: { capability: 'api.zefix.legal-form.list', result: ZEFIX_LEGAL_FORMS_RESULT },
+        rules: [],
+        existence: [{ path: 'uid', operator: 'exists' }],
+      },
+      fields: { value: 'uid', label: 'name.en' },
+      fallbacks: { label: ['name.de', 'name.fr', 'name.it'] },
+    },
+    rules: [],
+    existence: [
+      { path: 'value', operator: 'exists' },
+      { path: 'label', operator: 'exists' },
+    ],
   };
 }
 

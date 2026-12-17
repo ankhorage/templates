@@ -386,26 +386,9 @@ function activitiesCard(): UiNode {
   return {
     id: 'list-activities',
     type: 'Card',
-    props: { title: 'Activity', description: 'Chronological log, newest first.' },
+    props: { title: 'History', description: 'Chronological log, newest first.' },
     children: [
-      recordList(
-        'list-activity-items',
-        'Activity history',
-        SLOT.activities,
-        OPERATION.activityList,
-        'activity',
-        'No activity logged yet.',
-        {
-          id: 'list-activity-item',
-          type: 'View',
-          props: { gap: 'xs' },
-          children: [
-            { id: 'list-activity-summary', type: 'Text', props: { text: '', weight: 'bold' } },
-            text('list-activity-kind', '', 'bodySmall'),
-            text('list-activity-date', '', 'bodySmall'),
-          ],
-        },
-      ),
+      { id: 'list-activity-timeline', type: 'Timeline', props: { items: [], compact: true } },
       {
         id: 'list-activity-form',
         type: 'View',
@@ -478,6 +461,27 @@ function detailPane(): UiNode {
       heading('list-company-title', 'Select a company', 2),
       text('list-company-uid', 'Select a company from the Acquisition list.', 'bodySmall'),
       {
+        id: 'list-company-overview',
+        type: 'Card',
+        props: { title: 'Overview', description: 'Persisted company master data.' },
+        children: [
+          {
+            id: 'list-company-mark',
+            type: 'Image',
+            props: {
+              source: { mediaId: 'company-placeholder' },
+              alt: 'Neutral company placeholder',
+              width: 48,
+              height: 48,
+              radius: 'm',
+            },
+          },
+          text('list-company-name', '', 'body'),
+          text('list-company-seat', '', 'bodySmall'),
+          text('list-company-legal-form', '', 'bodySmall'),
+        ],
+      },
+      {
         id: 'list-company-actions',
         type: 'View',
         props: { direction: 'row', wrap: 'wrap', gap: 's', accessibilityLabel: 'Company actions' },
@@ -527,8 +531,16 @@ function masterPane(): UiNode {
             {
               id: 'name',
               header: 'Company',
-              minWidth: 240,
-              cell: { kind: 'text', value: 'name', weight: 'bold' },
+              minWidth: 320,
+              cell: {
+                kind: 'stack',
+                direction: 'column',
+                gap: 'xxs',
+                children: [
+                  { kind: 'text', value: 'name', weight: 'bold' },
+                  { kind: 'link', href: 'website', label: 'website', variant: 'bodySmall' },
+                ],
+              },
             },
             { id: 'status', header: 'Status', accessor: 'status', minWidth: 120 },
             {
@@ -646,6 +658,21 @@ function createCompanyBindings(): ComponentDataBindingRegistry {
       kind: 'fallback',
       value: recordField('uid'),
       fallback: literal('Select a company from the Acquisition list.'),
+    }),
+    'list-company-name': textBinding('list-company-name', 'Text', {
+      kind: 'fallback',
+      value: recordField('name'),
+      fallback: literal('Company name unavailable.'),
+    }),
+    'list-company-seat': textBinding('list-company-seat', 'Text', {
+      kind: 'fallback',
+      value: recordField('legal_seat'),
+      fallback: literal('Legal seat unavailable.'),
+    }),
+    'list-company-legal-form': textBinding('list-company-legal-form', 'Text', {
+      kind: 'fallback',
+      value: recordField('legal_form'),
+      fallback: literal('Legal form unavailable.'),
     }),
     'list-website-link': {
       componentId: 'list-website-link',
@@ -771,9 +798,28 @@ function createRecordBindings(): ComponentDataBindingRegistry {
       },
     },
     'list-contact-status': statusBinding('list-contact-status', 'contact', 'Contact added.'),
-    'list-activity-summary': itemText('list-activity-summary', 'activity', 'summary'),
-    'list-activity-kind': itemText('list-activity-kind', 'activity', 'kind'),
-    'list-activity-date': itemText('list-activity-date', 'activity', 'occurred_on'),
+    'list-activity-timeline': {
+      componentId: 'list-activity-timeline',
+      componentType: 'Timeline',
+      props: {
+        items: {
+          value: {
+            kind: 'fallback',
+            value: {
+              kind: 'project',
+              source: { capability: OPERATION.activityList, result: SLOT.activities, path: 'data' },
+              fields: {
+                id: 'occurred_on',
+                title: 'summary',
+                description: 'kind',
+                meta: 'occurred_on',
+              },
+            },
+            fallback: literal([]),
+          },
+        },
+      },
+    },
     'list-activity-kind-select': draftChoice(
       'list-activity-kind-select',
       'Select',

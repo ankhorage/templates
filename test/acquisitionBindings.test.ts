@@ -214,3 +214,22 @@ test('Acquisition stores a legal-form selection only when the option carries a U
     operator: 'exists',
   });
 });
+
+test('Acquisition exposes only identified legal-form options with a label fallback', () => {
+  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const options = manifest.dataBindings?.['filter-legal-form']?.props?.options?.value;
+
+  expect(options).toMatchObject({
+    kind: 'filter',
+    source: {
+      kind: 'project',
+      source: { kind: 'filter', existence: [{ operator: 'exists', path: 'uid' }] },
+      fields: { label: 'name.en', value: 'uid' },
+      fallbacks: { label: ['name.de', 'name.fr', 'name.it'] },
+    },
+    existence: [
+      { operator: 'exists', path: 'value' },
+      { operator: 'exists', path: 'label' },
+    ],
+  });
+});

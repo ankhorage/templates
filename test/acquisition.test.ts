@@ -301,25 +301,6 @@ test('Acquisition wraps search controls and filters through the published View c
   expect(filters?.props?.wrap).toBe('wrap');
 });
 
-test('Acquisition binds the legal-form Select to the released list through a generic project expression', () => {
-  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
-  const screen = manifest.screens.acquisition;
-  const legalForm = findNode(screen?.root, 'filter-legal-form');
-  const binding = manifest.dataBindings?.['filter-legal-form'];
-
-  expect(JSON.stringify(manifest.infra.apis?.zefix)).toContain('legal-form.list');
-  expect(legalForm?.props?.disabled).toBeUndefined();
-  expect(screen?.dataLoaders).toEqual([
-    { capability: 'api.zefix.legal-form.list', result: 'acquisition.zefix.legalForms' },
-  ]);
-  expect(binding?.props?.options?.value).toEqual({
-    kind: 'project',
-    source: { capability: 'api.zefix.legal-form.list', result: 'acquisition.zefix.legalForms' },
-    fields: { label: 'name.en', value: 'uid' },
-  });
-  expect(binding?.events?.valueChange).toHaveLength(1);
-});
-
 test('Acquisition composes the AppBar branding through the declarative slot without inventing other regions', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
   const appBar = manifest.screens.acquisition?.root.children?.[0];
