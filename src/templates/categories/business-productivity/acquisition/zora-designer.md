@@ -48,19 +48,19 @@ config:
     origin: derived
 derivation:
   provenance:
-    contracts: 29.4.0
+    contracts: 29.6.1
     navigator: 3.10.4
-    runtime: 6.1.6
-    zora: 32.9.0
-    data-sources: 2.5.0
+    runtime: 6.3.0
+    zora: 32.9.4
+    data-sources: 2.5.3
     projects: 1.2.0
   diagnostics:
     - "Published ZORA exposes Timeline, DataTable rich cells, controlled selection, and row activation."
     - "Published ZORA exposes responsive Navigator headless tabs and MasterDetail as direct owner-supported composition boundaries."
     - "Acquisition currently declares Zefix PublicREST search/UID operations in infra.apis with Basic credential reference zefix-credentials; no credential values."
     - "Acquisition selects Legend in-memory session state for compact pane selection; no follow-up or call result persistence is claimed."
-    - "ZORA 32.9.0 publishes AppBar as a direct manifest node with branding, workspace, search, and actions slot metadata. Contracts 29.4.0 UiNode and Runtime 6.1.6 define no manifest syntax that assigns children to those slots; Runtime would render children only in the AppBar center region. The manifest therefore declares no AppBar node instead of guessing a slot encoding."
-    - "@ankhorage/data-sources 2.5.0 publishes the read-only Zefix legal-form operation through createZefixPublicRestApi (api.zefix.legal-form.list), and @ankhorage/projects 1.2.0 publishes the matching projects.zefix.legal-forms.list capability. The infra.apis.zefix descriptor already carries the operation."
+    - "ZORA publishes AppBar as a direct manifest node with branding, workspace, search, and actions slots; Contracts 29.6.1 UiNode.slots and Runtime 6.3.0 render them. The manifest assigns only the branding slot. Workspace selection, global search, Preview, Create, notifications, and the avatar from the desktop reference have no owner-backed behavior in this template and are not rendered, so no inert controls pretend to work."
+    - "The legal-form Select options are a generic project BindingExpression over the api.zefix.legal-form.list result stored by a screen data loader ({ value: uid, label: name.en }); labels are the provider-supplied English names. The selected UID is Runtime session state and is sent as legalFormUid in the name search."
   assumptions:
     - "Zefix result activation stores the released UID lookup result and switches the compact MasterDetail pane to detail."
     - "Production contains no fictional company, contact, or history records."
@@ -93,8 +93,7 @@ components:
     - Timeline
     - Navigator responsive headless tabs
   gaps:
-    - "Legal-form options: the released legal-form list returns { uid, id, name, shortName } items, while Select options bindings require { value, label } items. Binding expressions have no item projection, so the filter cannot be populated without inventing labels."
-    - "AppBar branding, workspace, search, and actions slots cannot be assigned from a manifest node with the released Contracts and Runtime."
+    - "AppBar workspace, search, and actions: no owner-backed workspace, global-search, preview, create, notification, or account behavior exists for this template; those regions stay unassigned."
     - "Zefix company DTOs have no phone, email, or company website fields, and Link href has no manifest binding."
 screens:
   - id: acquisition
@@ -136,8 +135,6 @@ validation:
     manifestDraft: pass
     release: blocked
   blockers:
-    - "AppBar: ZORA 32.9.0 publishes the direct manifest node and its branding, workspace, search, and actions slots, but @ankhorage/contracts 29.4.0 UiNode and @ankhorage/runtime 6.1.6 define no slot assignment for node children. Owner support in Contracts and Runtime is required before the workspace header can be composed from the desktop reference."
-    - "Legal-form filter: the operation is released (@ankhorage/data-sources 2.5.0 api.zefix.legal-form.list; @ankhorage/projects 1.2.0 projects.zefix.legal-forms.list), but bindings cannot project its { uid, name } items into Select { value, label } options. Owner support for an options projection is required before the filter and legalFormUid can be bound; the Select stays disabled."
     - "Contact actions: @ankhorage/data-sources ZefixCompanyFull has no phone, email, or company website fields; @ankhorage/zora Link does not expose a bindable href. An owner-provided verified-contact source plus a bindable external-link action is required before Call, Email, and Website can be rendered truthfully."
 findings: []
 risks: []

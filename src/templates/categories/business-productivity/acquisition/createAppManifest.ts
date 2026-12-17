@@ -55,6 +55,9 @@ function copy(id: string, text: string, variant: 'body' | 'bodySmall' | 'lead' =
   return { id, type: 'Text', props: { text, variant } };
 }
 
+/** Runtime result slot that retains the published Zefix legal-form list for the screen session. */
+const ZEFIX_LEGAL_FORMS_RESULT = 'acquisition.zefix.legalForms';
+
 /*** Persist one manifest event value only in the active Runtime session. */
 function setSessionState(
   path: string,
@@ -142,6 +145,15 @@ function zefixSearchRows(): BindingExpression {
       ],
     },
     fallback: { kind: 'literal', value: [] },
+  };
+}
+
+/*** Project the published Zefix legal-form list into Select options using the provider-supplied English labels. */
+function zefixLegalFormOptions(): BindingExpression {
+  return {
+    kind: 'project',
+    source: { capability: 'api.zefix.legal-form.list', result: ZEFIX_LEGAL_FORMS_RESULT },
+    fields: { value: 'uid', label: 'name.en' },
   };
 }
 
@@ -234,6 +246,11 @@ function companySearchBindings(): readonly EventBinding[] {
               canton: {
                 kind: 'fallback',
                 value: { capability: 'state.acquisition', path: 'canton' },
+                fallback: { kind: 'literal', value: '' },
+              },
+              legalFormUid: {
+                kind: 'fallback',
+                value: { capability: 'state.acquisition', path: 'legalForm' },
                 fallback: { kind: 'literal', value: '' },
               },
               activeOnly: {
@@ -562,6 +579,30 @@ const bindings: ComponentDataBindingRegistry = {
     },
     events: {
       valueChange: [setSessionState('acquisition.canton', 'select.valueChange', 'payload.value')],
+    },
+  },
+  'filter-legal-form': {
+    componentId: 'filter-legal-form',
+    componentType: 'Select',
+    props: {
+      options: {
+        value: zefixLegalFormOptions(),
+        loading: { state: 'loading', value: { kind: 'literal', value: [] } },
+        empty: { state: 'empty', value: { kind: 'literal', value: [] } },
+        error: { state: 'error', value: { kind: 'literal', value: [] } },
+      },
+      value: {
+        value: {
+          kind: 'fallback',
+          value: { capability: 'state.acquisition', path: 'legalForm' },
+          fallback: { kind: 'literal', value: '' },
+        },
+      },
+    },
+    events: {
+      valueChange: [
+        setSessionState('acquisition.legalForm', 'select.valueChange', 'payload.value'),
+      ],
     },
   },
   'filter-status': {
@@ -946,11 +987,19 @@ const manifest = {
       name: 'Acquisition list',
       title: 'Acquisition',
       description: 'Live Zefix company discovery with a non-persistent acquisition workflow.',
+      dataLoaders: [{ capability: 'api.zefix.legal-form.list', result: ZEFIX_LEGAL_FORMS_RESULT }],
       root: {
         id: 'acquisition-root',
         type: 'Screen',
         props: { width: 'wide', scroll: false },
         children: [
+          {
+            id: 'acquisition-app-bar',
+            type: 'AppBar',
+            slots: {
+              branding: [heading('acquisition-app-bar-brand', 'Ankhorage Flow', 2)],
+            },
+          },
           {
             id: 'acquisition-header',
             type: 'View',
@@ -1032,8 +1081,9 @@ const manifest = {
                 type: 'Select',
                 props: {
                   label: 'Legal form',
-                  disabled: true,
-                  options: [{ value: '', label: 'Legal-form options unavailable' }],
+                  placeholder: 'All legal forms',
+                  searchable: true,
+                  options: [],
                 },
               },
               {
