@@ -375,7 +375,14 @@ function companyDetailNodes(): UiNode[] {
                 description:
                   'No acquisition activity is provided by Zefix or persisted by this template.',
               },
-              children: [copy('company-history-unavailable', 'No history available.', 'bodySmall')],
+              children: [
+                {
+                  id: 'company-history',
+                  type: 'Timeline',
+                  props: { items: [], compact: true },
+                },
+                copy('company-history-unavailable', 'No history available.', 'bodySmall'),
+              ],
             },
             {
               id: 'company-next-step',
@@ -854,6 +861,13 @@ const manifest = {
         source: { kind: 'bundled', path: 'assets/images/svg/company-placeholder.svg' },
         contentType: 'image/svg+xml',
       },
+      'acquisition-sidebar-background': {
+        id: 'acquisition-sidebar-background',
+        name: 'Acquisition workspace sidebar background',
+        kind: 'image',
+        source: { kind: 'bundled', path: 'assets/images/ankhorage-flow-sidebar-background.png' },
+        contentType: 'image/png',
+      },
     },
   },
   navigator: {
@@ -907,163 +921,205 @@ const manifest = {
         props: { width: 'wide', scroll: false },
         children: [
           {
-            id: 'acquisition-header',
+            id: 'acquisition-workspace',
             type: 'View',
-            props: { p: 'm', gap: 's', accessibilityLabel: 'Company discovery controls' },
+            props: {
+              direction: 'row',
+              flex: 1,
+              accessibilityLabel: 'Acquisition workspace',
+            },
             children: [
               {
-                id: 'acquisition-mark',
-                type: 'Icon',
-                props: {
-                  source: { mediaId: 'acquisition-target' },
-                  accessibilityLabel: 'Acquisition',
-                },
-              },
-              heading('acquisition-title', 'Acquisition', 1),
-              copy(
-                'acquisition-lead',
-                'Find companies and prepare non-persistent follow-up work.',
-                'lead',
-              ),
-              {
-                id: 'company-search-controls',
-                type: 'View',
-                props: { direction: 'row', wrap: 'wrap', gap: 's' },
-                children: [
-                  {
-                    id: 'search-mode',
-                    type: 'Select',
-                    props: {
-                      label: 'Search by',
-                      options: [
-                        { value: 'name', label: 'Company name' },
-                        { value: 'uid', label: 'UID' },
-                      ],
-                    },
-                  },
-                  {
-                    id: 'company-search',
-                    type: 'SearchInput',
-                    props: {
-                      value: '',
-                      placeholder: 'Enter a company name or UID',
-                      clearable: true,
-                    },
-                  },
-                  {
-                    id: 'company-search-submit',
-                    type: 'Button',
-                    props: { children: 'Search', variant: 'solid' },
-                  },
-                ],
-              },
-              {
-                id: 'company-filters',
+                id: 'acquisition-sidebar',
                 type: 'View',
                 props: {
-                  direction: 'row',
-                  wrap: 'wrap',
-                  gap: 's',
-                  accessibilityLabel: 'Company filters',
+                  width: 72,
+                  backgroundLayers: [
+                    {
+                      type: 'image',
+                      source: { mediaId: 'acquisition-sidebar-background' },
+                      fit: 'cover',
+                    },
+                  ],
+                  accessibilityLabel: 'Acquisition workspace navigation artwork',
                 },
-                children: [
-                  {
-                    id: 'filter-canton',
-                    type: 'Select',
-                    props: {
-                      label: 'Canton',
-                      options: [
-                        { value: '', label: 'All cantons' },
-                        ...'AG AI AR BE BL BS FR GE GL GR JU LU NE NW OW SG SH SO SZ TG TI UR VD VS ZG ZH'
-                          .split(' ')
-                          .map((value) => ({ value, label: value })),
-                      ],
-                    },
-                  },
-                  {
-                    id: 'filter-legal-form',
-                    type: 'Select',
-                    props: {
-                      label: 'Legal form',
-                      disabled: true,
-                      options: [{ value: '', label: 'Requires Zefix legal-form catalog' }],
-                    },
-                  },
-                  {
-                    id: 'filter-status',
-                    type: 'Select',
-                    props: {
-                      label: 'Status',
-                      options: [
-                        { value: 'active', label: 'Active' },
-                        { value: 'all', label: 'All statuses' },
-                      ],
-                    },
-                  },
-                ],
               },
-            ],
-          },
-          {
-            id: 'acquisition-master-detail',
-            type: 'MasterDetail',
-            props: { activePane: 'master', desktopMode: 'split', masterWidth: 30 },
-            children: [
               {
-                id: 'acquisition-master-pane',
+                id: 'acquisition-content',
                 type: 'View',
-                props: { flex: 1, p: 'm', accessibilityLabel: 'Company list' },
+                props: { flex: 1, gap: 'm' },
                 children: [
                   {
-                    id: 'acquisition-list-summary',
+                    id: 'acquisition-header',
                     type: 'View',
-                    props: { direction: 'row', justify: 'space-between', align: 'baseline' },
+                    props: { p: 'm', gap: 's', accessibilityLabel: 'Company discovery controls' },
                     children: [
-                      heading('acquisition-list-heading', 'Zefix results', 2),
-                      copy('zefix-result-count', '0', 'bodySmall'),
+                      {
+                        id: 'acquisition-mark',
+                        type: 'Icon',
+                        props: {
+                          source: { mediaId: 'acquisition-target' },
+                          accessibilityLabel: 'Acquisition',
+                        },
+                      },
+                      heading('acquisition-title', 'Acquisition', 1),
+                      copy(
+                        'acquisition-lead',
+                        'Find companies and prepare non-persistent follow-up work.',
+                        'lead',
+                      ),
+                      {
+                        id: 'company-search-controls',
+                        type: 'View',
+                        props: { direction: 'row', wrap: 'wrap', gap: 's' },
+                        children: [
+                          {
+                            id: 'search-mode',
+                            type: 'Select',
+                            props: {
+                              label: 'Search by',
+                              options: [
+                                { value: 'name', label: 'Company name' },
+                                { value: 'uid', label: 'UID' },
+                              ],
+                            },
+                          },
+                          {
+                            id: 'company-search',
+                            type: 'SearchInput',
+                            props: {
+                              value: '',
+                              placeholder: 'Enter a company name or UID',
+                              clearable: true,
+                            },
+                          },
+                          {
+                            id: 'company-search-submit',
+                            type: 'Button',
+                            props: { children: 'Search', variant: 'solid' },
+                          },
+                        ],
+                      },
+                      {
+                        id: 'company-filters',
+                        type: 'View',
+                        props: {
+                          direction: 'row',
+                          wrap: 'wrap',
+                          gap: 's',
+                          accessibilityLabel: 'Company filters',
+                        },
+                        children: [
+                          {
+                            id: 'filter-canton',
+                            type: 'Select',
+                            props: {
+                              label: 'Canton',
+                              options: [
+                                { value: '', label: 'All cantons' },
+                                ...'AG AI AR BE BL BS FR GE GL GR JU LU NE NW OW SG SH SO SZ TG TI UR VD VS ZG ZH'
+                                  .split(' ')
+                                  .map((value) => ({ value, label: value })),
+                              ],
+                            },
+                          },
+                          {
+                            id: 'filter-legal-form',
+                            type: 'Select',
+                            props: {
+                              label: 'Legal form',
+                              disabled: true,
+                              options: [{ value: '', label: 'Requires Zefix legal-form catalog' }],
+                            },
+                          },
+                          {
+                            id: 'filter-status',
+                            type: 'Select',
+                            props: {
+                              label: 'Status',
+                              options: [
+                                { value: 'active', label: 'Active' },
+                                { value: 'all', label: 'All statuses' },
+                              ],
+                            },
+                          },
+                        ],
+                      },
                     ],
                   },
                   {
-                    id: 'zefix-search-results',
-                    type: 'DataTable',
-                    props: {
-                      rows: [],
-                      rowKey: 'uid',
-                      density: 'compact',
-                      emptyTitle: 'No companies found',
-                      emptyDescription:
-                        'Search by company name or UID to view available Zefix results.',
-                      columns: [
-                        {
-                          id: 'name',
-                          header: 'Company',
-                          minWidth: 240,
-                          cell: { kind: 'text', value: 'name', weight: 'bold' },
-                        },
-                        { id: 'uid', header: 'UID', accessor: 'uid', minWidth: 160 },
-                        {
-                          id: 'legalSeat',
-                          header: 'Legal seat',
-                          accessor: 'legalSeat',
-                          minWidth: 160,
-                        },
-                        { id: 'status', header: 'Status', accessor: 'status', minWidth: 100 },
-                      ],
-                    },
+                    id: 'acquisition-master-detail',
+                    type: 'MasterDetail',
+                    props: { activePane: 'master', desktopMode: 'split', masterWidth: 30 },
+                    children: [
+                      {
+                        id: 'acquisition-master-pane',
+                        type: 'View',
+                        props: { flex: 1, p: 'm', accessibilityLabel: 'Company list' },
+                        children: [
+                          {
+                            id: 'acquisition-list-summary',
+                            type: 'View',
+                            props: {
+                              direction: 'row',
+                              justify: 'space-between',
+                              align: 'baseline',
+                            },
+                            children: [
+                              heading('acquisition-list-heading', 'Zefix results', 2),
+                              copy('zefix-result-count', '0', 'bodySmall'),
+                            ],
+                          },
+                          {
+                            id: 'zefix-search-results',
+                            type: 'DataTable',
+                            props: {
+                              rows: [],
+                              rowKey: 'uid',
+                              density: 'compact',
+                              emptyTitle: 'No companies found',
+                              emptyDescription:
+                                'Search by company name or UID to view available Zefix results.',
+                              columns: [
+                                {
+                                  id: 'name',
+                                  header: 'Company',
+                                  minWidth: 240,
+                                  cell: { kind: 'text', value: 'name', weight: 'bold' },
+                                },
+                                { id: 'uid', header: 'UID', accessor: 'uid', minWidth: 160 },
+                                {
+                                  id: 'legalSeat',
+                                  header: 'Legal seat',
+                                  accessor: 'legalSeat',
+                                  minWidth: 160,
+                                },
+                                {
+                                  id: 'status',
+                                  header: 'Status',
+                                  accessor: 'status',
+                                  minWidth: 100,
+                                },
+                              ],
+                            },
+                          },
+                        ],
+                      },
+                      {
+                        id: 'acquisition-detail-pane',
+                        type: 'View',
+                        props: { flex: 1, p: 'm', accessibilityLabel: 'Selected company detail' },
+                        children: [
+                          {
+                            id: 'company-back',
+                            type: 'Button',
+                            props: { children: 'Back to companies', variant: 'ghost' },
+                          },
+                          ...companyDetailNodes(),
+                        ],
+                      },
+                    ],
                   },
-                ],
-              },
-              {
-                id: 'acquisition-detail-pane',
-                type: 'View',
-                props: { flex: 1, p: 'm', accessibilityLabel: 'Selected company detail' },
-                children: [
-                  {
-                    id: 'company-back',
-                    type: 'Button',
-                    props: { children: 'Back to companies', variant: 'ghost' },
-                  },
-                  ...companyDetailNodes(),
                 ],
               },
             ],

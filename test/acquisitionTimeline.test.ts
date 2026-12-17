@@ -25,7 +25,10 @@ test('Acquisition composes responsive live-result detail and lifecycle bindings'
   expect(serializedBindings).toContain('acquisition.activePane');
   expect(serializedScreen).toContain('"id":"zefix-result-count"');
   expect(serializedScreen).toContain('"type":"Grid"');
+  expect(serializedScreen).toContain('"type":"Timeline"');
+  expect(serializedScreen).toContain('"items":[]');
   expect(serializedScreen).toContain('"cols":2');
   expect(serializedScreen).toContain('"emptyTitle":"No companies found"');
+  expect(serializedScreen).toContain('"mediaId":"acquisition-sidebar-background"');
   expect(serializedScreen).toContain('"mediaId":"company-placeholder"');
 });

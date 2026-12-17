@@ -7,15 +7,7 @@
       "targetPath": "assets/images/svg/acquisition-target.svg",
       "contentType": "image/svg+xml",
       "usages": [
-        "/screens/acquisition/root/children/0/children/0/children/0/props/source",
-        "/screens/acquisition/root/children/0/children/1/children/2/children/1/children/0/children/0/props/items/0/marker",
-        "/screens/acquisition/root/children/0/children/1/children/2/children/1/children/0/children/0/props/items/1/marker",
-        "/screens/acquisition/root/children/0/children/1/children/2/children/1/children/0/children/0/props/items/2/marker",
-        "/screens/acquisition/root/children/0/children/1/children/2/children/1/children/0/children/0/props/items/3/marker",
-        "/screens/company-detail-wetzikon-technik/root/children/3/children/1/children/0/children/0/props/items/0/marker",
-        "/screens/company-detail-wetzikon-technik/root/children/3/children/1/children/0/children/0/props/items/1/marker",
-        "/screens/company-detail-wetzikon-technik/root/children/3/children/1/children/0/children/0/props/items/2/marker",
-        "/screens/company-detail-wetzikon-technik/root/children/3/children/1/children/0/children/0/props/items/3/marker"
+        "/screens/acquisition/root/children/0/children/1/children/0/children/0/props/source"
       ]
     },
     {
@@ -25,12 +17,22 @@
       "targetPath": "assets/images/svg/company-placeholder.svg",
       "contentType": "image/svg+xml",
       "usages": [
-        "/screens/acquisition/root/children/0/children/1/children/0/children/0/props/source",
-        "/screens/company-detail-wetzikon-technik/root/children/1/children/0/props/source",
-        "/screens/company-detail-alpenblick-digital/root/children/1/children/0/props/source",
-        "/screens/company-detail-seeblick-architektur/root/children/1/children/0/props/source"
+        "/screens/acquisition/root/children/0/children/1/children/1/children/1/children/1/children/0/props/source"
       ]
+    },
+    {
+      "mediaId": "acquisition-sidebar-background",
+      "role": "image",
+      "sourcePath": "assets/images/ankhorage-flow-sidebar-background.png",
+      "targetPath": "assets/images/ankhorage-flow-sidebar-background.png",
+      "contentType": "image/png",
+      "usages": ["/screens/acquisition/root/children/0/children/0/props/backgroundLayers/0/source"]
     }
   ],
-  "screens": []
+  "screens": [
+    {
+      "sourcePath": "assets/screens/acquisition-desktop-reference.png",
+      "targetPath": "assets/screens/acquisition-desktop-reference.png"
+    }
+  ]
 }

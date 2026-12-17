@@ -1,7 +1,7 @@
 ---
 schema: zora-designer/v1
 documentKind: configuration
-status: blocked
+status: resolved-with-gaps
 language: en
 source:
   mode: template
@@ -48,22 +48,22 @@ config:
     origin: derived
 derivation:
   provenance:
-    contracts: 28.0.0
-    navigator: 3.9.1
-    runtime: 5.8.2
-    zora: 28.8.0
+    contracts: 29.3.0
+    navigator: 3.10.3
+    runtime: 6.1.4
+    zora: 32.8.0
   diagnostics:
-    - "Published ZORA exposes serializable DataTable rich cells, controlled selection, and row activation."
+    - "Published ZORA exposes serializable View backgroundLayers, Timeline, DataTable rich cells, controlled selection, and row activation."
     - "Published ZORA exposes MasterDetail as a direct manifest node with bounded independent panes and a host-owned compact active pane."
     - "Acquisition currently declares Zefix PublicREST search/UID operations in infra.apis with Basic credential reference zefix-credentials; no credential values."
     - "Acquisition selects Legend in-memory session state for compact pane selection; no follow-up or call result persistence is claimed."
-    - "The required owner-api inspection could not complete in the lockfile-resolved worktree: the ZORA metadata load terminates with 'Unexpected typeof'. Direct published metadata inspection still confirms the component and manifest-node boundaries recorded below."
+    - "The required owner-api inspection could not complete after a lockfile-exact build: the ZORA metadata load terminates with 'Unexpected typeof'. Direct published metadata inspection confirms the component and manifest-node boundaries recorded below."
   assumptions:
     - "Zefix result activation stores the released UID lookup result and switches the compact MasterDetail pane to detail."
     - "Production contains no fictional company, contact, or history records."
   unsupported:
     - "ZORA #1296 Select bold"
-    - "ZORA #1292 branded Navigator rail"
+    - "ZORA #1292 canonical branded Navigator rail"
   ownerRuntimeDrift:
     - owner: "@ankhorage/navigator"
       path: "reactive current-route and breakpoint-aware detail projection"
@@ -90,6 +90,8 @@ components:
     - RadioGroup
     - DataTable
     - MasterDetail
+    - Timeline
+    - View backgroundLayers
   gaps:
     - "Zefix legal-form catalog operation is not exposed by createZefixPublicRestApi."
     - "Zefix company DTOs have no phone, email, or company website fields, and Link href has no manifest binding."
@@ -99,7 +101,7 @@ screens:
     primaryAction: "Activate a Zefix result to open the responsive detail pane."
 assets:
   bundlePath: design-assets.json
-  status: blocked
+  status: complete
   entries:
     - mediaId: acquisition-target
       role: icon
@@ -113,14 +115,29 @@ assets:
       provenance: "Repository-authored neutral fallback for Zefix results without a company image."
       usages:
         - selected-company headers
+    - mediaId: acquisition-sidebar-background
+      role: image
+      sourcePath: assets/images/ankhorage-flow-sidebar-background.png
+      provenance: "Approved original 724 x 2172 Acquisition sidebar artwork from the supplied asset bundle; used whole, not as a logo crop."
+      dimensions: [724, 2172]
+      usages:
+        - acquisition workspace sidebar background layer
+      visualReview: "Inspected against the supplied 1586 x 992 desktop composition."
+    - mediaId: acquisition-desktop-reference
+      role: screen-evidence
+      sourcePath: assets/screens/acquisition-desktop-reference.png
+      provenance: "Supplied locked 1586 x 992 Acquisition desktop original."
+      dimensions: [1586, 992]
+      usages:
+        - design evidence only
 validation:
-  scope: configuration
+  scope: composition
   gates:
-    assetBundle: blocked
+    assetBundle: pass
     manifestDraft: pass
     release: blocked
   blockers:
-    - "The supplied ChatGPT Library reference is authentication-bound in this environment and exposes only the ChatGPT HTML shell. None of the required 05 Acquisition PNGs, asset-manifest.json, ASSET-INVENTORY.md, official Ankhorage logos, or approved sidebar artwork are available in the repository or retrievable from that reference. The existing design-assets.json contains only acquisition-target and company-placeholder, so it cannot substantiate the approved composition."
+    - "The supplied archive makes the approved PNGs and asset inventory available, but it does not provide an official Ankhorage logo master. The included sidebar, workspace, and profile mark crops are reference-only and are not runtime logo sources."
     - "@ankhorage/zora 32.8.0 marks AppBar and AppShell as directManifestNode: false. The requested workspace header cannot be represented through those elements until an owner-supported manifest composition exists; no template-local renderer is permitted."
     - "ZORA #1296"
     - "ZORA #1292"
