@@ -1,7 +1,7 @@
 ---
 schema: zora-designer/v1
 documentKind: configuration
-status: resolved-with-gaps
+status: blocked
 language: en
 source:
   mode: template
@@ -57,6 +57,7 @@ derivation:
     - "Published ZORA exposes MasterDetail as a direct manifest node with bounded independent panes and a host-owned compact active pane."
     - "Acquisition currently declares Zefix PublicREST search/UID operations in infra.apis with Basic credential reference zefix-credentials; no credential values."
     - "Acquisition selects Legend in-memory session state for compact pane selection; no follow-up or call result persistence is claimed."
+    - "The required owner-api inspection could not complete in the lockfile-resolved worktree: the ZORA metadata load terminates with 'Unexpected typeof'. Direct published metadata inspection still confirms the component and manifest-node boundaries recorded below."
   assumptions:
     - "Zefix result activation stores the released UID lookup result and switches the compact MasterDetail pane to detail."
     - "Production contains no fictional company, contact, or history records."
@@ -98,7 +99,7 @@ screens:
     primaryAction: "Activate a Zefix result to open the responsive detail pane."
 assets:
   bundlePath: design-assets.json
-  status: complete
+  status: blocked
   entries:
     - mediaId: acquisition-target
       role: icon
@@ -115,10 +116,12 @@ assets:
 validation:
   scope: configuration
   gates:
-    assetBundle: pass
+    assetBundle: blocked
     manifestDraft: pass
     release: blocked
   blockers:
+    - "The supplied ChatGPT Library reference is authentication-bound in this environment and exposes only the ChatGPT HTML shell. None of the required 05 Acquisition PNGs, asset-manifest.json, ASSET-INVENTORY.md, official Ankhorage logos, or approved sidebar artwork are available in the repository or retrievable from that reference. The existing design-assets.json contains only acquisition-target and company-placeholder, so it cannot substantiate the approved composition."
+    - "@ankhorage/zora 32.8.0 marks AppBar and AppShell as directManifestNode: false. The requested workspace header cannot be represented through those elements until an owner-supported manifest composition exists; no template-local renderer is permitted."
     - "ZORA #1296"
     - "ZORA #1292"
     - "Trusted server-side Zefix API execution is missing; Templates must not add a REST executor."
