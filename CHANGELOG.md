@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.4.18
+
+### Patch Changes
+
+- 3d14cdc: Update dependencies: `@ankhorage/navigator`.
+
 ## 13.4.17
 
 ### Patch Changes
