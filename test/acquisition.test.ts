@@ -52,7 +52,7 @@ test('Acquisition registers one portable draft manifest with its bundled design 
   const serializedAssets = JSON.stringify(artifact.assets);
   expect(serializedAssets).toContain('"mediaId":"acquisition-target"');
   expect(serializedAssets).toContain('"mediaId":"company-placeholder"');
-  expect(serializedAssets).toContain('"mediaId":"acquisition-sidebar-background"');
+  expect(serializedAssets).toContain('"mediaId":"acquisition-flow-mark"');
   expect(artifact.assets).toHaveLength(3);
   expect(artifact.assets.every((asset) => existsSync(asset.sourcePath))).toBe(true);
   expect(JSON.parse(JSON.stringify(manifest))).toEqual(manifest);
@@ -199,7 +199,7 @@ test('Acquisition materializes its canonical ankh.config.json and bundled SVG un
     expect(generated).toEqual(manifest);
     expect(artifact.createdFiles).toContain('assets/images/svg/acquisition-target.svg');
     expect(artifact.createdFiles).toContain('assets/images/svg/company-placeholder.svg');
-    expect(artifact.createdFiles).toContain('assets/images/ankhorage-flow-sidebar-background.png');
+    expect(artifact.createdFiles).toContain('assets/images/svg/acquisition-flow-mark.svg');
     expect(existsSync(join(artifact.projectPath, 'assets/images/svg/acquisition-target.svg'))).toBe(
       true,
     );
@@ -207,7 +207,7 @@ test('Acquisition materializes its canonical ankh.config.json and bundled SVG un
       existsSync(join(artifact.projectPath, 'assets/images/svg/company-placeholder.svg')),
     ).toBe(true);
     expect(
-      existsSync(join(artifact.projectPath, 'assets/images/ankhorage-flow-sidebar-background.png')),
+      existsSync(join(artifact.projectPath, 'assets/images/svg/acquisition-flow-mark.svg')),
     ).toBe(true);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -291,13 +291,11 @@ test('Acquisition delegates each responsive pane scroll owner to published Maste
 });
 
 test('Acquisition wraps search controls and filters through the published View contract', () => {
-  const header = findNode(
-    resolveTemplate('business_productivity', 'acquisition').createAppManifest().screens.acquisition
-      ?.root,
-    'acquisition-header',
-  );
+  const root = resolveTemplate('business_productivity', 'acquisition').createAppManifest().screens
+    .acquisition?.root;
+  const header = findNode(root, 'acquisition-header');
   const searchControls = header?.children?.find(({ id }) => id === 'company-search-controls');
-  const filters = header?.children?.find(({ id }) => id === 'company-filters');
+  const filters = findNode(root, 'company-filters');
 
   expect(searchControls?.props?.wrap).toBe('wrap');
   expect(filters?.props?.wrap).toBe('wrap');

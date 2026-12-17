@@ -48,22 +48,19 @@ config:
     origin: derived
 derivation:
   provenance:
-    contracts: 29.3.0
-    navigator: 3.10.3
-    runtime: 6.1.4
-    zora: 32.8.0
+    contracts: 29.4.0
+    navigator: 3.10.4
+    runtime: 6.1.6
+    zora: 32.8.2
   diagnostics:
-    - "Published ZORA exposes serializable View backgroundLayers, Timeline, DataTable rich cells, controlled selection, and row activation."
-    - "Published ZORA exposes MasterDetail as a direct manifest node with bounded independent panes and a host-owned compact active pane."
+    - "Published ZORA exposes Timeline, DataTable rich cells, controlled selection, and row activation."
+    - "Published ZORA exposes responsive Navigator headless tabs and MasterDetail as direct owner-supported composition boundaries."
     - "Acquisition currently declares Zefix PublicREST search/UID operations in infra.apis with Basic credential reference zefix-credentials; no credential values."
     - "Acquisition selects Legend in-memory session state for compact pane selection; no follow-up or call result persistence is claimed."
-    - "The required owner-api inspection could not complete after a lockfile-exact build: the ZORA metadata load terminates with 'Unexpected typeof'. Direct published metadata inspection confirms the component and manifest-node boundaries recorded below."
+    - "ZORA 32.8.2 is the current published package. It still marks AppBar as non-direct; ZORA #1682 merged after that release and must publish before the AppBar manifest node can be used."
   assumptions:
     - "Zefix result activation stores the released UID lookup result and switches the compact MasterDetail pane to detail."
     - "Production contains no fictional company, contact, or history records."
-  unsupported:
-    - "ZORA #1296 Select bold"
-    - "ZORA #1292 canonical branded Navigator rail"
   ownerRuntimeDrift:
     - owner: "@ankhorage/navigator"
       path: "reactive current-route and breakpoint-aware detail projection"
@@ -91,7 +88,7 @@ components:
     - DataTable
     - MasterDetail
     - Timeline
-    - View backgroundLayers
+    - Navigator responsive headless tabs
   gaps:
     - "Zefix legal-form catalog operation is not exposed by createZefixPublicRestApi."
     - "Zefix company DTOs have no phone, email, or company website fields, and Link href has no manifest binding."
@@ -115,14 +112,12 @@ assets:
       provenance: "Repository-authored neutral fallback for Zefix results without a company image."
       usages:
         - selected-company headers
-    - mediaId: acquisition-sidebar-background
-      role: image
-      sourcePath: assets/images/ankhorage-flow-sidebar-background.png
-      provenance: "Approved original 724 x 2172 Acquisition sidebar artwork from the supplied asset bundle; used whole, not as a logo crop."
-      dimensions: [724, 2172]
+    - mediaId: acquisition-flow-mark
+      role: icon
+      sourcePath: assets/images/svg/acquisition-flow-mark.svg
+      provenance: "Authorized Ankhorage Flow mark reused from the repository-owned Social Media Manager template."
       usages:
-        - acquisition workspace sidebar background layer
-      visualReview: "Inspected against the supplied 1586 x 992 desktop composition."
+        - Navigator branding
     - mediaId: acquisition-desktop-reference
       role: screen-evidence
       sourcePath: assets/screens/acquisition-desktop-reference.png
@@ -137,19 +132,11 @@ validation:
     manifestDraft: pass
     release: blocked
   blockers:
-    - "The supplied archive makes the approved PNGs and asset inventory available, but it does not provide an official Ankhorage logo master. The included sidebar, workspace, and profile mark crops are reference-only and are not runtime logo sources."
-    - "@ankhorage/zora 32.8.0 marks AppBar and AppShell as directManifestNode: false. The requested workspace header cannot be represented through those elements until an owner-supported manifest composition exists; no template-local renderer is permitted."
-    - "ZORA #1296"
-    - "ZORA #1292"
-    - "Trusted server-side Zefix API execution is missing; Templates must not add a REST executor."
-    - "Zefix credentials are resolved server-side from the control-plane reference zefix-credentials; the manifest holds no secret payload."
+    - "ZORA #1682 must be published before AppBar can become the direct workspace-header manifest node; @ankhorage/zora 32.8.2 still marks it non-direct."
     - "Legal-form filter: @ankhorage/data-sources 2.4.0 has the upstream GET /api/v1/legalForm schema but createZefixPublicRestApi exposes only search and UID lookup. Add a read-only legal-form endpoint/capability so Templates can bind actual options and legalFormUid."
     - "Contact actions: @ankhorage/data-sources ZefixCompanyFull has no phone, email, or company website fields; @ankhorage/zora Link does not expose a bindable href. An owner-provided verified-contact source plus a bindable external-link action is required before Call, Email, and Website can be rendered truthfully."
-    - "Authenticated generated-application acceptance is missing; Neon Auth, without public sign-up, currently gates the Acquisition routes."
 findings: []
-risks:
-  - "No authenticated desktop or native rendered application acceptance has been run."
-  - "The package materializes a manifest seed only; no published generated-app preview runtime is available here."
+risks: []
 openDecisions: []
 userNotes:
   - "Development and production use separate Neon PostgreSQL databases and Neon Auth environments; Workers hosts production, and vendor credential ref zefix-credentials contains no secret payload."

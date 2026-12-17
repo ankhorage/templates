@@ -21,12 +21,12 @@
       ]
     },
     {
-      "mediaId": "acquisition-sidebar-background",
-      "role": "image",
-      "sourcePath": "assets/images/ankhorage-flow-sidebar-background.png",
-      "targetPath": "assets/images/ankhorage-flow-sidebar-background.png",
-      "contentType": "image/png",
-      "usages": ["/screens/acquisition/root/children/0/children/0/props/backgroundLayers/0/source"]
+      "mediaId": "acquisition-flow-mark",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/acquisition-flow-mark.svg",
+      "targetPath": "assets/images/svg/acquisition-flow-mark.svg",
+      "contentType": "image/svg+xml",
+      "usages": ["/navigator/routes/1/navigator/appearance/branding/logo"]
     }
   ],
   "screens": [
