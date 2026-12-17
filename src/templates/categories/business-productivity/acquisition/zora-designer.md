@@ -60,7 +60,7 @@ derivation:
     - "Acquisition currently declares Zefix PublicREST search/UID operations in infra.apis with Basic credential reference zefix-credentials; no credential values."
     - "Acquisition selects Legend in-memory session state for compact pane selection; no follow-up or call result persistence is claimed."
     - "ZORA publishes AppBar as a direct manifest node with branding, workspace, search, and actions slots; Contracts 29.6.1 UiNode.slots and Runtime 6.3.0 render them. The manifest assigns only the branding slot. Workspace selection, global search, Preview, Create, notifications, and the avatar from the desktop reference have no owner-backed behavior in this template and are not rendered, so no inert controls pretend to work."
-    - "The legal-form Select options are a generic project BindingExpression over the api.zefix.legal-form.list result stored by a screen data loader ({ value: uid, label: name.en }); labels are the provider-supplied English names. The selected UID is Runtime session state and is sent as legalFormUid in the name search."
+    - "The legal-form Select options are a generic project BindingExpression over the api.zefix.legal-form.list result stored by a screen data loader ({ value: uid, label: name.en }); labels are the provider-supplied English names. The selected UID is Runtime session state and is sent as legalFormUid in the name search only while a legal form is selected; the Clear legal form button deletes that state so the parameter is omitted."
   assumptions:
     - "Zefix result activation stores the released UID lookup result and switches the compact MasterDetail pane to detail."
     - "Production contains no fictional company, contact, or history records."

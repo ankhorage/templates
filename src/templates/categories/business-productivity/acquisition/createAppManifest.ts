@@ -157,6 +157,11 @@ function zefixLegalFormOptions(): BindingExpression {
   };
 }
 
+/*** Read the selected legal-form UID, which stays undefined while no legal form is selected. */
+function legalFormSelection(): BindingExpression {
+  return { capability: 'state.acquisition', path: 'legalForm' };
+}
+
 /*** Build the one explicit, non-empty name-or-UID Zefix search operation shared by both controls. */
 function companySearchBindings(): readonly EventBinding[] {
   const query: BindingExpression = {
@@ -248,11 +253,8 @@ function companySearchBindings(): readonly EventBinding[] {
                 value: { capability: 'state.acquisition', path: 'canton' },
                 fallback: { kind: 'literal', value: '' },
               },
-              legalFormUid: {
-                kind: 'fallback',
-                value: { capability: 'state.acquisition', path: 'legalForm' },
-                fallback: { kind: 'literal', value: '' },
-              },
+              // Runtime omits object fields that resolve to undefined, so an unselected legal form sends no legalFormUid.
+              legalFormUid: legalFormSelection(),
               activeOnly: {
                 kind: 'fallback',
                 value: { capability: 'state.acquisition', path: 'activeOnly' },
@@ -594,14 +596,35 @@ const bindings: ComponentDataBindingRegistry = {
       value: {
         value: {
           kind: 'fallback',
-          value: { capability: 'state.acquisition', path: 'legalForm' },
+          value: legalFormSelection(),
           fallback: { kind: 'literal', value: '' },
         },
       },
     },
     events: {
       valueChange: [
-        setSessionState('acquisition.legalForm', 'select.valueChange', 'payload.value'),
+        {
+          ...setSessionState('acquisition.legalForm', 'select.valueChange', 'payload.value'),
+          // An option without a provider UID has no identity and must not become a filter.
+          when: {
+            source: { capability: 'select.valueChange', path: 'payload.value' },
+            operator: 'exists',
+          },
+        },
+      ],
+    },
+  },
+  'filter-legal-form-clear': {
+    componentId: 'filter-legal-form-clear',
+    componentType: 'Button',
+    events: {
+      press: [
+        {
+          target: {
+            capability: 'state.delete',
+            input: { path: { kind: 'literal', value: 'acquisition.legalForm' } },
+          },
+        },
       ],
     },
   },
@@ -1085,6 +1108,11 @@ const manifest = {
                   searchable: true,
                   options: [],
                 },
+              },
+              {
+                id: 'filter-legal-form-clear',
+                type: 'Button',
+                props: { children: 'Clear legal form', variant: 'ghost' },
               },
               {
                 id: 'filter-status',
