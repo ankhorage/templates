@@ -1979,7 +1979,7 @@
     "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
     "sourceLocation": {
       "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-      "line": 129,
+      "line": 131,
       "column": 1
     },
     "exportPaths": [
@@ -1999,7 +1999,7 @@
     "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
     "sourceLocation": {
       "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-      "line": 134,
+      "line": 136,
       "column": 1
     },
     "exportPaths": [

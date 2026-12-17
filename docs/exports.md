@@ -602,13 +602,13 @@ Source: `src/types/manifest-authoring.ts:57:1`
 
 Kind: `unknown`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:129:1`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:131:1`
 
 ## SplashScreenSpec
 
 Kind: `type`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:134:1`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:136:1`
 
 ### Members
 
