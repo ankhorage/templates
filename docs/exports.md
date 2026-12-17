@@ -4,13 +4,13 @@
 
 Kind: `value`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:50:22`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:51:22`
 
 ## AppCategory
 
 Kind: `unknown`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:51:1`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:52:1`
 
 ## appendBindingEvent
 
@@ -635,13 +635,13 @@ Source: `src/types/manifest-authoring.ts:57:1`
 
 Kind: `unknown`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:133:1`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:134:1`
 
 ## SplashScreenSpec
 
 Kind: `type`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:138:1`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:139:1`
 
 ### Members
 
