@@ -9,6 +9,9 @@ import {
 import type { InfraAuthSpec } from '@ankhorage/contracts/infra';
 import { createZefixPublicRestApi } from '@ankhorage/data-sources';
 
+import createAcquisitionDatabase from './createAcquisitionDatabase.js';
+import createAcquisitionListScreen from './createAcquisitionListScreen.js';
+
 /*** Create the provider-neutral sign-in and profile policy; every environment owns its own copy and there is no public sign-up. */
 function createAcquisitionAuth() {
   return {
@@ -44,6 +47,9 @@ function neonDatabase(branch: 'development' | 'production') {
 export default function createAppManifest(): AppManifest {
   return structuredClone(manifest);
 }
+
+const database = createAcquisitionDatabase();
+const acquisitionList = createAcquisitionListScreen();
 
 /*** Create a semantic heading from a released manifest node. */
 function heading(id: string, text: string, level: 1 | 2 | 3 = 2): UiNode {
@@ -332,10 +338,11 @@ function companyDetailNodes(): UiNode[] {
           },
           children: [
             {
-              id: 'company-follow-up',
+              id: 'company-add-to-list',
               type: 'Button',
-              props: { children: 'Schedule follow-up', variant: 'outline' },
+              props: { children: 'Add to Acquisition list', variant: 'solid' },
             },
+            copy('company-add-status', '', 'bodySmall'),
           ],
         },
       ],
@@ -363,22 +370,6 @@ function companyDetailNodes(): UiNode[] {
                 copy('company-status-field', 'Status unavailable.'),
               ],
             },
-            {
-              id: 'company-contacts',
-              type: 'Card',
-              props: {
-                title: 'Contacts',
-                description:
-                  'Zefix company records do not provide company phone, email, or website contact data.',
-              },
-              children: [
-                copy(
-                  'company-contact-unavailable',
-                  'Call, Email, and Website actions become available only when an owning contact source provides verified values.',
-                  'bodySmall',
-                ),
-              ],
-            },
           ],
         },
         {
@@ -387,50 +378,14 @@ function companyDetailNodes(): UiNode[] {
           props: { gap: 'm' },
           children: [
             {
-              id: 'company-history-card',
+              id: 'company-acquisition-list-card',
               type: 'Card',
               props: {
-                title: 'History',
+                title: 'Acquisition list',
                 description:
-                  'No acquisition activity is provided by Zefix or persisted by this template.',
+                  'Add this company to your persisted Acquisition list to manage its status, follow-ups, contacts, notes and activity history there.',
               },
-              children: [
-                {
-                  id: 'company-history',
-                  type: 'Timeline',
-                  props: { items: [], compact: true },
-                },
-                copy('company-history-unavailable', 'No history available.', 'bodySmall'),
-              ],
-            },
-            {
-              id: 'company-next-step',
-              type: 'Card',
-              props: {
-                title: 'Next Step',
-                description: 'Prepare a follow-up and call result locally. Nothing is persisted.',
-              },
-              children: [
-                {
-                  id: 'company-follow-up-date',
-                  type: 'DatePicker',
-                  props: { label: 'Follow-up date', required: false },
-                },
-                {
-                  id: 'company-call-result',
-                  type: 'RadioGroup',
-                  props: {
-                    orientation: 'horizontal',
-                    presentation: 'card',
-                    options: [
-                      { value: 'not-reached', label: 'Not reached' },
-                      { value: 'interested', label: 'Interested' },
-                      { value: 'follow-up', label: 'Follow-up' },
-                      { value: 'no-need', label: 'No need' },
-                    ],
-                  },
-                },
-              ],
+              children: [],
             },
           ],
         },
@@ -755,24 +710,6 @@ const bindings: ComponentDataBindingRegistry = {
       ],
     },
   },
-  'company-follow-up-date': {
-    componentId: 'company-follow-up-date',
-    componentType: 'DatePicker',
-    events: {
-      valueChange: [
-        setSessionState('acquisition.followUpDate', 'datePicker.valueChange', 'payload.value'),
-      ],
-    },
-  },
-  'company-call-result': {
-    componentId: 'company-call-result',
-    componentType: 'RadioGroup',
-    events: {
-      valueChange: [
-        setSessionState('acquisition.callResult', 'radioGroup.valueChange', 'payload.value'),
-      ],
-    },
-  },
   'zefix-search-results': {
     componentId: 'zefix-search-results',
     componentType: 'DataTable',
@@ -838,6 +775,12 @@ const bindings: ComponentDataBindingRegistry = {
               path: { kind: 'literal', value: 'acquisition.activePane' },
               value: { kind: 'literal', value: 'detail' },
             },
+          },
+        },
+        {
+          target: {
+            capability: 'state.delete',
+            input: { path: { kind: 'literal', value: 'acquisition.list.status.add' } },
           },
         },
       ],
@@ -907,8 +850,10 @@ const manifest = {
     modules: {},
     apis: {
       zefix: createZefixPublicRestApi(),
+      [database.api.id]: database.api,
     },
   },
+  dataSources: database.dataSources,
   media: {
     assets: {
       'acquisition-target': {
@@ -975,6 +920,13 @@ const manifest = {
               icon: { name: 'business' },
               screenId: 'acquisition',
             },
+            {
+              name: 'acquisition-list',
+              path: '/list',
+              label: 'Acquisition list',
+              icon: { name: 'list' },
+              screenId: 'acquisition-list',
+            },
           ],
         },
       },
@@ -1007,9 +959,9 @@ const manifest = {
     },
     acquisition: {
       id: 'acquisition',
-      name: 'Acquisition list',
+      name: 'Zefix search',
       title: 'Acquisition',
-      description: 'Live Zefix company discovery with a non-persistent acquisition workflow.',
+      description: 'Live Zefix company discovery; add results to the persisted Acquisition list.',
       dataLoaders: [{ capability: 'api.zefix.legal-form.list', result: ZEFIX_LEGAL_FORMS_RESULT }],
       root: {
         id: 'acquisition-root',
@@ -1039,7 +991,7 @@ const manifest = {
               heading('acquisition-title', 'Acquisition', 1),
               copy(
                 'acquisition-lead',
-                'Find companies and prepare non-persistent follow-up work.',
+                'Find companies in Zefix and add them to your Acquisition list.',
                 'lead',
               ),
               {
@@ -1194,6 +1146,7 @@ const manifest = {
         ],
       },
     },
+    'acquisition-list': acquisitionList.screen,
   },
-  dataBindings: bindings,
+  dataBindings: { ...bindings, ...acquisitionList.bindings },
 } satisfies AppManifest;

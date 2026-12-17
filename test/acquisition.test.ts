@@ -48,7 +48,7 @@ test('Acquisition registers one portable draft manifest with its bundled design 
     selector: 'business_productivity/acquisition',
     sourceRoot: 'src/templates/categories/business-productivity/acquisition',
   });
-  expect(Object.keys(manifest.screens)).toEqual(['sign-in', 'acquisition']);
+  expect(Object.keys(manifest.screens)).toEqual(['sign-in', 'acquisition', 'acquisition-list']);
   const serializedAssets = JSON.stringify(artifact.assets);
   expect(serializedAssets).toContain('"mediaId":"acquisition-target"');
   expect(serializedAssets).toContain('"mediaId":"company-placeholder"');

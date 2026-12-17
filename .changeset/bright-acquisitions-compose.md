@@ -2,4 +2,4 @@
 '@ankhorage/templates': patch
 ---
 
-Compose the Acquisition workspace with released responsive Navigator navigation, an AppBar branding slot, a Zefix legal-form Select bound through a generic project expression, and truthful Zefix-backed detail states.
+Compose the Acquisition workspace with released responsive Navigator navigation, an AppBar branding slot, a Zefix legal-form Select bound through a generic project expression, and truthful Zefix-backed detail states. Declare the persistent Acquisition data model on one shared PostgreSQL data source with internal REST database operations, and add a separate Acquisition list screen that manages company status, follow-ups, conversation outcomes, website, notes, contact persons and chronological activities. Save statuses derive only from confirmed operation results.

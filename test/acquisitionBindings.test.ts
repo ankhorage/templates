@@ -137,7 +137,7 @@ test('Acquisition activates one company independently of checkbox selection', ()
   });
   expect(bindings?.props).not.toHaveProperty('selectedRowIds');
   expect(bindings?.events).not.toHaveProperty('selectionChange');
-  expect(activation).toHaveLength(4);
+  expect(activation).toHaveLength(5);
   expect(activation?.[0]).toMatchObject({
     target: { capability: 'api.zefix.company.get-by-uid' },
     when: { operator: 'neq' },
@@ -145,6 +145,7 @@ test('Acquisition activates one company independently of checkbox selection', ()
   expect(JSON.stringify(activation?.[1])).toContain('acquisition.selectedCompany');
   expect(JSON.stringify(activation?.[2])).toContain('acquisition.activeCompanyUid');
   expect(JSON.stringify(activation?.[3])).toContain('acquisition.activePane');
+  expect(JSON.stringify(activation?.[4])).toContain('acquisition.list.status.add');
   expect(JSON.stringify(bindings?.props?.rows)).toContain('"kind":"filter"');
 });
 

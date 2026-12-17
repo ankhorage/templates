@@ -48,17 +48,22 @@ config:
     origin: derived
 derivation:
   provenance:
-    contracts: 29.6.1
-    navigator: 3.10.4
-    runtime: 6.3.0
+    contracts: 29.9.0
+    navigator: 3.10.9
+    runtime: 6.3.4
     zora: 32.9.4
-    data-sources: 2.5.3
-    projects: 1.2.0
+    data-sources: 2.5.5
+    api: 0.10.0
+    projects: 1.3.0
+    expo-runtime: 10.1.3
   diagnostics:
     - "Published ZORA exposes Timeline, DataTable rich cells, controlled selection, and row activation."
     - "Published ZORA exposes responsive Navigator headless tabs and MasterDetail as direct owner-supported composition boundaries."
-    - "Acquisition currently declares Zefix PublicREST search/UID operations in infra.apis with Basic credential reference zefix-credentials; no credential values."
-    - "Acquisition selects Legend in-memory session state for compact pane selection; no follow-up or call result persistence is claimed."
+    - "Acquisition declares Zefix PublicREST search/UID operations in infra.apis with Basic credential reference zefix-credentials; no credential values."
+    - "Acquisition declares one PostgreSQL data source (acquisition-db, adapter @ankhorage/db-postgres createNeonPostgresAdapter without adapter configuration) with the collections acquisition_companies (primary key uid), acquisition_contacts and acquisition_activities, and the internal REST API acquisition whose operations are generic database operations (company.list/get/create/update/delete, contact.list/create, activity.list/create). The collections are provisioned separately through the generic administration contract; this template performs no provisioning."
+    - "The Acquisition list screen is separate from the Zefix search screen. Zefix results are never persisted until the user adds one to the list; the Zefix UID is the natural primary key of a list record."
+    - "Every save status (saving, saved, failed) derives from the confirmed result slot of the executed operation: a status is written as saved only when the result exists and as failed when it does not. Dependent reloads run only after confirmation."
+    - "Contacts and activities are append-only: the published database executor requires an identifier for update and delete, and neither Runtime nor the database declaration can generate one. Activity dates are entered by the user; the history is ordered newest first by that date."
     - "ZORA publishes AppBar as a direct manifest node with branding, workspace, search, and actions slots; Contracts 29.6.1 UiNode.slots and Runtime 6.3.0 render them. The manifest assigns only the branding slot. Workspace selection, global search, Preview, Create, notifications, and the avatar from the desktop reference have no owner-backed behavior in this template and are not rendered, so no inert controls pretend to work."
     - "The legal-form Select options are a generic project BindingExpression over the api.zefix.legal-form.list result stored by a screen data loader ({ value: uid, label: name.en }); labels are the provider-supplied English names. The selected UID is Runtime session state and is sent as legalFormUid in the name search only while a legal form is selected; the Clear legal form button deletes that state so the parameter is omitted."
   assumptions:
@@ -93,12 +98,17 @@ components:
     - Timeline
     - Navigator responsive headless tabs
   gaps:
+    - "Call and Email: Link href is bindable, but no published BindingExpression composes a value with a scheme prefix (tel:, mailto:) and no published capability opens such a URL. Owner: @ankhorage/contracts BindingExpression plus @ankhorage/runtime resolver (string composition), or an external-open capability in @ankhorage/expo-runtime. The Website Link is bound to the stored website value."
+    - "Editing or removing a contact or activity, and server-generated record identifiers or timestamps: DbFieldDefinition.defaultValue is a literal and @ankhorage/db-postgres emits it verbatim, so no generated uuid or insertion time exists. Owner: @ankhorage/contracts (db) with @ankhorage/db-postgres DDL and the @ankhorage/api executor."
     - "AppBar workspace, search, and actions: no owner-backed workspace, global-search, preview, create, notification, or account behavior exists for this template; those regions stay unassigned."
-    - "Zefix company DTOs have no phone, email, or company website fields, and Link href has no manifest binding."
+    - "Zefix company DTOs have no phone, email, or company website fields; contact values are entered by the user and persisted in the Acquisition collections."
 screens:
   - id: acquisition
-    purpose: "Search a Zefix company by name or UID, filter supported fields, and review its real detail result."
+    purpose: "Search a Zefix company by name or UID, filter supported fields, review its real detail result, and add it to the Acquisition list."
     primaryAction: "Activate a Zefix result to open the responsive detail pane."
+  - id: acquisition-list
+    purpose: "Manage the persisted Acquisition list: company status, follow-up date, conversation outcome, website, notes, contact persons and chronological activities."
+    primaryAction: "Activate a list company to open its responsive detail pane."
 assets:
   bundlePath: design-assets.json
   status: complete
@@ -135,7 +145,8 @@ validation:
     manifestDraft: pass
     release: blocked
   blockers:
-    - "Contact actions: @ankhorage/data-sources ZefixCompanyFull has no phone, email, or company website fields; @ankhorage/zora Link does not expose a bindable href. An owner-provided verified-contact source plus a bindable external-link action is required before Call, Email, and Website can be rendered truthfully."
+    - "Call and Email actions: see components.gaps; they remain unbound until the owner-published string composition or external-open capability exists."
+    - "Contact and activity editing or removal: see components.gaps; the collections stay append-only until a generated identifier exists."
 findings: []
 risks: []
 openDecisions: []
