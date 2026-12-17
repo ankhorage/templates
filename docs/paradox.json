@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.4.41",
+      "value": "v13.5.0",
       "color": "cb3837"
     },
     {
@@ -78,6 +78,16 @@
       "isEntrypoint": false,
       "dependencies": [],
       "exports": []
+    },
+    {
+      "path": "src/authoring/appendBindingEvent.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/writeComponentDataBinding.ts"
+      ],
+      "exports": [
+        "appendBindingEvent"
+      ]
     },
     {
       "path": "src/authoring/collectMediaAssetUsages.ts",
@@ -165,6 +175,7 @@
       "isEntrypoint": false,
       "dependencies": [],
       "exports": [
+        "appendBindingEvent",
         "collectMediaAssetUsages",
         "createMediaAssetId",
         "createMediaAssetReference",
@@ -174,6 +185,7 @@
         "ManifestUiNodeAuthoringDiagnosticCode",
         "MediaAssetRemovalResult",
         "MediaAssetUsage",
+        "removeBindingProp",
         "removeMediaAsset",
         "ResolvedManifestUiNode",
         "resolveManifestUiNode",
@@ -184,6 +196,7 @@
         "UpdateManifestUiNodePropertyResult",
         "updateScreenMetadata",
         "updateScreenRequirements",
+        "upsertBindingProp",
         "upsertMediaAsset",
         "UrlMediaAssetResult"
       ]
@@ -194,6 +207,16 @@
       "dependencies": [],
       "exports": [
         "listMediaAssets"
+      ]
+    },
+    {
+      "path": "src/authoring/removeBindingProp.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/writeComponentDataBinding.ts"
+      ],
+      "exports": [
+        "removeBindingProp"
       ]
     },
     {
@@ -259,11 +282,29 @@
       ]
     },
     {
+      "path": "src/authoring/upsertBindingProp.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/writeComponentDataBinding.ts"
+      ],
+      "exports": [
+        "upsertBindingProp"
+      ]
+    },
+    {
       "path": "src/authoring/upsertMediaAsset.ts",
       "isEntrypoint": false,
       "dependencies": [],
       "exports": [
         "upsertMediaAsset"
+      ]
+    },
+    {
+      "path": "src/authoring/writeComponentDataBinding.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "writeComponentDataBinding"
       ]
     },
     {
@@ -394,6 +435,7 @@
       "exports": [
         "APP_CATEGORIES",
         "AppCategory",
+        "appendBindingEvent",
         "assertTemplateManifestReady",
         "CAPABILITIES",
         "CATEGORY_PRESET_RECONCILIATION",
@@ -433,6 +475,7 @@
         "OAUTH_FIXTURE_IDS",
         "OAuthFixtureDefinition",
         "OAuthFixtureId",
+        "removeBindingProp",
         "removeMediaAsset",
         "resolveCategoryDesignPreset",
         "ResolvedCategoryDesignPreset",
@@ -457,6 +500,7 @@
         "UpdateManifestUiNodePropertyResult",
         "updateScreenMetadata",
         "updateScreenRequirements",
+        "upsertBindingProp",
         "upsertMediaAsset",
         "UrlMediaAssetResult",
         "validateTemplateManifest"
@@ -749,6 +793,58 @@
       ],
       "relatedSymbols": [],
       "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "appendBindingEvent",
+      "description": "Immutably append an event binding without replacing independently authored actions for that event.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/appendBindingEvent.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/appendBindingEvent.ts",
+        "line": 12,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [
+        {
+          "label": "(registry: ComponentDataBindingRegistry, node: UiNode, eventName: string, binding: EventBinding) => ComponentDataBindingRegistry",
+          "parameters": [
+            {
+              "name": "binding",
+              "type": "EventBinding",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "eventName",
+              "type": "string",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "node",
+              "type": "UiNode",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "registry",
+              "type": "ComponentDataBindingRegistry",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "ComponentDataBindingRegistry",
+          "returnDescription": null
+        }
+      ],
       "members": [],
       "structuredRows": []
     },
@@ -2304,6 +2400,52 @@
       "structuredRows": []
     },
     {
+      "name": "removeBindingProp",
+      "description": "Immutably remove one prop binding and delete an otherwise empty component registry entry; an unbound property returns the registry unchanged.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/removeBindingProp.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/removeBindingProp.ts",
+        "line": 12,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [
+        {
+          "label": "(registry: ComponentDataBindingRegistry, node: UiNode, propName: string) => ComponentDataBindingRegistry",
+          "parameters": [
+            {
+              "name": "node",
+              "type": "UiNode",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "propName",
+              "type": "string",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "registry",
+              "type": "ComponentDataBindingRegistry",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "ComponentDataBindingRegistry",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
       "name": "removeMediaAsset",
       "description": "Remove an unused media asset; reject when it is missing or still referenced by a node property, splash screen, or navigator branding or icon.",
       "isReadme": false,
@@ -3293,6 +3435,58 @@
       "structuredRows": []
     },
     {
+      "name": "upsertBindingProp",
+      "description": "Immutably add or replace one prop binding while normalizing component identity in the manifest binding registry.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/upsertBindingProp.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/upsertBindingProp.ts",
+        "line": 12,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [
+        {
+          "label": "(registry: ComponentDataBindingRegistry, node: UiNode, propName: string, binding: PropBinding) => ComponentDataBindingRegistry",
+          "parameters": [
+            {
+              "name": "binding",
+              "type": "PropBinding",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "node",
+              "type": "UiNode",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "propName",
+              "type": "string",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "registry",
+              "type": "ComponentDataBindingRegistry",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "ComponentDataBindingRegistry",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
       "name": "upsertMediaAsset",
       "description": "Immutably insert or replace a keyed media asset in the manifest media registry.",
       "isReadme": false,
@@ -3398,6 +3592,15 @@
   ],
   "components": [],
   "sourceFunctions": [
+    {
+      "name": "appendBindingEvent",
+      "description": "Immutably append an event binding without replacing independently authored actions for that event.",
+      "sourceLocation": {
+        "filePath": "src/authoring/appendBindingEvent.ts",
+        "line": 12,
+        "column": 1
+      }
+    },
     {
       "name": "collectMediaAssetUsages",
       "description": "Collect every media reference to one asset: node properties (including repeat empty states), the splash screen, and the navigator tree (branding logos and route icons).",
@@ -3606,6 +3809,15 @@
       }
     },
     {
+      "name": "removeBindingProp",
+      "description": "Immutably remove one prop binding and delete an otherwise empty component registry entry; an unbound property returns the registry unchanged.",
+      "sourceLocation": {
+        "filePath": "src/authoring/removeBindingProp.ts",
+        "line": 12,
+        "column": 1
+      }
+    },
+    {
       "name": "removeMediaAsset",
       "description": "Remove an unused media asset; reject when it is missing or still referenced by a node property, splash screen, or navigator branding or icon.",
       "sourceLocation": {
@@ -3741,11 +3953,29 @@
       }
     },
     {
+      "name": "upsertBindingProp",
+      "description": "Immutably add or replace one prop binding while normalizing component identity in the manifest binding registry.",
+      "sourceLocation": {
+        "filePath": "src/authoring/upsertBindingProp.ts",
+        "line": 12,
+        "column": 1
+      }
+    },
+    {
       "name": "upsertMediaAsset",
       "description": "Immutably insert or replace a keyed media asset in the manifest media registry.",
       "sourceLocation": {
         "filePath": "src/authoring/upsertMediaAsset.ts",
         "line": 5,
+        "column": 1
+      }
+    },
+    {
+      "name": "writeComponentDataBinding",
+      "description": "Commit one component binding with normalized node identity, or drop its registry entry when no bindings remain.",
+      "sourceLocation": {
+        "filePath": "src/authoring/writeComponentDataBinding.ts",
+        "line": 9,
         "column": 1
       }
     },
@@ -5660,6 +5890,14 @@
     },
     {
       "kind": "export",
+      "name": "appendBindingEvent",
+      "sourcePath": "src/authoring/appendBindingEvent.ts",
+      "symbolName": "appendBindingEvent",
+      "description": "Immutably append an event binding without replacing independently authored actions for that event.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
       "name": "assertTemplateManifestReady",
       "sourcePath": "src/authoring/compose-category-manifest.ts",
       "symbolName": "assertTemplateManifestReady",
@@ -5756,6 +5994,14 @@
     },
     {
       "kind": "export",
+      "name": "removeBindingProp",
+      "sourcePath": "src/authoring/removeBindingProp.ts",
+      "symbolName": "removeBindingProp",
+      "description": "Immutably remove one prop binding and delete an otherwise empty component registry entry; an unbound property returns the registry unchanged.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
       "name": "removeMediaAsset",
       "sourcePath": "src/authoring/removeMediaAsset.ts",
       "symbolName": "removeMediaAsset",
@@ -5816,6 +6062,14 @@
       "sourcePath": "src/authoring/updateScreenRequirements.ts",
       "symbolName": "updateScreenRequirements",
       "description": "Immutably replace one screen's explicit requirements and omit empty requirement families.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
+      "name": "upsertBindingProp",
+      "sourcePath": "src/authoring/upsertBindingProp.ts",
+      "symbolName": "upsertBindingProp",
+      "description": "Immutably add or replace one prop binding while normalizing component identity in the manifest binding registry.",
       "isReadme": false
     },
     {
@@ -5963,6 +6217,11 @@
         "sourcePath": "src/projectSeed.ts"
       },
       {
+        "fromPath": "src/authoring/appendBindingEvent.ts",
+        "toPath": "src/authoring/writeComponentDataBinding.ts",
+        "sourcePath": "src/authoring/appendBindingEvent.ts"
+      },
+      {
         "fromPath": "src/authoring/collectMediaAssetUsages.ts",
         "toPath": "src/types/manifest-authoring.ts",
         "sourcePath": "src/authoring/collectMediaAssetUsages.ts"
@@ -6019,6 +6278,11 @@
       },
       {
         "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/appendBindingEvent.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
         "toPath": "src/authoring/collectMediaAssetUsages.ts",
         "sourcePath": "src/authoring/index.ts"
       },
@@ -6040,6 +6304,11 @@
       {
         "fromPath": "src/authoring/index.ts",
         "toPath": "src/authoring/listMediaAssets.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/removeBindingProp.ts",
         "sourcePath": "src/authoring/index.ts"
       },
       {
@@ -6069,8 +6338,18 @@
       },
       {
         "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/upsertBindingProp.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
         "toPath": "src/authoring/upsertMediaAsset.ts",
         "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/removeBindingProp.ts",
+        "toPath": "src/authoring/writeComponentDataBinding.ts",
+        "sourcePath": "src/authoring/removeBindingProp.ts"
       },
       {
         "fromPath": "src/authoring/removeMediaAsset.ts",
@@ -6111,6 +6390,11 @@
         "fromPath": "src/authoring/updateScreenRequirements.ts",
         "toPath": "src/types/manifest-authoring.ts",
         "sourcePath": "src/authoring/updateScreenRequirements.ts"
+      },
+      {
+        "fromPath": "src/authoring/upsertBindingProp.ts",
+        "toPath": "src/authoring/writeComponentDataBinding.ts",
+        "sourcePath": "src/authoring/upsertBindingProp.ts"
       },
       {
         "fromPath": "src/cli/index.ts",
@@ -6628,6 +6912,24 @@
         "sourcePath": "src/templateSelector.ts"
       },
       {
+        "fromSymbol": "appendBindingEvent",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/appendBindingEvent.ts"
+      },
+      {
+        "fromSymbol": "appendBindingEvent",
+        "toSymbol": "writeComponentDataBinding",
+        "callExpression": "writeComponentDataBinding",
+        "sourcePath": "src/authoring/appendBindingEvent.ts"
+      },
+      {
+        "fromSymbol": "appendBindingEvent",
+        "toSymbol": "withOwnProperty",
+        "callExpression": "withOwnProperty",
+        "sourcePath": "src/authoring/appendBindingEvent.ts"
+      },
+      {
         "fromSymbol": "collectMediaAssetUsages",
         "toSymbol": "visitUiNode",
         "callExpression": "visitUiNode",
@@ -6844,6 +7146,24 @@
         "sourcePath": "src/authoring/listMediaAssets.ts"
       },
       {
+        "fromSymbol": "removeBindingProp",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/removeBindingProp.ts"
+      },
+      {
+        "fromSymbol": "removeBindingProp",
+        "toSymbol": "writeComponentDataBinding",
+        "callExpression": "writeComponentDataBinding",
+        "sourcePath": "src/authoring/removeBindingProp.ts"
+      },
+      {
+        "fromSymbol": "removeBindingProp",
+        "toSymbol": "withoutOwnProperty",
+        "callExpression": "withoutOwnProperty",
+        "sourcePath": "src/authoring/removeBindingProp.ts"
+      },
+      {
         "fromSymbol": "removeMediaAsset",
         "toSymbol": "readOwnProperty",
         "callExpression": "readOwnProperty",
@@ -6964,10 +7284,46 @@
         "sourcePath": "src/authoring/updateScreenRequirements.ts"
       },
       {
+        "fromSymbol": "upsertBindingProp",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/upsertBindingProp.ts"
+      },
+      {
+        "fromSymbol": "upsertBindingProp",
+        "toSymbol": "writeComponentDataBinding",
+        "callExpression": "writeComponentDataBinding",
+        "sourcePath": "src/authoring/upsertBindingProp.ts"
+      },
+      {
+        "fromSymbol": "upsertBindingProp",
+        "toSymbol": "withOwnProperty",
+        "callExpression": "withOwnProperty",
+        "sourcePath": "src/authoring/upsertBindingProp.ts"
+      },
+      {
         "fromSymbol": "upsertMediaAsset",
         "toSymbol": "withOwnProperty",
         "callExpression": "withOwnProperty",
         "sourcePath": "src/authoring/upsertMediaAsset.ts"
+      },
+      {
+        "fromSymbol": "writeComponentDataBinding",
+        "toSymbol": "isEmptyRecord",
+        "callExpression": "isEmptyRecord",
+        "sourcePath": "src/authoring/writeComponentDataBinding.ts"
+      },
+      {
+        "fromSymbol": "writeComponentDataBinding",
+        "toSymbol": "withoutOwnProperty",
+        "callExpression": "withoutOwnProperty",
+        "sourcePath": "src/authoring/writeComponentDataBinding.ts"
+      },
+      {
+        "fromSymbol": "writeComponentDataBinding",
+        "toSymbol": "withOwnProperty",
+        "callExpression": "withOwnProperty",
+        "sourcePath": "src/authoring/writeComponentDataBinding.ts"
       },
       {
         "fromSymbol": "createTemplatesRuntimeProvider",
@@ -8830,6 +9186,21 @@
         "sourcePath": "src/authoring/compose-category-manifest.ts"
       },
       {
+        "fromSymbol": "appendBindingEvent",
+        "toType": "ComponentDataBindingRegistry",
+        "sourcePath": "src/authoring/appendBindingEvent.ts"
+      },
+      {
+        "fromSymbol": "appendBindingEvent",
+        "toType": "EventBinding",
+        "sourcePath": "src/authoring/appendBindingEvent.ts"
+      },
+      {
+        "fromSymbol": "appendBindingEvent",
+        "toType": "UiNode",
+        "sourcePath": "src/authoring/appendBindingEvent.ts"
+      },
+      {
         "fromSymbol": "collectMediaAssetUsages",
         "toType": "AppManifest",
         "sourcePath": "src/authoring/collectMediaAssetUsages.ts"
@@ -8870,6 +9241,16 @@
         "sourcePath": "src/authoring/listMediaAssets.ts"
       },
       {
+        "fromSymbol": "removeBindingProp",
+        "toType": "ComponentDataBindingRegistry",
+        "sourcePath": "src/authoring/removeBindingProp.ts"
+      },
+      {
+        "fromSymbol": "removeBindingProp",
+        "toType": "UiNode",
+        "sourcePath": "src/authoring/removeBindingProp.ts"
+      },
+      {
         "fromSymbol": "removeMediaAsset",
         "toType": "AppManifest",
         "sourcePath": "src/authoring/removeMediaAsset.ts"
@@ -8908,6 +9289,21 @@
         "fromSymbol": "updateScreenRequirements",
         "toType": "TManifest",
         "sourcePath": "src/authoring/updateScreenRequirements.ts"
+      },
+      {
+        "fromSymbol": "upsertBindingProp",
+        "toType": "ComponentDataBindingRegistry",
+        "sourcePath": "src/authoring/upsertBindingProp.ts"
+      },
+      {
+        "fromSymbol": "upsertBindingProp",
+        "toType": "PropBinding",
+        "sourcePath": "src/authoring/upsertBindingProp.ts"
+      },
+      {
+        "fromSymbol": "upsertBindingProp",
+        "toType": "UiNode",
+        "sourcePath": "src/authoring/upsertBindingProp.ts"
       },
       {
         "fromSymbol": "upsertMediaAsset",

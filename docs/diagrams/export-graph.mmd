@@ -1,5 +1,6 @@
 graph LR
   module_package_json["package.json"]
+  module_src_authoring_appendBindingEvent_ts["src/authoring/appendBindingEvent.ts"]
   module_src_authoring_collectMediaAssetUsages_ts["src/authoring/collectMediaAssetUsages.ts"]
   module_src_authoring_component_validation_ts["src/authoring/component-validation.ts"]
   module_src_authoring_compose_category_manifest_ts["src/authoring/compose-category-manifest.ts"]
@@ -9,13 +10,16 @@ graph LR
   module_src_authoring_createUrlMediaAsset_ts["src/authoring/createUrlMediaAsset.ts"]
   module_src_authoring_index_ts["src/authoring/index.ts"]
   module_src_authoring_listMediaAssets_ts["src/authoring/listMediaAssets.ts"]
+  module_src_authoring_removeBindingProp_ts["src/authoring/removeBindingProp.ts"]
   module_src_authoring_removeMediaAsset_ts["src/authoring/removeMediaAsset.ts"]
   module_src_authoring_resolve_manifest_ui_node_ts["src/authoring/resolve-manifest-ui-node.ts"]
   module_src_authoring_splash_screen_ts["src/authoring/splash-screen.ts"]
   module_src_authoring_update_manifest_ui_node_property_ts["src/authoring/update-manifest-ui-node-property.ts"]
   module_src_authoring_updateScreenMetadata_ts["src/authoring/updateScreenMetadata.ts"]
   module_src_authoring_updateScreenRequirements_ts["src/authoring/updateScreenRequirements.ts"]
+  module_src_authoring_upsertBindingProp_ts["src/authoring/upsertBindingProp.ts"]
   module_src_authoring_upsertMediaAsset_ts["src/authoring/upsertMediaAsset.ts"]
+  module_src_authoring_writeComponentDataBinding_ts["src/authoring/writeComponentDataBinding.ts"]
   module_src_capabilities_index_ts["src/capabilities/index.ts"]
   module_src_catalog_ts["src/catalog.ts"]
   module_src_cli_index_ts["src/cli/index.ts"]
@@ -50,6 +54,8 @@ graph LR
   module_node_modules__ankhorage_contracts_dist_types_d_ts --> export_APP_CATEGORIES
   export_AppCategory["AppCategory"]
   module_node_modules__ankhorage_contracts_dist_types_d_ts --> export_AppCategory
+  export_appendBindingEvent["appendBindingEvent"]
+  module_src_authoring_appendBindingEvent_ts --> export_appendBindingEvent
   export_assertTemplateManifestReady["assertTemplateManifestReady"]
   module_src_authoring_compose_category_manifest_ts --> export_assertTemplateManifestReady
   export_assertTemplateManifestReady -.-> export_CategoryAppManifestComposition
@@ -153,6 +159,8 @@ graph LR
   module_src_fixtures_oauth_ts --> export_OAuthFixtureDefinition
   export_OAuthFixtureId["OAuthFixtureId"]
   module_src_fixtures_oauth_ts --> export_OAuthFixtureId
+  export_removeBindingProp["removeBindingProp"]
+  module_src_authoring_removeBindingProp_ts --> export_removeBindingProp
   export_removeMediaAsset["removeMediaAsset"]
   module_src_authoring_removeMediaAsset_ts --> export_removeMediaAsset
   export_removeMediaAsset -.-> export_MediaAssetRemovalResult
@@ -216,6 +224,8 @@ graph LR
   export_updateScreenRequirements["updateScreenRequirements"]
   module_src_authoring_updateScreenRequirements_ts --> export_updateScreenRequirements
   export_updateScreenRequirements -.-> export_ScreenAuthoringResult
+  export_upsertBindingProp["upsertBindingProp"]
+  module_src_authoring_upsertBindingProp_ts --> export_upsertBindingProp
   export_upsertMediaAsset["upsertMediaAsset"]
   module_src_authoring_upsertMediaAsset_ts --> export_upsertMediaAsset
   export_UrlMediaAssetResult["UrlMediaAssetResult"]

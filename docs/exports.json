@@ -40,6 +40,58 @@
     "structuredRows": []
   },
   {
+    "name": "appendBindingEvent",
+    "description": "Immutably append an event binding without replacing independently authored actions for that event.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/appendBindingEvent.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/appendBindingEvent.ts",
+      "line": 12,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [
+      {
+        "label": "(registry: ComponentDataBindingRegistry, node: UiNode, eventName: string, binding: EventBinding) => ComponentDataBindingRegistry",
+        "parameters": [
+          {
+            "name": "binding",
+            "type": "EventBinding",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "eventName",
+            "type": "string",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "node",
+            "type": "UiNode",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "registry",
+            "type": "ComponentDataBindingRegistry",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ComponentDataBindingRegistry",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "assertTemplateManifestReady",
     "description": "Fail catalog registration or release finalization while any blocker remains.",
     "isReadme": false,
@@ -1591,6 +1643,52 @@
     "structuredRows": []
   },
   {
+    "name": "removeBindingProp",
+    "description": "Immutably remove one prop binding and delete an otherwise empty component registry entry; an unbound property returns the registry unchanged.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/removeBindingProp.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/removeBindingProp.ts",
+      "line": 12,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [
+      {
+        "label": "(registry: ComponentDataBindingRegistry, node: UiNode, propName: string) => ComponentDataBindingRegistry",
+        "parameters": [
+          {
+            "name": "node",
+            "type": "UiNode",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "propName",
+            "type": "string",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "registry",
+            "type": "ComponentDataBindingRegistry",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ComponentDataBindingRegistry",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "removeMediaAsset",
     "description": "Remove an unused media asset; reject when it is missing or still referenced by a node property, splash screen, or navigator branding or icon.",
     "isReadme": false,
@@ -2573,6 +2671,58 @@
           }
         ],
         "returnType": "ScreenAuthoringResult<TManifest>",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "upsertBindingProp",
+    "description": "Immutably add or replace one prop binding while normalizing component identity in the manifest binding registry.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/upsertBindingProp.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/upsertBindingProp.ts",
+      "line": 12,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [
+      {
+        "label": "(registry: ComponentDataBindingRegistry, node: UiNode, propName: string, binding: PropBinding) => ComponentDataBindingRegistry",
+        "parameters": [
+          {
+            "name": "binding",
+            "type": "PropBinding",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "node",
+            "type": "UiNode",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "propName",
+            "type": "string",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "registry",
+            "type": "ComponentDataBindingRegistry",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ComponentDataBindingRegistry",
         "returnDescription": null
       }
     ],

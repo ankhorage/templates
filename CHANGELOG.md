@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.5.0
+
+### Minor Changes
+
+- 9ad9b01: Expose `upsertBindingProp`, `appendBindingEvent`, and `removeBindingProp` from the portable authoring entrypoint for immutable manifest binding mutations.
+
 ## 13.4.41
 
 ### Patch Changes
