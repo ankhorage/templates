@@ -264,7 +264,7 @@ test('Acquisition delegates each responsive pane scroll owner to published Maste
   const plan = createNavigatorPlan(manifest.navigator, {
     platform: 'android',
     responsiveSize: 'compact',
-    expoRouterVersion: '57.0.18',
+    expoRouterVersion: '58.1.0',
   });
 
   expect(plan.diagnostics.filter(({ severity }) => severity === 'error')).toEqual([]);

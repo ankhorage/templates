@@ -92,7 +92,7 @@ test('Social Media Manager is a release-valid portable social community template
     createNavigatorPlan(manifest.navigator, {
       platform: 'ios',
       responsiveSize: 'compact',
-      expoRouterVersion: '57.0.18',
+      expoRouterVersion: '58.1.0',
     }).diagnostics.filter(({ severity }) => severity === 'error'),
   ).toEqual([]);
 });
