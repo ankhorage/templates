@@ -51,7 +51,7 @@ derivation:
     contracts: 29.9.0
     navigator: 3.10.9
     runtime: 6.3.4
-    zora: 33.0.3
+    zora: 32.9.4
     data-sources: 2.5.5
     api: 0.10.0
     projects: 1.3.0
