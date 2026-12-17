@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.5.10
+
+### Patch Changes
+
+- db79344: Update dependencies: `@ankhorage/runtime`.
+
 ## 13.5.9
 
 ### Patch Changes
