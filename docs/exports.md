@@ -12,6 +12,23 @@ Kind: `unknown`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
 Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:51:1`
 
+## appendBindingEvent
+
+Kind: `function`
+Module: `src/authoring/appendBindingEvent.ts`
+Source: `src/authoring/appendBindingEvent.ts:12:1`
+
+Immutably append an event binding without replacing independently authored actions for that event.
+
+### Signatures
+
+- `(registry: ComponentDataBindingRegistry, node: UiNode, eventName: string, binding: EventBinding) => ComponentDataBindingRegistry`
+  - binding: `EventBinding`
+  - eventName: `string`
+  - node: `UiNode`
+  - registry: `ComponentDataBindingRegistry`
+  - returns: `ComponentDataBindingRegistry`
+
 ## assertTemplateManifestReady
 
 Kind: `function`
@@ -479,6 +496,22 @@ Kind: `unknown`
 Module: `src/fixtures/oauth.ts`
 Source: `src/fixtures/oauth.ts:6:1`
 
+## removeBindingProp
+
+Kind: `function`
+Module: `src/authoring/removeBindingProp.ts`
+Source: `src/authoring/removeBindingProp.ts:12:1`
+
+Immutably remove one prop binding and delete an otherwise empty component registry entry; an unbound property returns the registry unchanged.
+
+### Signatures
+
+- `(registry: ComponentDataBindingRegistry, node: UiNode, propName: string) => ComponentDataBindingRegistry`
+  - node: `UiNode`
+  - propName: `string`
+  - registry: `ComponentDataBindingRegistry`
+  - returns: `ComponentDataBindingRegistry`
+
 ## removeMediaAsset
 
 Kind: `function`
@@ -602,13 +635,13 @@ Source: `src/types/manifest-authoring.ts:57:1`
 
 Kind: `unknown`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:129:1`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:131:1`
 
 ## SplashScreenSpec
 
 Kind: `type`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:134:1`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:136:1`
 
 ### Members
 
@@ -782,6 +815,23 @@ Immutably replace one screen's explicit requirements and omit empty requirement 
   - requirements: `ScreenRequirements | undefined`
   - screenId: `string`
   - returns: `ScreenAuthoringResult<TManifest>`
+
+## upsertBindingProp
+
+Kind: `function`
+Module: `src/authoring/upsertBindingProp.ts`
+Source: `src/authoring/upsertBindingProp.ts:12:1`
+
+Immutably add or replace one prop binding while normalizing component identity in the manifest binding registry.
+
+### Signatures
+
+- `(registry: ComponentDataBindingRegistry, node: UiNode, propName: string, binding: PropBinding) => ComponentDataBindingRegistry`
+  - binding: `PropBinding`
+  - node: `UiNode`
+  - propName: `string`
+  - registry: `ComponentDataBindingRegistry`
+  - returns: `ComponentDataBindingRegistry`
 
 ## upsertMediaAsset
 

@@ -1,5 +1,107 @@
 # @ankhorage/templates
 
+## 13.5.1
+
+### Patch Changes
+
+- 4b850bc: Update dependencies: `@ankhorage/runtime`.
+
+## 13.5.0
+
+### Minor Changes
+
+- 9ad9b01: Expose `upsertBindingProp`, `appendBindingEvent`, and `removeBindingProp` from the portable authoring entrypoint for immutable manifest binding mutations.
+
+## 13.4.41
+
+### Patch Changes
+
+- a90966b: Update dependencies: `@ankhorage/runtime`.
+
+## 13.4.40
+
+### Patch Changes
+
+- 705aeaf: Update dependencies: `@ankhorage/zora`.
+
+## 13.4.39
+
+### Patch Changes
+
+- 4c6cc70: Update dependencies: `@ankhorage/zora`.
+
+## 13.4.38
+
+### Patch Changes
+
+- 75d8bf5: Update dependencies: `@ankhorage/zora`.
+
+## 13.4.37
+
+### Patch Changes
+
+- 5d239cc: Update dependencies: `@ankhorage/navigator`.
+
+## 13.4.36
+
+### Patch Changes
+
+- c9d9534: Update dependencies: `@ankhorage/data-sources`.
+
+## 13.4.35
+
+### Patch Changes
+
+- ea45815: Update dependencies: `@ankhorage/contracts`.
+
+## 13.4.34
+
+### Patch Changes
+
+- 7e27dfc: Update dependencies: `@ankhorage/contracts`.
+
+## 13.4.33
+
+### Patch Changes
+
+- f1b8298: Update dependencies: `@ankhorage/zora`.
+
+## 13.4.32
+
+### Patch Changes
+
+- 9071ce0: Update dependencies: `@ankhorage/data-sources`.
+
+## 13.4.31
+
+### Patch Changes
+
+- 1a7b921: Update dependencies: `@ankhorage/navigator`.
+
+## 13.4.30
+
+### Patch Changes
+
+- b57b1c8: Update dependencies: `@ankhorage/zora`.
+
+## 13.4.29
+
+### Patch Changes
+
+- a220260: Update dependencies: `@ankhorage/contracts`.
+
+## 13.4.28
+
+### Patch Changes
+
+- 9572251: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/doctor`, `@ankhorage/navigator`, `@ankhorage/runtime`.
+
+## 13.4.27
+
+### Patch Changes
+
+- 93acc99: Update dependencies: `@ankhorage/contracts`.
+
 ## 13.4.26
 
 ### Patch Changes

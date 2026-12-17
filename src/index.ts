@@ -16,14 +16,17 @@ export type {
   UrlMediaAssetResult,
 } from './authoring/index.js';
 export {
+  appendBindingEvent,
   collectMediaAssetUsages,
   createMediaAssetId,
   createMediaAssetReference,
   createUrlMediaAsset,
   listMediaAssets,
+  removeBindingProp,
   removeMediaAsset,
   updateScreenMetadata,
   updateScreenRequirements,
+  upsertBindingProp,
   upsertMediaAsset,
 } from './authoring/index.js';
 export { resolveManifestUiNode } from './authoring/resolve-manifest-ui-node.js';

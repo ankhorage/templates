@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant participant_isEmptyRecord as isEmptyRecord
+  participant participant_readOwnProperty as readOwnProperty
+  participant participant_upsertBindingProp as upsertBindingProp
+  participant participant_withoutOwnProperty as withoutOwnProperty
+  participant participant_withOwnProperty as withOwnProperty
+  participant participant_writeComponentDataBinding as writeComponentDataBinding
+  participant_upsertBindingProp->>participant_readOwnProperty: readOwnProperty()
+  participant_readOwnProperty-->>participant_upsertBindingProp: return
+  participant_upsertBindingProp->>participant_writeComponentDataBinding: writeComponentDataBinding()
+  participant_writeComponentDataBinding->>participant_isEmptyRecord: isEmptyRecord()
+  participant_isEmptyRecord-->>participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding->>participant_withoutOwnProperty: withoutOwnProperty()
+  participant_withoutOwnProperty-->>participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding->>participant_withOwnProperty: withOwnProperty()
+  participant_withOwnProperty-->>participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding-->>participant_upsertBindingProp: return
+  participant_upsertBindingProp->>participant_withOwnProperty: withOwnProperty()
+  participant_withOwnProperty-->>participant_upsertBindingProp: return
