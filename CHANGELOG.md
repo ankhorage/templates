@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.4.34
+
+### Patch Changes
+
+- 7e27dfc: Update dependencies: `@ankhorage/contracts`.
+
 ## 13.4.33
 
 ### Patch Changes
