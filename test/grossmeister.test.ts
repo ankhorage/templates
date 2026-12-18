@@ -112,7 +112,7 @@ test('GrossMeister is a release-valid single-Navy board-first chess configuratio
     'sign-in',
     'sign-up',
   ]);
-  expect(manifest.screens.play?.root.children?.some(({ type }) => type === 'ChessBoard')).toBe(
+  expect(manifest.screens.play?.root.children?.some(({ type }) => type === 'Chessboard')).toBe(
     true,
   );
   expect(validateTemplateManifest(manifest, 'release').diagnostics).toEqual([]);
@@ -217,7 +217,7 @@ test('GrossMeister binds only supported board configuration and leaves multiplay
   expect(manifest.dataSources).toBeUndefined();
 });
 
-test('GrossMeister persists controlled Select strings and converts them only for ChessBoard', async () => {
+test('GrossMeister persists controlled Select strings and converts them only for Chessboard', async () => {
   const manifest = resolveTemplate('games', 'grossmeister').createAppManifest();
   const stateAdapter = runtime.createRuntimeMemoryStateAdapter();
 

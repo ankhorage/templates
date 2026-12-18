@@ -439,7 +439,7 @@ const manifest: AppManifest = {
           },
           {
             id: 'message-1',
-            type: 'MessageBubble',
+            type: 'ChatMessageBubble',
             props: {
               direction: 'incoming',
               text: 'Saturday by the lake? I found the perfect spot.',
@@ -448,7 +448,7 @@ const manifest: AppManifest = {
           },
           {
             id: 'message-2',
-            type: 'MessageBubble',
+            type: 'ChatMessageBubble',
             props: {
               direction: 'outgoing',
               text: 'Yes! Send me a little preview.',
@@ -458,7 +458,7 @@ const manifest: AppManifest = {
           },
           {
             id: 'message-3',
-            type: 'MessageBubble',
+            type: 'ChatMessageBubble',
             props: {
               direction: 'incoming',
               text: 'Morning coffee here?',
@@ -484,7 +484,7 @@ const manifest: AppManifest = {
           },
           {
             id: 'message-4',
-            type: 'MessageBubble',
+            type: 'ChatMessageBubble',
             props: {
               direction: 'outgoing',
               text: 'I\u2019m in. I\u2019ll bring the pastries.',
@@ -494,7 +494,7 @@ const manifest: AppManifest = {
           },
           {
             id: 'message-5',
-            type: 'MessageBubble',
+            type: 'ChatMessageBubble',
             props: {
               direction: 'incoming',
               text: 'Perfect! See you at 9?',
