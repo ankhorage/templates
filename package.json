@@ -133,7 +133,7 @@
     "@ankhorage/navigator": "^3.10.12",
     "@ankhorage/runtime": "^6.4.4",
     "@ankhorage/utility": "^1.14.0",
-    "@ankhorage/zora": "^33.1.4"
+    "@ankhorage/zora": "^33.1.5"
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.8",
