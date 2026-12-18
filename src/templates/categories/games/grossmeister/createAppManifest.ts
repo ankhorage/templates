@@ -140,7 +140,7 @@ function boardDimensionValue(path: 'columns' | 'rows'): BindingExpression {
   };
 }
 
-/*** Convert the canonical Select value only where ChessBoard requires a numeric dimension. */
+/*** Convert the canonical Select value only where Chessboard requires a numeric dimension. */
 function boardDimension(path: 'columns' | 'rows'): BindingExpression {
   return {
     kind: 'transform',
@@ -174,7 +174,7 @@ function setBoardDimension(path: 'columns' | 'rows'): EventBinding {
 const boardBindings: ComponentDataBindingRegistry = {
   'play-board': {
     componentId: 'play-board',
-    componentType: 'ChessBoard',
+    componentType: 'Chessboard',
     props: {
       columns: { value: boardDimension('columns') },
       pieces: { value: boardPieces() },
@@ -257,7 +257,7 @@ const manifest: AppManifest = {
         text('play-copy', 'Wähle Reihen, Spalten und deine Figuren.'),
         {
           id: 'play-board',
-          type: 'ChessBoard',
+          type: 'Chessboard',
           props: {
             columns: 8,
             rows: 8,
@@ -391,7 +391,7 @@ const manifest: AppManifest = {
         text('match-copy', 'Der Spielstand wird angezeigt, sobald die Partie läuft.'),
         {
           id: 'match-board',
-          type: 'ChessBoard',
+          type: 'Chessboard',
           props: {
             columns: 8,
             rows: 8,

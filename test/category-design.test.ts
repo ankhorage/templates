@@ -239,7 +239,7 @@ describe('core ZORA manifest composition', () => {
           ...baseScreen,
           root: {
             ...baseScreen.root,
-            children: [{ id: 'table', type: 'TabletopTable', props: { seats: [] } }],
+            children: [{ id: 'table', type: 'GameTabletop', props: { seats: [] } }],
           },
         },
       },

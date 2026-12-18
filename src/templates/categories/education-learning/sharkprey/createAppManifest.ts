@@ -2248,7 +2248,7 @@ const manifest: AppManifest = {
                           },
                           {
                             id: 'stats-metric-bar-0-0',
-                            type: 'Progress',
+                            type: 'ProgressBar',
                             props: {
                               value: 86,
                               max: 100,
@@ -2343,7 +2343,7 @@ const manifest: AppManifest = {
                           },
                           {
                             id: 'stats-metric-bar-0-1',
-                            type: 'Progress',
+                            type: 'ProgressBar',
                             props: {
                               value: 74,
                               max: 100,
@@ -2447,7 +2447,7 @@ const manifest: AppManifest = {
                           },
                           {
                             id: 'stats-metric-bar-1-0',
-                            type: 'Progress',
+                            type: 'ProgressBar',
                             props: {
                               value: 61,
                               max: 100,
@@ -2542,7 +2542,7 @@ const manifest: AppManifest = {
                           },
                           {
                             id: 'stats-metric-bar-1-1',
-                            type: 'Progress',
+                            type: 'ProgressBar',
                             props: {
                               value: 58,
                               max: 100,
