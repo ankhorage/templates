@@ -131,7 +131,7 @@
     "@ankhorage/contracts": "^29.14.0",
     "@ankhorage/data-sources": "^2.5.10",
     "@ankhorage/navigator": "^3.10.14",
-    "@ankhorage/runtime": "^6.4.6",
+    "@ankhorage/runtime": "^6.4.7",
     "@ankhorage/utility": "^1.14.0",
     "@ankhorage/zora": "^33.2.1"
   },
