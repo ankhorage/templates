@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.5.22
+
+### Patch Changes
+
+- af98cbb: Update dependencies: `@ankhorage/runtime`.
+
 ## 13.5.21
 
 ### Patch Changes
