@@ -358,12 +358,19 @@ const manifest = {
             props: { placeholder: 'Search books, authors' },
           },
           catalogueList('home-featured-list', 'Featured book', homeRules, {
-            id: 'home-featured-book',
-            type: 'Card',
-            props: { title: 'The Jungle Book' },
+            id: 'home-featured-actions',
+            type: 'View',
+            props: { gap: 'm' },
             children: [
-              jungleBookCover('home-featured-cover', 'The Jungle Book cover'),
-              text('home-featured-author', 'Rudyard Kipling', 'lead'),
+              {
+                id: 'home-featured-book',
+                type: 'Card',
+                props: { title: 'The Jungle Book' },
+                children: [
+                  jungleBookCover('home-featured-cover', 'The Jungle Book cover'),
+                  text('home-featured-author', 'Rudyard Kipling', 'lead'),
+                ],
+              },
               action('home-read-sample', 'Read a sample'),
             ],
           }),
