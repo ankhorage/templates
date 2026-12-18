@@ -129,9 +129,9 @@
     "@ankhorage/capability": "^0.2.3",
     "@ankhorage/color-theory": "^0.4.0",
     "@ankhorage/contracts": "^29.14.0",
-    "@ankhorage/data-sources": "^2.5.9",
+    "@ankhorage/data-sources": "^2.5.10",
     "@ankhorage/navigator": "^3.10.13",
-    "@ankhorage/runtime": "^6.4.4",
+    "@ankhorage/runtime": "^6.4.6",
     "@ankhorage/utility": "^1.14.0",
     "@ankhorage/zora": "^33.2.0"
   },
