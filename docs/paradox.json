@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.5.22",
+      "value": "v13.5.23",
       "color": "cb3837"
     },
     {
@@ -5178,7 +5178,7 @@
     },
     {
       "name": "boardDimension",
-      "description": "Convert the canonical Select value only where ChessBoard requires a numeric dimension.",
+      "description": "Convert the canonical Select value only where Chessboard requires a numeric dimension.",
       "sourceLocation": {
         "filePath": "src/templates/categories/games/grossmeister/createAppManifest.ts",
         "line": 144,
