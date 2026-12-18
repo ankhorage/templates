@@ -76,6 +76,47 @@ function recordField(field: string): BindingExpression {
   return { capability: OPERATION.companyGet, result: SLOT.company, path: `data.${field}` };
 }
 
+/*** Read one field of a repeated item. */
+function itemField(alias: string, field: string): BindingExpression {
+  return { capability: `context.${alias}`, path: field };
+}
+
+/*** Resolve a stored value as trimmed text; an unset value reads as empty. */
+function storedText(value: BindingExpression): BindingExpression {
+  return {
+    kind: 'transform',
+    value: { kind: 'fallback', value, fallback: literal('') },
+    transforms: ['trim'],
+  };
+}
+
+/*** Bind a Link to a stored value, prefixed by an optional URL scheme; a blank value yields no active link. */
+function linkBinding(id: string, value: BindingExpression, scheme = ''): ComponentDataBinding {
+  const stored = storedText(value);
+  return {
+    componentId: id,
+    componentType: 'Link',
+    props: {
+      href: {
+        value: {
+          kind: 'lookup',
+          source: stored,
+          cases: [{ key: '', value: literal('') }],
+          fallback: scheme === '' ? stored : { kind: 'string', parts: [literal(scheme), stored] },
+        },
+      },
+      disabled: {
+        value: {
+          kind: 'lookup',
+          source: stored,
+          cases: [{ key: '', value: literal(true) }],
+          fallback: literal(false),
+        },
+      },
+    },
+  };
+}
+
 /*** Bind a text node to an expression with a visible fallback. */
 function textBinding(
   componentId: string,
@@ -329,7 +370,7 @@ function recordList(
 function itemText(id: string, alias: string, field: string, fallback = ''): ComponentDataBinding {
   return textBinding(id, 'Text', {
     kind: 'fallback',
-    value: { capability: `context.${alias}`, path: field },
+    value: itemField(alias, field),
     fallback: literal(fallback),
   });
 }
@@ -357,6 +398,15 @@ function contactsCard(): UiNode {
             text('list-contact-role', '', 'bodySmall'),
             text('list-contact-email', '', 'bodySmall'),
             text('list-contact-phone', '', 'bodySmall'),
+            {
+              id: 'list-contact-actions',
+              type: 'View',
+              props: { direction: 'row', wrap: 'wrap', gap: 's' },
+              children: [
+                { id: 'list-contact-call', type: 'Link', props: { children: 'Call', href: '' } },
+                { id: 'list-contact-mail', type: 'Link', props: { children: 'Email', href: '' } },
+              ],
+            },
           ],
         },
       ),
@@ -502,6 +552,58 @@ function detailPane(): UiNode {
   };
 }
 
+/*** Build one persisted company row: neutral image, name, UID, status, follow-up and website. */
+function companyRow(): UiNode {
+  return {
+    id: 'list-company-row',
+    type: 'View',
+    props: { direction: 'row', align: 'center', gap: 'm', wrap: 'wrap' },
+    children: [
+      {
+        id: 'list-company-row-open',
+        type: 'Pressable',
+        props: { accessibilityLabel: 'Open company' },
+        children: [
+          {
+            id: 'list-company-row-main',
+            type: 'View',
+            props: { direction: 'row', align: 'center', gap: 's' },
+            children: [
+              {
+                id: 'list-company-row-mark',
+                type: 'Image',
+                props: {
+                  source: { mediaId: 'company-placeholder' },
+                  alt: 'Neutral company placeholder',
+                  width: 32,
+                  height: 32,
+                  radius: 's',
+                },
+              },
+              {
+                id: 'list-company-row-text',
+                type: 'View',
+                props: { gap: 'xxs' },
+                children: [
+                  {
+                    id: 'list-company-row-name',
+                    type: 'Text',
+                    props: { text: '', weight: 'bold' },
+                  },
+                  text('list-company-row-uid', '', 'bodySmall'),
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      text('list-company-row-status', '', 'bodySmall'),
+      text('list-company-row-follow-up', '', 'bodySmall'),
+      { id: 'list-company-row-website', type: 'Link', props: { children: 'Website', href: '' } },
+    ],
+  };
+}
+
 /*** Build the master pane listing the persisted Acquisition List, separate from Zefix search results. */
 function masterPane(): UiNode {
   return {
@@ -519,39 +621,23 @@ function masterPane(): UiNode {
         ],
       },
       {
-        id: 'list-table',
-        type: 'DataTable',
-        props: {
-          rows: [],
-          rowKey: 'uid',
-          density: 'compact',
-          emptyTitle: 'No companies on the list',
-          emptyDescription: 'Add a company from the Zefix search to start tracking it.',
-          columns: [
-            {
-              id: 'name',
-              header: 'Company',
-              minWidth: 320,
-              cell: {
-                kind: 'stack',
-                direction: 'column',
-                gap: 'xxs',
-                children: [
-                  { kind: 'text', value: 'name', weight: 'bold' },
-                  { kind: 'link', href: 'website', label: 'website', variant: 'bodySmall' },
-                ],
-              },
-            },
-            { id: 'status', header: 'Status', accessor: 'status', minWidth: 120 },
-            {
-              id: 'follow_up_date',
-              header: 'Follow-up',
-              accessor: 'follow_up_date',
-              minWidth: 120,
-            },
-            { id: 'uid', header: 'UID', accessor: 'uid', minWidth: 160 },
+        id: 'list-companies',
+        type: 'View',
+        props: { gap: 's', accessibilityLabel: 'Companies on the Acquisition list' },
+        repeat: {
+          source: { capability: OPERATION.companyList, result: SLOT.companies, path: 'data' },
+          itemAlias: 'company',
+          keyPath: 'uid',
+          empty: [
+            heading('list-companies-empty-title', 'No companies on the list', 3),
+            text(
+              'list-companies-empty',
+              'Add a company from the Zefix search to start tracking it.',
+              'bodySmall',
+            ),
           ],
         },
+        children: [companyRow()],
       },
     ],
   };
@@ -600,13 +686,7 @@ function createScreen(): ScreenSpec {
 
 /*** Create the bindings of the list, selection and persisted company workflow. */
 function createCompanyBindings(): ComponentDataBindingRegistry {
-  const rowId: BindingExpression = { capability: 'dataTable.rowActivate', path: 'payload.rowId' };
-  const noWebsite: BindingExpression = {
-    kind: 'lookup',
-    source: { kind: 'fallback', value: recordField('website'), fallback: literal('') },
-    cases: [{ key: '', value: literal(true) }],
-    fallback: literal(false),
-  };
+  const rowId: BindingExpression = itemField('company', 'uid');
   const clearSession = [
     deleteState('draft'),
     deleteState('dirty'),
@@ -621,15 +701,11 @@ function createCompanyBindings(): ComponentDataBindingRegistry {
       value: { kind: 'transform', value: listRows(), transforms: ['length'] },
       fallback: literal('0'),
     }),
-    'list-table': {
-      componentId: 'list-table',
-      componentType: 'DataTable',
-      props: {
-        rows: { value: { kind: 'fallback', value: listRows(), fallback: literal([]) } },
-        activeRowId: { value: listStateOr('activeUid', '') },
-      },
+    'list-company-row-open': {
+      componentId: 'list-company-row-open',
+      componentType: 'Pressable',
       events: {
-        rowActivate: [
+        press: [
           setState('activeUid', rowId),
           ...clearSession,
           invoke(OPERATION.companyGet, { params: fields({ id: rowId }) }, SLOT.company),
@@ -639,6 +715,18 @@ function createCompanyBindings(): ComponentDataBindingRegistry {
         ],
       },
     },
+    'list-company-row-name': itemText('list-company-row-name', 'company', 'name'),
+    'list-company-row-uid': itemText('list-company-row-uid', 'company', 'uid'),
+    'list-company-row-status': itemText('list-company-row-status', 'company', 'status'),
+    'list-company-row-follow-up': itemText(
+      'list-company-row-follow-up',
+      'company',
+      'follow_up_date',
+    ),
+    'list-company-row-website': linkBinding(
+      'list-company-row-website',
+      itemField('company', 'website'),
+    ),
     'acquisition-list-master-detail': {
       componentId: 'acquisition-list-master-detail',
       componentType: 'MasterDetail',
@@ -674,14 +762,7 @@ function createCompanyBindings(): ComponentDataBindingRegistry {
       value: recordField('legal_form'),
       fallback: literal('Legal form unavailable.'),
     }),
-    'list-website-link': {
-      componentId: 'list-website-link',
-      componentType: 'Link',
-      props: {
-        href: { value: { kind: 'fallback', value: recordField('website'), fallback: literal('') } },
-        disabled: { value: noWebsite },
-      },
-    },
+    'list-website-link': linkBinding('list-website-link', recordField('website')),
     'list-status-select': draftChoice(
       'list-status-select',
       'Select',
@@ -772,6 +853,8 @@ function createRecordBindings(): ComponentDataBindingRegistry {
     'list-contact-role': itemText('list-contact-role', 'contact', 'role'),
     'list-contact-email': itemText('list-contact-email', 'contact', 'email'),
     'list-contact-phone': itemText('list-contact-phone', 'contact', 'phone'),
+    'list-contact-call': linkBinding('list-contact-call', itemField('contact', 'phone'), 'tel:'),
+    'list-contact-mail': linkBinding('list-contact-mail', itemField('contact', 'email'), 'mailto:'),
     'list-contact-name-input': draftInput('list-contact-name-input', 'contactDraft.name'),
     'list-contact-role-input': draftInput('list-contact-role-input', 'contactDraft.role'),
     'list-contact-email-input': draftInput('list-contact-email-input', 'contactDraft.email'),

@@ -11,6 +11,7 @@ import {
   composeRuntimeCapabilityExecutor,
   createRuntimeMemoryStateAdapter,
   dispatchRuntimeComponentEvent,
+  resolveRuntimeBindingExpressionSync,
 } from '@ankhorage/runtime';
 
 import { resolveTemplate } from '../src/index.js';
@@ -142,17 +143,51 @@ test('Acquisition invokes only declared database operations and keeps list and Z
       result: 'acquisition.list.companies',
     }),
   ]);
-  expect(JSON.stringify(manifest.dataBindings?.['list-table'])).not.toContain('zefix');
+  expect(JSON.stringify(manifest.dataBindings?.['list-company-row-open'])).not.toContain('zefix');
   expect(JSON.stringify(manifest.dataBindings?.['zefix-search-results'])).not.toContain(API_PREFIX);
 });
 
-test('Acquisition publishes its Website link and leaves Call and Email unbound without a published capability', () => {
+/** Resolve one Link prop binding of a contact exactly as the Runtime does for a repeated item. */
+function resolveContactLink(componentId: string, prop: 'disabled' | 'href', contact: object) {
+  const props = Object.entries(createManifest().dataBindings ?? {}).find(
+    ([id]) => id === componentId,
+  )?.[1].props;
+  const binding = prop === 'href' ? props?.href : props?.disabled;
+  if (binding === undefined) throw new Error(`Missing ${prop} binding on ${componentId}.`);
+  return resolveRuntimeBindingExpressionSync(binding.value, { context: { contact } });
+}
+
+test('Acquisition binds Call and Email links to stored contact values with tel: and mailto:', () => {
+  const contact = { email: 'eva@example.ch', name: 'Eva', phone: '+41791234567' };
+
+  expect(resolveContactLink('list-contact-call', 'href', contact)).toBe('tel:+41791234567');
+  expect(resolveContactLink('list-contact-mail', 'href', contact)).toBe('mailto:eva@example.ch');
+  expect(resolveContactLink('list-contact-call', 'disabled', contact)).toBe(false);
+  expect(resolveContactLink('list-contact-mail', 'disabled', contact)).toBe(false);
+});
+
+test('Acquisition creates no active Call or Email link for missing contact values', () => {
+  for (const contact of [{ name: 'Eva' }, { email: '  ', name: 'Eva', phone: '', x: null }]) {
+    for (const id of ['list-contact-call', 'list-contact-mail']) {
+      expect(resolveContactLink(id, 'href', contact)).toBe('');
+      expect(resolveContactLink(id, 'disabled', contact)).toBe(true);
+    }
+  }
+});
+
+test('Acquisition publishes its Website link and shows the neutral image in every persisted row', () => {
   const manifest = createManifest();
-  const serialized = JSON.stringify(manifest);
+  const list = manifest.screens['acquisition-list'];
+  const serialized = JSON.stringify(list);
 
   expect(manifest.dataBindings?.['list-website-link']?.props?.href).toBeDefined();
-  expect(serialized).not.toContain('tel:');
-  expect(serialized).not.toContain('mailto:');
+  expect(serialized).toContain('"id":"list-companies"');
+  expect(serialized).toContain('"itemAlias":"company"');
+  expect(serialized).toContain('"id":"list-company-row-mark"');
+  expect(serialized).not.toContain('"type":"DataTable"');
+  expect(JSON.stringify(manifest.dataBindings?.['list-company-row-open'])).toContain(
+    'api.acquisition.company.get',
+  );
 });
 
 test('Acquisition shows saved only after the operation result is confirmed', async () => {
