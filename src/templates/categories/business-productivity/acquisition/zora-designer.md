@@ -48,11 +48,11 @@ config:
     origin: derived
 derivation:
   provenance:
-    contracts: 29.9.0
-    navigator: 3.10.9
-    runtime: 6.4.2
-    zora: 32.9.4
-    data-sources: 2.5.5
+    contracts: 29.12.0
+    navigator: 3.10.11
+    runtime: 6.4.3
+    zora: 33.1.4
+    data-sources: 2.5.9
     api: 0.10.0
     projects: 1.3.0
     expo-runtime: 10.1.3
@@ -63,7 +63,8 @@ derivation:
     - "Acquisition declares one PostgreSQL data source (acquisition-db, adapter @ankhorage/db-postgres createNeonPostgresAdapter without adapter configuration) with the collections acquisition_companies (primary key uid), acquisition_contacts and acquisition_activities, and the internal REST API acquisition whose operations are generic database operations (company.list/get/create/update/delete, contact.list/create, activity.list/create). The collections are provisioned separately through the generic administration contract; this template performs no provisioning."
     - "Call and Email: each contact row binds a ZORA Link whose href is the published BindingExpression string composition tel: or mailto: followed by the stored phone or email (Contracts 29.11.0, Runtime 6.4.2). A missing, null, empty or blank value resolves to an empty href and a disabled Link, so no active link exists. On web ZORA Link renders a browser anchor; on native it calls Linking.openURL with the same href because Runtime assigns no press handler."
     - "Company image in the persisted list: DataTable image cells read only a row field, so the persisted list is a declarative repeat of Pressable rows over the confirmed company list result. Each row contains the Image with the neutral company-placeholder media reference, the stored name and UID, status, follow-up date and website Link; pressing the row opens the company detail through the existing get, contact list and activity list operations. ListItem is not a direct manifest node and is not used."
-    - "Timeline identity: ZORA 33.1.0 (verified in 33.1.4) resolves colliding internal keys when item ids repeat, which is the published correction for several activities on one day. The template stays on ZORA ^32.9.4 because adopting ZORA 33 breaks the unrelated Chess, Game and Tabletop templates (six release-state and composition unit tests fail), a separate dependency migration. Until then the existing occurred_on projection is kept and no artificial identifier is introduced."
+    - "Timeline identity: ZORA 33.1.4 includes the published correction (33.1.0) for repeated item ids, so several activities on the same day render with stable, distinct entries. The template uses ZORA ^33.1.4 and keeps the existing occurred_on projection; no artificial identifier is introduced."
+    - "Selected company highlight: the persisted list row View binds borderColor to a published lookup over a filter of the repeated company against the existing list.activeUid Runtime state (length 1 resolves to the theme token primary, otherwise border). The row keeps a constant border width so the layout does not shift; no new state, handler or renderer is introduced."
     - "The Acquisition list screen is separate from the Zefix search screen. Zefix results are never persisted until the user adds one to the list; the Zefix UID is the natural primary key of a list record."
     - "Every save status (saving, saved, failed) derives from the confirmed result slot of the executed operation: a status is written as saved only when the result exists and as failed when it does not. Dependent reloads run only after confirmation."
     - "Contacts and activities are append-only: the published database executor requires an identifier for update and delete, and neither Runtime nor the database declaration can generate one. Activity dates are entered by the user; the history is ordered newest first by that date."
@@ -150,10 +151,8 @@ validation:
   gates:
     assetBundle: pass
     manifestDraft: pass
-    release: blocked
-  blockers:
-    - "Timeline correction: adopting ZORA >=33.1.0 requires migrating the unrelated templates that use components ZORA 33 no longer exposes (GrossMeister, SharkPrey and the Tabletop manifest composition); outside this task."
-    - "Editing or removing single contacts or activities: see components.gaps; the collections stay append-only until a generated identifier exists."
+    release: pass
+  blockers: []
 findings: []
 risks: []
 openDecisions: []

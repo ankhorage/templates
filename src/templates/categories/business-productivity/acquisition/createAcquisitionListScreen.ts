@@ -81,6 +81,24 @@ function itemField(alias: string, field: string): BindingExpression {
   return { capability: `context.${alias}`, path: field };
 }
 
+/*** Resolve whether the repeated company is the one stored as the active company UID. */
+function isActiveCompany(alias: string): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: {
+      kind: 'transform',
+      value: {
+        kind: 'filter',
+        source: { kind: 'array', items: [{ capability: `context.${alias}` }] },
+        rules: [{ path: 'uid', value: listState('activeUid') }],
+      },
+      transforms: ['length'],
+    },
+    cases: [{ key: 1, value: literal('primary') }],
+    fallback: literal('border'),
+  };
+}
+
 /*** Resolve a stored value as trimmed text; an unset value reads as empty. */
 function storedText(value: BindingExpression): BindingExpression {
   return {
@@ -557,7 +575,15 @@ function companyRow(): UiNode {
   return {
     id: 'list-company-row',
     type: 'View',
-    props: { direction: 'row', align: 'center', gap: 'm', wrap: 'wrap' },
+    props: {
+      direction: 'row',
+      align: 'center',
+      gap: 'm',
+      wrap: 'wrap',
+      p: 's',
+      borderWidth: 2,
+      borderColor: 'border',
+    },
     children: [
       {
         id: 'list-company-row-open',
@@ -701,6 +727,11 @@ function createCompanyBindings(): ComponentDataBindingRegistry {
       value: { kind: 'transform', value: listRows(), transforms: ['length'] },
       fallback: literal('0'),
     }),
+    'list-company-row': {
+      componentId: 'list-company-row',
+      componentType: 'View',
+      props: { borderColor: { value: isActiveCompany('company') } },
+    },
     'list-company-row-open': {
       componentId: 'list-company-row-open',
       componentType: 'Pressable',

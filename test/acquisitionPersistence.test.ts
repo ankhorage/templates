@@ -233,3 +233,24 @@ test('Acquisition persists a company update and reloads the record only after co
   expect(rejected.calls).toEqual(['api.acquisition.company.update']);
   expect(rejected.status('company')).toBe('failed');
 });
+
+/** Resolve the border colour of one repeated company row for the given active company UID. */
+function resolveRowBorder(company: object, activeUid?: string): unknown {
+  const binding = createManifest().dataBindings?.['list-company-row']?.props?.borderColor;
+  if (binding === undefined) throw new Error('Missing borderColor binding on list-company-row.');
+  return resolveRuntimeBindingExpressionSync(binding.value, {
+    context: { company },
+    stateAdapter: createRuntimeMemoryStateAdapter({
+      initialState: { acquisition: { list: activeUid === undefined ? {} : { activeUid } } },
+    }),
+  });
+}
+
+test('Acquisition highlights only the company row whose UID is the active company', () => {
+  const selected = { name: 'Example AG', uid: 'CHE-123.456.789' };
+  const other = { name: 'Other AG', uid: 'CHE-987.654.321' };
+
+  expect(resolveRowBorder(selected, selected.uid)).toBe('primary');
+  expect(resolveRowBorder(other, selected.uid)).toBe('border');
+  expect(resolveRowBorder(selected)).toBe('border');
+});
