@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.5.34
+
+### Patch Changes
+
+- 2f1967d: Fix the Reeda featured-book card and sample-reading action so React Native Web does not render nested buttons.
+
 ## 13.5.33
 
 ### Patch Changes
