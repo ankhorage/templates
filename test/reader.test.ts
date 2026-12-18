@@ -99,6 +99,42 @@ test('Reader composes released explorer, rail, and filter contracts without plac
   });
 });
 
+test('Reader keeps featured-book navigation and sample reading as sibling actions', () => {
+  const manifest = resolveTemplate('books_reading', 'reader').createAppManifest();
+  const featuredActions = requiredNode(manifest.screens.home?.root, 'home-featured-actions');
+  const featuredBook = requiredNode(featuredActions, 'home-featured-book');
+  const readSample = requiredNode(featuredActions, 'home-read-sample');
+
+  expect(featuredActions).toMatchObject({
+    type: 'View',
+    children: [
+      expect.objectContaining({ id: 'home-featured-book' }),
+      expect.objectContaining({ id: 'home-read-sample' }),
+    ],
+  });
+  expect(featuredBook.type).toBe('Card');
+  expect(readSample.type).toBe('Button');
+  expect(findNode(featuredBook, 'home-read-sample')).toBeUndefined();
+  const bindings = manifest.dataBindings;
+  if (bindings === undefined) throw new Error('Expected Reader component bindings.');
+  const featuredBookBinding = bindings['home-featured-book'];
+  const readSampleBinding = bindings['home-read-sample'];
+  if (featuredBookBinding === undefined || readSampleBinding === undefined) {
+    throw new Error('Expected featured-book and sample-reading bindings.');
+  }
+  const featuredBookTarget = featuredBookBinding.events?.press?.[0]?.target;
+  const readSampleTarget = readSampleBinding.events?.press?.[0]?.target;
+  if (featuredBookTarget === undefined || readSampleTarget === undefined) {
+    throw new Error('Expected independent featured-book and sample-reading navigation targets.');
+  }
+  expect(featuredBookTarget).toMatchObject({
+    input: { route: { kind: 'literal', value: '/book-details' } },
+  });
+  expect(readSampleTarget).toMatchObject({
+    input: { route: { kind: 'literal', value: '/reader' } },
+  });
+});
+
 test('Reader resolves the library cover through the canonical runtime media reference', () => {
   const manifest = resolveTemplate('books_reading', 'reader').createAppManifest();
   const explorer = requiredNode(manifest.screens.library?.root, 'library-jungle-book');
