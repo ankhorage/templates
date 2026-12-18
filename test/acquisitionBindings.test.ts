@@ -3,8 +3,10 @@ import { expect, test } from 'bun:test';
 import type { ComponentDataBindingRegistry, StateAdapter } from '@ankhorage/contracts';
 import {
   createRuntimeMemoryStateAdapter,
+  resolveBindingInputMapSync,
   resolveRuntimeBindingExpressionSync,
 } from '@ankhorage/runtime';
+import { isRecord } from '@ankhorage/utility/object';
 
 import { resolveTemplate } from '../src/index.js';
 
@@ -135,7 +137,7 @@ test('Acquisition activates one company independently of checkbox selection', ()
   });
   expect(bindings?.props).not.toHaveProperty('selectedRowIds');
   expect(bindings?.events).not.toHaveProperty('selectionChange');
-  expect(activation).toHaveLength(4);
+  expect(activation).toHaveLength(5);
   expect(activation?.[0]).toMatchObject({
     target: { capability: 'api.zefix.company.get-by-uid' },
     when: { operator: 'neq' },
@@ -143,6 +145,7 @@ test('Acquisition activates one company independently of checkbox selection', ()
   expect(JSON.stringify(activation?.[1])).toContain('acquisition.selectedCompany');
   expect(JSON.stringify(activation?.[2])).toContain('acquisition.activeCompanyUid');
   expect(JSON.stringify(activation?.[3])).toContain('acquisition.activePane');
+  expect(JSON.stringify(activation?.[4])).toContain('acquisition.list.status.add');
   expect(JSON.stringify(bindings?.props?.rows)).toContain('"kind":"filter"');
 });
 
@@ -155,5 +158,78 @@ test('Acquisition resolves detail projections from the selected company object',
     'company-location-field': 'Zurich',
     'company-legal-form-field': 'CH-020.3.000.000-0',
     'company-status-field': 'ACTIVE',
+  });
+});
+
+/** Resolve the name-search request body for one Acquisition session state adapter. */
+function resolveNameSearchBodyFrom(stateAdapter: StateAdapter): unknown {
+  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const search = manifest.dataBindings?.['company-search']?.events?.submit?.find(
+    ({ target }) => target.capability === 'api.zefix.company.search',
+  );
+  if (search === undefined) throw new Error('Acquisition must declare the name search.');
+  const input = resolveBindingInputMapSync(search.target.input, { stateAdapter });
+  return isRecord(input) ? input.body : undefined;
+}
+
+/** Resolve the name-search request body for plain Acquisition session values. */
+function resolveNameSearchBody(acquisition: Record<string, string>): unknown {
+  return resolveNameSearchBodyFrom(
+    createRuntimeMemoryStateAdapter({
+      initialState: { acquisition: { searchQuery: 'Example', ...acquisition } },
+    }),
+  );
+}
+
+test('Acquisition omits legalFormUid from the name search until a legal form is selected', () => {
+  expect(resolveNameSearchBody({})).not.toHaveProperty('legalFormUid');
+  expect(resolveNameSearchBody({ legalForm: 'CH01' })).toMatchObject({ legalFormUid: 'CH01' });
+});
+
+test('Acquisition clears the legal-form filter by deleting its session state', () => {
+  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const clear = manifest.dataBindings?.['filter-legal-form-clear']?.events?.press;
+  const stateAdapter = createRuntimeMemoryStateAdapter({
+    initialState: { acquisition: { legalForm: 'CH01', searchQuery: 'Example' } },
+  });
+
+  expect(clear).toEqual([
+    {
+      target: {
+        capability: 'state.delete',
+        input: { path: { kind: 'literal', value: 'acquisition.legalForm' } },
+      },
+    },
+  ]);
+  expect(stateAdapter.delete?.('acquisition.legalForm').ok).toBe(true);
+  expect(resolveNameSearchBodyFrom(stateAdapter)).not.toHaveProperty('legalFormUid');
+});
+
+test('Acquisition stores a legal-form selection only when the option carries a UID', () => {
+  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const change = manifest.dataBindings?.['filter-legal-form']?.events?.valueChange?.[0];
+
+  expect(change?.when).toEqual({
+    source: { capability: 'select.valueChange', path: 'payload.value' },
+    operator: 'exists',
+  });
+});
+
+test('Acquisition exposes only identified legal-form options with a label fallback', () => {
+  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const options = manifest.dataBindings?.['filter-legal-form']?.props?.options?.value;
+
+  expect(options).toMatchObject({
+    kind: 'filter',
+    source: {
+      kind: 'project',
+      source: { kind: 'filter', existence: [{ operator: 'exists', path: 'uid' }] },
+      fields: { label: 'name.en', value: 'uid' },
+      fallbacks: { label: ['name.de', 'name.fr', 'name.it'] },
+    },
+    existence: [
+      { operator: 'exists', path: 'value' },
+      { operator: 'exists', path: 'label' },
+    ],
   });
 });

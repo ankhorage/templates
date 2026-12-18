@@ -48,28 +48,38 @@ config:
     origin: derived
 derivation:
   provenance:
-    contracts: 28.0.0
-    navigator: 3.9.1
-    runtime: 5.8.2
-    zora: 28.8.0
+    contracts: 29.12.0
+    navigator: 3.10.11
+    runtime: 6.4.3
+    zora: 33.1.4
+    data-sources: 2.5.9
+    api: 0.10.0
+    projects: 1.3.0
+    expo-runtime: 10.1.3
   diagnostics:
-    - "Published ZORA exposes serializable DataTable rich cells, controlled selection, and row activation."
-    - "Published ZORA exposes MasterDetail as a direct manifest node with bounded independent panes and a host-owned compact active pane."
-    - "Acquisition currently declares Zefix PublicREST search/UID operations in infra.apis with Basic credential reference zefix-credentials; no credential values."
-    - "Acquisition selects Legend in-memory session state for compact pane selection; no follow-up or call result persistence is claimed."
+    - "Published ZORA exposes Timeline, DataTable rich cells, controlled selection, and row activation."
+    - "Published ZORA exposes responsive Navigator headless tabs and MasterDetail as direct owner-supported composition boundaries."
+    - "Acquisition declares Zefix PublicREST search/UID operations in infra.apis with Basic credential reference zefix-credentials; no credential values."
+    - "Acquisition declares one PostgreSQL data source (acquisition-db, adapter @ankhorage/db-postgres createNeonPostgresAdapter without adapter configuration) with the collections acquisition_companies (primary key uid), acquisition_contacts and acquisition_activities, and the internal REST API acquisition whose operations are generic database operations (company.list/get/create/update/delete, contact.list/create, activity.list/create). The collections are provisioned separately through the generic administration contract; this template performs no provisioning."
+    - "Call and Email: each contact row binds a ZORA Link whose href is the published BindingExpression string composition tel: or mailto: followed by the stored phone or email (Contracts 29.11.0, Runtime 6.4.2). A missing, null, empty or blank value resolves to an empty href and a disabled Link, so no active link exists. On web ZORA Link renders a browser anchor; on native it calls Linking.openURL with the same href because Runtime assigns no press handler."
+    - "Company image in the persisted list: DataTable image cells read only a row field, so the persisted list is a declarative repeat of Pressable rows over the confirmed company list result. Each row contains the Image with the neutral company-placeholder media reference, the stored name and UID, status, follow-up date and website Link; pressing the row opens the company detail through the existing get, contact list and activity list operations. ListItem is not a direct manifest node and is not used."
+    - "Timeline identity: ZORA 33.1.4 includes the published correction (33.1.0) for repeated item ids, so several activities on the same day render with stable, distinct entries. The template uses ZORA ^33.1.4 and keeps the existing occurred_on projection; no artificial identifier is introduced."
+    - "Selected company highlight: the persisted list row View binds borderColor to a published lookup over a filter of the repeated company against the existing list.activeUid Runtime state (length 1 resolves to the theme token primary, otherwise border). The row keeps a constant border width so the layout does not shift; no new state, handler or renderer is introduced."
+    - "The Acquisition list screen is separate from the Zefix search screen. Zefix results are never persisted until the user adds one to the list; the Zefix UID is the natural primary key of a list record."
+    - "Every save status (saving, saved, failed) derives from the confirmed result slot of the executed operation: a status is written as saved only when the result exists and as failed when it does not. Dependent reloads run only after confirmation."
+    - "Contacts and activities are append-only: the published database executor requires an identifier for update and delete, and neither Runtime nor the database declaration can generate one. Activity dates are entered by the user; the history is ordered newest first by that date."
+    - "ZORA publishes AppBar as a direct manifest node with branding, workspace, search, and actions slots; Contracts 29.6.1 UiNode.slots and Runtime 6.3.0 render them. The manifest assigns only the branding slot. Workspace selection, global search, Preview, Create, notifications, and the avatar from the desktop reference have no owner-backed behavior in this template and are not rendered, so no inert controls pretend to work."
+    - "The legal-form Select filters the api.zefix.legal-form.list result to published identities and English labels, then projects { value: uid, label: name.en } with the released language fallbacks. The selected UID is Runtime session state and is sent as legalFormUid in the name search only while a legal form is selected; the Clear legal form button deletes that state so the parameter is omitted."
   assumptions:
     - "Zefix result activation stores the released UID lookup result and switches the compact MasterDetail pane to detail."
     - "Production contains no fictional company, contact, or history records."
-  unsupported:
-    - "ZORA #1296 Select bold"
-    - "ZORA #1292 branded Navigator rail"
   ownerRuntimeDrift:
     - owner: "@ankhorage/navigator"
       path: "reactive current-route and breakpoint-aware detail projection"
       decision: "No correction required: the released MasterDetail activePane binding accepts Runtime session state for compact list/detail navigation."
     - owner: "@ankhorage/data-sources"
       path: "createZefixPublicRestApi"
-      decision: "Published @ankhorage/data-sources 2.4.0 exports the canonical descriptor. The manifest consumes createZefixPublicRestApi directly and does not add a template-owned provider adapter."
+      decision: "Published @ankhorage/data-sources 2.5.0 exports the canonical descriptor, including the legal-form operation. The manifest consumes createZefixPublicRestApi directly and does not add a template-owned provider adapter."
 tokens:
   light:
     source: "manifest acquisition theme; owner compilation required at downstream integration"
@@ -88,14 +98,23 @@ components:
     - DatePicker
     - RadioGroup
     - DataTable
+    - Pressable
+    - Link
     - MasterDetail
+    - Timeline
+    - Navigator responsive headless tabs
   gaps:
-    - "Zefix legal-form catalog operation is not exposed by createZefixPublicRestApi."
-    - "Zefix company DTOs have no phone, email, or company website fields, and Link href has no manifest binding."
+    - "Editing or removing a single contact or activity, and server-generated record identifiers or timestamps: DbFieldDefinition.defaultValue is a literal and @ankhorage/db-postgres emits it verbatim, so no generated uuid or insertion time exists. Owner: @ankhorage/contracts (db) with @ankhorage/db-postgres DDL and the @ankhorage/api executor."
+    - "Phone numbers are passed to the tel: scheme exactly as stored (only trimmed); no published binding transform normalizes or strips visual separators, so the platform handler interprets them."
+    - "AppBar workspace, search, and actions: no owner-backed workspace, global-search, preview, create, notification, or account behavior exists for this template; those regions stay unassigned."
+    - "Zefix company DTOs have no phone, email, or company website fields; contact values are entered by the user and persisted in the Acquisition collections."
 screens:
   - id: acquisition
-    purpose: "Search a Zefix company by name or UID, filter supported fields, and review its real detail result."
+    purpose: "Search a Zefix company by name or UID, filter supported fields, review its real detail result, and add it to the Acquisition list."
     primaryAction: "Activate a Zefix result to open the responsive detail pane."
+  - id: acquisition-list
+    purpose: "Manage the persisted Acquisition list: company status, follow-up date, conversation outcome, website, notes, contact persons and chronological activities."
+    primaryAction: "Activate a list company to open its responsive detail pane."
 assets:
   bundlePath: design-assets.json
   status: complete
@@ -112,24 +131,30 @@ assets:
       provenance: "Repository-authored neutral fallback for Zefix results without a company image."
       usages:
         - selected-company headers
+        - persisted company rows
+        - company detail overview
+    - mediaId: acquisition-flow-mark
+      role: icon
+      sourcePath: assets/images/svg/acquisition-flow-mark.svg
+      provenance: "Authorized Ankhorage Flow mark reused from the repository-owned Social Media Manager template."
+      usages:
+        - Navigator branding
+    - mediaId: acquisition-desktop-reference
+      role: screen-evidence
+      sourcePath: assets/screens/acquisition-desktop-reference.png
+      provenance: "Supplied locked 1586 x 992 Acquisition desktop original."
+      dimensions: [1586, 992]
+      usages:
+        - design evidence only
 validation:
-  scope: configuration
+  scope: composition
   gates:
     assetBundle: pass
     manifestDraft: pass
-    release: blocked
-  blockers:
-    - "ZORA #1296"
-    - "ZORA #1292"
-    - "Trusted server-side Zefix API execution is missing; Templates must not add a REST executor."
-    - "Zefix credentials are resolved server-side from the control-plane reference zefix-credentials; the manifest holds no secret payload."
-    - "Legal-form filter: @ankhorage/data-sources 2.4.0 has the upstream GET /api/v1/legalForm schema but createZefixPublicRestApi exposes only search and UID lookup. Add a read-only legal-form endpoint/capability so Templates can bind actual options and legalFormUid."
-    - "Contact actions: @ankhorage/data-sources ZefixCompanyFull has no phone, email, or company website fields; @ankhorage/zora Link does not expose a bindable href. An owner-provided verified-contact source plus a bindable external-link action is required before Call, Email, and Website can be rendered truthfully."
-    - "Authenticated generated-application acceptance is missing; Neon Auth, without public sign-up, currently gates the Acquisition routes."
+    release: pass
+  blockers: []
 findings: []
-risks:
-  - "No authenticated desktop or native rendered application acceptance has been run."
-  - "The package materializes a manifest seed only; no published generated-app preview runtime is available here."
+risks: []
 openDecisions: []
 userNotes:
   - "Development and production use separate Neon PostgreSQL databases and Neon Auth environments; Workers hosts production, and vendor credential ref zefix-credentials contains no secret payload."

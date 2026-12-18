@@ -9,6 +9,9 @@ import {
 import type { InfraAuthSpec } from '@ankhorage/contracts/infra';
 import { createZefixPublicRestApi } from '@ankhorage/data-sources';
 
+import createAcquisitionDatabase from './createAcquisitionDatabase.js';
+import createAcquisitionListScreen from './createAcquisitionListScreen.js';
+
 /*** Create the provider-neutral sign-in and profile policy; every environment owns its own copy and there is no public sign-up. */
 function createAcquisitionAuth() {
   return {
@@ -45,6 +48,9 @@ export default function createAppManifest(): AppManifest {
   return structuredClone(manifest);
 }
 
+const database = createAcquisitionDatabase();
+const acquisitionList = createAcquisitionListScreen();
+
 /*** Create a semantic heading from a released manifest node. */
 function heading(id: string, text: string, level: 1 | 2 | 3 = 2): UiNode {
   return { id, type: 'Heading', props: { text, level, size: `h${level}` } };
@@ -54,6 +60,9 @@ function heading(id: string, text: string, level: 1 | 2 | 3 = 2): UiNode {
 function copy(id: string, text: string, variant: 'body' | 'bodySmall' | 'lead' = 'body'): UiNode {
   return { id, type: 'Text', props: { text, variant } };
 }
+
+/** Runtime result slot that retains the published Zefix legal-form list for the screen session. */
+const ZEFIX_LEGAL_FORMS_RESULT = 'acquisition.zefix.legalForms';
 
 /*** Persist one manifest event value only in the active Runtime session. */
 function setSessionState(
@@ -143,6 +152,34 @@ function zefixSearchRows(): BindingExpression {
     },
     fallback: { kind: 'literal', value: [] },
   };
+}
+
+/*** Project the published Zefix legal-form list into Select options using the provider-supplied English labels. */
+function zefixLegalFormOptions(): BindingExpression {
+  return {
+    kind: 'filter',
+    source: {
+      kind: 'project',
+      source: {
+        kind: 'filter',
+        source: { capability: 'api.zefix.legal-form.list', result: ZEFIX_LEGAL_FORMS_RESULT },
+        rules: [],
+        existence: [{ path: 'uid', operator: 'exists' }],
+      },
+      fields: { value: 'uid', label: 'name.en' },
+      fallbacks: { label: ['name.de', 'name.fr', 'name.it'] },
+    },
+    rules: [],
+    existence: [
+      { path: 'value', operator: 'exists' },
+      { path: 'label', operator: 'exists' },
+    ],
+  };
+}
+
+/*** Read the selected legal-form UID, which stays undefined while no legal form is selected. */
+function legalFormSelection(): BindingExpression {
+  return { capability: 'state.acquisition', path: 'legalForm' };
 }
 
 /*** Build the one explicit, non-empty name-or-UID Zefix search operation shared by both controls. */
@@ -236,6 +273,8 @@ function companySearchBindings(): readonly EventBinding[] {
                 value: { capability: 'state.acquisition', path: 'canton' },
                 fallback: { kind: 'literal', value: '' },
               },
+              // Runtime omits object fields that resolve to undefined, so an unselected legal form sends no legalFormUid.
+              legalFormUid: legalFormSelection(),
               activeOnly: {
                 kind: 'fallback',
                 value: { capability: 'state.acquisition', path: 'activeOnly' },
@@ -313,10 +352,11 @@ function companyDetailNodes(): UiNode[] {
           },
           children: [
             {
-              id: 'company-follow-up',
+              id: 'company-add-to-list',
               type: 'Button',
-              props: { children: 'Schedule follow-up', variant: 'outline' },
+              props: { children: 'Add to Acquisition list', variant: 'solid' },
             },
+            copy('company-add-status', '', 'bodySmall'),
           ],
         },
       ],
@@ -344,22 +384,6 @@ function companyDetailNodes(): UiNode[] {
                 copy('company-status-field', 'Status unavailable.'),
               ],
             },
-            {
-              id: 'company-contacts',
-              type: 'Card',
-              props: {
-                title: 'Contacts',
-                description:
-                  'Zefix company records do not provide company phone, email, or website contact data.',
-              },
-              children: [
-                copy(
-                  'company-contact-unavailable',
-                  'Call, Email, and Website actions become available only when an owning contact source provides verified values.',
-                  'bodySmall',
-                ),
-              ],
-            },
           ],
         },
         {
@@ -368,43 +392,14 @@ function companyDetailNodes(): UiNode[] {
           props: { gap: 'm' },
           children: [
             {
-              id: 'company-history-card',
+              id: 'company-acquisition-list-card',
               type: 'Card',
               props: {
-                title: 'History',
+                title: 'Acquisition list',
                 description:
-                  'No acquisition activity is provided by Zefix or persisted by this template.',
+                  'Add this company to your persisted Acquisition list to manage its status, follow-ups, contacts, notes and activity history there.',
               },
-              children: [copy('company-history-unavailable', 'No history available.', 'bodySmall')],
-            },
-            {
-              id: 'company-next-step',
-              type: 'Card',
-              props: {
-                title: 'Next Step',
-                description: 'Prepare a follow-up and call result locally. Nothing is persisted.',
-              },
-              children: [
-                {
-                  id: 'company-follow-up-date',
-                  type: 'DatePicker',
-                  props: { label: 'Follow-up date', required: false },
-                },
-                {
-                  id: 'company-call-result',
-                  type: 'RadioGroup',
-                  props: {
-                    orientation: 'horizontal',
-                    presentation: 'card',
-                    options: [
-                      { value: 'not-reached', label: 'Not reached' },
-                      { value: 'interested', label: 'Interested' },
-                      { value: 'follow-up', label: 'Follow-up' },
-                      { value: 'no-need', label: 'No need' },
-                    ],
-                  },
-                },
-              ],
+              children: [],
             },
           ],
         },
@@ -557,6 +552,51 @@ const bindings: ComponentDataBindingRegistry = {
       valueChange: [setSessionState('acquisition.canton', 'select.valueChange', 'payload.value')],
     },
   },
+  'filter-legal-form': {
+    componentId: 'filter-legal-form',
+    componentType: 'Select',
+    props: {
+      options: {
+        value: zefixLegalFormOptions(),
+        loading: { state: 'loading', value: { kind: 'literal', value: [] } },
+        empty: { state: 'empty', value: { kind: 'literal', value: [] } },
+        error: { state: 'error', value: { kind: 'literal', value: [] } },
+      },
+      value: {
+        value: {
+          kind: 'fallback',
+          value: legalFormSelection(),
+          fallback: { kind: 'literal', value: '' },
+        },
+      },
+    },
+    events: {
+      valueChange: [
+        {
+          ...setSessionState('acquisition.legalForm', 'select.valueChange', 'payload.value'),
+          // An option without a provider UID has no identity and must not become a filter.
+          when: {
+            source: { capability: 'select.valueChange', path: 'payload.value' },
+            operator: 'exists',
+          },
+        },
+      ],
+    },
+  },
+  'filter-legal-form-clear': {
+    componentId: 'filter-legal-form-clear',
+    componentType: 'Button',
+    events: {
+      press: [
+        {
+          target: {
+            capability: 'state.delete',
+            input: { path: { kind: 'literal', value: 'acquisition.legalForm' } },
+          },
+        },
+      ],
+    },
+  },
   'filter-status': {
     componentId: 'filter-status',
     componentType: 'Select',
@@ -684,24 +724,6 @@ const bindings: ComponentDataBindingRegistry = {
       ],
     },
   },
-  'company-follow-up-date': {
-    componentId: 'company-follow-up-date',
-    componentType: 'DatePicker',
-    events: {
-      valueChange: [
-        setSessionState('acquisition.followUpDate', 'datePicker.valueChange', 'payload.value'),
-      ],
-    },
-  },
-  'company-call-result': {
-    componentId: 'company-call-result',
-    componentType: 'RadioGroup',
-    events: {
-      valueChange: [
-        setSessionState('acquisition.callResult', 'radioGroup.valueChange', 'payload.value'),
-      ],
-    },
-  },
   'zefix-search-results': {
     componentId: 'zefix-search-results',
     componentType: 'DataTable',
@@ -767,6 +789,12 @@ const bindings: ComponentDataBindingRegistry = {
               path: { kind: 'literal', value: 'acquisition.activePane' },
               value: { kind: 'literal', value: 'detail' },
             },
+          },
+        },
+        {
+          target: {
+            capability: 'state.delete',
+            input: { path: { kind: 'literal', value: 'acquisition.list.status.add' } },
           },
         },
       ],
@@ -836,8 +864,10 @@ const manifest = {
     modules: {},
     apis: {
       zefix: createZefixPublicRestApi(),
+      [database.api.id]: database.api,
     },
   },
+  dataSources: database.dataSources,
   media: {
     assets: {
       'acquisition-target': {
@@ -854,20 +884,65 @@ const manifest = {
         source: { kind: 'bundled', path: 'assets/images/svg/company-placeholder.svg' },
         contentType: 'image/svg+xml',
       },
+      'acquisition-flow-mark': {
+        id: 'acquisition-flow-mark',
+        name: 'Ankhorage Flow mark',
+        kind: 'image',
+        source: { kind: 'bundled', path: 'assets/images/svg/acquisition-flow-mark.svg' },
+        contentType: 'image/svg+xml',
+      },
     },
   },
   navigator: {
     type: 'stack',
     implementation: 'native',
     options: { headerShown: false },
-    initialRouteName: 'acquisition',
+    initialRouteName: '(workspace)',
     routes: [
-      { name: 'acquisition', path: '/', label: 'Companies', screenId: 'acquisition' },
       {
         name: DEFAULT_AUTH_FLOW.signInRoute,
         path: `/${DEFAULT_AUTH_FLOW.signInRoute}`,
         label: 'Sign in',
         screenId: 'sign-in',
+      },
+      {
+        name: '(workspace)',
+        navigator: {
+          type: 'tabs',
+          implementation: 'headless',
+          presentation: 'responsive',
+          responsive: { compact: 'bottom', medium: 'rail', expanded: 'sidebar' },
+          appearance: {
+            background: { themeRole: 'navigation.background' },
+            foreground: { themeRole: 'navigation.foreground' },
+            divider: { themeRole: 'navigation.divider' },
+            branding: { logo: { mediaId: 'acquisition-flow-mark' }, label: 'ankhorage/flow' },
+            interaction: {
+              selected: { themeRole: 'navigation.selected' },
+              hover: { themeRole: 'navigation.hover' },
+              pressed: { themeRole: 'navigation.pressed' },
+              disabled: { themeRole: 'navigation.disabled' },
+              focus: { themeRole: 'navigation.focus' },
+            },
+          },
+          initialRouteName: 'acquisition',
+          routes: [
+            {
+              name: 'acquisition',
+              path: '/',
+              label: 'Companies',
+              icon: { name: 'business' },
+              screenId: 'acquisition',
+            },
+            {
+              name: 'acquisition-list',
+              path: '/list',
+              label: 'Acquisition list',
+              icon: { name: 'list' },
+              screenId: 'acquisition-list',
+            },
+          ],
+        },
       },
     ],
   },
@@ -898,14 +973,22 @@ const manifest = {
     },
     acquisition: {
       id: 'acquisition',
-      name: 'Acquisition list',
+      name: 'Zefix search',
       title: 'Acquisition',
-      description: 'Live Zefix company discovery with a non-persistent acquisition workflow.',
+      description: 'Live Zefix company discovery; add results to the persisted Acquisition list.',
+      dataLoaders: [{ capability: 'api.zefix.legal-form.list', result: ZEFIX_LEGAL_FORMS_RESULT }],
       root: {
         id: 'acquisition-root',
         type: 'Screen',
         props: { width: 'wide', scroll: false },
         children: [
+          {
+            id: 'acquisition-app-bar',
+            type: 'AppBar',
+            slots: {
+              branding: [heading('acquisition-app-bar-brand', 'Ankhorage Flow', 2)],
+            },
+          },
           {
             id: 'acquisition-header',
             type: 'View',
@@ -922,7 +1005,7 @@ const manifest = {
               heading('acquisition-title', 'Acquisition', 1),
               copy(
                 'acquisition-lead',
-                'Find companies and prepare non-persistent follow-up work.',
+                'Find companies in Zefix and add them to your Acquisition list.',
                 'lead',
               ),
               {
@@ -957,50 +1040,56 @@ const manifest = {
                   },
                 ],
               },
+            ],
+          },
+          {
+            id: 'company-filters',
+            type: 'View',
+            props: {
+              direction: 'row',
+              wrap: 'wrap',
+              gap: 's',
+              accessibilityLabel: 'Company filters',
+            },
+            children: [
               {
-                id: 'company-filters',
-                type: 'View',
+                id: 'filter-canton',
+                type: 'Select',
                 props: {
-                  direction: 'row',
-                  wrap: 'wrap',
-                  gap: 's',
-                  accessibilityLabel: 'Company filters',
+                  label: 'Canton',
+                  options: [
+                    { value: '', label: 'All cantons' },
+                    ...'AG AI AR BE BL BS FR GE GL GR JU LU NE NW OW SG SH SO SZ TG TI UR VD VS ZG ZH'
+                      .split(' ')
+                      .map((value) => ({ value, label: value })),
+                  ],
                 },
-                children: [
-                  {
-                    id: 'filter-canton',
-                    type: 'Select',
-                    props: {
-                      label: 'Canton',
-                      options: [
-                        { value: '', label: 'All cantons' },
-                        ...'AG AI AR BE BL BS FR GE GL GR JU LU NE NW OW SG SH SO SZ TG TI UR VD VS ZG ZH'
-                          .split(' ')
-                          .map((value) => ({ value, label: value })),
-                      ],
-                    },
-                  },
-                  {
-                    id: 'filter-legal-form',
-                    type: 'Select',
-                    props: {
-                      label: 'Legal form',
-                      disabled: true,
-                      options: [{ value: '', label: 'Requires Zefix legal-form catalog' }],
-                    },
-                  },
-                  {
-                    id: 'filter-status',
-                    type: 'Select',
-                    props: {
-                      label: 'Status',
-                      options: [
-                        { value: 'active', label: 'Active' },
-                        { value: 'all', label: 'All statuses' },
-                      ],
-                    },
-                  },
-                ],
+              },
+              {
+                id: 'filter-legal-form',
+                type: 'Select',
+                props: {
+                  label: 'Legal form',
+                  placeholder: 'All legal forms',
+                  searchable: true,
+                  options: [],
+                },
+              },
+              {
+                id: 'filter-legal-form-clear',
+                type: 'Button',
+                props: { children: 'Clear legal form', variant: 'ghost' },
+              },
+              {
+                id: 'filter-status',
+                type: 'Select',
+                props: {
+                  label: 'Status',
+                  options: [
+                    { value: 'active', label: 'Active' },
+                    { value: 'all', label: 'All statuses' },
+                  ],
+                },
               },
             ],
           },
@@ -1071,6 +1160,7 @@ const manifest = {
         ],
       },
     },
+    'acquisition-list': acquisitionList.screen,
   },
-  dataBindings: bindings,
+  dataBindings: { ...bindings, ...acquisitionList.bindings },
 } satisfies AppManifest;
