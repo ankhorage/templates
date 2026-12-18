@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.5.19
+
+### Patch Changes
+
+- f2be239: Update dependencies: `@ankhorage/navigator`.
+
 ## 13.5.18
 
 ### Patch Changes
