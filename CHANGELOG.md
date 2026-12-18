@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.5.31
+
+### Patch Changes
+
+- 1612188: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/doctor`, `@ankhorage/runtime`.
+
 ## 13.5.30
 
 ### Patch Changes
