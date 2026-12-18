@@ -129,7 +129,7 @@
     "@ankhorage/capability": "^0.2.3",
     "@ankhorage/color-theory": "^0.4.0",
     "@ankhorage/contracts": "^29.11.0",
-    "@ankhorage/data-sources": "^2.5.6",
+    "@ankhorage/data-sources": "^2.5.8",
     "@ankhorage/navigator": "^3.10.11",
     "@ankhorage/runtime": "^6.4.0",
     "@ankhorage/utility": "^1.14.0",
