@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.5.25",
+      "value": "v13.5.26",
       "color": "cb3837"
     },
     {
@@ -636,9 +636,28 @@
       ]
     },
     {
-      "path": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+      "path": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts",
       "isEntrypoint": false,
       "dependencies": [],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts",
+        "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      ],
       "exports": [
         "default"
       ]
@@ -4673,11 +4692,452 @@
       }
     },
     {
+      "name": "parameter",
+      "description": "Declare one string request parameter of a database operation.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts",
+        "line": 57,
+        "column": 1
+      }
+    },
+    {
+      "name": "operation",
+      "description": "Declare one database operation against a declared collection of the shared data source.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts",
+        "line": 69,
+        "column": 1
+      }
+    },
+    {
+      "name": "selectParameters",
+      "description": "Declare the filter and sort query parameters of a collection select.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts",
+        "line": 90,
+        "column": 1
+      }
+    },
+    {
+      "name": "endpoint",
+      "description": "Group declared operations into one database endpoint.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts",
+        "line": 98,
+        "column": 1
+      }
+    },
+    {
+      "name": "createDataSource",
+      "description": "Declare the single PostgreSQL data source the authenticated Worker binds through `DATABASE_URL`.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts",
+        "line": 112,
+        "column": 1
+      }
+    },
+    {
+      "name": "createApi",
+      "description": "Declare the internal REST API whose capabilities are `api.acquisition.<operation>`.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts",
+        "line": 133,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAcquisitionDatabase",
+      "description": "Create the declarative Acquisition data source, collections and internal REST database operations.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts",
+        "line": 195,
+        "column": 1
+      }
+    },
+    {
+      "name": "literal",
+      "description": "Create a literal binding expression.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 60,
+        "column": 1
+      }
+    },
+    {
+      "name": "listState",
+      "description": "Read one Runtime session value below the Acquisition List state namespace.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 65,
+        "column": 1
+      }
+    },
+    {
+      "name": "listStateOr",
+      "description": "Read one session value, using a literal when it is unset.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 70,
+        "column": 1
+      }
+    },
+    {
+      "name": "recordField",
+      "description": "Read one field of the persisted record that the last confirmed get operation returned.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 75,
+        "column": 1
+      }
+    },
+    {
+      "name": "itemField",
+      "description": "Read one field of a repeated item.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 80,
+        "column": 1
+      }
+    },
+    {
+      "name": "isActiveCompany",
+      "description": "Resolve whether the repeated company is the one stored as the active company UID.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 85,
+        "column": 1
+      }
+    },
+    {
+      "name": "storedText",
+      "description": "Resolve a stored value as trimmed text; an unset value reads as empty.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 103,
+        "column": 1
+      }
+    },
+    {
+      "name": "linkBinding",
+      "description": "Bind a Link to a stored value, prefixed by an optional URL scheme; a blank value yields no active link.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 112,
+        "column": 1
+      }
+    },
+    {
+      "name": "textBinding",
+      "description": "Bind a text node to an expression with a visible fallback.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 139,
+        "column": 1
+      }
+    },
+    {
+      "name": "setState",
+      "description": "Create a session-state write event binding.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 148,
+        "column": 1
+      }
+    },
+    {
+      "name": "deleteState",
+      "description": "Create a session-state delete event binding.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 163,
+        "column": 1
+      }
+    },
+    {
+      "name": "fields",
+      "description": "Create an object expression from named field expressions; unresolved fields are omitted.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 171,
+        "column": 1
+      }
+    },
+    {
+      "name": "invoke",
+      "description": "Create a capability invocation event binding that retains its confirmed result in a slot.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 176,
+        "column": 1
+      }
+    },
+    {
+      "name": "confirmed",
+      "description": "Condition that holds only when a confirmed result slot exists.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 185,
+        "column": 1
+      }
+    },
+    {
+      "name": "unconfirmed",
+      "description": "Condition that holds when an operation produced no confirmed result.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 190,
+        "column": 1
+      }
+    },
+    {
+      "name": "reloadCompanies",
+      "description": "Reload the persisted Acquisition List rows, ordered by company name.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 195,
+        "column": 1
+      }
+    },
+    {
+      "name": "reloadCompany",
+      "description": "Reload the persisted record of the active company.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 204,
+        "column": 1
+      }
+    },
+    {
+      "name": "reloadContacts",
+      "description": "Reload the contact persons of the active company.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 213,
+        "column": 1
+      }
+    },
+    {
+      "name": "reloadActivities",
+      "description": "Reload the active company's activities, newest first.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 222,
+        "column": 1
+      }
+    },
+    {
+      "name": "confirmedWrite",
+      "description": "Build the save-status sequence whose final state derives only from the confirmed operation result.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 231,
+        "column": 1
+      }
+    },
+    {
+      "name": "statusBinding",
+      "description": "Bind a status text to the state written only from a confirmed operation result.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 252,
+        "column": 1
+      }
+    },
+    {
+      "name": "disabledUnlessFilled",
+      "description": "Disable an action until every named draft holds a non-blank value.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 271,
+        "column": 1
+      }
+    },
+    {
+      "name": "draftInput",
+      "description": "Bind a text input to one draft value and write each change back to that draft.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 288,
+        "column": 1
+      }
+    },
+    {
+      "name": "draftChoice",
+      "description": "Bind a choice component to one draft value, falling back to the persisted value.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 318,
+        "column": 1
+      }
+    },
+    {
+      "name": "heading",
+      "description": "Create a heading node.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 346,
+        "column": 1
+      }
+    },
+    {
+      "name": "text",
+      "description": "Create a text node whose content is bound separately.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 351,
+        "column": 1
+      }
+    },
+    {
+      "name": "input",
+      "description": "Create a text input node.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 356,
+        "column": 1
+      }
+    },
+    {
+      "name": "recordList",
+      "description": "Create a repeated, read-only list of persisted records with an explicit empty state.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 365,
+        "column": 1
+      }
+    },
+    {
+      "name": "itemText",
+      "description": "Bind one text node inside a repeated record to a field of its item.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 388,
+        "column": 1
+      }
+    },
+    {
+      "name": "contactsCard",
+      "description": "Build the contact persons card: confirmed list plus an append-only create form.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 397,
+        "column": 1
+      }
+    },
+    {
+      "name": "activitiesCard",
+      "description": "Build the chronological activity card: confirmed list plus an append-only log form.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 453,
+        "column": 1
+      }
+    },
+    {
+      "name": "workflowCard",
+      "description": "Build the persisted company workflow card: status, follow-up, outcome, website and notes.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 485,
+        "column": 1
+      }
+    },
+    {
+      "name": "detailPane",
+      "description": "Build the detail pane for the persisted company that is active in the Acquisition List.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 522,
+        "column": 1
+      }
+    },
+    {
+      "name": "companyRow",
+      "description": "Build one persisted company row: neutral image, name, UID, status, follow-up and website.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 574,
+        "column": 1
+      }
+    },
+    {
+      "name": "masterPane",
+      "description": "Build the master pane listing the persisted Acquisition List, separate from Zefix search results.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 634,
+        "column": 1
+      }
+    },
+    {
+      "name": "listRows",
+      "description": "Resolve the saved Acquisition List rows from the last confirmed list operation.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 673,
+        "column": 1
+      }
+    },
+    {
+      "name": "createScreen",
+      "description": "Create the Acquisition List screen.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 678,
+        "column": 1
+      }
+    },
+    {
+      "name": "createCompanyBindings",
+      "description": "Create the bindings of the list, selection and persisted company workflow.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 714,
+        "column": 1
+      }
+    },
+    {
+      "name": "createRecordBindings",
+      "description": "Create the bindings of the contact persons and activity history.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 881,
+        "column": 1
+      }
+    },
+    {
+      "name": "createZefixAddBindings",
+      "description": "Create the bindings that add the active Zefix result to the persisted Acquisition List.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 984,
+        "column": 1
+      }
+    },
+    {
+      "name": "selected",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 985,
+        "column": 9
+      }
+    },
+    {
+      "name": "createAcquisitionListScreen",
+      "description": "Create the persisted Acquisition List screen and the declarative bindings that connect it to the Acquisition database operations.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "line": 1033,
+        "column": 1
+      }
+    },
+    {
       "name": "createAcquisitionAuth",
       "description": "Create the provider-neutral sign-in and profile policy; every environment owns its own copy and there is no public sign-up.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 13,
+        "line": 16,
         "column": 1
       }
     },
@@ -4686,7 +5146,7 @@
       "description": "Select one Neon branch database; each environment owns separate data and Neon Auth state.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 30,
+        "line": 33,
         "column": 1
       }
     },
@@ -4695,7 +5155,7 @@
       "description": "Return the one portable, draft-stage Acquisition app manifest.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 44,
+        "line": 47,
         "column": 1
       }
     },
@@ -4704,7 +5164,7 @@
       "description": "Create a semantic heading from a released manifest node.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 49,
+        "line": 55,
         "column": 1
       }
     },
@@ -4713,7 +5173,7 @@
       "description": "Create body copy without adding a template-owned presentation primitive.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 54,
+        "line": 60,
         "column": 1
       }
     },
@@ -4722,7 +5182,7 @@
       "description": "Persist one manifest event value only in the active Runtime session.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 59,
+        "line": 68,
         "column": 1
       }
     },
@@ -4731,7 +5191,7 @@
       "description": "Read the UID whose detail is currently active without coupling table activation to checkbox selection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 76,
+        "line": 85,
         "column": 1
       }
     },
@@ -4740,7 +5200,25 @@
       "description": "Project Zefix search rows and apply local restrictions only to the full-company UID response.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 81,
+        "line": 90,
+        "column": 1
+      }
+    },
+    {
+      "name": "zefixLegalFormOptions",
+      "description": "Project the published Zefix legal-form list into Select options using the provider-supplied English labels.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "line": 158,
+        "column": 1
+      }
+    },
+    {
+      "name": "legalFormSelection",
+      "description": "Read the selected legal-form UID, which stays undefined while no legal form is selected.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "line": 181,
         "column": 1
       }
     },
@@ -4749,7 +5227,7 @@
       "description": "Build the one explicit, non-empty name-or-UID Zefix search operation shared by both controls.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 149,
+        "line": 186,
         "column": 1
       }
     },
@@ -4758,7 +5236,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 165,
+        "line": 202,
         "column": 9
       }
     },
@@ -4767,7 +5245,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 171,
+        "line": 208,
         "column": 9
       }
     },
@@ -4776,7 +5254,7 @@
       "description": "Build the production detail projection without mixing Zefix identities with fictional CRM data.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 272,
+        "line": 311,
         "column": 1
       }
     },
@@ -4785,7 +5263,7 @@
       "description": "Bind one detail text node to the selected Zefix company without inventing a local projection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 454,
+        "line": 449,
         "column": 1
       }
     },
@@ -6507,6 +6985,16 @@
         "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
       },
       {
+        "fromPath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "toPath": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "toPath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
         "toPath": "src/internal/defaults.ts",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
@@ -7656,6 +8144,744 @@
         "sourcePath": "src/templates/categories/books-reading/reader/createAppManifest.ts"
       },
       {
+        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts",
+        "toSymbol": "parameter",
+        "callExpression": "parameter",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts"
+      },
+      {
+        "fromSymbol": "selectParameters",
+        "toSymbol": "parameter",
+        "callExpression": "parameter",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts"
+      },
+      {
+        "fromSymbol": "createApi",
+        "toSymbol": "endpoint",
+        "callExpression": "endpoint",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts"
+      },
+      {
+        "fromSymbol": "createApi",
+        "toSymbol": "operation",
+        "callExpression": "operation",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts"
+      },
+      {
+        "fromSymbol": "createApi",
+        "toSymbol": "selectParameters",
+        "callExpression": "selectParameters",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts"
+      },
+      {
+        "fromSymbol": "createApi",
+        "toSymbol": "parameter",
+        "callExpression": "parameter",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts"
+      },
+      {
+        "fromSymbol": "createAcquisitionDatabase",
+        "toSymbol": "createApi",
+        "callExpression": "createApi",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts"
+      },
+      {
+        "fromSymbol": "createAcquisitionDatabase",
+        "toSymbol": "createDataSource",
+        "callExpression": "createDataSource",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts"
+      },
+      {
+        "fromSymbol": "listStateOr",
+        "toSymbol": "listState",
+        "callExpression": "listState",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "listStateOr",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "isActiveCompany",
+        "toSymbol": "listState",
+        "callExpression": "listState",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "isActiveCompany",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "storedText",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "linkBinding",
+        "toSymbol": "storedText",
+        "callExpression": "storedText",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "linkBinding",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "setState",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "deleteState",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "reloadCompanies",
+        "toSymbol": "invoke",
+        "callExpression": "invoke",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "reloadCompanies",
+        "toSymbol": "fields",
+        "callExpression": "fields",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "reloadCompanies",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "reloadCompany",
+        "toSymbol": "invoke",
+        "callExpression": "invoke",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "reloadCompany",
+        "toSymbol": "fields",
+        "callExpression": "fields",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "reloadCompany",
+        "toSymbol": "listState",
+        "callExpression": "listState",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "reloadContacts",
+        "toSymbol": "invoke",
+        "callExpression": "invoke",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "reloadContacts",
+        "toSymbol": "fields",
+        "callExpression": "fields",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "reloadActivities",
+        "toSymbol": "invoke",
+        "callExpression": "invoke",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "reloadActivities",
+        "toSymbol": "fields",
+        "callExpression": "fields",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "reloadActivities",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "confirmedWrite",
+        "toSymbol": "setState",
+        "callExpression": "setState",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "confirmedWrite",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "confirmedWrite",
+        "toSymbol": "invoke",
+        "callExpression": "invoke",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "confirmedWrite",
+        "toSymbol": "confirmed",
+        "callExpression": "confirmed",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "confirmedWrite",
+        "toSymbol": "unconfirmed",
+        "callExpression": "unconfirmed",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "toSymbol": "confirmed",
+        "callExpression": "confirmed",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "statusBinding",
+        "toSymbol": "textBinding",
+        "callExpression": "textBinding",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "statusBinding",
+        "toSymbol": "listState",
+        "callExpression": "listState",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "statusBinding",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "toSymbol": "listStateOr",
+        "callExpression": "listStateOr",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "disabledUnlessFilled",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "draftInput",
+        "toSymbol": "listStateOr",
+        "callExpression": "listStateOr",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "draftInput",
+        "toSymbol": "listState",
+        "callExpression": "listState",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "draftInput",
+        "toSymbol": "recordField",
+        "callExpression": "recordField",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "draftInput",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "draftInput",
+        "toSymbol": "setState",
+        "callExpression": "setState",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "draftChoice",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "draftChoice",
+        "toSymbol": "recordField",
+        "callExpression": "recordField",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "draftChoice",
+        "toSymbol": "listState",
+        "callExpression": "listState",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "draftChoice",
+        "toSymbol": "setState",
+        "callExpression": "setState",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "recordList",
+        "toSymbol": "text",
+        "callExpression": "text",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "itemText",
+        "toSymbol": "textBinding",
+        "callExpression": "textBinding",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "itemText",
+        "toSymbol": "itemField",
+        "callExpression": "itemField",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "itemText",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "contactsCard",
+        "toSymbol": "recordList",
+        "callExpression": "recordList",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "contactsCard",
+        "toSymbol": "text",
+        "callExpression": "text",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "contactsCard",
+        "toSymbol": "input",
+        "callExpression": "input",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "activitiesCard",
+        "toSymbol": "input",
+        "callExpression": "input",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "activitiesCard",
+        "toSymbol": "text",
+        "callExpression": "text",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "workflowCard",
+        "toSymbol": "input",
+        "callExpression": "input",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "workflowCard",
+        "toSymbol": "text",
+        "callExpression": "text",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "detailPane",
+        "toSymbol": "heading",
+        "callExpression": "heading",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "detailPane",
+        "toSymbol": "text",
+        "callExpression": "text",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "detailPane",
+        "toSymbol": "workflowCard",
+        "callExpression": "workflowCard",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "detailPane",
+        "toSymbol": "contactsCard",
+        "callExpression": "contactsCard",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "detailPane",
+        "toSymbol": "activitiesCard",
+        "callExpression": "activitiesCard",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "companyRow",
+        "toSymbol": "text",
+        "callExpression": "text",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "masterPane",
+        "toSymbol": "heading",
+        "callExpression": "heading",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "masterPane",
+        "toSymbol": "text",
+        "callExpression": "text",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "masterPane",
+        "toSymbol": "companyRow",
+        "callExpression": "companyRow",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createScreen",
+        "toSymbol": "fields",
+        "callExpression": "fields",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createScreen",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createScreen",
+        "toSymbol": "heading",
+        "callExpression": "heading",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createScreen",
+        "toSymbol": "masterPane",
+        "callExpression": "masterPane",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createScreen",
+        "toSymbol": "detailPane",
+        "callExpression": "detailPane",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "itemField",
+        "callExpression": "itemField",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "deleteState",
+        "callExpression": "deleteState",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "textBinding",
+        "callExpression": "textBinding",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "listRows",
+        "callExpression": "listRows",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "isActiveCompany",
+        "callExpression": "isActiveCompany",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "setState",
+        "callExpression": "setState",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "invoke",
+        "callExpression": "invoke",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "fields",
+        "callExpression": "fields",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "reloadContacts",
+        "callExpression": "reloadContacts",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "reloadActivities",
+        "callExpression": "reloadActivities",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "itemText",
+        "callExpression": "itemText",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "linkBinding",
+        "callExpression": "linkBinding",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "listStateOr",
+        "callExpression": "listStateOr",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "recordField",
+        "callExpression": "recordField",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "draftChoice",
+        "callExpression": "draftChoice",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "draftInput",
+        "callExpression": "draftInput",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "listState",
+        "callExpression": "listState",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "confirmedWrite",
+        "callExpression": "confirmedWrite",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "reloadCompany",
+        "callExpression": "reloadCompany",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "reloadCompanies",
+        "callExpression": "reloadCompanies",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createCompanyBindings",
+        "toSymbol": "statusBinding",
+        "callExpression": "statusBinding",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createRecordBindings",
+        "toSymbol": "itemText",
+        "callExpression": "itemText",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createRecordBindings",
+        "toSymbol": "linkBinding",
+        "callExpression": "linkBinding",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createRecordBindings",
+        "toSymbol": "itemField",
+        "callExpression": "itemField",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createRecordBindings",
+        "toSymbol": "draftInput",
+        "callExpression": "draftInput",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createRecordBindings",
+        "toSymbol": "disabledUnlessFilled",
+        "callExpression": "disabledUnlessFilled",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createRecordBindings",
+        "toSymbol": "confirmedWrite",
+        "callExpression": "confirmedWrite",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createRecordBindings",
+        "toSymbol": "fields",
+        "callExpression": "fields",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createRecordBindings",
+        "toSymbol": "listState",
+        "callExpression": "listState",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createRecordBindings",
+        "toSymbol": "reloadContacts",
+        "callExpression": "reloadContacts",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createRecordBindings",
+        "toSymbol": "deleteState",
+        "callExpression": "deleteState",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createRecordBindings",
+        "toSymbol": "statusBinding",
+        "callExpression": "statusBinding",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createRecordBindings",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createRecordBindings",
+        "toSymbol": "draftChoice",
+        "callExpression": "draftChoice",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createRecordBindings",
+        "toSymbol": "listStateOr",
+        "callExpression": "listStateOr",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createRecordBindings",
+        "toSymbol": "reloadActivities",
+        "callExpression": "reloadActivities",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createZefixAddBindings",
+        "toSymbol": "selected",
+        "callExpression": "selected",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createZefixAddBindings",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createZefixAddBindings",
+        "toSymbol": "confirmedWrite",
+        "callExpression": "confirmedWrite",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createZefixAddBindings",
+        "toSymbol": "fields",
+        "callExpression": "fields",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createZefixAddBindings",
+        "toSymbol": "reloadCompanies",
+        "callExpression": "reloadCompanies",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createZefixAddBindings",
+        "toSymbol": "statusBinding",
+        "callExpression": "statusBinding",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createAcquisitionListScreen",
+        "toSymbol": "createCompanyBindings",
+        "callExpression": "createCompanyBindings",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createAcquisitionListScreen",
+        "toSymbol": "createRecordBindings",
+        "callExpression": "createRecordBindings",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createAcquisitionListScreen",
+        "toSymbol": "createZefixAddBindings",
+        "callExpression": "createZefixAddBindings",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "createAcquisitionListScreen",
+        "toSymbol": "createScreen",
+        "callExpression": "createScreen",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "toSymbol": "createAcquisitionDatabase",
+        "callExpression": "createAcquisitionDatabase",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "toSymbol": "createAcquisitionListScreen",
+        "callExpression": "createAcquisitionListScreen",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
         "fromSymbol": "clearCompanyDetail",
         "toSymbol": "hasQueryForMode",
         "callExpression": "hasQueryForMode",
@@ -7665,6 +8891,12 @@
         "fromSymbol": "companySearchBindings",
         "toSymbol": "clearCompanyDetail",
         "callExpression": "clearCompanyDetail",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "companySearchBindings",
+        "toSymbol": "legalFormSelection",
+        "callExpression": "legalFormSelection",
         "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
       },
       {
@@ -7695,6 +8927,18 @@
         "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
         "toSymbol": "setSessionState",
         "callExpression": "setSessionState",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "toSymbol": "zefixLegalFormOptions",
+        "callExpression": "zefixLegalFormOptions",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "toSymbol": "legalFormSelection",
+        "callExpression": "legalFormSelection",
         "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
       },
       {
