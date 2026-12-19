@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.7.6
+
+### Patch Changes
+
+- ca7351a: Update dependencies: `@ankhorage/navigator`, `@ankhorage/runtime`.
+
 ## 13.7.5
 
 ### Patch Changes
