@@ -167,11 +167,25 @@ test('Acquisition projects the bounded LINDAS response and excludes rows without
   ]);
 });
 
-test('Acquisition sends only bounded numeric FSO discovery input to the trusted Worker', () => {
+test('Acquisition sends arbitrary numeric FSO identifiers and offsets to the trusted Worker', () => {
   expect(resolveLindasDiscoveryInput()).toEqual({ cantonId: 2, limit: 25, offset: 0 });
   expect(
-    resolveLindasDiscoveryInput({ cantonId: '2', municipalityId: '351', offset: '75' }),
-  ).toEqual({ cantonId: 2, limit: 25, municipalityId: 351, offset: 75 });
+    resolveLindasDiscoveryInput({ cantonId: '3', municipalityId: '1061', offset: '125' }),
+  ).toEqual({ cantonId: 3, limit: 25, municipalityId: 1061, offset: 125 });
+});
+
+test('Acquisition keeps a municipality scoped to the selected canton', () => {
+  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const cantonChange = manifest.dataBindings?.['lindas-canton']?.events?.valueChange;
+  const municipalityChange = manifest.dataBindings?.['lindas-municipality']?.events?.changeText;
+
+  expect(cantonChange).toContainEqual({
+    target: {
+      capability: 'state.delete',
+      input: { path: { kind: 'literal', value: 'acquisition.lindas.municipalityId' } },
+    },
+  });
+  expect(JSON.stringify(municipalityChange)).not.toContain('acquisition.lindas.cantonId');
 });
 
 test('Acquisition activates one company independently of checkbox selection', () => {

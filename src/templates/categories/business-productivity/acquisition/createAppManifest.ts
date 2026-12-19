@@ -789,7 +789,7 @@ const bindings: ComponentDataBindingRegistry = {
   },
   'lindas-municipality': {
     componentId: 'lindas-municipality',
-    componentType: 'Select',
+    componentType: 'TextInput',
     props: {
       value: {
         value: {
@@ -800,15 +800,15 @@ const bindings: ComponentDataBindingRegistry = {
       },
     },
     events: {
-      valueChange: [
+      changeText: [
         {
           ...setSessionState(
             'acquisition.lindas.municipalityId',
-            'select.valueChange',
+            'textInput.changeText',
             'payload.value',
           ),
           when: {
-            source: { capability: 'select.valueChange', path: 'payload.value' },
+            source: { capability: 'textInput.changeText', path: 'payload.value' },
             operator: 'neq',
             value: { kind: 'literal', value: '' },
           },
@@ -819,22 +819,8 @@ const bindings: ComponentDataBindingRegistry = {
             input: { path: { kind: 'literal', value: 'acquisition.lindas.municipalityId' } },
           },
           when: {
-            source: { capability: 'select.valueChange', path: 'payload.value' },
+            source: { capability: 'textInput.changeText', path: 'payload.value' },
             operator: 'eq',
-            value: { kind: 'literal', value: '' },
-          },
-        },
-        {
-          target: {
-            capability: 'state.set',
-            input: {
-              path: { kind: 'literal', value: 'acquisition.lindas.cantonId' },
-              value: { kind: 'literal', value: '2' },
-            },
-          },
-          when: {
-            source: { capability: 'select.valueChange', path: 'payload.value' },
-            operator: 'neq',
             value: { kind: 'literal', value: '' },
           },
         },
@@ -843,7 +829,7 @@ const bindings: ComponentDataBindingRegistry = {
   },
   'lindas-page': {
     componentId: 'lindas-page',
-    componentType: 'Select',
+    componentType: 'TextInput',
     props: {
       value: {
         value: {
@@ -854,8 +840,8 @@ const bindings: ComponentDataBindingRegistry = {
       },
     },
     events: {
-      valueChange: [
-        setSessionState('acquisition.lindas.offset', 'select.valueChange', 'payload.value'),
+      changeText: [
+        setSessionState('acquisition.lindas.offset', 'textInput.changeText', 'payload.value'),
       ],
     },
   },
@@ -1312,26 +1298,20 @@ const manifest = {
                       },
                       {
                         id: 'lindas-municipality',
-                        type: 'Select',
+                        type: 'TextInput',
                         props: {
-                          label: 'Municipality (FSO)',
-                          options: [
-                            { value: '', label: 'All municipalities in the selected canton' },
-                            { value: '351', label: 'Bern (FSO 351)' },
-                          ],
+                          placeholder: 'Municipality FSO ID (optional)',
+                          value: '',
+                          accessibilityLabel: 'Municipality FSO ID',
                         },
                       },
                       {
                         id: 'lindas-page',
-                        type: 'Select',
+                        type: 'TextInput',
                         props: {
-                          label: 'Page',
-                          options: [
-                            { value: '0', label: 'Page 1 (results 1–25)' },
-                            { value: '25', label: 'Page 2 (results 26–50)' },
-                            { value: '50', label: 'Page 3 (results 51–75)' },
-                            { value: '75', label: 'Page 4 (results 76–100)' },
-                          ],
+                          placeholder: 'Result offset (0, 25, 50, ...)',
+                          value: '0',
+                          accessibilityLabel: 'Result offset',
                         },
                       },
                       {

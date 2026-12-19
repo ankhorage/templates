@@ -4,7 +4,7 @@ import { createLindasZefixOpenDataApi } from '@ankhorage/data-sources';
 
 import { resolveTemplate } from '../src/index.js';
 
-test('Acquisition declares bounded LINDAS location discovery with verified FSO identifiers', () => {
+test('Acquisition declares bounded LINDAS location discovery with arbitrary FSO identifiers', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
   const screen = JSON.stringify(manifest.screens.acquisition);
   const discovery = JSON.stringify(manifest.dataBindings?.['lindas-discover']);
@@ -12,8 +12,8 @@ test('Acquisition declares bounded LINDAS location discovery with verified FSO i
 
   expect(manifest.infra.apis?.['lindas-zefix']).toEqual(createLindasZefixOpenDataApi());
   expect(screen).toContain('Bern (FSO 2)');
-  expect(screen).toContain('Bern (FSO 351)');
-  expect(screen).toContain('Page 4 (results 76–100)');
+  expect(screen).toContain('Municipality FSO ID (optional)');
+  expect(screen).toContain('Result offset (0, 25, 50, ...)');
   expect(discovery).toContain('api.lindas-zefix.company.discover');
   expect(discovery).toContain('"value":25');
   expect(discovery).toContain('"path":"lindas.municipalityId"');
