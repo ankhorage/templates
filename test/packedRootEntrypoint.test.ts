@@ -1,11 +1,96 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { builtinModules } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { expect, test } from 'bun:test';
+import * as typescript from 'typescript';
 
 const packageRoot = process.cwd();
+const nodeBuiltinModuleNames = new Set(
+  builtinModules.map((specifier) => specifier.replace(/^node:/u, '')),
+);
+
+const containsNodeBuiltinModuleReference = (source: string): boolean => {
+  const sourceFile = typescript.createSourceFile(
+    'authoring-entrypoint.js',
+    source,
+    typescript.ScriptTarget.Latest,
+    false,
+    typescript.ScriptKind.JS,
+  );
+  let detected = false;
+
+  const visit = (node: typescript.Node): void => {
+    if (detected) return;
+    const moduleSpecifier = getModuleSpecifier(node);
+    if (moduleSpecifier !== undefined && isNodeBuiltinModuleSpecifier(moduleSpecifier)) {
+      detected = true;
+      return;
+    }
+    typescript.forEachChild(node, visit);
+  };
+
+  visit(sourceFile);
+  return detected;
+};
+
+const getModuleSpecifier = (node: typescript.Node): string | undefined => {
+  if (
+    (typescript.isImportDeclaration(node) || typescript.isExportDeclaration(node)) &&
+    node.moduleSpecifier !== undefined &&
+    typescript.isStringLiteral(node.moduleSpecifier)
+  ) {
+    return node.moduleSpecifier.text;
+  }
+  if (
+    typescript.isImportEqualsDeclaration(node) &&
+    typescript.isExternalModuleReference(node.moduleReference) &&
+    typescript.isStringLiteral(node.moduleReference.expression)
+  ) {
+    return node.moduleReference.expression.text;
+  }
+  if (!typescript.isCallExpression(node) || !isModuleLoadExpression(node.expression)) {
+    return undefined;
+  }
+  const [moduleSpecifier] = node.arguments;
+  return moduleSpecifier !== undefined && typescript.isStringLiteral(moduleSpecifier)
+    ? moduleSpecifier.text
+    : undefined;
+};
+
+const isModuleLoadExpression = (expression: typescript.Expression): boolean =>
+  expression.kind === typescript.SyntaxKind.ImportKeyword ||
+  (typescript.isIdentifier(expression) && expression.text === 'require') ||
+  (typescript.isPropertyAccessExpression(expression) &&
+    typescript.isIdentifier(expression.expression) &&
+    expression.expression.text === 'module' &&
+    expression.name.text === 'require');
+
+const isNodeBuiltinModuleSpecifier = (specifier: string): boolean =>
+  nodeBuiltinModuleNames.has(specifier.replace(/^node:/u, ''));
+
+test('allows UiNode object properties named node', () => {
+  expect(
+    containsNodeBuiltinModuleReference(
+      "const projected = { node: { id: 'screen', type: 'Screen' }, 'node:': 'metadata' };",
+    ),
+  ).toBe(false);
+});
+
+test('detects Node builtin imports and module loads', () => {
+  for (const source of [
+    "import { readFile } from 'node:fs';",
+    "export { readFile } from 'node:fs/promises';",
+    "import path = require('path');",
+    "const filesystem = require('fs');",
+    "const filesystem = module.require('node:fs');",
+    "const filesystem = await import('node:fs');",
+  ]) {
+    expect(containsNodeBuiltinModuleReference(source)).toBe(true);
+  }
+});
 
 test('a fresh packed consumer imports root materialization APIs through native Node ESM', () => {
   const consumerRoot = mkdtempSync(join(tmpdir(), 'templates-node-esm-'));
@@ -74,7 +159,7 @@ test('a fresh packed consumer resolves the portable authoring entrypoint without
       'utf8',
     );
 
-    expect(authoringEntrypoint).not.toContain('node:');
+    expect(containsNodeBuiltinModuleReference(authoringEntrypoint)).toBe(false);
     expect(authoringEntrypoint).not.toContain('fileURLToPath');
     expect(authoringEntrypoint).not.toContain('projectSeed');
     expect(authoringEntrypoint).not.toContain('catalog.generated');
