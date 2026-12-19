@@ -5,6 +5,7 @@ graph LR
   module_src_authoring_component_validation_ts["src/authoring/component-validation.ts"]
   module_src_authoring_compose_category_manifest_ts["src/authoring/compose-category-manifest.ts"]
   module_src_authoring_create_manifest_shell_ts["src/authoring/create-manifest-shell.ts"]
+  module_src_authoring_createAnkhAuthoringConfiguration_ts["src/authoring/createAnkhAuthoringConfiguration.ts"]
   module_src_authoring_createMediaAssetId_ts["src/authoring/createMediaAssetId.ts"]
   module_src_authoring_createMediaAssetReference_ts["src/authoring/createMediaAssetReference.ts"]
   module_src_authoring_createUrlMediaAsset_ts["src/authoring/createUrlMediaAsset.ts"]
@@ -51,6 +52,7 @@ graph LR
   module_src_templates_categories_social_community_social_media_manager_createAppManifest_ts["src/templates/categories/social-community/social-media-manager/createAppManifest.ts"]
   module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts["src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts"]
   module_src_templateSelector_ts["src/templateSelector.ts"]
+  module_src_types_ankh_authoring_ts["src/types/ankh-authoring.ts"]
   module_src_types_manifest_authoring_ts["src/types/manifest-authoring.ts"]
   module_src_authoring_appendBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_collectMediaAssetUsages_ts --> module_src_authoring_component_validation_ts
@@ -62,6 +64,7 @@ graph LR
   module_src_authoring_compose_category_manifest_ts --> module_src_presets_category_design_ts
   module_src_authoring_create_manifest_shell_ts --> module_src_authoring_splash_screen_ts
   module_src_authoring_create_manifest_shell_ts --> module_src_internal_defaults_ts
+  module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createUrlMediaAsset_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_removeBindingProp_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeMediaAsset_ts --> module_src_authoring_collectMediaAssetUsages_ts

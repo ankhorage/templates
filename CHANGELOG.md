@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.7.0
+
+### Minor Changes
+
+- 8517a95: Compose the reusable `/ankh` authoring route configuration from canonical Contracts structures and ZORA projection, while marking owner-gated routes explicitly unavailable.
+
 ## 13.6.0
 
 ### Minor Changes

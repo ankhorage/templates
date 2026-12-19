@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.6.0",
+      "value": "v13.7.0",
       "color": "cb3837"
     },
     {
@@ -145,6 +145,18 @@
       ]
     },
     {
+      "path": "src/authoring/createAnkhAuthoringConfiguration.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/types/ankh-authoring.ts"
+      ],
+      "exports": [
+        "AnkhAuthoringConfiguration",
+        "createAnkhAuthoringConfiguration",
+        "CreateAnkhAuthoringConfigurationInput"
+      ]
+    },
+    {
       "path": "src/authoring/createMediaAssetId.ts",
       "isEntrypoint": false,
       "dependencies": [],
@@ -175,8 +187,14 @@
       "isEntrypoint": false,
       "dependencies": [],
       "exports": [
+        "AnkhAuthoringMutationCapabilities",
+        "AnkhAuthoringOwnerGap",
+        "AnkhAuthoringRoute",
+        "AnkhAuthoringRouteAvailability",
+        "AnkhAuthoringRouteId",
         "appendBindingEvent",
         "collectMediaAssetUsages",
+        "createAnkhAuthoringConfiguration",
         "createMediaAssetId",
         "createMediaAssetReference",
         "createUrlMediaAsset",
@@ -754,6 +772,18 @@
         "parseProjectSlug",
         "parseTemplateCategory",
         "parseTemplateSelector"
+      ]
+    },
+    {
+      "path": "src/types/ankh-authoring.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "AnkhAuthoringMutationCapabilities",
+        "AnkhAuthoringOwnerGap",
+        "AnkhAuthoringRoute",
+        "AnkhAuthoringRouteAvailability",
+        "AnkhAuthoringRouteId"
       ]
     },
     {
@@ -3783,6 +3813,60 @@
       }
     },
     {
+      "name": "createAnkhAuthoringConfiguration",
+      "description": "Compose the portable `/ankh` routes that Templates can truthfully project from supplied canonical state.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "line": 132,
+        "column": 1
+      }
+    },
+    {
+      "name": "project",
+      "description": "Project one Contracts-owned structure through ZORA without introducing a second authoring model.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "line": 170,
+        "column": 1
+      }
+    },
+    {
+      "name": "toStructureValue",
+      "description": "Convert supplied Contracts values to the JSON-safe value shape accepted by the published Structure projection.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "line": 203,
+        "column": 1
+      }
+    },
+    {
+      "name": "resolveContractReference",
+      "description": "Resolve references within the published Contracts descriptor document for ZORA's canonical projection.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "line": 219,
+        "column": 1
+      }
+    },
+    {
+      "name": "screen",
+      "description": "Create a normal manifest UI root around one or more owner-projected regions.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "line": 231,
+        "column": 1
+      }
+    },
+    {
+      "name": "unavailable",
+      "description": "Record one route that remains unavailable until its responsible owner publishes the missing boundary.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "line": 240,
+        "column": 1
+      }
+    },
+    {
       "name": "createMediaAssetId",
       "description": "Create a slug-like media id from a name that is unique within the keyed registry.",
       "sourceLocation": {
@@ -6781,9 +6865,19 @@
         "sourcePath": "src/authoring/create-manifest-shell.ts"
       },
       {
+        "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "toPath": "src/types/ankh-authoring.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
         "fromPath": "src/authoring/createUrlMediaAsset.ts",
         "toPath": "src/types/manifest-authoring.ts",
         "sourcePath": "src/authoring/createUrlMediaAsset.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/types/ankh-authoring.ts",
+        "sourcePath": "src/authoring/index.ts"
       },
       {
         "fromPath": "src/authoring/index.ts",
@@ -6798,6 +6892,11 @@
       {
         "fromPath": "src/authoring/index.ts",
         "toPath": "src/authoring/collectMediaAssetUsages.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
         "sourcePath": "src/authoring/index.ts"
       },
       {
@@ -7632,6 +7731,48 @@
         "toSymbol": "createSplashScreen",
         "callExpression": "createSplashScreen",
         "sourcePath": "src/authoring/create-manifest-shell.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "toSymbol": "unavailable",
+        "callExpression": "unavailable",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringConfiguration",
+        "toSymbol": "project",
+        "callExpression": "project",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringConfiguration",
+        "toSymbol": "screen",
+        "callExpression": "screen",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "project",
+        "toSymbol": "projectStructure",
+        "callExpression": "projectStructure",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "project",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "toStructureValue",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
         "fromSymbol": "createMediaAssetId",

@@ -24,6 +24,9 @@ graph TD
   package__ankhorage_templates -.-> module_src_authoring_create_manifest_shell_ts
   module_src_authoring_create_manifest_shell_ts --> module_src_authoring_splash_screen_ts
   module_src_authoring_create_manifest_shell_ts --> module_src_internal_defaults_ts
+  module_src_authoring_createAnkhAuthoringConfiguration_ts["src/authoring/createAnkhAuthoringConfiguration.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringConfiguration_ts
+  module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createMediaAssetId_ts["src/authoring/createMediaAssetId.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createMediaAssetId_ts
   module_src_authoring_createMediaAssetReference_ts["src/authoring/createMediaAssetReference.ts"]
@@ -174,5 +177,7 @@ graph TD
   package__ankhorage_templates -.-> module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts
   module_src_templateSelector_ts["src/templateSelector.ts"]
   package__ankhorage_templates -.-> module_src_templateSelector_ts
+  module_src_types_ankh_authoring_ts["src/types/ankh-authoring.ts"]
+  package__ankhorage_templates -.-> module_src_types_ankh_authoring_ts
   module_src_types_manifest_authoring_ts["src/types/manifest-authoring.ts"]
   package__ankhorage_templates -.-> module_src_types_manifest_authoring_ts
