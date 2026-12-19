@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { createAnkhAuthoringConfiguration } from '../src/authoring';
+import { createAnkhAuthoringConfiguration } from '../src';
 
 const configuration = () =>
   createAnkhAuthoringConfiguration({

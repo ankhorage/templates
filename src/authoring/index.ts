@@ -1,11 +1,4 @@
 export type {
-  AnkhAuthoringMutationCapabilities,
-  AnkhAuthoringOwnerGap,
-  AnkhAuthoringRoute,
-  AnkhAuthoringRouteAvailability,
-  AnkhAuthoringRouteId,
-} from '../types/ankh-authoring.js';
-export type {
   ManifestUiNodeAuthoringDiagnostic,
   ManifestUiNodeAuthoringDiagnosticCode,
   MediaAssetRemovalResult,
