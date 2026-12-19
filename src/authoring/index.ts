@@ -12,6 +12,7 @@ export type {
 } from '../types/manifest-authoring.js';
 export { appendBindingEvent } from './appendBindingEvent.js';
 export { collectMediaAssetUsages } from './collectMediaAssetUsages.js';
+export { createAnkhAuthoringConfiguration } from './createAnkhAuthoringConfiguration.js';
 export { createMediaAssetId } from './createMediaAssetId.js';
 export { createMediaAssetReference } from './createMediaAssetReference.js';
 export { createUrlMediaAsset } from './createUrlMediaAsset.js';
