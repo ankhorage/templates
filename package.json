@@ -130,15 +130,15 @@
     "@ankhorage/color-theory": "^0.4.0",
     "@ankhorage/contracts": "^29.17.0",
     "@ankhorage/data-sources": "^2.6.2",
-    "@ankhorage/navigator": "^3.10.17",
-    "@ankhorage/runtime": "^6.4.11",
+    "@ankhorage/navigator": "^3.10.18",
+    "@ankhorage/runtime": "^6.4.12",
     "@ankhorage/utility": "^1.14.0",
     "@ankhorage/zora": "^33.3.2"
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.8",
     "@ankhorage/devtools": "^2.17.1",
-    "@ankhorage/doctor": "^0.16.21",
+    "@ankhorage/doctor": "^0.16.22",
     "@ankhorage/paradox": "^0.7.8",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.12",
