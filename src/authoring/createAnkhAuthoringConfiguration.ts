@@ -77,12 +77,12 @@ const ROUTES: readonly AnkhAuthoringRoute[] = [
   ),
   unavailable(
     'theme-component',
-    '/ankh/theme/components/:componentName',
+    '/ankh/theme/components/:recipeName',
     'Templates has no component-recipe descriptor or route-state selector.',
   ),
   unavailable(
     'theme-pattern',
-    '/ankh/theme/patterns/:patternName',
+    '/ankh/theme/patterns/:recipeName',
     'Templates has no pattern descriptor or route-state selector.',
   ),
   unavailable(

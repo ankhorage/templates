@@ -40,14 +40,14 @@ const getModuleSpecifier = (node: typescript.Node): string | undefined => {
   if (
     (typescript.isImportDeclaration(node) || typescript.isExportDeclaration(node)) &&
     node.moduleSpecifier !== undefined &&
-    typescript.isStringLiteral(node.moduleSpecifier)
+    typescript.isStringLiteralLike(node.moduleSpecifier)
   ) {
     return node.moduleSpecifier.text;
   }
   if (
     typescript.isImportEqualsDeclaration(node) &&
     typescript.isExternalModuleReference(node.moduleReference) &&
-    typescript.isStringLiteral(node.moduleReference.expression)
+    typescript.isStringLiteralLike(node.moduleReference.expression)
   ) {
     return node.moduleReference.expression.text;
   }
@@ -55,7 +55,7 @@ const getModuleSpecifier = (node: typescript.Node): string | undefined => {
     return undefined;
   }
   const [moduleSpecifier] = node.arguments;
-  return moduleSpecifier !== undefined && typescript.isStringLiteral(moduleSpecifier)
+  return moduleSpecifier !== undefined && typescript.isStringLiteralLike(moduleSpecifier)
     ? moduleSpecifier.text
     : undefined;
 };
@@ -87,6 +87,12 @@ test('detects Node builtin imports and module loads', () => {
     "const filesystem = require('fs');",
     "const filesystem = module.require('node:fs');",
     "const filesystem = await import('node:fs');",
+    'import filesystem from `node:fs`;',
+    'export { readFile } from `node:fs/promises`;',
+    'import filesystem = require(`node:fs`);',
+    'const filesystem = require(`node:fs`);',
+    'const filesystem = module.require(`node:fs`);',
+    'const filesystem = await import(`node:fs`);',
   ]) {
     expect(containsNodeBuiltinModuleReference(source)).toBe(true);
   }

@@ -41,6 +41,11 @@ test('projects canonical screen and theme configuration with Runtime state bindi
     availability: 'manifest-ready',
     pathname: '/ankh/screens/:screenId',
   });
+  expect(
+    authored.routes
+      .filter(({ id }) => id === 'theme-component' || id === 'theme-pattern')
+      .map(({ pathname }) => pathname),
+  ).toEqual(['/ankh/theme/components/:recipeName', '/ankh/theme/patterns/:recipeName']);
   expect(authored.screens['screen-detail']).toMatchObject({
     id: 'ankh-screen-detail',
     type: 'Screen',
