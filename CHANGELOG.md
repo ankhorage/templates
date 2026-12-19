@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.6.0
+
+### Minor Changes
+
+- 42b5321: Declare bounded LINDAS company discovery in the Acquisition template using verified FSO geographic identifiers, supported pagination, and the existing persistent Acquisition List flow.
+
 ## 13.5.39
 
 ### Patch Changes

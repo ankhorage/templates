@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.5.39",
+      "value": "v13.6.0",
       "color": "cb3837"
     },
     {
@@ -5182,7 +5182,7 @@
       "description": "Persist one manifest event value only in the active Runtime session.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 68,
+        "line": 74,
         "column": 1
       }
     },
@@ -5191,7 +5191,16 @@
       "description": "Read the UID whose detail is currently active without coupling table activation to checkbox selection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 85,
+        "line": 91,
+        "column": 1
+      }
+    },
+    {
+      "name": "lindasDiscoveryRows",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "line": 96,
         "column": 1
       }
     },
@@ -5200,7 +5209,7 @@
       "description": "Project Zefix search rows and apply local restrictions only to the full-company UID response.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 90,
+        "line": 127,
         "column": 1
       }
     },
@@ -5209,7 +5218,7 @@
       "description": "Project the published Zefix legal-form list into Select options using the provider-supplied English labels.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 158,
+        "line": 195,
         "column": 1
       }
     },
@@ -5218,7 +5227,16 @@
       "description": "Read the selected legal-form UID, which stays undefined while no legal form is selected.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 181,
+        "line": 218,
+        "column": 1
+      }
+    },
+    {
+      "name": "resetCompanyDetail",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "line": 223,
         "column": 1
       }
     },
@@ -5227,7 +5245,7 @@
       "description": "Build the one explicit, non-empty name-or-UID Zefix search operation shared by both controls.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 186,
+        "line": 253,
         "column": 1
       }
     },
@@ -5236,7 +5254,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 202,
+        "line": 269,
         "column": 9
       }
     },
@@ -5245,8 +5263,26 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 208,
+        "line": 275,
         "column": 9
+      }
+    },
+    {
+      "name": "lindasDiscoveryBindings",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "line": 347,
+        "column": 1
+      }
+    },
+    {
+      "name": "companyResultActivateBindings",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "line": 386,
+        "column": 1
       }
     },
     {
@@ -5254,7 +5290,7 @@
       "description": "Build the production detail projection without mixing Zefix identities with fictional CRM data.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 311,
+        "line": 445,
         "column": 1
       }
     },
@@ -5263,7 +5299,7 @@
       "description": "Bind one detail text node to the selected Zefix company without inventing a local projection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "line": 449,
+        "line": 583,
         "column": 1
       }
     },
@@ -8883,6 +8919,12 @@
       },
       {
         "fromSymbol": "clearCompanyDetail",
+        "toSymbol": "resetCompanyDetail",
+        "callExpression": "resetCompanyDetail",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "clearCompanyDetail",
         "toSymbol": "hasQueryForMode",
         "callExpression": "hasQueryForMode",
         "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
@@ -8903,6 +8945,18 @@
         "fromSymbol": "companySearchBindings",
         "toSymbol": "hasQueryForMode",
         "callExpression": "hasQueryForMode",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "lindasDiscoveryBindings",
+        "toSymbol": "resetCompanyDetail",
+        "callExpression": "resetCompanyDetail",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "companyResultActivateBindings",
+        "toSymbol": "activeCompanyUid",
+        "callExpression": "activeCompanyUid",
         "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
       },
       {
@@ -8943,6 +8997,30 @@
       },
       {
         "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "toSymbol": "lindasDiscoveryBindings",
+        "callExpression": "lindasDiscoveryBindings",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "toSymbol": "lindasDiscoveryRows",
+        "callExpression": "lindasDiscoveryRows",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "toSymbol": "activeCompanyUid",
+        "callExpression": "activeCompanyUid",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "toSymbol": "companyResultActivateBindings",
+        "callExpression": "companyResultActivateBindings",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
         "toSymbol": "zefixSearchRows",
         "callExpression": "zefixSearchRows",
         "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
@@ -8955,12 +9033,6 @@
       },
       {
         "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
-        "toSymbol": "activeCompanyUid",
-        "callExpression": "activeCompanyUid",
-        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
-      },
-      {
-        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
         "toSymbol": "neonDatabase",
         "callExpression": "neonDatabase",
         "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
@@ -8969,6 +9041,12 @@
         "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
         "toSymbol": "createAcquisitionAuth",
         "callExpression": "createAcquisitionAuth",
+        "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts",
+        "toSymbol": "createLindasZefixOpenDataApi",
+        "callExpression": "createLindasZefixOpenDataApi",
         "sourcePath": "src/templates/categories/business-productivity/acquisition/createAppManifest.ts"
       },
       {
