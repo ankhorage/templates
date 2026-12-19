@@ -98,6 +98,28 @@ function resolveSelectedCompanyDetailBindings(): Record<string, unknown> {
   ]);
 }
 
+/** Resolve the projected LINDAS rows through their owning DataTable binding. */
+function resolveLindasRows(rows: readonly Record<string, Readonly<{ value: string }>>[]) {
+  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const expression = manifest.dataBindings?.['lindas-discovery-results']?.props?.rows?.value;
+  if (expression === undefined) throw new Error('Acquisition must bind LINDAS discovery rows.');
+  return resolveRuntimeBindingExpressionSync(expression, {
+    resultSlots: { 'acquisition.lindas.discovery': { results: { bindings: rows } } },
+  });
+}
+
+/** Resolve the fixed-shape LINDAS request input before it reaches the trusted Worker. */
+function resolveLindasDiscoveryInput(lindas: Record<string, string> = {}) {
+  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const discovery = manifest.dataBindings?.['lindas-discover']?.events?.press?.find(
+    ({ target }) => target.capability === 'api.lindas-zefix.company.discover',
+  );
+  if (discovery === undefined) throw new Error('Acquisition must declare LINDAS discovery.');
+  return resolveBindingInputMapSync(discovery.target.input, {
+    stateAdapter: createRuntimeMemoryStateAdapter({ initialState: { acquisition: { lindas } } }),
+  });
+}
+
 test('Acquisition locally filters only full-company UID results reactively', () => {
   const rows: readonly Record<string, string>[] = [
     { canton: 'ZH', status: 'ACTIVE', uid: 'CHE-1' },
@@ -122,6 +144,34 @@ test('Acquisition locally filters only full-company UID results reactively', () 
       rows,
     }),
   ).toEqual(rows);
+});
+
+test('Acquisition projects the bounded LINDAS response and excludes rows without a UID', () => {
+  expect(
+    resolveLindasRows([
+      {
+        canton: { value: 'https://ld.admin.ch/canton/2' },
+        legalName: { value: 'Example AG' },
+        municipalityName: { value: 'Bern' },
+        uid: { value: 'CHE-123.456.789' },
+      },
+      { legalName: { value: 'Unidentified AG' }, municipalityName: { value: 'Bern' } },
+    ]),
+  ).toEqual([
+    {
+      canton: 'https://ld.admin.ch/canton/2',
+      legalSeat: 'Bern',
+      name: 'Example AG',
+      uid: 'CHE-123.456.789',
+    },
+  ]);
+});
+
+test('Acquisition sends only bounded numeric FSO discovery input to the trusted Worker', () => {
+  expect(resolveLindasDiscoveryInput()).toEqual({ cantonId: 2, limit: 25, offset: 0 });
+  expect(
+    resolveLindasDiscoveryInput({ cantonId: '2', municipalityId: '351', offset: '75' }),
+  ).toEqual({ cantonId: 2, limit: 25, municipalityId: 351, offset: 75 });
 });
 
 test('Acquisition activates one company independently of checkbox selection', () => {

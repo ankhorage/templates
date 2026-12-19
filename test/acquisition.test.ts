@@ -6,7 +6,7 @@ import { expect, test } from 'bun:test';
 
 import { type AppManifest, isAppManifest, type UiNode } from '@ankhorage/contracts';
 import type { InfraAuthSpec } from '@ankhorage/contracts/infra';
-import { createZefixPublicRestApi } from '@ankhorage/data-sources';
+import { createLindasZefixOpenDataApi, createZefixPublicRestApi } from '@ankhorage/data-sources';
 import { createNavigatorPlan } from '@ankhorage/navigator';
 
 import {
@@ -95,6 +95,7 @@ test('Acquisition uses separate Neon development and production databases and Ne
   expect(local).not.toHaveProperty('graphDatabase');
   expect(local).not.toHaveProperty('objectStorage');
   expect(vendor).toEqual(createZefixPublicRestApi());
+  expect(manifest.infra.apis?.['lindas-zefix']).toEqual(createLindasZefixOpenDataApi());
   const serialized = JSON.stringify(manifest);
   expect(serialized).not.toContain('supabase');
   expect(serialized).not.toContain('signUp');
