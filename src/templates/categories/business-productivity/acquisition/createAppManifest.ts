@@ -7,7 +7,7 @@ import {
   type UiNode,
 } from '@ankhorage/contracts';
 import type { InfraAuthSpec } from '@ankhorage/contracts/infra';
-import { createZefixPublicRestApi } from '@ankhorage/data-sources';
+import { createLindasZefixOpenDataApi, createZefixPublicRestApi } from '@ankhorage/data-sources';
 
 import createAcquisitionDatabase from './createAcquisitionDatabase.js';
 import createAcquisitionListScreen from './createAcquisitionListScreen.js';
@@ -64,6 +64,12 @@ function copy(id: string, text: string, variant: 'body' | 'bodySmall' | 'lead' =
 /** Runtime result slot that retains the published Zefix legal-form list for the screen session. */
 const ZEFIX_LEGAL_FORMS_RESULT = 'acquisition.zefix.legalForms';
 
+/** Runtime result slot that retains the current bounded LINDAS discovery page. */
+const LINDAS_DISCOVERY_RESULT = 'acquisition.lindas.discovery';
+
+/** The fixed-size LINDAS page is below the Worker host maximum of one hundred companies. */
+const LINDAS_DISCOVERY_PAGE_SIZE = 25;
+
 /*** Persist one manifest event value only in the active Runtime session. */
 function setSessionState(
   path: string,
@@ -84,6 +90,37 @@ function setSessionState(
 /*** Read the UID whose detail is currently active without coupling table activation to checkbox selection. */
 function activeCompanyUid(): BindingExpression {
   return { capability: 'state.acquisition', path: 'activeCompanyUid' };
+}
+
+/** Project the SPARQL bindings returned by LINDAS into the same company-row shape ZORA renders. */
+function lindasDiscoveryRows(): BindingExpression {
+  return {
+    kind: 'fallback',
+    value: {
+      kind: 'filter',
+      source: {
+        kind: 'project',
+        source: {
+          capability: 'api.lindas-zefix.company.discover',
+          result: LINDAS_DISCOVERY_RESULT,
+          path: 'results.bindings',
+        },
+        fields: {
+          canton: 'canton.value',
+          legalForm: 'legalForm.value',
+          legalSeat: 'municipalityName.value',
+          name: 'legalName.value',
+          uid: 'uid.value',
+        },
+      },
+      rules: [],
+      existence: [
+        { path: 'uid', operator: 'exists' },
+        { path: 'name', operator: 'exists' },
+      ],
+    },
+    fallback: { kind: 'literal', value: [] },
+  };
 }
 
 /*** Project Zefix search rows and apply local restrictions only to the full-company UID response. */
@@ -182,6 +219,36 @@ function legalFormSelection(): BindingExpression {
   return { capability: 'state.acquisition', path: 'legalForm' };
 }
 
+/** Reset the company detail before replacing its result source. */
+function resetCompanyDetail(when?: EventBinding['when']): readonly EventBinding[] {
+  return [
+    {
+      target: {
+        capability: 'state.delete',
+        input: { path: { kind: 'literal', value: 'acquisition.selectedCompany' } },
+      },
+      ...(when === undefined ? {} : { when }),
+    },
+    {
+      target: {
+        capability: 'state.delete',
+        input: { path: { kind: 'literal', value: 'acquisition.activeCompanyUid' } },
+      },
+      ...(when === undefined ? {} : { when }),
+    },
+    {
+      target: {
+        capability: 'state.set',
+        input: {
+          path: { kind: 'literal', value: 'acquisition.activePane' },
+          value: { kind: 'literal', value: 'master' },
+        },
+      },
+      ...(when === undefined ? {} : { when }),
+    },
+  ];
+}
+
 /*** Build the one explicit, non-empty name-or-UID Zefix search operation shared by both controls. */
 function companySearchBindings(): readonly EventBinding[] {
   const query: BindingExpression = {
@@ -206,42 +273,11 @@ function companySearchBindings(): readonly EventBinding[] {
     fallback: { kind: 'literal', value: 0 },
   });
   const clearCompanyDetail = (mode: 'name' | 'uid'): readonly EventBinding[] => [
-    {
-      target: {
-        capability: 'state.delete',
-        input: { path: { kind: 'literal', value: 'acquisition.selectedCompany' } },
-      },
-      when: {
-        source: hasQueryForMode(mode),
-        operator: 'neq',
-        value: { kind: 'literal', value: 0 },
-      },
-    },
-    {
-      target: {
-        capability: 'state.delete',
-        input: { path: { kind: 'literal', value: 'acquisition.activeCompanyUid' } },
-      },
-      when: {
-        source: hasQueryForMode(mode),
-        operator: 'neq',
-        value: { kind: 'literal', value: 0 },
-      },
-    },
-    {
-      target: {
-        capability: 'state.set',
-        input: {
-          path: { kind: 'literal', value: 'acquisition.activePane' },
-          value: { kind: 'literal', value: 'master' },
-        },
-      },
-      when: {
-        source: hasQueryForMode(mode),
-        operator: 'neq',
-        value: { kind: 'literal', value: 0 },
-      },
-    },
+    ...resetCompanyDetail({
+      source: hasQueryForMode(mode),
+      operator: 'neq',
+      value: { kind: 'literal', value: 0 },
+    }),
     {
       target: {
         capability: 'state.set',
@@ -302,6 +338,104 @@ function companySearchBindings(): readonly EventBinding[] {
         source: hasQueryForMode('uid'),
         operator: 'neq',
         value: { kind: 'literal', value: 0 },
+      },
+    },
+  ];
+}
+
+/** Build the bounded LINDAS discovery operation from verified numeric FSO identifiers. */
+function lindasDiscoveryBindings(): readonly EventBinding[] {
+  return [
+    ...resetCompanyDetail(),
+    {
+      target: {
+        capability: 'api.lindas-zefix.company.discover',
+        input: {
+          cantonId: {
+            kind: 'transform',
+            value: {
+              kind: 'fallback',
+              value: { capability: 'state.acquisition', path: 'lindas.cantonId' },
+              fallback: { kind: 'literal', value: '2' },
+            },
+            transforms: ['number'],
+          },
+          limit: { kind: 'literal', value: LINDAS_DISCOVERY_PAGE_SIZE },
+          municipalityId: {
+            kind: 'transform',
+            value: { capability: 'state.acquisition', path: 'lindas.municipalityId' },
+            transforms: ['number'],
+          },
+          offset: {
+            kind: 'transform',
+            value: {
+              kind: 'fallback',
+              value: { capability: 'state.acquisition', path: 'lindas.offset' },
+              fallback: { kind: 'literal', value: '0' },
+            },
+            transforms: ['number'],
+          },
+        },
+        result: LINDAS_DISCOVERY_RESULT,
+      },
+    },
+  ];
+}
+
+/** Load the canonical Zefix detail and open it for a selected discovery row UID. */
+function companyResultActivateBindings(): readonly EventBinding[] {
+  return [
+    {
+      target: {
+        capability: 'api.zefix.company.get-by-uid',
+        input: { id: { capability: 'dataTable.rowActivate', path: 'payload.rowId' } },
+        result: 'acquisition.zefix.company',
+      },
+      when: {
+        source: { capability: 'dataTable.rowActivate', path: 'payload.rowId' },
+        operator: 'neq',
+        value: activeCompanyUid(),
+      },
+    },
+    {
+      target: {
+        capability: 'state.set',
+        input: {
+          path: { kind: 'literal', value: 'acquisition.selectedCompany' },
+          value: {
+            kind: 'fallback',
+            value: {
+              capability: 'api.zefix.company.get-by-uid',
+              result: 'acquisition.zefix.company',
+              path: '0',
+            },
+            fallback: { kind: 'literal', value: null },
+          },
+        },
+      },
+    },
+    {
+      target: {
+        capability: 'state.set',
+        input: {
+          path: { kind: 'literal', value: 'acquisition.activeCompanyUid' },
+          value: { capability: 'dataTable.rowActivate', path: 'payload.rowId' },
+        },
+      },
+    },
+    {
+      target: {
+        capability: 'state.set',
+        input: {
+          path: { kind: 'literal', value: 'acquisition.activePane' },
+          value: { kind: 'literal', value: 'detail' },
+        },
+      },
+    },
+    {
+      target: {
+        capability: 'state.delete',
+        input: { path: { kind: 'literal', value: 'acquisition.list.status.add' } },
       },
     },
   ];
@@ -629,6 +763,132 @@ const bindings: ComponentDataBindingRegistry = {
       ],
     },
   },
+  'lindas-canton': {
+    componentId: 'lindas-canton',
+    componentType: 'Select',
+    props: {
+      value: {
+        value: {
+          kind: 'fallback',
+          value: { capability: 'state.acquisition', path: 'lindas.cantonId' },
+          fallback: { kind: 'literal', value: '2' },
+        },
+      },
+    },
+    events: {
+      valueChange: [
+        setSessionState('acquisition.lindas.cantonId', 'select.valueChange', 'payload.value'),
+        {
+          target: {
+            capability: 'state.delete',
+            input: { path: { kind: 'literal', value: 'acquisition.lindas.municipalityId' } },
+          },
+        },
+      ],
+    },
+  },
+  'lindas-municipality': {
+    componentId: 'lindas-municipality',
+    componentType: 'TextInput',
+    props: {
+      value: {
+        value: {
+          kind: 'fallback',
+          value: { capability: 'state.acquisition', path: 'lindas.municipalityId' },
+          fallback: { kind: 'literal', value: '' },
+        },
+      },
+    },
+    events: {
+      changeText: [
+        {
+          ...setSessionState(
+            'acquisition.lindas.municipalityId',
+            'textInput.changeText',
+            'payload.value',
+          ),
+          when: {
+            source: { capability: 'textInput.changeText', path: 'payload.value' },
+            operator: 'neq',
+            value: { kind: 'literal', value: '' },
+          },
+        },
+        {
+          target: {
+            capability: 'state.delete',
+            input: { path: { kind: 'literal', value: 'acquisition.lindas.municipalityId' } },
+          },
+          when: {
+            source: { capability: 'textInput.changeText', path: 'payload.value' },
+            operator: 'eq',
+            value: { kind: 'literal', value: '' },
+          },
+        },
+      ],
+    },
+  },
+  'lindas-page': {
+    componentId: 'lindas-page',
+    componentType: 'TextInput',
+    props: {
+      value: {
+        value: {
+          kind: 'fallback',
+          value: { capability: 'state.acquisition', path: 'lindas.offset' },
+          fallback: { kind: 'literal', value: '0' },
+        },
+      },
+    },
+    events: {
+      changeText: [
+        setSessionState('acquisition.lindas.offset', 'textInput.changeText', 'payload.value'),
+      ],
+    },
+  },
+  'lindas-discover': {
+    componentId: 'lindas-discover',
+    componentType: 'Button',
+    events: { press: lindasDiscoveryBindings() },
+  },
+  'lindas-discovery-count': {
+    componentId: 'lindas-discovery-count',
+    componentType: 'Text',
+    props: {
+      text: {
+        value: {
+          kind: 'fallback',
+          value: { kind: 'transform', value: lindasDiscoveryRows(), transforms: ['length'] },
+          fallback: { kind: 'literal', value: '0' },
+        },
+        loading: { state: 'loading', value: { kind: 'literal', value: 'Discovering companies…' } },
+        empty: { state: 'empty', value: { kind: 'literal', value: '0' } },
+        error: {
+          state: 'error',
+          value: { kind: 'literal', value: 'Discovery unavailable. Please try again.' },
+        },
+      },
+    },
+  },
+  'lindas-discovery-results': {
+    componentId: 'lindas-discovery-results',
+    componentType: 'DataTable',
+    props: {
+      rows: {
+        value: lindasDiscoveryRows(),
+        loading: { state: 'loading', value: { kind: 'literal', value: [] } },
+        empty: { state: 'empty', value: { kind: 'literal', value: [] } },
+        error: { state: 'error', value: { kind: 'literal', value: [] } },
+      },
+      activeRowId: {
+        value: {
+          kind: 'fallback',
+          value: activeCompanyUid(),
+          fallback: { kind: 'literal', value: '' },
+        },
+      },
+    },
+    events: { rowActivate: companyResultActivateBindings() },
+  },
   'acquisition-master-detail': {
     componentId: 'acquisition-master-detail',
     componentType: 'MasterDetail',
@@ -742,63 +1002,7 @@ const bindings: ComponentDataBindingRegistry = {
         },
       },
     },
-    events: {
-      rowActivate: [
-        {
-          target: {
-            capability: 'api.zefix.company.get-by-uid',
-            input: { id: { capability: 'dataTable.rowActivate', path: 'payload.rowId' } },
-            result: 'acquisition.zefix.company',
-          },
-          when: {
-            source: { capability: 'dataTable.rowActivate', path: 'payload.rowId' },
-            operator: 'neq',
-            value: activeCompanyUid(),
-          },
-        },
-        {
-          target: {
-            capability: 'state.set',
-            input: {
-              path: { kind: 'literal', value: 'acquisition.selectedCompany' },
-              value: {
-                kind: 'fallback',
-                value: {
-                  capability: 'api.zefix.company.get-by-uid',
-                  result: 'acquisition.zefix.company',
-                  path: '0',
-                },
-                fallback: { kind: 'literal', value: null },
-              },
-            },
-          },
-        },
-        {
-          target: {
-            capability: 'state.set',
-            input: {
-              path: { kind: 'literal', value: 'acquisition.activeCompanyUid' },
-              value: { capability: 'dataTable.rowActivate', path: 'payload.rowId' },
-            },
-          },
-        },
-        {
-          target: {
-            capability: 'state.set',
-            input: {
-              path: { kind: 'literal', value: 'acquisition.activePane' },
-              value: { kind: 'literal', value: 'detail' },
-            },
-          },
-        },
-        {
-          target: {
-            capability: 'state.delete',
-            input: { path: { kind: 'literal', value: 'acquisition.list.status.add' } },
-          },
-        },
-      ],
-    },
+    events: { rowActivate: companyResultActivateBindings() },
   },
 };
 
@@ -863,6 +1067,7 @@ const manifest = {
     },
     modules: {},
     apis: {
+      'lindas-zefix': createLindasZefixOpenDataApi(),
       zefix: createZefixPublicRestApi(),
       [database.api.id]: database.api,
     },
@@ -1040,6 +1245,84 @@ const manifest = {
                   },
                 ],
               },
+              {
+                id: 'lindas-discovery-controls',
+                type: 'View',
+                props: { gap: 's', accessibilityLabel: 'LINDAS company discovery controls' },
+                children: [
+                  heading('lindas-discovery-title', 'Discover by location', 2),
+                  copy(
+                    'lindas-discovery-lead',
+                    'Browse active companies by verified Federal Statistical Office canton or municipality identifier. A company name is not required.',
+                    'bodySmall',
+                  ),
+                  {
+                    id: 'lindas-discovery-inputs',
+                    type: 'View',
+                    props: { direction: 'row', wrap: 'wrap', gap: 's' },
+                    children: [
+                      {
+                        id: 'lindas-canton',
+                        type: 'Select',
+                        props: {
+                          label: 'Canton (FSO)',
+                          options: [
+                            { value: '1', label: 'Zurich (FSO 1)' },
+                            { value: '2', label: 'Bern (FSO 2)' },
+                            { value: '3', label: 'Lucerne (FSO 3)' },
+                            { value: '4', label: 'Uri (FSO 4)' },
+                            { value: '5', label: 'Schwyz (FSO 5)' },
+                            { value: '6', label: 'Obwalden (FSO 6)' },
+                            { value: '7', label: 'Nidwalden (FSO 7)' },
+                            { value: '8', label: 'Glarus (FSO 8)' },
+                            { value: '9', label: 'Zug (FSO 9)' },
+                            { value: '10', label: 'Fribourg (FSO 10)' },
+                            { value: '11', label: 'Solothurn (FSO 11)' },
+                            { value: '12', label: 'Basel-Stadt (FSO 12)' },
+                            { value: '13', label: 'Basel-Landschaft (FSO 13)' },
+                            { value: '14', label: 'Schaffhausen (FSO 14)' },
+                            { value: '15', label: 'Appenzell Ausserrhoden (FSO 15)' },
+                            { value: '16', label: 'Appenzell Innerrhoden (FSO 16)' },
+                            { value: '17', label: 'St. Gallen (FSO 17)' },
+                            { value: '18', label: 'Graubünden (FSO 18)' },
+                            { value: '19', label: 'Aargau (FSO 19)' },
+                            { value: '20', label: 'Thurgau (FSO 20)' },
+                            { value: '21', label: 'Ticino (FSO 21)' },
+                            { value: '22', label: 'Vaud (FSO 22)' },
+                            { value: '23', label: 'Valais (FSO 23)' },
+                            { value: '24', label: 'Neuchâtel (FSO 24)' },
+                            { value: '25', label: 'Geneva (FSO 25)' },
+                            { value: '26', label: 'Jura (FSO 26)' },
+                          ],
+                        },
+                      },
+                      {
+                        id: 'lindas-municipality',
+                        type: 'TextInput',
+                        props: {
+                          placeholder: 'Municipality FSO ID (optional)',
+                          value: '',
+                          accessibilityLabel: 'Municipality FSO ID',
+                        },
+                      },
+                      {
+                        id: 'lindas-page',
+                        type: 'TextInput',
+                        props: {
+                          placeholder: 'Result offset (0, 25, 50, ...)',
+                          value: '0',
+                          accessibilityLabel: 'Result offset',
+                        },
+                      },
+                      {
+                        id: 'lindas-discover',
+                        type: 'Button',
+                        props: { children: 'Discover companies', variant: 'solid' },
+                      },
+                    ],
+                  },
+                ],
+              },
             ],
           },
           {
@@ -1088,6 +1371,50 @@ const manifest = {
                   options: [
                     { value: 'active', label: 'Active' },
                     { value: 'all', label: 'All statuses' },
+                  ],
+                },
+              },
+            ],
+          },
+          {
+            id: 'lindas-discovery-results-section',
+            type: 'View',
+            props: { p: 'm', gap: 's', accessibilityLabel: 'LINDAS company discovery results' },
+            children: [
+              {
+                id: 'lindas-discovery-summary',
+                type: 'View',
+                props: { direction: 'row', justify: 'space-between', align: 'baseline' },
+                children: [
+                  heading('lindas-discovery-heading', 'Location discovery results', 2),
+                  copy('lindas-discovery-count', '0', 'bodySmall'),
+                ],
+              },
+              {
+                id: 'lindas-discovery-results',
+                type: 'DataTable',
+                props: {
+                  rows: [],
+                  rowKey: 'uid',
+                  density: 'compact',
+                  emptyTitle: 'No companies found',
+                  emptyDescription:
+                    'Choose a canton or municipality and discover a supported page of LINDAS results.',
+                  columns: [
+                    {
+                      id: 'name',
+                      header: 'Company',
+                      minWidth: 240,
+                      cell: { kind: 'text', value: 'name', weight: 'bold' },
+                    },
+                    { id: 'uid', header: 'UID', accessor: 'uid', minWidth: 160 },
+                    {
+                      id: 'legalSeat',
+                      header: 'Municipality',
+                      accessor: 'legalSeat',
+                      minWidth: 160,
+                    },
+                    { id: 'canton', header: 'Canton', accessor: 'canton', minWidth: 160 },
                   ],
                 },
               },
