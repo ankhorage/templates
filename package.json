@@ -25,11 +25,11 @@
     "url": "https://github.com/ankhorage/templates/issues"
   },
   "type": "module",
-  "packageManager": "bun@1.4.5",
   "publishConfig": {
     "access": "public"
   },
   "sideEffects": false,
+  "packageManager": "bun@1.4.5",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -109,21 +109,22 @@
   },
   "scripts": {
     "build": "bun run templates:catalog && bun x tsc -p tsconfig.json && bun build src/index.ts --target node --format esm --outdir dist && bun build src/authoring/index.ts --target browser --format esm --outdir dist/authoring",
-    "changeset": "ankhorage-changeset",
-    "changeset:status": "ankhorage-changeset status --since=origin/main",
+    "devtools:changeset:create": "ankh devtools changeset create",
+    "devtools:changeset:status": "ankh devtools changeset status",
+    "devtools:changeset:version": "ankh devtools changeset version",
+    "devtools:fallow:check": "ankh devtools fallow check",
+    "devtools:format:apply": "ankh devtools format apply",
+    "devtools:format:check": "ankh devtools format check",
+    "devtools:knip:check": "ankh devtools knip check",
+    "devtools:lint:apply": "ankh devtools lint apply",
+    "devtools:lint:check": "ankh devtools lint check",
     "docs": "bunx @ankhorage/paradox@0.1.16 && ankhorage-prettier --write docs README.md",
-    "format": "ankhorage-prettier --write .",
-    "format:check": "ankhorage-prettier --check .",
-    "knip:check": "ankhorage-knip",
-    "lint": "ankhorage-eslint . --max-warnings=0",
-    "lint:fix": "ankhorage-eslint . --fix --max-warnings=0",
     "templates:catalog": "bun .agents/skills/zora-designer/scripts/generate-template-catalog.ts .",
     "test": "bun test --path-ignore-patterns 'test/grossmeister.chromium.test.ts' && bun run test:packed-consumer",
     "test:chromium": "bun test ./test/grossmeister.chromium.test.ts",
     "test:packed-consumer": "bun run build && bun test ./test/packedConsumer.ts",
     "test:standalone": "bun test test/root-exports.test.ts test/commands.test.ts",
-    "typecheck": "bun x tsc -p tsconfig.json --noEmit && bun x tsc -p tsconfig.test.json --noEmit",
-    "version-packages": "ankhorage-changeset version"
+    "typecheck": "bun x tsc -p tsconfig.json --noEmit && bun x tsc -p tsconfig.test.json --noEmit"
   },
   "dependencies": {
     "@ankhorage/capability": "^0.2.3",
@@ -136,17 +137,17 @@
     "@ankhorage/zora": "^33.3.4"
   },
   "devDependencies": {
-    "@ankhorage/ankh": "^0.13.8",
-    "@ankhorage/devtools": "^2.17.1",
+    "@ankhorage/ankh": "^0.13.30",
+    "@ankhorage/devtools": "^3.4.6",
     "@ankhorage/doctor": "^0.16.23",
     "@ankhorage/paradox": "^0.7.8",
-    "@types/bun": "^1.4.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "playwright": "^1.66.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "@types/bun": "^1.4.5",
     "typescript": "^6.0.3"
   }
 }
