@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.7.5
+
+### Patch Changes
+
+- 3dc8947: Update dependencies: `@ankhorage/doctor`, `@ankhorage/navigator`, `@ankhorage/runtime`.
+
 ## 13.7.4
 
 ### Patch Changes
