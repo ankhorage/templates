@@ -9,11 +9,6 @@ export {
   type TemplateCompositionStatus,
   validateTemplateManifest,
 } from './authoring/compose-category-manifest.js';
-export {
-  type AnkhAuthoringConfiguration,
-  createAnkhAuthoringConfiguration,
-  type CreateAnkhAuthoringConfigurationInput,
-} from './authoring/createAnkhAuthoringConfiguration.js';
 export type {
   MediaAssetRemovalResult,
   MediaAssetUsage,
@@ -82,13 +77,6 @@ export {
   type TemplateDefinition,
   type TemplateImageAsset,
 } from './templates/catalog.js';
-export type {
-  AnkhAuthoringMutationCapabilities,
-  AnkhAuthoringOwnerGap,
-  AnkhAuthoringRoute,
-  AnkhAuthoringRouteAvailability,
-  AnkhAuthoringRouteId,
-} from './types/ankh-authoring.js';
 export type {
   ManifestUiNodeAuthoringDiagnostic,
   ManifestUiNodeAuthoringDiagnosticCode,
