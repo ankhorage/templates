@@ -565,6 +565,7 @@ const STATE_PREFIX = 'social-media-manager';
 /*** Name the Runtime result slots that connect host responses to later workspace actions. */
 const SLOTS = {
   approval: 'social-manager.publication.approval',
+  analyticsCapabilities: 'social-manager.projects.social.analytics.capabilities',
   calendar: 'social-manager.projects.social.publications.calendar.list',
   cancellation: 'social-manager.publication.cancellation',
   complete: 'social-manager.projects.social.connections.complete',
@@ -1777,6 +1778,169 @@ const bindings: ComponentDataBindingRegistry = {
   'analytics-open-audit': navigate('analytics-open-audit', 'Button', '/audit'),
 };
 
+/*** Create the portable analytics layout without inventing provider metrics or result contracts. */
+function analyticsScreen(): ScreenSpec {
+  return {
+    id: 'analytics',
+    name: 'Analytics',
+    title: 'Analytics',
+    description: 'Analytics dashboard that distinguishes unavailable data from measured outcomes.',
+    dataLoaders: [
+      {
+        capability: apiCapability('projects.social.analytics.capabilities'),
+        result: SLOTS.analyticsCapabilities,
+      },
+    ],
+    root: {
+      id: 'analytics-root',
+      type: 'Screen',
+      props: { scroll: true, width: 'wide' },
+      children: [
+        view(
+          'analytics-header',
+          { direction: { base: 'column', md: 'row' }, justify: 'space-between', gap: 'm' },
+          [
+            view('analytics-heading', { gap: 'xs' }, [
+              heading('analytics-title', 'Analytics', 1),
+              copy(
+                'analytics-subtitle',
+                'Track available social performance measurements.',
+                'lead',
+              ),
+            ]),
+            view('analytics-filters', { direction: { base: 'column', md: 'row' }, gap: 's' }, [
+              {
+                id: 'analytics-provider-filter',
+                type: 'Select',
+                props: { label: 'Provider', value: '', options: [], disabled: true },
+              },
+              {
+                id: 'analytics-destination-filter',
+                type: 'Select',
+                props: { label: 'Destination', value: '', options: [], disabled: true },
+              },
+              {
+                id: 'analytics-range-filter',
+                type: 'Select',
+                props: { label: 'Date range', value: '', options: [], disabled: true },
+              },
+            ]),
+          ],
+        ),
+        copy(
+          'analytics-unavailable',
+          'Provider, destination, and date-range options await the host analytics capability contract.',
+          'bodySmall',
+        ),
+        view('analytics-metrics', { direction: { base: 'column', md: 'row' }, gap: 'm' }, [
+          {
+            id: 'analytics-reach',
+            type: 'MetricCard',
+            props: {
+              label: 'Reach',
+              value: '—',
+              description: 'Unavailable until provider retrieval.',
+            },
+          },
+          {
+            id: 'analytics-impressions',
+            type: 'MetricCard',
+            props: {
+              label: 'Impressions',
+              value: '—',
+              description: 'Unavailable until provider retrieval.',
+            },
+          },
+          {
+            id: 'analytics-engagements',
+            type: 'MetricCard',
+            props: {
+              label: 'Engagements',
+              value: '—',
+              description: 'Unavailable until provider retrieval.',
+            },
+          },
+        ]),
+        view('analytics-summary', { direction: { base: 'column', lg: 'row' }, gap: 'm' }, [
+          card('analytics-trend-card', [
+            sectionHeader('analytics-trend', 'Reach trend'),
+            {
+              id: 'analytics-reach-trend',
+              type: 'LineChart',
+              props: {
+                data: [],
+                area: true,
+                height: 280,
+                xAxisLabel: 'Date',
+                yAxisLabel: 'Reach',
+              },
+            },
+            copy(
+              'analytics-trend-empty',
+              'No provider-native reach series is available.',
+              'bodySmall',
+            ),
+          ]),
+          card('analytics-channel-card', [
+            sectionHeader('analytics-channel-summary', 'Channel summary'),
+            {
+              id: 'analytics-channel-summary-table',
+              type: 'DataTable',
+              props: {
+                rows: [],
+                rowKey: 'id',
+                density: 'compact',
+                emptyTitle: 'No channel measurements available',
+                emptyDescription:
+                  'Connect a provider analytics adapter to show measured channel results.',
+                columns: [
+                  { id: 'provider', header: 'Provider', accessor: 'provider', minWidth: 160 },
+                  { id: 'reach', header: 'Reach', accessor: 'reach', align: 'end', minWidth: 100 },
+                  {
+                    id: 'engagements',
+                    header: 'Engagements',
+                    accessor: 'engagements',
+                    align: 'end',
+                    minWidth: 120,
+                  },
+                ],
+              },
+            },
+          ]),
+        ]),
+        card('analytics-posts-card', [
+          sectionHeader('analytics-posts', 'Top posts'),
+          {
+            id: 'analytics-posts-table',
+            type: 'DataTable',
+            props: {
+              rows: [],
+              rowKey: 'id',
+              density: 'compact',
+              emptyTitle: 'No post measurements available',
+              emptyDescription:
+                'Post-level analytics appear only after the host returns supported metrics.',
+              columns: [
+                { id: 'title', header: 'Post', accessor: 'title', minWidth: 240 },
+                { id: 'provider', header: 'Provider', accessor: 'provider', minWidth: 140 },
+                { id: 'reach', header: 'Reach', accessor: 'reach', align: 'end', minWidth: 100 },
+                {
+                  id: 'engagements',
+                  header: 'Engagements',
+                  accessor: 'engagements',
+                  align: 'end',
+                  minWidth: 120,
+                },
+              ],
+            },
+          },
+        ]),
+        action('analytics-open-audit', 'Open analytics integration status', { variant: 'outline' }),
+      ],
+    },
+  };
+}
+
 /*** Create the dashboard that composes Calendar, composer, channels, media, and publishing history. */
 function calendarScreen(): ScreenSpec {
   return {
@@ -2213,40 +2377,7 @@ const manifest = {
     calendar: calendarScreen(),
     library: libraryScreen(),
     approvals: approvalsScreen(),
-    analytics: {
-      id: 'analytics',
-      name: 'Analytics',
-      title: 'Analytics',
-      description:
-        'Analytics dashboard that distinguishes unavailable data from measured outcomes.',
-      root: {
-        id: 'analytics-root',
-        type: 'Screen',
-        props: { scroll: true, width: 'default' },
-        children: [
-          heading('analytics-title', 'Analytics', 1),
-          {
-            id: 'analytics-status',
-            type: 'MetricCard',
-            props: {
-              label: 'Connected analytics',
-              value: 'Unavailable',
-              description: 'Connect a channel analytics adapter to read measured results.',
-            },
-          },
-          {
-            id: 'analytics-reach',
-            type: 'MetricCard',
-            props: {
-              label: 'Reach',
-              value: '—',
-              description: 'Provider-native metrics appear only after host retrieval.',
-            },
-          },
-          action('analytics-open-audit', 'Open audit status'),
-        ],
-      },
-    },
+    analytics: analyticsScreen(),
     audit: {
       id: 'audit',
       name: 'Audit status',
@@ -2270,6 +2401,13 @@ const manifest = {
             copy(
               'audit-provider-copy',
               'Deterministic local provider fixtures are host-owned. Real-provider acceptance remains outstanding, and no successful publication or metrics are shown locally.',
+            ),
+          ]),
+          card('audit-analytics-gap', [
+            heading('audit-analytics-title', 'Analytics integration', 2),
+            copy(
+              'audit-analytics-copy',
+              'The host exposes projects.social.analytics.capabilities and projects.social.analytics.retrieve, but has not published provider, destination, date-range, aggregate, series, channel, or post response contracts. Analytics controls remain unavailable until those owner contracts are released.',
             ),
           ]),
           card('audit-flow-gap', [
