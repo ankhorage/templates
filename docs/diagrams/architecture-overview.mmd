@@ -38,6 +38,12 @@ graph TD
   package__ankhorage_templates -.-> module_src_authoring_index_ts
   module_src_authoring_listMediaAssets_ts["src/authoring/listMediaAssets.ts"]
   package__ankhorage_templates -.-> module_src_authoring_listMediaAssets_ts
+  module_src_authoring_moveBindingEvent_ts["src/authoring/moveBindingEvent.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_moveBindingEvent_ts
+  module_src_authoring_moveBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
+  module_src_authoring_removeBindingEvent_ts["src/authoring/removeBindingEvent.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_removeBindingEvent_ts
+  module_src_authoring_removeBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeBindingProp_ts["src/authoring/removeBindingProp.ts"]
   package__ankhorage_templates -.-> module_src_authoring_removeBindingProp_ts
   module_src_authoring_removeBindingProp_ts --> module_src_authoring_writeComponentDataBinding_ts
@@ -45,6 +51,9 @@ graph TD
   package__ankhorage_templates -.-> module_src_authoring_removeMediaAsset_ts
   module_src_authoring_removeMediaAsset_ts --> module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_removeMediaAsset_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_removeScreen_ts["src/authoring/removeScreen.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_removeScreen_ts
+  module_src_authoring_removeScreen_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_resolve_manifest_ui_node_ts["src/authoring/resolve-manifest-ui-node.ts"]
   package__ankhorage_templates -.-> module_src_authoring_resolve_manifest_ui_node_ts
   module_src_authoring_resolve_manifest_ui_node_ts --> module_src_authoring_component_validation_ts
@@ -66,6 +75,9 @@ graph TD
   module_src_authoring_upsertBindingProp_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_upsertMediaAsset_ts["src/authoring/upsertMediaAsset.ts"]
   package__ankhorage_templates -.-> module_src_authoring_upsertMediaAsset_ts
+  module_src_authoring_upsertScreen_ts["src/authoring/upsertScreen.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_upsertScreen_ts
+  module_src_authoring_upsertScreen_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_writeComponentDataBinding_ts["src/authoring/writeComponentDataBinding.ts"]
   package__ankhorage_templates -.-> module_src_authoring_writeComponentDataBinding_ts
   module_src_capabilities_index_ts["src/capabilities/index.ts"]

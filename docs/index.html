@@ -177,6 +177,16 @@
       <small>1 function</small>
     </button>
   </li><li>
+    <button class="nav-button" type="button" data-target="src/authoring/moveBindingEvent.ts">
+      src/authoring/moveBindingEvent.ts
+      <small>3 functions</small>
+    </button>
+  </li><li>
+    <button class="nav-button" type="button" data-target="src/authoring/removeBindingEvent.ts">
+      src/authoring/removeBindingEvent.ts
+      <small>2 functions</small>
+    </button>
+  </li><li>
     <button class="nav-button" type="button" data-target="src/authoring/removeBindingProp.ts">
       src/authoring/removeBindingProp.ts
       <small>1 function</small>
@@ -185,6 +195,11 @@
     <button class="nav-button" type="button" data-target="src/authoring/removeMediaAsset.ts">
       src/authoring/removeMediaAsset.ts
       <small>1 function</small>
+    </button>
+  </li><li>
+    <button class="nav-button" type="button" data-target="src/authoring/removeScreen.ts">
+      src/authoring/removeScreen.ts
+      <small>2 functions</small>
     </button>
   </li><li>
     <button class="nav-button" type="button" data-target="src/authoring/resolve-manifest-ui-node.ts">
@@ -199,7 +214,7 @@
   </li><li>
     <button class="nav-button" type="button" data-target="src/authoring/update-manifest-ui-node-property.ts">
       src/authoring/update-manifest-ui-node-property.ts
-      <small>7 functions</small>
+      <small>8 functions</small>
     </button>
   </li><li>
     <button class="nav-button" type="button" data-target="src/authoring/updateScreenMetadata.ts">
@@ -219,6 +234,11 @@
   </li><li>
     <button class="nav-button" type="button" data-target="src/authoring/upsertMediaAsset.ts">
       src/authoring/upsertMediaAsset.ts
+      <small>1 function</small>
+    </button>
+  </li><li>
+    <button class="nav-button" type="button" data-target="src/authoring/upsertScreen.ts">
+      src/authoring/upsertScreen.ts
       <small>1 function</small>
     </button>
   </li><li>
@@ -361,9 +381,9 @@
     <section class="panel">
       <h2>Package overview</h2>
       <div class="summary">
-        <div><strong>71</strong><span class="muted">public exports</span></div>
+        <div><strong>75</strong><span class="muted">public exports</span></div>
         <div><strong>0</strong><span class="muted">components</span></div>
-        <div><strong>55</strong><span class="muted">modules</span></div>
+        <div><strong>59</strong><span class="muted">modules</span></div>
         <div><strong>1</strong><span class="muted">entrypoints</span></div>
       </div>
       <h3>Entrypoints</h3>
@@ -424,16 +444,26 @@
     <p class="muted">Referenced module</p>
     <p><strong>Dependencies:</strong> <code>src/types/manifest-authoring.ts</code></p>
     <p><strong>Exports:</strong> <code>createUrlMediaAsset</code></p>
-  </article><article class="item" data-search="src/authoring/index.ts AnkhAuthoringMutationCapabilities AnkhAuthoringOwnerGap AnkhAuthoringRoute AnkhAuthoringRouteAvailability AnkhAuthoringRouteId appendBindingEvent collectMediaAssetUsages createAnkhAuthoringConfiguration createMediaAssetId createMediaAssetReference createUrlMediaAsset listMediaAssets ManifestUiNodeAuthoringDiagnostic ManifestUiNodeAuthoringDiagnosticCode MediaAssetRemovalResult MediaAssetUsage removeBindingProp removeMediaAsset ResolvedManifestUiNode resolveManifestUiNode ResolveManifestUiNodeResult ScreenAuthoringResult updateManifestUiNodeProperty UpdateManifestUiNodePropertyInput UpdateManifestUiNodePropertyResult updateScreenMetadata updateScreenRequirements upsertBindingProp upsertMediaAsset UrlMediaAssetResult">
+  </article><article class="item" data-search="src/authoring/index.ts AnkhAuthoringMutationCapabilities AnkhAuthoringOwnerGap AnkhAuthoringRoute AnkhAuthoringRouteAvailability AnkhAuthoringRouteId appendBindingEvent collectMediaAssetUsages createAnkhAuthoringConfiguration createMediaAssetId createMediaAssetReference createUrlMediaAsset listMediaAssets ManifestUiNodeAuthoringDiagnostic ManifestUiNodeAuthoringDiagnosticCode MediaAssetRemovalResult MediaAssetUsage moveBindingEvent removeBindingEvent removeBindingProp removeMediaAsset removeScreen ResolvedManifestUiNode resolveManifestUiNode ResolveManifestUiNodeResult ScreenAuthoringResult updateManifestUiNodeProperty UpdateManifestUiNodePropertyInput UpdateManifestUiNodePropertyResult updateScreenMetadata updateScreenRequirements upsertBindingProp upsertMediaAsset upsertScreen UrlMediaAssetResult">
     <h3>src/authoring/index.ts</h3>
     <p class="muted">Referenced module</p>
     <p><strong>Dependencies:</strong> <span class="empty">None</span></p>
-    <p><strong>Exports:</strong> <code>AnkhAuthoringMutationCapabilities</code>, <code>AnkhAuthoringOwnerGap</code>, <code>AnkhAuthoringRoute</code>, <code>AnkhAuthoringRouteAvailability</code>, <code>AnkhAuthoringRouteId</code>, <code>appendBindingEvent</code>, <code>collectMediaAssetUsages</code>, <code>createAnkhAuthoringConfiguration</code>, <code>createMediaAssetId</code>, <code>createMediaAssetReference</code>, <code>createUrlMediaAsset</code>, <code>listMediaAssets</code>, <code>ManifestUiNodeAuthoringDiagnostic</code>, <code>ManifestUiNodeAuthoringDiagnosticCode</code>, <code>MediaAssetRemovalResult</code>, <code>MediaAssetUsage</code>, <code>removeBindingProp</code>, <code>removeMediaAsset</code>, <code>ResolvedManifestUiNode</code>, <code>resolveManifestUiNode</code>, <code>ResolveManifestUiNodeResult</code>, <code>ScreenAuthoringResult</code>, <code>updateManifestUiNodeProperty</code>, <code>UpdateManifestUiNodePropertyInput</code>, <code>UpdateManifestUiNodePropertyResult</code>, <code>updateScreenMetadata</code>, <code>updateScreenRequirements</code>, <code>upsertBindingProp</code>, <code>upsertMediaAsset</code>, <code>UrlMediaAssetResult</code></p>
+    <p><strong>Exports:</strong> <code>AnkhAuthoringMutationCapabilities</code>, <code>AnkhAuthoringOwnerGap</code>, <code>AnkhAuthoringRoute</code>, <code>AnkhAuthoringRouteAvailability</code>, <code>AnkhAuthoringRouteId</code>, <code>appendBindingEvent</code>, <code>collectMediaAssetUsages</code>, <code>createAnkhAuthoringConfiguration</code>, <code>createMediaAssetId</code>, <code>createMediaAssetReference</code>, <code>createUrlMediaAsset</code>, <code>listMediaAssets</code>, <code>ManifestUiNodeAuthoringDiagnostic</code>, <code>ManifestUiNodeAuthoringDiagnosticCode</code>, <code>MediaAssetRemovalResult</code>, <code>MediaAssetUsage</code>, <code>moveBindingEvent</code>, <code>removeBindingEvent</code>, <code>removeBindingProp</code>, <code>removeMediaAsset</code>, <code>removeScreen</code>, <code>ResolvedManifestUiNode</code>, <code>resolveManifestUiNode</code>, <code>ResolveManifestUiNodeResult</code>, <code>ScreenAuthoringResult</code>, <code>updateManifestUiNodeProperty</code>, <code>UpdateManifestUiNodePropertyInput</code>, <code>UpdateManifestUiNodePropertyResult</code>, <code>updateScreenMetadata</code>, <code>updateScreenRequirements</code>, <code>upsertBindingProp</code>, <code>upsertMediaAsset</code>, <code>upsertScreen</code>, <code>UrlMediaAssetResult</code></p>
   </article><article class="item" data-search="src/authoring/listMediaAssets.ts listMediaAssets">
     <h3>src/authoring/listMediaAssets.ts</h3>
     <p class="muted">Referenced module</p>
     <p><strong>Dependencies:</strong> <span class="empty">None</span></p>
     <p><strong>Exports:</strong> <code>listMediaAssets</code></p>
+  </article><article class="item" data-search="src/authoring/moveBindingEvent.ts src/authoring/writeComponentDataBinding.ts moveBindingEvent">
+    <h3>src/authoring/moveBindingEvent.ts</h3>
+    <p class="muted">Referenced module</p>
+    <p><strong>Dependencies:</strong> <code>src/authoring/writeComponentDataBinding.ts</code></p>
+    <p><strong>Exports:</strong> <code>moveBindingEvent</code></p>
+  </article><article class="item" data-search="src/authoring/removeBindingEvent.ts src/authoring/writeComponentDataBinding.ts removeBindingEvent">
+    <h3>src/authoring/removeBindingEvent.ts</h3>
+    <p class="muted">Referenced module</p>
+    <p><strong>Dependencies:</strong> <code>src/authoring/writeComponentDataBinding.ts</code></p>
+    <p><strong>Exports:</strong> <code>removeBindingEvent</code></p>
   </article><article class="item" data-search="src/authoring/removeBindingProp.ts src/authoring/writeComponentDataBinding.ts removeBindingProp">
     <h3>src/authoring/removeBindingProp.ts</h3>
     <p class="muted">Referenced module</p>
@@ -444,6 +474,11 @@
     <p class="muted">Referenced module</p>
     <p><strong>Dependencies:</strong> <code>src/authoring/collectMediaAssetUsages.ts</code>, <code>src/types/manifest-authoring.ts</code></p>
     <p><strong>Exports:</strong> <code>removeMediaAsset</code></p>
+  </article><article class="item" data-search="src/authoring/removeScreen.ts src/types/manifest-authoring.ts removeScreen">
+    <h3>src/authoring/removeScreen.ts</h3>
+    <p class="muted">Referenced module</p>
+    <p><strong>Dependencies:</strong> <code>src/types/manifest-authoring.ts</code></p>
+    <p><strong>Exports:</strong> <code>removeScreen</code></p>
   </article><article class="item" data-search="src/authoring/resolve-manifest-ui-node.ts src/authoring/component-validation.ts src/types/manifest-authoring.ts resolveManifestUiNode">
     <h3>src/authoring/resolve-manifest-ui-node.ts</h3>
     <p class="muted">Referenced module</p>
@@ -479,6 +514,11 @@
     <p class="muted">Referenced module</p>
     <p><strong>Dependencies:</strong> <span class="empty">None</span></p>
     <p><strong>Exports:</strong> <code>upsertMediaAsset</code></p>
+  </article><article class="item" data-search="src/authoring/upsertScreen.ts src/types/manifest-authoring.ts upsertScreen">
+    <h3>src/authoring/upsertScreen.ts</h3>
+    <p class="muted">Referenced module</p>
+    <p><strong>Dependencies:</strong> <code>src/types/manifest-authoring.ts</code></p>
+    <p><strong>Exports:</strong> <code>upsertScreen</code></p>
   </article><article class="item" data-search="src/authoring/writeComponentDataBinding.ts writeComponentDataBinding">
     <h3>src/authoring/writeComponentDataBinding.ts</h3>
     <p class="muted">Referenced module</p>
@@ -529,11 +569,11 @@
     <p class="muted">Referenced module</p>
     <p><strong>Dependencies:</strong> <span class="empty">None</span></p>
     <p><strong>Exports:</strong> <code>listOAuthFixtures</code>, <code>OAUTH_CALLBACK_ROUTE</code>, <code>OAUTH_FIXTURE_IDS</code>, <code>OAuthFixtureDefinition</code>, <code>OAuthFixtureId</code>, <code>resolveOAuthFixture</code></p>
-  </article><article class="item" data-search="src/index.ts APP_CATEGORIES AppCategory appendBindingEvent assertTemplateManifestReady CAPABILITIES CATEGORY_PRESET_RECONCILIATION CATEGORY_PRESETS CategoryAppManifestComposition CategoryDesignDiagnostic CategoryDesignDiagnosticCode CategoryDesignOverrides CategoryPreset CategoryPresetFieldReconciliation CategoryPresetReconciliationDecision CategoryPresetReconciliationReport collectMediaAssetUsages compileCategoryDesign CompiledCategoryDesign composeCategoryAppManifest ComposeCategoryAppManifestInput createMediaAssetId createMediaAssetReference CreateProjectSeedResult createTemplateArtifact createUrlMediaAsset DESIGN_DENSITIES DESIGN_SHAPES DesignDensity DesignShape listMediaAssets listOAuthFixtures listTemplates ManifestUiNodeAuthoringDiagnostic ManifestUiNodeAuthoringDiagnosticCode materializeTemplateRevision MaterializeTemplateRevisionRequest MediaAssetRemovalResult MediaAssetUsage OAUTH_CALLBACK_ROUTE OAUTH_FIXTURE_IDS OAuthFixtureDefinition OAuthFixtureId removeBindingProp removeMediaAsset resolveCategoryDesignPreset ResolvedCategoryDesignPreset ResolvedManifestUiNode resolveManifestUiNode ResolveManifestUiNodeResult resolveOAuthFixture resolveTemplate ScreenAuthoringResult SplashScreenResizeMode SplashScreenSpec TemplateArtifact TemplateAuthoringState TemplateCatalogEntry TemplateCompositionDiagnostic TemplateCompositionDiagnosticCode TemplateCompositionStatus TemplateDefinition TemplateImageAsset updateManifestUiNodeProperty UpdateManifestUiNodePropertyInput UpdateManifestUiNodePropertyResult updateScreenMetadata updateScreenRequirements upsertBindingProp upsertMediaAsset UrlMediaAssetResult validateTemplateManifest">
+  </article><article class="item" data-search="src/index.ts APP_CATEGORIES AppCategory appendBindingEvent assertTemplateManifestReady CAPABILITIES CATEGORY_PRESET_RECONCILIATION CATEGORY_PRESETS CategoryAppManifestComposition CategoryDesignDiagnostic CategoryDesignDiagnosticCode CategoryDesignOverrides CategoryPreset CategoryPresetFieldReconciliation CategoryPresetReconciliationDecision CategoryPresetReconciliationReport collectMediaAssetUsages compileCategoryDesign CompiledCategoryDesign composeCategoryAppManifest ComposeCategoryAppManifestInput createMediaAssetId createMediaAssetReference CreateProjectSeedResult createTemplateArtifact createUrlMediaAsset DESIGN_DENSITIES DESIGN_SHAPES DesignDensity DesignShape listMediaAssets listOAuthFixtures listTemplates ManifestUiNodeAuthoringDiagnostic ManifestUiNodeAuthoringDiagnosticCode materializeTemplateRevision MaterializeTemplateRevisionRequest MediaAssetRemovalResult MediaAssetUsage moveBindingEvent OAUTH_CALLBACK_ROUTE OAUTH_FIXTURE_IDS OAuthFixtureDefinition OAuthFixtureId removeBindingEvent removeBindingProp removeMediaAsset removeScreen resolveCategoryDesignPreset ResolvedCategoryDesignPreset ResolvedManifestUiNode resolveManifestUiNode ResolveManifestUiNodeResult resolveOAuthFixture resolveTemplate ScreenAuthoringResult SplashScreenResizeMode SplashScreenSpec TemplateArtifact TemplateAuthoringState TemplateCatalogEntry TemplateCompositionDiagnostic TemplateCompositionDiagnosticCode TemplateCompositionStatus TemplateDefinition TemplateImageAsset updateManifestUiNodeProperty UpdateManifestUiNodePropertyInput UpdateManifestUiNodePropertyResult updateScreenMetadata updateScreenRequirements upsertBindingProp upsertMediaAsset upsertScreen UrlMediaAssetResult validateTemplateManifest">
     <h3>src/index.ts</h3>
     <p class="muted">Configured entrypoint</p>
     <p><strong>Dependencies:</strong> <span class="empty">None</span></p>
-    <p><strong>Exports:</strong> <code>APP_CATEGORIES</code>, <code>AppCategory</code>, <code>appendBindingEvent</code>, <code>assertTemplateManifestReady</code>, <code>CAPABILITIES</code>, <code>CATEGORY_PRESET_RECONCILIATION</code>, <code>CATEGORY_PRESETS</code>, <code>CategoryAppManifestComposition</code>, <code>CategoryDesignDiagnostic</code>, <code>CategoryDesignDiagnosticCode</code>, <code>CategoryDesignOverrides</code>, <code>CategoryPreset</code>, <code>CategoryPresetFieldReconciliation</code>, <code>CategoryPresetReconciliationDecision</code>, <code>CategoryPresetReconciliationReport</code>, <code>collectMediaAssetUsages</code>, <code>compileCategoryDesign</code>, <code>CompiledCategoryDesign</code>, <code>composeCategoryAppManifest</code>, <code>ComposeCategoryAppManifestInput</code>, <code>createMediaAssetId</code>, <code>createMediaAssetReference</code>, <code>CreateProjectSeedResult</code>, <code>createTemplateArtifact</code>, <code>createUrlMediaAsset</code>, <code>DESIGN_DENSITIES</code>, <code>DESIGN_SHAPES</code>, <code>DesignDensity</code>, <code>DesignShape</code>, <code>listMediaAssets</code>, <code>listOAuthFixtures</code>, <code>listTemplates</code>, <code>ManifestUiNodeAuthoringDiagnostic</code>, <code>ManifestUiNodeAuthoringDiagnosticCode</code>, <code>materializeTemplateRevision</code>, <code>MaterializeTemplateRevisionRequest</code>, <code>MediaAssetRemovalResult</code>, <code>MediaAssetUsage</code>, <code>OAUTH_CALLBACK_ROUTE</code>, <code>OAUTH_FIXTURE_IDS</code>, <code>OAuthFixtureDefinition</code>, <code>OAuthFixtureId</code>, <code>removeBindingProp</code>, <code>removeMediaAsset</code>, <code>resolveCategoryDesignPreset</code>, <code>ResolvedCategoryDesignPreset</code>, <code>ResolvedManifestUiNode</code>, <code>resolveManifestUiNode</code>, <code>ResolveManifestUiNodeResult</code>, <code>resolveOAuthFixture</code>, <code>resolveTemplate</code>, <code>ScreenAuthoringResult</code>, <code>SplashScreenResizeMode</code>, <code>SplashScreenSpec</code>, <code>TemplateArtifact</code>, <code>TemplateAuthoringState</code>, <code>TemplateCatalogEntry</code>, <code>TemplateCompositionDiagnostic</code>, <code>TemplateCompositionDiagnosticCode</code>, <code>TemplateCompositionStatus</code>, <code>TemplateDefinition</code>, <code>TemplateImageAsset</code>, <code>updateManifestUiNodeProperty</code>, <code>UpdateManifestUiNodePropertyInput</code>, <code>UpdateManifestUiNodePropertyResult</code>, <code>updateScreenMetadata</code>, <code>updateScreenRequirements</code>, <code>upsertBindingProp</code>, <code>upsertMediaAsset</code>, <code>UrlMediaAssetResult</code>, <code>validateTemplateManifest</code></p>
+    <p><strong>Exports:</strong> <code>APP_CATEGORIES</code>, <code>AppCategory</code>, <code>appendBindingEvent</code>, <code>assertTemplateManifestReady</code>, <code>CAPABILITIES</code>, <code>CATEGORY_PRESET_RECONCILIATION</code>, <code>CATEGORY_PRESETS</code>, <code>CategoryAppManifestComposition</code>, <code>CategoryDesignDiagnostic</code>, <code>CategoryDesignDiagnosticCode</code>, <code>CategoryDesignOverrides</code>, <code>CategoryPreset</code>, <code>CategoryPresetFieldReconciliation</code>, <code>CategoryPresetReconciliationDecision</code>, <code>CategoryPresetReconciliationReport</code>, <code>collectMediaAssetUsages</code>, <code>compileCategoryDesign</code>, <code>CompiledCategoryDesign</code>, <code>composeCategoryAppManifest</code>, <code>ComposeCategoryAppManifestInput</code>, <code>createMediaAssetId</code>, <code>createMediaAssetReference</code>, <code>CreateProjectSeedResult</code>, <code>createTemplateArtifact</code>, <code>createUrlMediaAsset</code>, <code>DESIGN_DENSITIES</code>, <code>DESIGN_SHAPES</code>, <code>DesignDensity</code>, <code>DesignShape</code>, <code>listMediaAssets</code>, <code>listOAuthFixtures</code>, <code>listTemplates</code>, <code>ManifestUiNodeAuthoringDiagnostic</code>, <code>ManifestUiNodeAuthoringDiagnosticCode</code>, <code>materializeTemplateRevision</code>, <code>MaterializeTemplateRevisionRequest</code>, <code>MediaAssetRemovalResult</code>, <code>MediaAssetUsage</code>, <code>moveBindingEvent</code>, <code>OAUTH_CALLBACK_ROUTE</code>, <code>OAUTH_FIXTURE_IDS</code>, <code>OAuthFixtureDefinition</code>, <code>OAuthFixtureId</code>, <code>removeBindingEvent</code>, <code>removeBindingProp</code>, <code>removeMediaAsset</code>, <code>removeScreen</code>, <code>resolveCategoryDesignPreset</code>, <code>ResolvedCategoryDesignPreset</code>, <code>ResolvedManifestUiNode</code>, <code>resolveManifestUiNode</code>, <code>ResolveManifestUiNodeResult</code>, <code>resolveOAuthFixture</code>, <code>resolveTemplate</code>, <code>ScreenAuthoringResult</code>, <code>SplashScreenResizeMode</code>, <code>SplashScreenSpec</code>, <code>TemplateArtifact</code>, <code>TemplateAuthoringState</code>, <code>TemplateCatalogEntry</code>, <code>TemplateCompositionDiagnostic</code>, <code>TemplateCompositionDiagnosticCode</code>, <code>TemplateCompositionStatus</code>, <code>TemplateDefinition</code>, <code>TemplateImageAsset</code>, <code>updateManifestUiNodeProperty</code>, <code>UpdateManifestUiNodePropertyInput</code>, <code>UpdateManifestUiNodePropertyResult</code>, <code>updateScreenMetadata</code>, <code>updateScreenRequirements</code>, <code>upsertBindingProp</code>, <code>upsertMediaAsset</code>, <code>upsertScreen</code>, <code>UrlMediaAssetResult</code>, <code>validateTemplateManifest</code></p>
   </article><article class="item" data-search="src/internal/createValidatedManifest.ts createValidatedManifest">
     <h3>src/internal/createValidatedManifest.ts</h3>
     <p class="muted">Referenced module</p>
@@ -1185,6 +1225,95 @@
   </article>
             </section>
             <section>
+              <h3>src/authoring/moveBindingEvent.ts</h3>
+              <article class="item" id="symbol-movebindingevent" data-search="moveBindingEvent function src/authoring/moveBindingEvent.ts Immutably move one action within an event&#39;s explicitly ordered binding sequence. (registry: ComponentDataBindingRegistry, node: UiNode, eventName: string, sourceIndex: number, destinationIndex: number) =&gt; ComponentDataBindingRegistry">
+    <h4>moveBindingEvent</h4>
+    <p class="muted">function • <code>src/authoring/moveBindingEvent.ts:12:1</code></p>
+    <p>Immutably move one action within an event&#39;s explicitly ordered binding sequence.</p>
+    <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
+    <div><strong>Related symbols:</strong> <span class="empty">None</span></div>
+    <div>
+        <h5>Signature</h5>
+        <pre>(registry: ComponentDataBindingRegistry, node: UiNode, eventName: string, sourceIndex: number, destinationIndex: number) =&gt; ComponentDataBindingRegistry</pre>
+        <table>
+                <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr>
+                        <td><code>destinationIndex</code></td>
+                        <td><code>number</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr><tr>
+                        <td><code>eventName</code></td>
+                        <td><code>string</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr><tr>
+                        <td><code>node</code></td>
+                        <td><code>UiNode</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr><tr>
+                        <td><code>registry</code></td>
+                        <td><code>ComponentDataBindingRegistry</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr><tr>
+                        <td><code>sourceIndex</code></td>
+                        <td><code>number</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr>
+                </tbody>
+              </table>
+        <p><strong>Returns:</strong> <code>ComponentDataBindingRegistry</code></p>
+      </div>
+    
+  </article>
+            </section>
+            <section>
+              <h3>src/authoring/removeBindingEvent.ts</h3>
+              <article class="item" id="symbol-removebindingevent" data-search="removeBindingEvent function src/authoring/removeBindingEvent.ts Immutably remove one indexed event action while retaining the remaining ordered event sequence. (registry: ComponentDataBindingRegistry, node: UiNode, eventName: string, index: number) =&gt; ComponentDataBindingRegistry">
+    <h4>removeBindingEvent</h4>
+    <p class="muted">function • <code>src/authoring/removeBindingEvent.ts:12:1</code></p>
+    <p>Immutably remove one indexed event action while retaining the remaining ordered event sequence.</p>
+    <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
+    <div><strong>Related symbols:</strong> <span class="empty">None</span></div>
+    <div>
+        <h5>Signature</h5>
+        <pre>(registry: ComponentDataBindingRegistry, node: UiNode, eventName: string, index: number) =&gt; ComponentDataBindingRegistry</pre>
+        <table>
+                <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr>
+                        <td><code>eventName</code></td>
+                        <td><code>string</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr><tr>
+                        <td><code>index</code></td>
+                        <td><code>number</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr><tr>
+                        <td><code>node</code></td>
+                        <td><code>UiNode</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr><tr>
+                        <td><code>registry</code></td>
+                        <td><code>ComponentDataBindingRegistry</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr>
+                </tbody>
+              </table>
+        <p><strong>Returns:</strong> <code>ComponentDataBindingRegistry</code></p>
+      </div>
+    
+  </article>
+            </section>
+            <section>
               <h3>src/authoring/removeBindingProp.ts</h3>
               <article class="item" id="symbol-removebindingprop" data-search="removeBindingProp function src/authoring/removeBindingProp.ts Immutably remove one prop binding and delete an otherwise empty component registry entry; an unbound property returns the registry unchanged. (registry: ComponentDataBindingRegistry, node: UiNode, propName: string) =&gt; ComponentDataBindingRegistry">
     <h4>removeBindingProp</h4>
@@ -1249,6 +1378,38 @@
                 </tbody>
               </table>
         <p><strong>Returns:</strong> <code>MediaAssetRemovalResult</code></p>
+      </div>
+    
+  </article>
+            </section>
+            <section>
+              <h3>src/authoring/removeScreen.ts</h3>
+              <article class="item" id="symbol-removescreen" data-search="removeScreen function src/authoring/removeScreen.ts Immutably remove one exact screen registry entry without treating the registry as ordered. ScreenAuthoringResult (manifest: TManifest, screenId: string) =&gt; ScreenAuthoringResult&lt;TManifest&gt;">
+    <h4>removeScreen</h4>
+    <p class="muted">function • <code>src/authoring/removeScreen.ts:7:1</code></p>
+    <p>Immutably remove one exact screen registry entry without treating the registry as ordered.</p>
+    <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
+    <div><strong>Related symbols:</strong> <ul class="chips"><li class="chip">ScreenAuthoringResult</li></ul></div>
+    <div>
+        <h5>Signature</h5>
+        <pre>(manifest: TManifest, screenId: string) =&gt; ScreenAuthoringResult&lt;TManifest&gt;</pre>
+        <table>
+                <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr>
+                        <td><code>manifest</code></td>
+                        <td><code>TManifest</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr><tr>
+                        <td><code>screenId</code></td>
+                        <td><code>string</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr>
+                </tbody>
+              </table>
+        <p><strong>Returns:</strong> <code>ScreenAuthoringResult&lt;TManifest&gt;</code></p>
       </div>
     
   </article>
@@ -1466,6 +1627,38 @@
                 </tbody>
               </table>
         <p><strong>Returns:</strong> <code>AppManifest</code></p>
+      </div>
+    
+  </article>
+            </section>
+            <section>
+              <h3>src/authoring/upsertScreen.ts</h3>
+              <article class="item" id="symbol-upsertscreen" data-search="upsertScreen function src/authoring/upsertScreen.ts Immutably add or replace one screen registry entry using its Contracts-owned identity. ScreenAuthoringResult (manifest: TManifest, screen: ScreenSpec) =&gt; ScreenAuthoringResult&lt;TManifest&gt;">
+    <h4>upsertScreen</h4>
+    <p class="muted">function • <code>src/authoring/upsertScreen.ts:7:1</code></p>
+    <p>Immutably add or replace one screen registry entry using its Contracts-owned identity.</p>
+    <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
+    <div><strong>Related symbols:</strong> <ul class="chips"><li class="chip">ScreenAuthoringResult</li></ul></div>
+    <div>
+        <h5>Signature</h5>
+        <pre>(manifest: TManifest, screen: ScreenSpec) =&gt; ScreenAuthoringResult&lt;TManifest&gt;</pre>
+        <table>
+                <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr>
+                        <td><code>manifest</code></td>
+                        <td><code>TManifest</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr><tr>
+                        <td><code>screen</code></td>
+                        <td><code>ScreenSpec</code></td>
+                        <td>yes</td>
+                        <td></td>
+                      </tr>
+                </tbody>
+              </table>
+        <p><strong>Returns:</strong> <code>ScreenAuthoringResult&lt;TManifest&gt;</code></p>
       </div>
     
   </article>
@@ -2672,6 +2865,12 @@
   package__ankhorage_templates -.-&gt; module_src_authoring_index_ts
   module_src_authoring_listMediaAssets_ts[&quot;src/authoring/listMediaAssets.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_listMediaAssets_ts
+  module_src_authoring_moveBindingEvent_ts[&quot;src/authoring/moveBindingEvent.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_moveBindingEvent_ts
+  module_src_authoring_moveBindingEvent_ts --&gt; module_src_authoring_writeComponentDataBinding_ts
+  module_src_authoring_removeBindingEvent_ts[&quot;src/authoring/removeBindingEvent.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_removeBindingEvent_ts
+  module_src_authoring_removeBindingEvent_ts --&gt; module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeBindingProp_ts[&quot;src/authoring/removeBindingProp.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_removeBindingProp_ts
   module_src_authoring_removeBindingProp_ts --&gt; module_src_authoring_writeComponentDataBinding_ts
@@ -2679,6 +2878,9 @@
   package__ankhorage_templates -.-&gt; module_src_authoring_removeMediaAsset_ts
   module_src_authoring_removeMediaAsset_ts --&gt; module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_removeMediaAsset_ts --&gt; module_src_types_manifest_authoring_ts
+  module_src_authoring_removeScreen_ts[&quot;src/authoring/removeScreen.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_removeScreen_ts
+  module_src_authoring_removeScreen_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_resolve_manifest_ui_node_ts
   module_src_authoring_resolve_manifest_ui_node_ts --&gt; module_src_authoring_component_validation_ts
@@ -2700,6 +2902,9 @@
   module_src_authoring_upsertBindingProp_ts --&gt; module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_upsertMediaAsset_ts[&quot;src/authoring/upsertMediaAsset.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_upsertMediaAsset_ts
+  module_src_authoring_upsertScreen_ts[&quot;src/authoring/upsertScreen.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_upsertScreen_ts
+  module_src_authoring_upsertScreen_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_authoring_writeComponentDataBinding_ts[&quot;src/authoring/writeComponentDataBinding.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_writeComponentDataBinding_ts
   module_src_capabilities_index_ts[&quot;src/capabilities/index.ts&quot;]
@@ -2858,6 +3063,12 @@
   package__ankhorage_templates -.-&gt; module_src_authoring_index_ts
   module_src_authoring_listMediaAssets_ts[&quot;src/authoring/listMediaAssets.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_listMediaAssets_ts
+  module_src_authoring_moveBindingEvent_ts[&quot;src/authoring/moveBindingEvent.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_moveBindingEvent_ts
+  module_src_authoring_moveBindingEvent_ts --&gt; module_src_authoring_writeComponentDataBinding_ts
+  module_src_authoring_removeBindingEvent_ts[&quot;src/authoring/removeBindingEvent.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_removeBindingEvent_ts
+  module_src_authoring_removeBindingEvent_ts --&gt; module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeBindingProp_ts[&quot;src/authoring/removeBindingProp.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_removeBindingProp_ts
   module_src_authoring_removeBindingProp_ts --&gt; module_src_authoring_writeComponentDataBinding_ts
@@ -2865,6 +3076,9 @@
   package__ankhorage_templates -.-&gt; module_src_authoring_removeMediaAsset_ts
   module_src_authoring_removeMediaAsset_ts --&gt; module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_removeMediaAsset_ts --&gt; module_src_types_manifest_authoring_ts
+  module_src_authoring_removeScreen_ts[&quot;src/authoring/removeScreen.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_removeScreen_ts
+  module_src_authoring_removeScreen_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_resolve_manifest_ui_node_ts
   module_src_authoring_resolve_manifest_ui_node_ts --&gt; module_src_authoring_component_validation_ts
@@ -2886,6 +3100,9 @@
   module_src_authoring_upsertBindingProp_ts --&gt; module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_upsertMediaAsset_ts[&quot;src/authoring/upsertMediaAsset.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_upsertMediaAsset_ts
+  module_src_authoring_upsertScreen_ts[&quot;src/authoring/upsertScreen.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_upsertScreen_ts
+  module_src_authoring_upsertScreen_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_authoring_writeComponentDataBinding_ts[&quot;src/authoring/writeComponentDataBinding.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_writeComponentDataBinding_ts
   module_src_capabilities_index_ts[&quot;src/capabilities/index.ts&quot;]
@@ -3019,8 +3236,11 @@
   module_src_authoring_createUrlMediaAsset_ts[&quot;src/authoring/createUrlMediaAsset.ts&quot;]
   module_src_authoring_index_ts[&quot;src/authoring/index.ts&quot;]
   module_src_authoring_listMediaAssets_ts[&quot;src/authoring/listMediaAssets.ts&quot;]
+  module_src_authoring_moveBindingEvent_ts[&quot;src/authoring/moveBindingEvent.ts&quot;]
+  module_src_authoring_removeBindingEvent_ts[&quot;src/authoring/removeBindingEvent.ts&quot;]
   module_src_authoring_removeBindingProp_ts[&quot;src/authoring/removeBindingProp.ts&quot;]
   module_src_authoring_removeMediaAsset_ts[&quot;src/authoring/removeMediaAsset.ts&quot;]
+  module_src_authoring_removeScreen_ts[&quot;src/authoring/removeScreen.ts&quot;]
   module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
   module_src_authoring_splash_screen_ts[&quot;src/authoring/splash-screen.ts&quot;]
   module_src_authoring_update_manifest_ui_node_property_ts[&quot;src/authoring/update-manifest-ui-node-property.ts&quot;]
@@ -3028,6 +3248,7 @@
   module_src_authoring_updateScreenRequirements_ts[&quot;src/authoring/updateScreenRequirements.ts&quot;]
   module_src_authoring_upsertBindingProp_ts[&quot;src/authoring/upsertBindingProp.ts&quot;]
   module_src_authoring_upsertMediaAsset_ts[&quot;src/authoring/upsertMediaAsset.ts&quot;]
+  module_src_authoring_upsertScreen_ts[&quot;src/authoring/upsertScreen.ts&quot;]
   module_src_authoring_writeComponentDataBinding_ts[&quot;src/authoring/writeComponentDataBinding.ts&quot;]
   module_src_capabilities_index_ts[&quot;src/capabilities/index.ts&quot;]
   module_src_catalog_ts[&quot;src/catalog.ts&quot;]
@@ -3074,9 +3295,12 @@
   module_src_authoring_create_manifest_shell_ts --&gt; module_src_internal_defaults_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --&gt; module_src_types_ankh_authoring_ts
   module_src_authoring_createUrlMediaAsset_ts --&gt; module_src_types_manifest_authoring_ts
+  module_src_authoring_moveBindingEvent_ts --&gt; module_src_authoring_writeComponentDataBinding_ts
+  module_src_authoring_removeBindingEvent_ts --&gt; module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeBindingProp_ts --&gt; module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeMediaAsset_ts --&gt; module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_removeMediaAsset_ts --&gt; module_src_types_manifest_authoring_ts
+  module_src_authoring_removeScreen_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_authoring_resolve_manifest_ui_node_ts --&gt; module_src_authoring_component_validation_ts
   module_src_authoring_resolve_manifest_ui_node_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_authoring_update_manifest_ui_node_property_ts --&gt; module_src_authoring_resolve_manifest_ui_node_ts
@@ -3084,6 +3308,7 @@
   module_src_authoring_updateScreenMetadata_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_authoring_updateScreenRequirements_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_authoring_upsertBindingProp_ts --&gt; module_src_authoring_writeComponentDataBinding_ts
+  module_src_authoring_upsertScreen_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_catalog_ts --&gt; module_src_templates_catalog_ts
   module_src_catalog_ts --&gt; module_src_templateSelector_ts
   module_src_cli_index_ts --&gt; module_src_commands_ts
@@ -3148,8 +3373,11 @@
   module_src_authoring_createUrlMediaAsset_ts[&quot;src/authoring/createUrlMediaAsset.ts&quot;]
   module_src_authoring_index_ts[&quot;src/authoring/index.ts&quot;]
   module_src_authoring_listMediaAssets_ts[&quot;src/authoring/listMediaAssets.ts&quot;]
+  module_src_authoring_moveBindingEvent_ts[&quot;src/authoring/moveBindingEvent.ts&quot;]
+  module_src_authoring_removeBindingEvent_ts[&quot;src/authoring/removeBindingEvent.ts&quot;]
   module_src_authoring_removeBindingProp_ts[&quot;src/authoring/removeBindingProp.ts&quot;]
   module_src_authoring_removeMediaAsset_ts[&quot;src/authoring/removeMediaAsset.ts&quot;]
+  module_src_authoring_removeScreen_ts[&quot;src/authoring/removeScreen.ts&quot;]
   module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
   module_src_authoring_splash_screen_ts[&quot;src/authoring/splash-screen.ts&quot;]
   module_src_authoring_update_manifest_ui_node_property_ts[&quot;src/authoring/update-manifest-ui-node-property.ts&quot;]
@@ -3157,6 +3385,7 @@
   module_src_authoring_updateScreenRequirements_ts[&quot;src/authoring/updateScreenRequirements.ts&quot;]
   module_src_authoring_upsertBindingProp_ts[&quot;src/authoring/upsertBindingProp.ts&quot;]
   module_src_authoring_upsertMediaAsset_ts[&quot;src/authoring/upsertMediaAsset.ts&quot;]
+  module_src_authoring_upsertScreen_ts[&quot;src/authoring/upsertScreen.ts&quot;]
   module_src_authoring_writeComponentDataBinding_ts[&quot;src/authoring/writeComponentDataBinding.ts&quot;]
   module_src_capabilities_index_ts[&quot;src/capabilities/index.ts&quot;]
   module_src_catalog_ts[&quot;src/catalog.ts&quot;]
@@ -3203,9 +3432,12 @@
   module_src_authoring_create_manifest_shell_ts --&gt; module_src_internal_defaults_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --&gt; module_src_types_ankh_authoring_ts
   module_src_authoring_createUrlMediaAsset_ts --&gt; module_src_types_manifest_authoring_ts
+  module_src_authoring_moveBindingEvent_ts --&gt; module_src_authoring_writeComponentDataBinding_ts
+  module_src_authoring_removeBindingEvent_ts --&gt; module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeBindingProp_ts --&gt; module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeMediaAsset_ts --&gt; module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_removeMediaAsset_ts --&gt; module_src_types_manifest_authoring_ts
+  module_src_authoring_removeScreen_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_authoring_resolve_manifest_ui_node_ts --&gt; module_src_authoring_component_validation_ts
   module_src_authoring_resolve_manifest_ui_node_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_authoring_update_manifest_ui_node_property_ts --&gt; module_src_authoring_resolve_manifest_ui_node_ts
@@ -3213,6 +3445,7 @@
   module_src_authoring_updateScreenMetadata_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_authoring_updateScreenRequirements_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_authoring_upsertBindingProp_ts --&gt; module_src_authoring_writeComponentDataBinding_ts
+  module_src_authoring_upsertScreen_ts --&gt; module_src_types_manifest_authoring_ts
   module_src_catalog_ts --&gt; module_src_templates_catalog_ts
   module_src_catalog_ts --&gt; module_src_templateSelector_ts
   module_src_cli_index_ts --&gt; module_src_commands_ts
@@ -3279,8 +3512,11 @@
   module_src_authoring_createUrlMediaAsset_ts[&quot;src/authoring/createUrlMediaAsset.ts&quot;]
   module_src_authoring_index_ts[&quot;src/authoring/index.ts&quot;]
   module_src_authoring_listMediaAssets_ts[&quot;src/authoring/listMediaAssets.ts&quot;]
+  module_src_authoring_moveBindingEvent_ts[&quot;src/authoring/moveBindingEvent.ts&quot;]
+  module_src_authoring_removeBindingEvent_ts[&quot;src/authoring/removeBindingEvent.ts&quot;]
   module_src_authoring_removeBindingProp_ts[&quot;src/authoring/removeBindingProp.ts&quot;]
   module_src_authoring_removeMediaAsset_ts[&quot;src/authoring/removeMediaAsset.ts&quot;]
+  module_src_authoring_removeScreen_ts[&quot;src/authoring/removeScreen.ts&quot;]
   module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
   module_src_authoring_splash_screen_ts[&quot;src/authoring/splash-screen.ts&quot;]
   module_src_authoring_update_manifest_ui_node_property_ts[&quot;src/authoring/update-manifest-ui-node-property.ts&quot;]
@@ -3288,6 +3524,7 @@
   module_src_authoring_updateScreenRequirements_ts[&quot;src/authoring/updateScreenRequirements.ts&quot;]
   module_src_authoring_upsertBindingProp_ts[&quot;src/authoring/upsertBindingProp.ts&quot;]
   module_src_authoring_upsertMediaAsset_ts[&quot;src/authoring/upsertMediaAsset.ts&quot;]
+  module_src_authoring_upsertScreen_ts[&quot;src/authoring/upsertScreen.ts&quot;]
   module_src_authoring_writeComponentDataBinding_ts[&quot;src/authoring/writeComponentDataBinding.ts&quot;]
   module_src_capabilities_index_ts[&quot;src/capabilities/index.ts&quot;]
   module_src_catalog_ts[&quot;src/catalog.ts&quot;]
@@ -3423,6 +3660,8 @@
   module_src_types_manifest_authoring_ts --&gt; export_MediaAssetRemovalResult
   export_MediaAssetUsage[&quot;MediaAssetUsage&quot;]
   module_src_types_manifest_authoring_ts --&gt; export_MediaAssetUsage
+  export_moveBindingEvent[&quot;moveBindingEvent&quot;]
+  module_src_authoring_moveBindingEvent_ts --&gt; export_moveBindingEvent
   export_OAUTH_CALLBACK_ROUTE[&quot;OAUTH_CALLBACK_ROUTE&quot;]
   module_src_fixtures_oauth_ts --&gt; export_OAUTH_CALLBACK_ROUTE
   export_OAUTH_FIXTURE_IDS[&quot;OAUTH_FIXTURE_IDS&quot;]
@@ -3431,11 +3670,16 @@
   module_src_fixtures_oauth_ts --&gt; export_OAuthFixtureDefinition
   export_OAuthFixtureId[&quot;OAuthFixtureId&quot;]
   module_src_fixtures_oauth_ts --&gt; export_OAuthFixtureId
+  export_removeBindingEvent[&quot;removeBindingEvent&quot;]
+  module_src_authoring_removeBindingEvent_ts --&gt; export_removeBindingEvent
   export_removeBindingProp[&quot;removeBindingProp&quot;]
   module_src_authoring_removeBindingProp_ts --&gt; export_removeBindingProp
   export_removeMediaAsset[&quot;removeMediaAsset&quot;]
   module_src_authoring_removeMediaAsset_ts --&gt; export_removeMediaAsset
   export_removeMediaAsset -.-&gt; export_MediaAssetRemovalResult
+  export_removeScreen[&quot;removeScreen&quot;]
+  module_src_authoring_removeScreen_ts --&gt; export_removeScreen
+  export_removeScreen -.-&gt; export_ScreenAuthoringResult
   export_resolveCategoryDesignPreset[&quot;resolveCategoryDesignPreset&quot;]
   module_src_presets_category_design_ts --&gt; export_resolveCategoryDesignPreset
   export_resolveCategoryDesignPreset -.-&gt; export_CategoryDesignOverrides
@@ -3500,6 +3744,9 @@
   module_src_authoring_upsertBindingProp_ts --&gt; export_upsertBindingProp
   export_upsertMediaAsset[&quot;upsertMediaAsset&quot;]
   module_src_authoring_upsertMediaAsset_ts --&gt; export_upsertMediaAsset
+  export_upsertScreen[&quot;upsertScreen&quot;]
+  module_src_authoring_upsertScreen_ts --&gt; export_upsertScreen
+  export_upsertScreen -.-&gt; export_ScreenAuthoringResult
   export_UrlMediaAssetResult[&quot;UrlMediaAssetResult&quot;]
   module_src_types_manifest_authoring_ts --&gt; export_UrlMediaAssetResult
   export_validateTemplateManifest[&quot;validateTemplateManifest&quot;]
@@ -3522,8 +3769,11 @@
   module_src_authoring_createUrlMediaAsset_ts[&quot;src/authoring/createUrlMediaAsset.ts&quot;]
   module_src_authoring_index_ts[&quot;src/authoring/index.ts&quot;]
   module_src_authoring_listMediaAssets_ts[&quot;src/authoring/listMediaAssets.ts&quot;]
+  module_src_authoring_moveBindingEvent_ts[&quot;src/authoring/moveBindingEvent.ts&quot;]
+  module_src_authoring_removeBindingEvent_ts[&quot;src/authoring/removeBindingEvent.ts&quot;]
   module_src_authoring_removeBindingProp_ts[&quot;src/authoring/removeBindingProp.ts&quot;]
   module_src_authoring_removeMediaAsset_ts[&quot;src/authoring/removeMediaAsset.ts&quot;]
+  module_src_authoring_removeScreen_ts[&quot;src/authoring/removeScreen.ts&quot;]
   module_src_authoring_resolve_manifest_ui_node_ts[&quot;src/authoring/resolve-manifest-ui-node.ts&quot;]
   module_src_authoring_splash_screen_ts[&quot;src/authoring/splash-screen.ts&quot;]
   module_src_authoring_update_manifest_ui_node_property_ts[&quot;src/authoring/update-manifest-ui-node-property.ts&quot;]
@@ -3531,6 +3781,7 @@
   module_src_authoring_updateScreenRequirements_ts[&quot;src/authoring/updateScreenRequirements.ts&quot;]
   module_src_authoring_upsertBindingProp_ts[&quot;src/authoring/upsertBindingProp.ts&quot;]
   module_src_authoring_upsertMediaAsset_ts[&quot;src/authoring/upsertMediaAsset.ts&quot;]
+  module_src_authoring_upsertScreen_ts[&quot;src/authoring/upsertScreen.ts&quot;]
   module_src_authoring_writeComponentDataBinding_ts[&quot;src/authoring/writeComponentDataBinding.ts&quot;]
   module_src_capabilities_index_ts[&quot;src/capabilities/index.ts&quot;]
   module_src_catalog_ts[&quot;src/catalog.ts&quot;]
@@ -3666,6 +3917,8 @@
   module_src_types_manifest_authoring_ts --&gt; export_MediaAssetRemovalResult
   export_MediaAssetUsage[&quot;MediaAssetUsage&quot;]
   module_src_types_manifest_authoring_ts --&gt; export_MediaAssetUsage
+  export_moveBindingEvent[&quot;moveBindingEvent&quot;]
+  module_src_authoring_moveBindingEvent_ts --&gt; export_moveBindingEvent
   export_OAUTH_CALLBACK_ROUTE[&quot;OAUTH_CALLBACK_ROUTE&quot;]
   module_src_fixtures_oauth_ts --&gt; export_OAUTH_CALLBACK_ROUTE
   export_OAUTH_FIXTURE_IDS[&quot;OAUTH_FIXTURE_IDS&quot;]
@@ -3674,11 +3927,16 @@
   module_src_fixtures_oauth_ts --&gt; export_OAuthFixtureDefinition
   export_OAuthFixtureId[&quot;OAuthFixtureId&quot;]
   module_src_fixtures_oauth_ts --&gt; export_OAuthFixtureId
+  export_removeBindingEvent[&quot;removeBindingEvent&quot;]
+  module_src_authoring_removeBindingEvent_ts --&gt; export_removeBindingEvent
   export_removeBindingProp[&quot;removeBindingProp&quot;]
   module_src_authoring_removeBindingProp_ts --&gt; export_removeBindingProp
   export_removeMediaAsset[&quot;removeMediaAsset&quot;]
   module_src_authoring_removeMediaAsset_ts --&gt; export_removeMediaAsset
   export_removeMediaAsset -.-&gt; export_MediaAssetRemovalResult
+  export_removeScreen[&quot;removeScreen&quot;]
+  module_src_authoring_removeScreen_ts --&gt; export_removeScreen
+  export_removeScreen -.-&gt; export_ScreenAuthoringResult
   export_resolveCategoryDesignPreset[&quot;resolveCategoryDesignPreset&quot;]
   module_src_presets_category_design_ts --&gt; export_resolveCategoryDesignPreset
   export_resolveCategoryDesignPreset -.-&gt; export_CategoryDesignOverrides
@@ -3743,6 +4001,9 @@
   module_src_authoring_upsertBindingProp_ts --&gt; export_upsertBindingProp
   export_upsertMediaAsset[&quot;upsertMediaAsset&quot;]
   module_src_authoring_upsertMediaAsset_ts --&gt; export_upsertMediaAsset
+  export_upsertScreen[&quot;upsertScreen&quot;]
+  module_src_authoring_upsertScreen_ts --&gt; export_upsertScreen
+  export_upsertScreen -.-&gt; export_ScreenAuthoringResult
   export_UrlMediaAssetResult[&quot;UrlMediaAssetResult&quot;]
   module_src_types_manifest_authoring_ts --&gt; export_UrlMediaAssetResult
   export_validateTemplateManifest[&quot;validateTemplateManifest&quot;]
@@ -3965,6 +4226,116 @@
   participant_filterAndSort--&gt;&gt;participant_listMediaAssets: return
 </pre>
     </details>
+  </article><article class="item" data-search="moveBindingEvent sequence diagrams/sequences/move-binding-event.mmd">
+    <h3>moveBindingEvent sequence</h3>
+    <p class="muted"><code>diagrams/sequences/move-binding-event.mmd</code></p>
+    <div class="mermaid">sequenceDiagram
+  participant participant_isEmptyRecord as isEmptyRecord
+  participant participant_isEventIndex as isEventIndex
+  participant participant_moveBindingEvent as moveBindingEvent
+  participant participant_moveEventBinding as moveEventBinding
+  participant participant_readOwnProperty as readOwnProperty
+  participant participant_withoutOwnProperty as withoutOwnProperty
+  participant participant_withOwnProperty as withOwnProperty
+  participant participant_writeComponentDataBinding as writeComponentDataBinding
+  participant_moveBindingEvent-&gt;&gt;participant_readOwnProperty: readOwnProperty()
+  participant_readOwnProperty--&gt;&gt;participant_moveBindingEvent: return
+  participant_moveBindingEvent-&gt;&gt;participant_isEventIndex: isEventIndex()
+  participant_isEventIndex--&gt;&gt;participant_moveBindingEvent: return
+  participant_moveBindingEvent-&gt;&gt;participant_moveEventBinding: moveEventBinding()
+  participant_moveEventBinding--&gt;&gt;participant_moveBindingEvent: return
+  participant_moveBindingEvent-&gt;&gt;participant_writeComponentDataBinding: writeComponentDataBinding()
+  participant_writeComponentDataBinding-&gt;&gt;participant_isEmptyRecord: isEmptyRecord()
+  participant_isEmptyRecord--&gt;&gt;participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding-&gt;&gt;participant_withoutOwnProperty: withoutOwnProperty()
+  participant_withoutOwnProperty--&gt;&gt;participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding-&gt;&gt;participant_withOwnProperty: withOwnProperty()
+  participant_withOwnProperty--&gt;&gt;participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding--&gt;&gt;participant_moveBindingEvent: return
+  participant_moveBindingEvent-&gt;&gt;participant_withOwnProperty: withOwnProperty()
+  participant_withOwnProperty--&gt;&gt;participant_moveBindingEvent: return
+</div>
+    <details>
+      <summary>View Mermaid source</summary>
+      <pre>sequenceDiagram
+  participant participant_isEmptyRecord as isEmptyRecord
+  participant participant_isEventIndex as isEventIndex
+  participant participant_moveBindingEvent as moveBindingEvent
+  participant participant_moveEventBinding as moveEventBinding
+  participant participant_readOwnProperty as readOwnProperty
+  participant participant_withoutOwnProperty as withoutOwnProperty
+  participant participant_withOwnProperty as withOwnProperty
+  participant participant_writeComponentDataBinding as writeComponentDataBinding
+  participant_moveBindingEvent-&gt;&gt;participant_readOwnProperty: readOwnProperty()
+  participant_readOwnProperty--&gt;&gt;participant_moveBindingEvent: return
+  participant_moveBindingEvent-&gt;&gt;participant_isEventIndex: isEventIndex()
+  participant_isEventIndex--&gt;&gt;participant_moveBindingEvent: return
+  participant_moveBindingEvent-&gt;&gt;participant_moveEventBinding: moveEventBinding()
+  participant_moveEventBinding--&gt;&gt;participant_moveBindingEvent: return
+  participant_moveBindingEvent-&gt;&gt;participant_writeComponentDataBinding: writeComponentDataBinding()
+  participant_writeComponentDataBinding-&gt;&gt;participant_isEmptyRecord: isEmptyRecord()
+  participant_isEmptyRecord--&gt;&gt;participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding-&gt;&gt;participant_withoutOwnProperty: withoutOwnProperty()
+  participant_withoutOwnProperty--&gt;&gt;participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding-&gt;&gt;participant_withOwnProperty: withOwnProperty()
+  participant_withOwnProperty--&gt;&gt;participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding--&gt;&gt;participant_moveBindingEvent: return
+  participant_moveBindingEvent-&gt;&gt;participant_withOwnProperty: withOwnProperty()
+  participant_withOwnProperty--&gt;&gt;participant_moveBindingEvent: return
+</pre>
+    </details>
+  </article><article class="item" data-search="removeBindingEvent sequence diagrams/sequences/remove-binding-event.mmd">
+    <h3>removeBindingEvent sequence</h3>
+    <p class="muted"><code>diagrams/sequences/remove-binding-event.mmd</code></p>
+    <div class="mermaid">sequenceDiagram
+  participant participant_isEmptyRecord as isEmptyRecord
+  participant participant_isEventIndex as isEventIndex
+  participant participant_readOwnProperty as readOwnProperty
+  participant participant_removeBindingEvent as removeBindingEvent
+  participant participant_withoutOwnProperty as withoutOwnProperty
+  participant participant_withOwnProperty as withOwnProperty
+  participant participant_writeComponentDataBinding as writeComponentDataBinding
+  participant_removeBindingEvent-&gt;&gt;participant_readOwnProperty: readOwnProperty()
+  participant_readOwnProperty--&gt;&gt;participant_removeBindingEvent: return
+  participant_removeBindingEvent-&gt;&gt;participant_isEventIndex: isEventIndex()
+  participant_isEventIndex--&gt;&gt;participant_removeBindingEvent: return
+  participant_removeBindingEvent-&gt;&gt;participant_writeComponentDataBinding: writeComponentDataBinding()
+  participant_writeComponentDataBinding-&gt;&gt;participant_isEmptyRecord: isEmptyRecord()
+  participant_isEmptyRecord--&gt;&gt;participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding-&gt;&gt;participant_withoutOwnProperty: withoutOwnProperty()
+  participant_withoutOwnProperty--&gt;&gt;participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding-&gt;&gt;participant_withOwnProperty: withOwnProperty()
+  participant_withOwnProperty--&gt;&gt;participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding--&gt;&gt;participant_removeBindingEvent: return
+  participant_removeBindingEvent-&gt;&gt;participant_withoutOwnProperty: withoutOwnProperty()
+  participant_withoutOwnProperty--&gt;&gt;participant_removeBindingEvent: return
+</div>
+    <details>
+      <summary>View Mermaid source</summary>
+      <pre>sequenceDiagram
+  participant participant_isEmptyRecord as isEmptyRecord
+  participant participant_isEventIndex as isEventIndex
+  participant participant_readOwnProperty as readOwnProperty
+  participant participant_removeBindingEvent as removeBindingEvent
+  participant participant_withoutOwnProperty as withoutOwnProperty
+  participant participant_withOwnProperty as withOwnProperty
+  participant participant_writeComponentDataBinding as writeComponentDataBinding
+  participant_removeBindingEvent-&gt;&gt;participant_readOwnProperty: readOwnProperty()
+  participant_readOwnProperty--&gt;&gt;participant_removeBindingEvent: return
+  participant_removeBindingEvent-&gt;&gt;participant_isEventIndex: isEventIndex()
+  participant_isEventIndex--&gt;&gt;participant_removeBindingEvent: return
+  participant_removeBindingEvent-&gt;&gt;participant_writeComponentDataBinding: writeComponentDataBinding()
+  participant_writeComponentDataBinding-&gt;&gt;participant_isEmptyRecord: isEmptyRecord()
+  participant_isEmptyRecord--&gt;&gt;participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding-&gt;&gt;participant_withoutOwnProperty: withoutOwnProperty()
+  participant_withoutOwnProperty--&gt;&gt;participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding-&gt;&gt;participant_withOwnProperty: withOwnProperty()
+  participant_withOwnProperty--&gt;&gt;participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding--&gt;&gt;participant_removeBindingEvent: return
+  participant_removeBindingEvent-&gt;&gt;participant_withoutOwnProperty: withoutOwnProperty()
+  participant_withoutOwnProperty--&gt;&gt;participant_removeBindingEvent: return
+</pre>
+    </details>
   </article><article class="item" data-search="removeBindingProp sequence diagrams/sequences/remove-binding-prop.mmd">
     <h3>removeBindingProp sequence</h3>
     <p class="muted"><code>diagrams/sequences/remove-binding-prop.mmd</code></p>
@@ -4009,6 +4380,36 @@
   participant_writeComponentDataBinding--&gt;&gt;participant_removeBindingProp: return
   participant_removeBindingProp-&gt;&gt;participant_withoutOwnProperty: withoutOwnProperty()
   participant_withoutOwnProperty--&gt;&gt;participant_removeBindingProp: return
+</pre>
+    </details>
+  </article><article class="item" data-search="removeScreen sequence diagrams/sequences/remove-screen.mmd">
+    <h3>removeScreen sequence</h3>
+    <p class="muted"><code>diagrams/sequences/remove-screen.mmd</code></p>
+    <div class="mermaid">sequenceDiagram
+  participant participant_isScreenRoute as isScreenRoute
+  participant participant_readOwnProperty as readOwnProperty
+  participant participant_removeScreen as removeScreen
+  participant participant_withoutOwnProperty as withoutOwnProperty
+  participant_removeScreen-&gt;&gt;participant_readOwnProperty: readOwnProperty()
+  participant_readOwnProperty--&gt;&gt;participant_removeScreen: return
+  participant_removeScreen-&gt;&gt;participant_isScreenRoute: isScreenRoute()
+  participant_isScreenRoute--&gt;&gt;participant_removeScreen: return
+  participant_removeScreen-&gt;&gt;participant_withoutOwnProperty: withoutOwnProperty()
+  participant_withoutOwnProperty--&gt;&gt;participant_removeScreen: return
+</div>
+    <details>
+      <summary>View Mermaid source</summary>
+      <pre>sequenceDiagram
+  participant participant_isScreenRoute as isScreenRoute
+  participant participant_readOwnProperty as readOwnProperty
+  participant participant_removeScreen as removeScreen
+  participant participant_withoutOwnProperty as withoutOwnProperty
+  participant_removeScreen-&gt;&gt;participant_readOwnProperty: readOwnProperty()
+  participant_readOwnProperty--&gt;&gt;participant_removeScreen: return
+  participant_removeScreen-&gt;&gt;participant_isScreenRoute: isScreenRoute()
+  participant_isScreenRoute--&gt;&gt;participant_removeScreen: return
+  participant_removeScreen-&gt;&gt;participant_withoutOwnProperty: withoutOwnProperty()
+  participant_withoutOwnProperty--&gt;&gt;participant_removeScreen: return
 </pre>
     </details>
   </article><article class="item" data-search="resolveCategoryDesignPreset sequence diagrams/sequences/resolve-category-design-preset.mmd">
@@ -4219,6 +4620,24 @@
   participant_withOwnProperty--&gt;&gt;participant_upsertMediaAsset: return
 </pre>
     </details>
+  </article><article class="item" data-search="upsertScreen sequence diagrams/sequences/upsert-screen.mmd">
+    <h3>upsertScreen sequence</h3>
+    <p class="muted"><code>diagrams/sequences/upsert-screen.mmd</code></p>
+    <div class="mermaid">sequenceDiagram
+  participant participant_upsertScreen as upsertScreen
+  participant participant_withOwnProperty as withOwnProperty
+  participant_upsertScreen-&gt;&gt;participant_withOwnProperty: withOwnProperty()
+  participant_withOwnProperty--&gt;&gt;participant_upsertScreen: return
+</div>
+    <details>
+      <summary>View Mermaid source</summary>
+      <pre>sequenceDiagram
+  participant participant_upsertScreen as upsertScreen
+  participant participant_withOwnProperty as withOwnProperty
+  participant_upsertScreen-&gt;&gt;participant_withOwnProperty: withOwnProperty()
+  participant_withOwnProperty--&gt;&gt;participant_upsertScreen: return
+</pre>
+    </details>
   </article>
     </section>
         </section>
@@ -4392,6 +4811,36 @@
     <p>List manifest media assets, optionally filtered by kind, sorted by name.</p>
   </article>
     </section>
+  </section><section id="view-src-authoring-movebindingevent-ts" class="view" data-view="src/authoring/moveBindingEvent.ts" hidden>
+    <section class="panel">
+      <h2>src/authoring/moveBindingEvent.ts</h2>
+      <article class="item" data-search="moveBindingEvent src/authoring/moveBindingEvent.ts Immutably move one action within an event&#39;s explicitly ordered binding sequence.">
+    <h3>moveBindingEvent</h3>
+    <p class="muted"><code>src/authoring/moveBindingEvent.ts:12:1</code></p>
+    <p>Immutably move one action within an event&#39;s explicitly ordered binding sequence.</p>
+  </article><article class="item" data-search="moveEventBinding src/authoring/moveBindingEvent.ts Move one event action while preserving every other action&#39;s relative order.">
+    <h3>moveEventBinding</h3>
+    <p class="muted"><code>src/authoring/moveBindingEvent.ts:38:1</code></p>
+    <p>Move one event action while preserving every other action&#39;s relative order.</p>
+  </article><article class="item" data-search="isEventIndex src/authoring/moveBindingEvent.ts Check that an event action index addresses one member of its ordered binding sequence.">
+    <h3>isEventIndex</h3>
+    <p class="muted"><code>src/authoring/moveBindingEvent.ts:54:1</code></p>
+    <p>Check that an event action index addresses one member of its ordered binding sequence.</p>
+  </article>
+    </section>
+  </section><section id="view-src-authoring-removebindingevent-ts" class="view" data-view="src/authoring/removeBindingEvent.ts" hidden>
+    <section class="panel">
+      <h2>src/authoring/removeBindingEvent.ts</h2>
+      <article class="item" data-search="removeBindingEvent src/authoring/removeBindingEvent.ts Immutably remove one indexed event action while retaining the remaining ordered event sequence.">
+    <h3>removeBindingEvent</h3>
+    <p class="muted"><code>src/authoring/removeBindingEvent.ts:12:1</code></p>
+    <p>Immutably remove one indexed event action while retaining the remaining ordered event sequence.</p>
+  </article><article class="item" data-search="isEventIndex src/authoring/removeBindingEvent.ts Check that an event action index addresses one member of its ordered binding sequence.">
+    <h3>isEventIndex</h3>
+    <p class="muted"><code>src/authoring/removeBindingEvent.ts:34:1</code></p>
+    <p>Check that an event action index addresses one member of its ordered binding sequence.</p>
+  </article>
+    </section>
   </section><section id="view-src-authoring-removebindingprop-ts" class="view" data-view="src/authoring/removeBindingProp.ts" hidden>
     <section class="panel">
       <h2>src/authoring/removeBindingProp.ts</h2>
@@ -4408,6 +4857,19 @@
     <h3>removeMediaAsset</h3>
     <p class="muted"><code>src/authoring/removeMediaAsset.ts:9:1</code></p>
     <p>Remove an unused media asset; reject when it is missing or still referenced by a node property, splash screen, or navigator branding or icon.</p>
+  </article>
+    </section>
+  </section><section id="view-src-authoring-removescreen-ts" class="view" data-view="src/authoring/removeScreen.ts" hidden>
+    <section class="panel">
+      <h2>src/authoring/removeScreen.ts</h2>
+      <article class="item" data-search="removeScreen src/authoring/removeScreen.ts Immutably remove one exact screen registry entry without treating the registry as ordered.">
+    <h3>removeScreen</h3>
+    <p class="muted"><code>src/authoring/removeScreen.ts:7:1</code></p>
+    <p>Immutably remove one exact screen registry entry without treating the registry as ordered.</p>
+  </article><article class="item" data-search="isScreenRoute src/authoring/removeScreen.ts Check nested navigator routes before removing a screen that they still target.">
+    <h3>isScreenRoute</h3>
+    <p class="muted"><code>src/authoring/removeScreen.ts:25:1</code></p>
+    <p>Check nested navigator routes before removing a screen that they still target.</p>
   </article>
     </section>
   </section><section id="view-src-authoring-resolve-manifest-ui-node-ts" class="view" data-view="src/authoring/resolve-manifest-ui-node.ts" hidden>
@@ -4447,25 +4909,29 @@
     <h3>getUpdateDiagnostic</h3>
     <p class="muted"><code>src/authoring/update-manifest-ui-node-property.ts:36:1</code></p>
     <p>Reject a mutation that is not authorized by the selected component&#39;s published metadata.</p>
+  </article><article class="item" data-search="isSupportedLiteralValue src/authoring/update-manifest-ui-node-property.ts Accept only the scalar literal values that published component metadata declares for the property.">
+    <h3>isSupportedLiteralValue</h3>
+    <p class="muted"><code>src/authoring/update-manifest-ui-node-property.ts:81:1</code></p>
+    <p>Accept only the scalar literal values that published component metadata declares for the property.</p>
   </article><article class="item" data-search="createUpdatedManifest src/authoring/update-manifest-ui-node-property.ts Copy the selected screen root after the unique node has been resolved.">
     <h3>createUpdatedManifest</h3>
-    <p class="muted"><code>src/authoring/update-manifest-ui-node-property.ts:81:1</code></p>
+    <p class="muted"><code>src/authoring/update-manifest-ui-node-property.ts:90:1</code></p>
     <p>Copy the selected screen root after the unique node has been resolved.</p>
   </article><article class="item" data-search="updateNodeProperty src/authoring/update-manifest-ui-node-property.ts Copy only the selected node&#39;s branch while retaining every unrelated manifest value.">
     <h3>updateNodeProperty</h3>
-    <p class="muted"><code>src/authoring/update-manifest-ui-node-property.ts:101:1</code></p>
+    <p class="muted"><code>src/authoring/update-manifest-ui-node-property.ts:110:1</code></p>
     <p>Copy only the selected node&#39;s branch while retaining every unrelated manifest value.</p>
   </article><article class="item" data-search="isBoundProperty src/authoring/update-manifest-ui-node-property.ts Identify a literal property that has a retained manifest binding.">
     <h3>isBoundProperty</h3>
-    <p class="muted"><code>src/authoring/update-manifest-ui-node-property.ts:131:1</code></p>
+    <p class="muted"><code>src/authoring/update-manifest-ui-node-property.ts:140:1</code></p>
     <p>Identify a literal property that has a retained manifest binding.</p>
   </article><article class="item" data-search="diagnostic src/authoring/update-manifest-ui-node-property.ts Build a consistent diagnostic for one rejected authoring request.">
     <h3>diagnostic</h3>
-    <p class="muted"><code>src/authoring/update-manifest-ui-node-property.ts:138:1</code></p>
+    <p class="muted"><code>src/authoring/update-manifest-ui-node-property.ts:147:1</code></p>
     <p>Build a consistent diagnostic for one rejected authoring request.</p>
   </article><article class="item" data-search="reject src/authoring/update-manifest-ui-node-property.ts Create the explicit rejected result returned by manifest-node authoring operations.">
     <h3>reject</h3>
-    <p class="muted"><code>src/authoring/update-manifest-ui-node-property.ts:148:1</code></p>
+    <p class="muted"><code>src/authoring/update-manifest-ui-node-property.ts:157:1</code></p>
     <p>Create the explicit rejected result returned by manifest-node authoring operations.</p>
   </article>
     </section>
@@ -4507,6 +4973,15 @@
     <h3>upsertMediaAsset</h3>
     <p class="muted"><code>src/authoring/upsertMediaAsset.ts:5:1</code></p>
     <p>Immutably insert or replace a keyed media asset in the manifest media registry.</p>
+  </article>
+    </section>
+  </section><section id="view-src-authoring-upsertscreen-ts" class="view" data-view="src/authoring/upsertScreen.ts" hidden>
+    <section class="panel">
+      <h2>src/authoring/upsertScreen.ts</h2>
+      <article class="item" data-search="upsertScreen src/authoring/upsertScreen.ts Immutably add or replace one screen registry entry using its Contracts-owned identity.">
+    <h3>upsertScreen</h3>
+    <p class="muted"><code>src/authoring/upsertScreen.ts:7:1</code></p>
+    <p>Immutably add or replace one screen registry entry using its Contracts-owned identity.</p>
   </article>
     </section>
   </section><section id="view-src-authoring-writecomponentdatabinding-ts" class="view" data-view="src/authoring/writeComponentDataBinding.ts" hidden>

@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.8.0
+
+### Minor Changes
+
+- ec0595b: Add pure screen-registry and ordered event-binding mutations to the public manifest authoring API.
+
 ## 13.7.8
 
 ### Patch Changes

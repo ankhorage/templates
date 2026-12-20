@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant participant_isScreenRoute as isScreenRoute
+  participant participant_readOwnProperty as readOwnProperty
+  participant participant_removeScreen as removeScreen
+  participant participant_withoutOwnProperty as withoutOwnProperty
+  participant_removeScreen->>participant_readOwnProperty: readOwnProperty()
+  participant_readOwnProperty-->>participant_removeScreen: return
+  participant_removeScreen->>participant_isScreenRoute: isScreenRoute()
+  participant_isScreenRoute-->>participant_removeScreen: return
+  participant_removeScreen->>participant_withoutOwnProperty: withoutOwnProperty()
+  participant_withoutOwnProperty-->>participant_removeScreen: return

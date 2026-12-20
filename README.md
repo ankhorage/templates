@@ -3,7 +3,7 @@
 
 # @ankhorage/templates
 
-![license: MIT](././docs/badges/license.svg) ![npm: v13.7.8](././docs/badges/npm.svg) ![runtime: bun](././docs/badges/runtime.svg) ![typescript: strict](././docs/badges/typescript.svg) ![eslint: checked](././docs/badges/eslint.svg) ![prettier: checked](././docs/badges/prettier.svg) ![build: checked](././docs/badges/build.svg) ![tests: configured](././docs/badges/tests.svg) ![docs: paradox](././docs/badges/docs.svg)
+![license: MIT](././docs/badges/license.svg) ![npm: v13.8.0](././docs/badges/npm.svg) ![runtime: bun](././docs/badges/runtime.svg) ![typescript: strict](././docs/badges/typescript.svg) ![eslint: checked](././docs/badges/eslint.svg) ![prettier: checked](././docs/badges/prettier.svg) ![build: checked](././docs/badges/build.svg) ![tests: configured](././docs/badges/tests.svg) ![docs: paradox](././docs/badges/docs.svg)
 
 Portable Ankhorage app templates, presets, and manifest authoring helpers.
 
@@ -27,7 +27,10 @@ bunx @ankhorage/templates
 - [createMediaAssetId sequence](././docs/diagrams/sequences/create-media-asset-id.mmd)
 - [createUrlMediaAsset sequence](././docs/diagrams/sequences/create-url-media-asset.mmd)
 - [listMediaAssets sequence](././docs/diagrams/sequences/list-media-assets.mmd)
+- [moveBindingEvent sequence](././docs/diagrams/sequences/move-binding-event.mmd)
+- [removeBindingEvent sequence](././docs/diagrams/sequences/remove-binding-event.mmd)
 - [removeBindingProp sequence](././docs/diagrams/sequences/remove-binding-prop.mmd)
+- [removeScreen sequence](././docs/diagrams/sequences/remove-screen.mmd)
 - [resolveCategoryDesignPreset sequence](././docs/diagrams/sequences/resolve-category-design-preset.mmd)
 - [resolveManifestUiNode sequence](././docs/diagrams/sequences/resolve-manifest-ui-node.mmd)
 - [resolveTemplate sequence](././docs/diagrams/sequences/resolve-template.mmd)
@@ -35,3 +38,4 @@ bunx @ankhorage/templates
 - [updateScreenRequirements sequence](././docs/diagrams/sequences/update-screen-requirements.mmd)
 - [upsertBindingProp sequence](././docs/diagrams/sequences/upsert-binding-prop.mmd)
 - [upsertMediaAsset sequence](././docs/diagrams/sequences/upsert-media-asset.mmd)
+- [upsertScreen sequence](././docs/diagrams/sequences/upsert-screen.mmd)

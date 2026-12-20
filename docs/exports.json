@@ -1534,6 +1534,64 @@
     "structuredRows": []
   },
   {
+    "name": "moveBindingEvent",
+    "description": "Immutably move one action within an event's explicitly ordered binding sequence.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/moveBindingEvent.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/moveBindingEvent.ts",
+      "line": 12,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [
+      {
+        "label": "(registry: ComponentDataBindingRegistry, node: UiNode, eventName: string, sourceIndex: number, destinationIndex: number) => ComponentDataBindingRegistry",
+        "parameters": [
+          {
+            "name": "destinationIndex",
+            "type": "number",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "eventName",
+            "type": "string",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "node",
+            "type": "UiNode",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "registry",
+            "type": "ComponentDataBindingRegistry",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "sourceIndex",
+            "type": "number",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ComponentDataBindingRegistry",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "OAUTH_CALLBACK_ROUTE",
     "description": null,
     "isReadme": false,
@@ -1643,6 +1701,58 @@
     "structuredRows": []
   },
   {
+    "name": "removeBindingEvent",
+    "description": "Immutably remove one indexed event action while retaining the remaining ordered event sequence.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/removeBindingEvent.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/removeBindingEvent.ts",
+      "line": 12,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [
+      {
+        "label": "(registry: ComponentDataBindingRegistry, node: UiNode, eventName: string, index: number) => ComponentDataBindingRegistry",
+        "parameters": [
+          {
+            "name": "eventName",
+            "type": "string",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "index",
+            "type": "number",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "node",
+            "type": "UiNode",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "registry",
+            "type": "ComponentDataBindingRegistry",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ComponentDataBindingRegistry",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "removeBindingProp",
     "description": "Immutably remove one prop binding and delete an otherwise empty component registry entry; an unbound property returns the registry unchanged.",
     "isReadme": false,
@@ -1724,6 +1834,48 @@
           }
         ],
         "returnType": "MediaAssetRemovalResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "removeScreen",
+    "description": "Immutably remove one exact screen registry entry without treating the registry as ordered.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/removeScreen.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/removeScreen.ts",
+      "line": 7,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ScreenAuthoringResult"
+    ],
+    "signatures": [
+      {
+        "label": "(manifest: TManifest, screenId: string) => ScreenAuthoringResult<TManifest>",
+        "parameters": [
+          {
+            "name": "manifest",
+            "type": "TManifest",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "screenId",
+            "type": "string",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ScreenAuthoringResult<TManifest>",
         "returnDescription": null
       }
     ],
@@ -2763,6 +2915,48 @@
           }
         ],
         "returnType": "AppManifest",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "upsertScreen",
+    "description": "Immutably add or replace one screen registry entry using its Contracts-owned identity.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/upsertScreen.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/upsertScreen.ts",
+      "line": 7,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ScreenAuthoringResult"
+    ],
+    "signatures": [
+      {
+        "label": "(manifest: TManifest, screen: ScreenSpec) => ScreenAuthoringResult<TManifest>",
+        "parameters": [
+          {
+            "name": "manifest",
+            "type": "TManifest",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "screen",
+            "type": "ScreenSpec",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ScreenAuthoringResult<TManifest>",
         "returnDescription": null
       }
     ],

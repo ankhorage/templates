@@ -463,6 +463,24 @@ Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
 Source: `src/types/manifest-authoring.ts:61:1`
 
+## moveBindingEvent
+
+Kind: `function`
+Module: `src/authoring/moveBindingEvent.ts`
+Source: `src/authoring/moveBindingEvent.ts:12:1`
+
+Immutably move one action within an event's explicitly ordered binding sequence.
+
+### Signatures
+
+- `(registry: ComponentDataBindingRegistry, node: UiNode, eventName: string, sourceIndex: number, destinationIndex: number) => ComponentDataBindingRegistry`
+  - destinationIndex: `number`
+  - eventName: `string`
+  - node: `UiNode`
+  - registry: `ComponentDataBindingRegistry`
+  - sourceIndex: `number`
+  - returns: `ComponentDataBindingRegistry`
+
 ## OAUTH_CALLBACK_ROUTE
 
 Kind: `value`
@@ -496,6 +514,23 @@ Kind: `unknown`
 Module: `src/fixtures/oauth.ts`
 Source: `src/fixtures/oauth.ts:6:1`
 
+## removeBindingEvent
+
+Kind: `function`
+Module: `src/authoring/removeBindingEvent.ts`
+Source: `src/authoring/removeBindingEvent.ts:12:1`
+
+Immutably remove one indexed event action while retaining the remaining ordered event sequence.
+
+### Signatures
+
+- `(registry: ComponentDataBindingRegistry, node: UiNode, eventName: string, index: number) => ComponentDataBindingRegistry`
+  - eventName: `string`
+  - index: `number`
+  - node: `UiNode`
+  - registry: `ComponentDataBindingRegistry`
+  - returns: `ComponentDataBindingRegistry`
+
 ## removeBindingProp
 
 Kind: `function`
@@ -526,6 +561,21 @@ Remove an unused media asset; reject when it is missing or still referenced by a
   - manifest: `AppManifest`
   - mediaId: `string`
   - returns: `MediaAssetRemovalResult`
+
+## removeScreen
+
+Kind: `function`
+Module: `src/authoring/removeScreen.ts`
+Source: `src/authoring/removeScreen.ts:7:1`
+
+Immutably remove one exact screen registry entry without treating the registry as ordered.
+
+### Signatures
+
+- `(manifest: TManifest, screenId: string) => ScreenAuthoringResult<TManifest>`
+  - manifest: `TManifest`
+  - screenId: `string`
+  - returns: `ScreenAuthoringResult<TManifest>`
 
 ## resolveCategoryDesignPreset
 
@@ -847,6 +897,21 @@ Immutably insert or replace a keyed media asset in the manifest media registry.
   - asset: `MediaAsset`
   - manifest: `AppManifest`
   - returns: `AppManifest`
+
+## upsertScreen
+
+Kind: `function`
+Module: `src/authoring/upsertScreen.ts`
+Source: `src/authoring/upsertScreen.ts:7:1`
+
+Immutably add or replace one screen registry entry using its Contracts-owned identity.
+
+### Signatures
+
+- `(manifest: TManifest, screen: ScreenSpec) => ScreenAuthoringResult<TManifest>`
+  - manifest: `TManifest`
+  - screen: `ScreenSpec`
+  - returns: `ScreenAuthoringResult<TManifest>`
 
 ## UrlMediaAssetResult
 

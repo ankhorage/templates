@@ -1,0 +1,25 @@
+sequenceDiagram
+  participant participant_isEmptyRecord as isEmptyRecord
+  participant participant_isEventIndex as isEventIndex
+  participant participant_moveBindingEvent as moveBindingEvent
+  participant participant_moveEventBinding as moveEventBinding
+  participant participant_readOwnProperty as readOwnProperty
+  participant participant_withoutOwnProperty as withoutOwnProperty
+  participant participant_withOwnProperty as withOwnProperty
+  participant participant_writeComponentDataBinding as writeComponentDataBinding
+  participant_moveBindingEvent->>participant_readOwnProperty: readOwnProperty()
+  participant_readOwnProperty-->>participant_moveBindingEvent: return
+  participant_moveBindingEvent->>participant_isEventIndex: isEventIndex()
+  participant_isEventIndex-->>participant_moveBindingEvent: return
+  participant_moveBindingEvent->>participant_moveEventBinding: moveEventBinding()
+  participant_moveEventBinding-->>participant_moveBindingEvent: return
+  participant_moveBindingEvent->>participant_writeComponentDataBinding: writeComponentDataBinding()
+  participant_writeComponentDataBinding->>participant_isEmptyRecord: isEmptyRecord()
+  participant_isEmptyRecord-->>participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding->>participant_withoutOwnProperty: withoutOwnProperty()
+  participant_withoutOwnProperty-->>participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding->>participant_withOwnProperty: withOwnProperty()
+  participant_withOwnProperty-->>participant_writeComponentDataBinding: return
+  participant_writeComponentDataBinding-->>participant_moveBindingEvent: return
+  participant_moveBindingEvent->>participant_withOwnProperty: withOwnProperty()
+  participant_withOwnProperty-->>participant_moveBindingEvent: return

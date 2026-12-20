@@ -11,8 +11,11 @@ graph LR
   module_src_authoring_createUrlMediaAsset_ts["src/authoring/createUrlMediaAsset.ts"]
   module_src_authoring_index_ts["src/authoring/index.ts"]
   module_src_authoring_listMediaAssets_ts["src/authoring/listMediaAssets.ts"]
+  module_src_authoring_moveBindingEvent_ts["src/authoring/moveBindingEvent.ts"]
+  module_src_authoring_removeBindingEvent_ts["src/authoring/removeBindingEvent.ts"]
   module_src_authoring_removeBindingProp_ts["src/authoring/removeBindingProp.ts"]
   module_src_authoring_removeMediaAsset_ts["src/authoring/removeMediaAsset.ts"]
+  module_src_authoring_removeScreen_ts["src/authoring/removeScreen.ts"]
   module_src_authoring_resolve_manifest_ui_node_ts["src/authoring/resolve-manifest-ui-node.ts"]
   module_src_authoring_splash_screen_ts["src/authoring/splash-screen.ts"]
   module_src_authoring_update_manifest_ui_node_property_ts["src/authoring/update-manifest-ui-node-property.ts"]
@@ -20,6 +23,7 @@ graph LR
   module_src_authoring_updateScreenRequirements_ts["src/authoring/updateScreenRequirements.ts"]
   module_src_authoring_upsertBindingProp_ts["src/authoring/upsertBindingProp.ts"]
   module_src_authoring_upsertMediaAsset_ts["src/authoring/upsertMediaAsset.ts"]
+  module_src_authoring_upsertScreen_ts["src/authoring/upsertScreen.ts"]
   module_src_authoring_writeComponentDataBinding_ts["src/authoring/writeComponentDataBinding.ts"]
   module_src_capabilities_index_ts["src/capabilities/index.ts"]
   module_src_catalog_ts["src/catalog.ts"]
@@ -66,9 +70,12 @@ graph LR
   module_src_authoring_create_manifest_shell_ts --> module_src_internal_defaults_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createUrlMediaAsset_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_moveBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
+  module_src_authoring_removeBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeBindingProp_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeMediaAsset_ts --> module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_removeMediaAsset_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_removeScreen_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_resolve_manifest_ui_node_ts --> module_src_authoring_component_validation_ts
   module_src_authoring_resolve_manifest_ui_node_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_update_manifest_ui_node_property_ts --> module_src_authoring_resolve_manifest_ui_node_ts
@@ -76,6 +83,7 @@ graph LR
   module_src_authoring_updateScreenMetadata_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_updateScreenRequirements_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_upsertBindingProp_ts --> module_src_authoring_writeComponentDataBinding_ts
+  module_src_authoring_upsertScreen_ts --> module_src_types_manifest_authoring_ts
   module_src_catalog_ts --> module_src_templates_catalog_ts
   module_src_catalog_ts --> module_src_templateSelector_ts
   module_src_cli_index_ts --> module_src_commands_ts
