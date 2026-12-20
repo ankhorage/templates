@@ -68,12 +68,21 @@ function getUpdateDiagnostic(
       input.nodeId,
       resolved.path,
     );
-  if (property.type === 'string' && typeof input.value === 'string') return undefined;
+  if (isSupportedLiteralValue(property.type, input.value)) return undefined;
   return diagnostic(
     'invalid-property-value',
-    `Only literal string values are supported for ${component.name}.${input.property}.`,
+    `Only literal scalar values declared by ${component.name}.${input.property} are supported.`,
     input.nodeId,
     resolved.path,
+  );
+}
+
+/*** Accept only the scalar literal values that published component metadata declares for the property. */
+function isSupportedLiteralValue(propertyType: string, value: unknown): boolean {
+  return (
+    (propertyType === 'string' && typeof value === 'string') ||
+    (propertyType === 'boolean' && typeof value === 'boolean') ||
+    (propertyType === 'number' && typeof value === 'number' && Number.isFinite(value))
   );
 }
 

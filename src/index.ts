@@ -22,12 +22,16 @@ export {
   createMediaAssetReference,
   createUrlMediaAsset,
   listMediaAssets,
+  moveBindingEvent,
+  removeBindingEvent,
   removeBindingProp,
   removeMediaAsset,
+  removeScreen,
   updateScreenMetadata,
   updateScreenRequirements,
   upsertBindingProp,
   upsertMediaAsset,
+  upsertScreen,
 } from './authoring/index.js';
 export { resolveManifestUiNode } from './authoring/resolve-manifest-ui-node.js';
 export { updateManifestUiNodeProperty } from './authoring/update-manifest-ui-node-property.js';

@@ -7,7 +7,13 @@ import type {
   UiNode,
 } from '@ankhorage/contracts';
 
-import { appendBindingEvent, removeBindingProp, upsertBindingProp } from '../src';
+import {
+  appendBindingEvent,
+  moveBindingEvent,
+  removeBindingEvent,
+  removeBindingProp,
+  upsertBindingProp,
+} from '../src';
 import * as authoring from '../src/authoring';
 
 const button: UiNode = { id: 'save', type: 'Button' };
@@ -25,7 +31,32 @@ const registry = (): ComponentDataBindingRegistry => ({
 test('exposes the binding mutations through the root and authoring entrypoints', () => {
   expect(authoring.upsertBindingProp).toBe(upsertBindingProp);
   expect(authoring.appendBindingEvent).toBe(appendBindingEvent);
+  expect(authoring.moveBindingEvent).toBe(moveBindingEvent);
+  expect(authoring.removeBindingEvent).toBe(removeBindingEvent);
   expect(authoring.removeBindingProp).toBe(removeBindingProp);
+});
+
+test('removes and reorders only actions from an ordered event-binding sequence', () => {
+  const appended = appendBindingEvent(
+    appendBindingEvent(registry(), button, 'onPress', submit),
+    button,
+    'onPress',
+    track,
+  );
+  const moved = moveBindingEvent(appended, button, 'onPress', 1, 0);
+  const removed = removeBindingEvent(moved, button, 'onPress', 1);
+  const cleared = removeBindingEvent(removed, button, 'onPress', 0);
+
+  expect(moved.save?.events?.onPress).toEqual([track, submit]);
+  expect(removed.save?.events?.onPress).toEqual([track]);
+  expect(cleared.save?.events).toBeUndefined();
+  expect(cleared.save?.props).toEqual({ title, label });
+  expect(
+    removeBindingEvent(appendBindingEvent({}, button, 'onPress', submit), button, 'onPress', 0),
+  ).toEqual({});
+  expect(moveBindingEvent(appended, button, 'onPress', 0, 0)).toBe(appended);
+  expect(moveBindingEvent(appended, button, 'onPress', 0, 2)).toBe(appended);
+  expect(removeBindingEvent(appended, button, 'onPress', -1)).toBe(appended);
 });
 
 test('upserts a prop binding, normalizes identity, and leaves foreign bindings untouched', () => {
