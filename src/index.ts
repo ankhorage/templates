@@ -76,6 +76,7 @@ export {
   createTemplateArtifact,
   listTemplates,
   resolveTemplate,
+  searchTemplates,
   type TemplateArtifact,
   type TemplateCatalogEntry,
   type TemplateDefinition,
