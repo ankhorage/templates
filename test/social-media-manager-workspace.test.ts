@@ -16,12 +16,60 @@ function findNode(node: UiNode, id: string): UiNode | undefined {
 
 /*** Assert the Calendar column outweighs the stacked composer and side column on wide screens. */
 function expectCalendarDominantColumns(root: UiNode): void {
-  expect(findNode(root, 'calendar-dashboard-calendar-column')?.props).toMatchObject({ flex: 2 });
-  expect(findNode(root, 'calendar-dashboard-actions')?.props).toMatchObject({ flex: 1 });
+  expect(findNode(root, 'calendar-dashboard-calendar-column')?.props).toMatchObject({ flex: 65 });
+  expect(findNode(root, 'calendar-dashboard-actions')?.props).toMatchObject({ flex: 35 });
   expect(findNode(root, 'calendar-dashboard-actions')?.children?.map(({ id }) => id)).toEqual([
     'calendar-dashboard-composer-column',
     'calendar-dashboard-side',
   ]);
+}
+
+/*** Assert the queue uses the supported table cells and preserves host-owned cancellation. */
+function expectPublishingQueue(manifest: AppManifest, root: UiNode): void {
+  const queue = findNode(root, 'scheduled-queue');
+  if (queue === undefined) throw new Error('Missing publishing queue.');
+  expect(queue.type).toBe('DataTable');
+  expect(queue.props?.rowKey).toBe('id');
+  const columns = queue.props?.columns as readonly {
+    readonly id: string;
+    readonly cell?: unknown;
+  }[];
+  expect(columns.map(({ id }) => id)).toEqual(['post', 'channel', 'plannedAt', 'status']);
+  expect(columns.at(-1)?.cell).toEqual({ kind: 'badge', label: 'status', variant: 'soft' });
+  expectQueueRows(manifest);
+  expectQueueCancellation(manifest);
+}
+
+/*** Assert the queue projects only the host-owned Calendar fields needed by its columns. */
+function expectQueueRows(manifest: AppManifest): void {
+  expect(manifest.dataBindings?.['scheduled-queue']?.props?.rows?.value).toMatchObject({
+    kind: 'fallback',
+    value: {
+      kind: 'project',
+      source: {
+        capability: 'api.social-manager.projects.social.publications.calendar.list',
+        result: 'social-manager.projects.social.publications.calendar.list',
+      },
+      fields: {
+        channel: 'metadata.channel',
+        plannedAt: 'range.start',
+        thumbnail: 'metadata.thumbnail',
+        title: 'title',
+      },
+    },
+  });
+}
+
+/*** Assert cancellation receives the selected host run identity instead of a client-created value. */
+function expectQueueCancellation(manifest: AppManifest): void {
+  expect(
+    manifest.dataBindings?.['scheduled-queue-cancel']?.events?.press?.[0]?.target,
+  ).toMatchObject({
+    capability: 'api.social-manager.projects.social.publications.cancel',
+    input: {
+      runId: { capability: 'state.social-media-manager', path: 'queue.selectedPublicationId' },
+    },
+  });
 }
 
 function expectUploadAndThumbnailBindings(manifest: AppManifest): void {
@@ -87,7 +135,16 @@ test('Social Media Manager composes the approved workspace with a Calendar-domin
   expectCalendarDominantColumns(calendar.root);
   expect(findNode(calendar.root, 'calendar-schedule')).toMatchObject({
     type: 'Calendar',
-    props: { view: 'week' },
+    props: {
+      view: 'week',
+      eventPresentation: {
+        leadingImage: 'metadata.channelIcon',
+        status: 'status',
+        thumbnail: 'metadata.thumbnail',
+        title: 'title',
+      },
+      visibleTimeRange: { end: '18:00', start: '08:00' },
+    },
   });
   expect(findNode(calendar.root, 'composer-title-input')?.type).toBe('TextInput');
   expect(findNode(calendar.root, 'composer-save-draft')?.type).toBe('Button');
@@ -105,6 +162,7 @@ test('Social Media Manager composes the approved workspace with a Calendar-domin
   });
   expectUploadAndThumbnailBindings(manifest);
   expectDashboardLoaders(manifest);
+  expectPublishingQueue(manifest, calendar.root);
   expect(JSON.stringify(manifest.navigator)).toContain('calendar-month');
 });
 

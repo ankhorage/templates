@@ -1,5 +1,77 @@
 # @ankhorage/templates
 
+## 13.10.8
+
+### Patch Changes
+
+- 9392fbc: Update dependencies: `@ankhorage/zora`.
+
+## 13.10.7
+
+### Patch Changes
+
+- b8e3527: Update dependencies: `@ankhorage/runtime`.
+
+## 13.10.6
+
+### Patch Changes
+
+- d242a9f: Update dependencies: `@ankhorage/navigator`.
+
+## 13.10.5
+
+### Patch Changes
+
+- 337b2e5: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/doctor`, `@ankhorage/navigator`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
+## 13.10.4
+
+### Patch Changes
+
+- 201872e: Update dependencies: `@ankhorage/contracts`.
+
+## 13.10.3
+
+### Patch Changes
+
+- e414dfd: Update dependencies: `@ankhorage/contracts`.
+
+## 13.10.2
+
+### Patch Changes
+
+- e10a602: Update dependencies: `@ankhorage/navigator`.
+
+## 13.10.1
+
+### Patch Changes
+
+- 5362b26: Implement the responsive Social Media Manager Calendar and Publishing Queue with current ZORA Calendar event presentation, visible time range, and queue table bindings.
+
+## 13.10.0
+
+### Minor Changes
+
+- e5912ae: Add a responsive, host-bound Social Media Manager approvals inbox with selected publication detail and approval controls.
+
+## 13.9.5
+
+### Patch Changes
+
+- 7ca0537: Update dependencies: `@ankhorage/doctor`, `@ankhorage/runtime`.
+
+## 13.9.4
+
+### Patch Changes
+
+- 15e56a6: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/doctor`, `@ankhorage/runtime`.
+
+## 13.9.3
+
+### Patch Changes
+
+- 40177a5: Update dependencies: `@ankhorage/contracts`.
+
 ## 13.9.2
 
 ### Patch Changes

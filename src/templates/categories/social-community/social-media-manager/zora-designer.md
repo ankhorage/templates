@@ -7,28 +7,32 @@
   "source": {
     "mode": "template",
     "inputs": [
-      "Issues #814 and #815: portable Social Media Manager template bound to the released Projects Social Manager host.",
-      "Approved desktop and mobile visual target: assets/screens/social-media-manager-approved-reference.png",
-      "Deterministic recognition baseline: ../../../../../artifacts/social-media-manager/recognition/approved-reference.json"
+      "Issue #1386: Calendar and Publishing Queue bound to the released Projects Social Manager host.",
+      "Approved desktop visual target: assets/screens/calendar-week-desktop.png",
+      "Approved mobile visual target: assets/screens/calendar-week-mobile.png",
+      "Deterministic recognition ran on both approved references with low aggregate confidence (desktop 0.1121, compact 0.1596) and a MasterDetail root candidate score of 1.0. The responsive View remains the appropriate supported layout because MasterDetail would hide the existing Composer or side column on compact screens without a permitted navigation path. Unresolved regions were refined through the Calendar, DataTable, and Composer responsibilities."
     ],
     "evidence": [
       "createAppManifest.ts",
       "test/social-media-manager.test.ts",
       {
-        "id": "social-media-manager-approved-reference",
-        "path": "assets/screens/social-media-manager-approved-reference.png",
-        "kind": "user-approved desktop and mobile visual reference",
+        "id": "calendar-week-desktop",
+        "path": "assets/screens/calendar-week-desktop.png",
+        "kind": "user-approved desktop Calendar and Publishing Queue reference",
         "dimensions": {
           "width": 1672,
           "height": 941
         },
-        "sha256": "f88f2eb5dcf84b904048244f25309d62436250c54f175feb53919b24620fec3f"
+        "sha256": "b32a7fa483616e6b89f3735cd836bbc69cec04ad9390ad009ffbdd5cd0d467d7"
       },
       {
-        "id": "social-media-manager-approved-recognition",
-        "path": "../../../../../artifacts/social-media-manager/recognition/approved-reference.json",
-        "kind": "deterministic Sharp and OpenCV structural recognition evidence",
-        "notes": "MasterDetail root is high confidence; low-confidence subregions and ranked alternatives are retained for semantic reconstruction."
+        "id": "calendar-week-mobile",
+        "path": "assets/screens/calendar-week-mobile.png",
+        "kind": "user-approved compact Calendar and Publishing Queue reference",
+        "dimensions": {
+          "width": 910,
+          "height": 1728
+        }
       }
     ],
     "limitations": [
@@ -54,7 +58,10 @@
       "origin": "inferred"
     },
     "approvedVisualReference": {
-      "value": "assets/screens/social-media-manager-approved-reference.png",
+      "value": [
+        "assets/screens/calendar-week-desktop.png",
+        "assets/screens/calendar-week-mobile.png"
+      ],
       "origin": "user",
       "scope": "authoritative desktop and mobile target; not a runtime image asset"
     },
@@ -124,15 +131,26 @@
     "status": "pass",
     "entries": [
       {
-        "id": "social-media-manager-approved-reference",
+        "id": "calendar-week-desktop",
         "role": "screen evidence",
-        "path": "assets/screens/social-media-manager-approved-reference.png",
+        "path": "assets/screens/calendar-week-desktop.png",
         "dimensions": {
           "width": 1672,
           "height": 941
         },
-        "provenance": "User-supplied approved Social Media Manager design",
-        "visualReview": "Authoritative comparison target for desktop and mobile; intentionally not a runtime media region."
+        "provenance": "User-supplied approved desktop Calendar and Publishing Queue design",
+        "visualReview": "Authoritative desktop comparison target; intentionally not a runtime media region."
+      },
+      {
+        "id": "calendar-week-mobile",
+        "role": "screen evidence",
+        "path": "assets/screens/calendar-week-mobile.png",
+        "dimensions": {
+          "width": 910,
+          "height": 1728
+        },
+        "provenance": "User-supplied approved compact Calendar and Publishing Queue design",
+        "visualReview": "Authoritative compact comparison target; intentionally not a runtime media region."
       }
     ]
   },

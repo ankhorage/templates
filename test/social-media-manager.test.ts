@@ -284,7 +284,7 @@ test('Social Media Manager resolves approvals and cancellations through released
   expect(pressTargets(manifest, 'approval-reject')[0]?.capability).toBe(
     'api.social-manager.projects.social.publications.approval.resolve',
   );
-  expect(pressTargets(manifest, 'scheduled-item-cancel')[0]?.capability).toBe(
+  expect(pressTargets(manifest, 'scheduled-queue-cancel')[0]?.capability).toBe(
     'api.social-manager.projects.social.publications.cancel',
   );
   const bound = Object.keys(manifest.dataBindings ?? {});
