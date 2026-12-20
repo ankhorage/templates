@@ -144,7 +144,7 @@ Source: `src/design/category-types.ts:10:1`
 | shape | property | `"sharp" \| "neutral" \| "soft"` | yes |  |
 | specialistFontCandidates | property | `readonly { readonly family: string; readonly usage: string; }[]` | yes |  |
 | summary | property | `string` | yes |  |
-| tonePairs | property | `Readonly<Record<"dark" \| "light", "neon-on-pastel" \| "neon-on-ice" \| "neon-on-neutral-light" \| "neon-on-muted-light" \| "neon-on-earthy-light" \| "neon-on-neutral-dark" \| "neon-on-jewel-dark" \| "jewel-on-pastel" \| "jewel-on-ice" \| "jewel-on-neutral-light" \| "jewel-on-muted-light" \| "jewel-on-earthy-light" \| "jewel-on-neutral-dark" \| "jewel-on-jewel-dark" \| "pastel-on-pastel" \| "pastel-on-ice" \| "pastel-on-neutral-light" \| "pastel-on-muted-light" \| "pastel-on-earthy-light" \| "pastel-on-neutral-dark" \| "pastel-on-jewel-dark" \| "earthy-on-pastel" \| "earthy-on-ice" \| "earthy-on-neutral-light" \| "earthy-on-muted-light" \| "earthy-on-earthy-light" \| "earthy-on-neutral-dark" \| "earthy-on-jewel-dark" \| "muted-on-pastel" \| "muted-on-ice" \| "muted-on-neutral-light" \| "muted-on-muted-light" \| "muted-on-earthy-light" \| "muted-on-neutral-dark" \| "muted-on-jewel-dark" \| "vivid-on-pastel" \| "vivid-on-ice" \| "vivid-on-neutral-light" \| "vivid-on-muted-light" \| "vivid-on-earthy-light" \| "vivid-on-neutral-dark" \| "vivid-on-jewel-dark" \| "bright-on-pastel" \| "bright-on-ice" \| "bright-on-neutral-light" \| "bright-on-muted-light" \| "bright-on-earthy-light" \| "bright-on-neutral-dark" \| "bright-on-jewel-dark" \| "fluorescent-on-pastel" \| "fluorescent-on-ice" \| "fluorescent-on-neutral-light" \| "fluorescent-on-muted-light" \| "fluorescent-on-earthy-light" \| "fluorescent-on-neutral-dark" \| "fluorescent-on-jewel-dark" \| "ice-on-pastel" \| "ice-on-ice" \| "ice-on-neutral-light" \| "ice-on-muted-light" \| "ice-on-earthy-light" \| "ice-on-neutral-dark" \| "ice-on-jewel-dark" \| "metallic-on-pastel" \| "metallic-on-ice" \| "metallic-on-neutral-light" \| "metallic-on-muted-light" \| "metallic-on-earthy-light" \| "metallic-on-neutral-dark" \| "metallic-on-jewel-dark">>` | yes |  |
+| tonePairs | property | `Readonly<Record<"dark" \| "light", "jewel-on-pastel" \| "jewel-on-ice" \| "jewel-on-neutral-light" \| "jewel-on-muted-light" \| "jewel-on-earthy-light" \| "jewel-on-neutral-dark" \| "jewel-on-jewel-dark" \| "pastel-on-pastel" \| "pastel-on-ice" \| "pastel-on-neutral-light" \| "pastel-on-muted-light" \| "pastel-on-earthy-light" \| "pastel-on-neutral-dark" \| "pastel-on-jewel-dark" \| "earthy-on-pastel" \| "earthy-on-ice" \| "earthy-on-neutral-light" \| "earthy-on-muted-light" \| "earthy-on-earthy-light" \| "earthy-on-neutral-dark" \| "earthy-on-jewel-dark" \| "muted-on-pastel" \| "muted-on-ice" \| "muted-on-neutral-light" \| "muted-on-muted-light" \| "muted-on-earthy-light" \| "muted-on-neutral-dark" \| "muted-on-jewel-dark" \| "vivid-on-pastel" \| "vivid-on-ice" \| "vivid-on-neutral-light" \| "vivid-on-muted-light" \| "vivid-on-earthy-light" \| "vivid-on-neutral-dark" \| "vivid-on-jewel-dark" \| "bright-on-pastel" \| "bright-on-ice" \| "bright-on-neutral-light" \| "bright-on-muted-light" \| "bright-on-earthy-light" \| "bright-on-neutral-dark" \| "bright-on-jewel-dark" \| "fluorescent-on-pastel" \| "fluorescent-on-ice" \| "fluorescent-on-neutral-light" \| "fluorescent-on-muted-light" \| "fluorescent-on-earthy-light" \| "fluorescent-on-neutral-dark" \| "fluorescent-on-jewel-dark" \| "neon-on-pastel" \| "neon-on-ice" \| "neon-on-neutral-light" \| "neon-on-muted-light" \| "neon-on-earthy-light" \| "neon-on-neutral-dark" \| "neon-on-jewel-dark" \| "ice-on-pastel" \| "ice-on-ice" \| "ice-on-neutral-light" \| "ice-on-muted-light" \| "ice-on-earthy-light" \| "ice-on-neutral-dark" \| "ice-on-jewel-dark" \| "metallic-on-pastel" \| "metallic-on-ice" \| "metallic-on-neutral-light" \| "metallic-on-muted-light" \| "metallic-on-earthy-light" \| "metallic-on-neutral-dark" \| "metallic-on-jewel-dark">>` | yes |  |
 
 ## CategoryPresetFieldReconciliation
 
@@ -313,7 +313,7 @@ Source: `src/projectSeed.ts:40:1`
 
 Kind: `function`
 Module: `src/templates/catalog.ts`
-Source: `src/templates/catalog.ts:46:1`
+Source: `src/templates/catalog.ts:57:1`
 
 Create an isolated manifest and the local image files referenced by that template.
 
@@ -380,7 +380,7 @@ List manifest media assets, optionally filtered by kind, sorted by name.
 
 Kind: `function`
 Module: `src/fixtures/oauth.ts`
-Source: `src/fixtures/oauth.ts:74:1`
+Source: `src/fixtures/oauth.ts:71:1`
 
 ### Signatures
 
@@ -497,7 +497,7 @@ Source: `src/fixtures/oauth.ts:4:14`
 
 Kind: `type`
 Module: `src/fixtures/oauth.ts`
-Source: `src/fixtures/oauth.ts:11:1`
+Source: `src/fixtures/oauth.ts:8:1`
 
 ### Members
 
@@ -506,7 +506,7 @@ Source: `src/fixtures/oauth.ts:11:1`
 | description | property | `string` | yes |  |
 | id | property | `"google" \| "apple" \| "google-apple"` | yes |  |
 | label | property | `string` | yes |  |
-| oauth | property | `import("/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/auth").AuthOAuthConfig` | yes |  |
+| oauth | property | `AuthOAuthConfig` | yes |  |
 
 ## OAuthFixtureId
 
@@ -652,7 +652,7 @@ Source: `src/types/manifest-authoring.ts:27:1`
 
 Kind: `function`
 Module: `src/fixtures/oauth.ts`
-Source: `src/fixtures/oauth.ts:78:1`
+Source: `src/fixtures/oauth.ts:75:1`
 
 ### Signatures
 
@@ -664,7 +664,7 @@ Source: `src/fixtures/oauth.ts:78:1`
 
 Kind: `function`
 Module: `src/templates/catalog.ts`
-Source: `src/templates/catalog.ts:37:1`
+Source: `src/templates/catalog.ts:48:1`
 
 Resolve one standalone template by category and slug.
 
@@ -680,6 +680,20 @@ Resolve one standalone template by category and slug.
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
 Source: `src/types/manifest-authoring.ts:57:1`
+
+## searchTemplates
+
+Kind: `function`
+Module: `src/templates/catalog.ts`
+Source: `src/templates/catalog.ts:37:1`
+
+Search the canonical template catalog by published metadata.
+
+### Signatures
+
+- `(query: string) => readonly TemplateCatalogEntry[]`
+  - query: `string`
+  - returns: `readonly TemplateCatalogEntry[]`
 
 ## SplashScreenResizeMode
 

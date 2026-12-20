@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.8.0",
+      "value": "v13.9.0",
       "color": "cb3837"
     },
     {
@@ -550,6 +550,7 @@
         "resolveOAuthFixture",
         "resolveTemplate",
         "ScreenAuthoringResult",
+        "searchTemplates",
         "SplashScreenResizeMode",
         "SplashScreenSpec",
         "TemplateArtifact",
@@ -685,6 +686,7 @@
         "createTemplateArtifact",
         "listTemplates",
         "resolveTemplate",
+        "searchTemplates",
         "TemplateArtifact",
         "TemplateCatalogEntry",
         "TemplateDefinition",
@@ -1389,7 +1391,7 @@
         {
           "name": "tonePairs",
           "kind": "property",
-          "type": "Readonly<Record<\"dark\" | \"light\", \"neon-on-pastel\" | \"neon-on-ice\" | \"neon-on-neutral-light\" | \"neon-on-muted-light\" | \"neon-on-earthy-light\" | \"neon-on-neutral-dark\" | \"neon-on-jewel-dark\" | \"jewel-on-pastel\" | \"jewel-on-ice\" | \"jewel-on-neutral-light\" | \"jewel-on-muted-light\" | \"jewel-on-earthy-light\" | \"jewel-on-neutral-dark\" | \"jewel-on-jewel-dark\" | \"pastel-on-pastel\" | \"pastel-on-ice\" | \"pastel-on-neutral-light\" | \"pastel-on-muted-light\" | \"pastel-on-earthy-light\" | \"pastel-on-neutral-dark\" | \"pastel-on-jewel-dark\" | \"earthy-on-pastel\" | \"earthy-on-ice\" | \"earthy-on-neutral-light\" | \"earthy-on-muted-light\" | \"earthy-on-earthy-light\" | \"earthy-on-neutral-dark\" | \"earthy-on-jewel-dark\" | \"muted-on-pastel\" | \"muted-on-ice\" | \"muted-on-neutral-light\" | \"muted-on-muted-light\" | \"muted-on-earthy-light\" | \"muted-on-neutral-dark\" | \"muted-on-jewel-dark\" | \"vivid-on-pastel\" | \"vivid-on-ice\" | \"vivid-on-neutral-light\" | \"vivid-on-muted-light\" | \"vivid-on-earthy-light\" | \"vivid-on-neutral-dark\" | \"vivid-on-jewel-dark\" | \"bright-on-pastel\" | \"bright-on-ice\" | \"bright-on-neutral-light\" | \"bright-on-muted-light\" | \"bright-on-earthy-light\" | \"bright-on-neutral-dark\" | \"bright-on-jewel-dark\" | \"fluorescent-on-pastel\" | \"fluorescent-on-ice\" | \"fluorescent-on-neutral-light\" | \"fluorescent-on-muted-light\" | \"fluorescent-on-earthy-light\" | \"fluorescent-on-neutral-dark\" | \"fluorescent-on-jewel-dark\" | \"ice-on-pastel\" | \"ice-on-ice\" | \"ice-on-neutral-light\" | \"ice-on-muted-light\" | \"ice-on-earthy-light\" | \"ice-on-neutral-dark\" | \"ice-on-jewel-dark\" | \"metallic-on-pastel\" | \"metallic-on-ice\" | \"metallic-on-neutral-light\" | \"metallic-on-muted-light\" | \"metallic-on-earthy-light\" | \"metallic-on-neutral-dark\" | \"metallic-on-jewel-dark\">>",
+          "type": "Readonly<Record<\"dark\" | \"light\", \"jewel-on-pastel\" | \"jewel-on-ice\" | \"jewel-on-neutral-light\" | \"jewel-on-muted-light\" | \"jewel-on-earthy-light\" | \"jewel-on-neutral-dark\" | \"jewel-on-jewel-dark\" | \"pastel-on-pastel\" | \"pastel-on-ice\" | \"pastel-on-neutral-light\" | \"pastel-on-muted-light\" | \"pastel-on-earthy-light\" | \"pastel-on-neutral-dark\" | \"pastel-on-jewel-dark\" | \"earthy-on-pastel\" | \"earthy-on-ice\" | \"earthy-on-neutral-light\" | \"earthy-on-muted-light\" | \"earthy-on-earthy-light\" | \"earthy-on-neutral-dark\" | \"earthy-on-jewel-dark\" | \"muted-on-pastel\" | \"muted-on-ice\" | \"muted-on-neutral-light\" | \"muted-on-muted-light\" | \"muted-on-earthy-light\" | \"muted-on-neutral-dark\" | \"muted-on-jewel-dark\" | \"vivid-on-pastel\" | \"vivid-on-ice\" | \"vivid-on-neutral-light\" | \"vivid-on-muted-light\" | \"vivid-on-earthy-light\" | \"vivid-on-neutral-dark\" | \"vivid-on-jewel-dark\" | \"bright-on-pastel\" | \"bright-on-ice\" | \"bright-on-neutral-light\" | \"bright-on-muted-light\" | \"bright-on-earthy-light\" | \"bright-on-neutral-dark\" | \"bright-on-jewel-dark\" | \"fluorescent-on-pastel\" | \"fluorescent-on-ice\" | \"fluorescent-on-neutral-light\" | \"fluorescent-on-muted-light\" | \"fluorescent-on-earthy-light\" | \"fluorescent-on-neutral-dark\" | \"fluorescent-on-jewel-dark\" | \"neon-on-pastel\" | \"neon-on-ice\" | \"neon-on-neutral-light\" | \"neon-on-muted-light\" | \"neon-on-earthy-light\" | \"neon-on-neutral-dark\" | \"neon-on-jewel-dark\" | \"ice-on-pastel\" | \"ice-on-ice\" | \"ice-on-neutral-light\" | \"ice-on-muted-light\" | \"ice-on-earthy-light\" | \"ice-on-neutral-dark\" | \"ice-on-jewel-dark\" | \"metallic-on-pastel\" | \"metallic-on-ice\" | \"metallic-on-neutral-light\" | \"metallic-on-muted-light\" | \"metallic-on-earthy-light\" | \"metallic-on-neutral-dark\" | \"metallic-on-jewel-dark\">>",
           "required": true,
           "description": null
         }
@@ -1939,7 +1941,7 @@
       "modulePath": "src/templates/catalog.ts",
       "sourceLocation": {
         "filePath": "src/templates/catalog.ts",
-        "line": 46,
+        "line": 57,
         "column": 1
       },
       "exportPaths": [
@@ -2132,7 +2134,7 @@
       "modulePath": "src/fixtures/oauth.ts",
       "sourceLocation": {
         "filePath": "src/fixtures/oauth.ts",
-        "line": 74,
+        "line": 71,
         "column": 1
       },
       "exportPaths": [
@@ -2494,7 +2496,7 @@
       "modulePath": "src/fixtures/oauth.ts",
       "sourceLocation": {
         "filePath": "src/fixtures/oauth.ts",
-        "line": 11,
+        "line": 8,
         "column": 1
       },
       "exportPaths": [
@@ -2527,7 +2529,7 @@
         {
           "name": "oauth",
           "kind": "property",
-          "type": "import(\"/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/auth\").AuthOAuthConfig",
+          "type": "AuthOAuthConfig",
           "required": true,
           "description": null
         }
@@ -2985,7 +2987,7 @@
       "modulePath": "src/fixtures/oauth.ts",
       "sourceLocation": {
         "filePath": "src/fixtures/oauth.ts",
-        "line": 78,
+        "line": 75,
         "column": 1
       },
       "exportPaths": [
@@ -3021,7 +3023,7 @@
       "modulePath": "src/templates/catalog.ts",
       "sourceLocation": {
         "filePath": "src/templates/catalog.ts",
-        "line": 37,
+        "line": 48,
         "column": 1
       },
       "exportPaths": [
@@ -3071,6 +3073,42 @@
       ],
       "relatedSymbols": [],
       "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "searchTemplates",
+      "description": "Search the canonical template catalog by published metadata.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/templates/catalog.ts",
+      "sourceLocation": {
+        "filePath": "src/templates/catalog.ts",
+        "line": 37,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "TemplateCatalogEntry"
+      ],
+      "signatures": [
+        {
+          "label": "(query: string) => readonly TemplateCatalogEntry[]",
+          "parameters": [
+            {
+              "name": "query",
+              "type": "string",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "readonly TemplateCatalogEntry[]",
+          "returnDescription": null
+        }
+      ],
       "members": [],
       "structuredRows": []
     },
@@ -4644,7 +4682,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/fixtures/oauth.ts",
-        "line": 18,
+        "line": 15,
         "column": 1
       }
     },
@@ -4653,7 +4691,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/fixtures/oauth.ts",
-        "line": 74,
+        "line": 71,
         "column": 1
       }
     },
@@ -4662,7 +4700,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/fixtures/oauth.ts",
-        "line": 78,
+        "line": 75,
         "column": 1
       }
     },
@@ -4910,11 +4948,20 @@
       }
     },
     {
+      "name": "searchTemplates",
+      "description": "Search the canonical template catalog by published metadata.",
+      "sourceLocation": {
+        "filePath": "src/templates/catalog.ts",
+        "line": 37,
+        "column": 1
+      }
+    },
+    {
       "name": "resolveTemplate",
       "description": "Resolve one standalone template by category and slug.",
       "sourceLocation": {
         "filePath": "src/templates/catalog.ts",
-        "line": 37,
+        "line": 48,
         "column": 1
       }
     },
@@ -4923,7 +4970,7 @@
       "description": "Create an isolated manifest and the local image files referenced by that template.",
       "sourceLocation": {
         "filePath": "src/templates/catalog.ts",
-        "line": 46,
+        "line": 57,
         "column": 1
       }
     },
@@ -4932,7 +4979,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/catalog.ts",
-        "line": 69,
+        "line": 80,
         "column": 1
       }
     },
@@ -4941,7 +4988,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/catalog.ts",
-        "line": 89,
+        "line": 100,
         "column": 1
       }
     },
@@ -4950,7 +4997,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/catalog.ts",
-        "line": 107,
+        "line": 118,
         "column": 1
       }
     },
@@ -6987,6 +7034,14 @@
     },
     {
       "kind": "export",
+      "name": "searchTemplates",
+      "sourcePath": "src/templates/catalog.ts",
+      "symbolName": "searchTemplates",
+      "description": "Search the canonical template catalog by published metadata.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
       "name": "updateManifestUiNodeProperty",
       "sourcePath": "src/authoring/update-manifest-ui-node-property.ts",
       "symbolName": "updateManifestUiNodeProperty",
@@ -8654,6 +8709,12 @@
         "toSymbol": "resolveSource",
         "callExpression": "resolveSource",
         "sourcePath": "src/presets/category-presets.ts"
+      },
+      {
+        "fromSymbol": "searchTemplates",
+        "toSymbol": "listTemplates",
+        "callExpression": "listTemplates",
+        "sourcePath": "src/templates/catalog.ts"
       },
       {
         "fromSymbol": "resolveTemplate",
@@ -11520,6 +11581,11 @@
       },
       {
         "fromSymbol": "resolveTemplate",
+        "toType": "TemplateCatalogEntry",
+        "sourcePath": "src/templates/catalog.ts"
+      },
+      {
+        "fromSymbol": "searchTemplates",
         "toType": "TemplateCatalogEntry",
         "sourcePath": "src/templates/catalog.ts"
       },

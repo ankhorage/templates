@@ -1,0 +1,5 @@
+sequenceDiagram
+  participant participant_listTemplates as listTemplates
+  participant participant_searchTemplates as searchTemplates
+  participant_searchTemplates->>participant_listTemplates: listTemplates()
+  participant_listTemplates-->>participant_searchTemplates: return

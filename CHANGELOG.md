@@ -1,5 +1,25 @@
 # @ankhorage/templates
 
+## 13.9.0
+
+### Minor Changes
+
+- fa2d1a4: Add public search for published template catalog metadata.
+
+### Patch Changes
+
+- de88d81: Use the published OAuth contract types for the Google and Apple fixture definitions.
+- b06bcf6: Update dependencies: `@ankhorage/data-sources`.
+- 99489de: Update dependencies: `@ankhorage/navigator`.
+- 3556ab8: Update dependencies: `@ankhorage/zora`.
+- 2d87d28: Update dependencies: `@ankhorage/runtime`.
+- a711280: Update dependencies: `@ankhorage/zora`.
+- 6d50ff0: Update dependencies: `@ankhorage/data-sources`.
+- c05d921: Update dependencies: `@ankhorage/runtime`.
+- 314c909: Update dependencies: `@ankhorage/navigator`.
+- 016712e: Update dependencies: `@ankhorage/runtime`.
+- 1d9d7a5: Update dependencies: `@ankhorage/zora`.
+
 ## 13.8.0
 
 ### Minor Changes

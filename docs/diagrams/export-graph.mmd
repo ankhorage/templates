@@ -202,6 +202,9 @@ graph LR
   export_resolveTemplate -.-> export_TemplateCatalogEntry
   export_ScreenAuthoringResult["ScreenAuthoringResult"]
   module_src_types_manifest_authoring_ts --> export_ScreenAuthoringResult
+  export_searchTemplates["searchTemplates"]
+  module_src_templates_catalog_ts --> export_searchTemplates
+  export_searchTemplates -.-> export_TemplateCatalogEntry
   export_SplashScreenResizeMode["SplashScreenResizeMode"]
   module_node_modules__ankhorage_contracts_dist_types_d_ts --> export_SplashScreenResizeMode
   export_SplashScreenSpec["SplashScreenSpec"]
