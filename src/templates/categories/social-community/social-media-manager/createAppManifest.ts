@@ -313,13 +313,24 @@ function mediaListSchema() {
   return { type: 'array' as const, items: mediaSchema() };
 }
 
-/*** Project the trusted host's scheduled publication queue into the reactive workspace table. */
+/*** Project the Calendar's host-owned publication events into the reactive queue table. */
 function scheduledPublicationRows(): BindingExpression {
   return {
     kind: 'fallback',
     value: {
-      capability: 'api.social-manager.projects.social.publications.scheduled.list',
-      result: 'social-manager.projects.social.publications.scheduled.list',
+      kind: 'project',
+      source: {
+        capability: 'api.social-manager.projects.social.publications.calendar.list',
+        result: 'social-manager.projects.social.publications.calendar.list',
+      },
+      fields: {
+        channel: 'metadata.channel',
+        id: 'id',
+        plannedAt: 'range.start',
+        status: 'status',
+        thumbnail: 'metadata.thumbnail',
+        title: 'title',
+      },
     },
     fallback: { kind: 'literal', value: [] },
   };
@@ -1038,9 +1049,9 @@ function refreshMedia(): readonly EventBinding[] {
 
 const THUMBNAIL_COUNT = 4;
 
-/*** Give the Calendar two thirds of the wide dashboard so its seven-day week fits, then stack the queues beneath it. */
+/*** Give the Calendar the dominant wide column, preserve its host events, and place the queue beneath it. */
 function calendarColumn(): UiNode {
-  return view('calendar-dashboard-calendar-column', { gap: 'm', flex: 2, minWidth: 0 }, [
+  return view('calendar-dashboard-calendar-column', { gap: 'm', flex: 65, minWidth: 0 }, [
     card('calendar-dashboard-calendar', [
       sectionHeader('calendar-dashboard-calendar', 'Content calendar'),
       {
@@ -1049,85 +1060,65 @@ function calendarColumn(): UiNode {
         props: {
           view: 'week',
           density: 'compact',
+          eventPresentation: {
+            leadingImage: 'metadata.channelIcon',
+            status: 'status',
+            thumbnail: 'metadata.thumbnail',
+            title: 'title',
+          },
           timeZone: 'Europe/Zurich',
+          visibleTimeRange: { end: '18:00', start: '08:00' },
           weekStartsOn: 1,
         },
       },
     ]),
-    card('calendar-dashboard-approvals', [
-      sectionHeader('calendar-dashboard-approvals', 'Approval', [
-        {
-          id: 'approval-count',
-          type: 'Badge',
-          props: { children: '0 pending', color: 'primary', variant: 'soft' },
-        },
-        action('approval-refresh', 'Refresh', { variant: 'ghost', size: 's' }),
-      ]),
-      {
-        id: 'approval-list',
-        type: 'FlatList',
-        props: { emptyText: 'Nothing is waiting for approval.' },
-        repeat: {
-          source: {
-            kind: 'filter',
-            source: {
-              kind: 'fallback',
-              value: slotValue('projects.social.publications.scheduled.list', SLOTS.scheduled),
-              fallback: literal([]),
-            },
-            rules: [{ path: 'status', value: literal('waiting_for_approval') }],
-          },
-          itemAlias: 'item',
-          keyPath: 'id',
-        },
-        children: [
-          view('approval-item', { gap: 's' }, [
-            copy('approval-item-title', 'Awaiting your approval', 'label'),
-            copy('approval-item-created', 'Requested', 'caption'),
-            view('approval-item-actions', { direction: 'row', gap: 's' }, [
-              action('approval-approve', 'Approve'),
-              action('approval-reject', 'Reject', { variant: 'outline' }),
-            ]),
-          ]),
-        ],
-      },
-    ]),
     card('calendar-dashboard-queue', [
-      sectionHeader('calendar-dashboard-queue', 'Scheduled publications'),
+      sectionHeader('calendar-dashboard-queue', 'Publishing queue'),
       {
-        id: 'scheduled-list',
-        type: 'FlatList',
-        props: { emptyText: 'No publications are scheduled.' },
-        repeat: {
-          source: {
-            kind: 'fallback',
-            value: slotValue('projects.social.publications.calendar.list', SLOTS.calendar),
-            fallback: literal([]),
-          },
-          itemAlias: 'item',
-          keyPath: 'id',
+        id: 'scheduled-queue',
+        type: 'DataTable',
+        props: {
+          columns: [
+            {
+              id: 'post',
+              header: 'Post',
+              minWidth: 240,
+              cell: {
+                kind: 'stack',
+                direction: 'row',
+                align: 'center',
+                gap: 's',
+                children: [
+                  { kind: 'image', source: 'thumbnail', alt: 'title' },
+                  { kind: 'text', value: 'title', weight: 'bold' },
+                ],
+              },
+            },
+            { id: 'channel', header: 'Channel', accessor: 'channel', minWidth: 140 },
+            {
+              id: 'plannedAt',
+              header: 'Planned date & time',
+              accessor: 'plannedAt',
+              minWidth: 200,
+            },
+            {
+              id: 'status',
+              header: 'Status',
+              minWidth: 160,
+              cell: { kind: 'badge', label: 'status', variant: 'soft' },
+            },
+          ],
+          density: 'compact',
+          emptyDescription: 'Scheduled posts appear here after the trusted host accepts them.',
+          emptyTitle: 'No publications are scheduled',
+          rowKey: 'id',
+          rows: [],
         },
-        children: [
-          view('scheduled-item', { gap: 'xs' }, [
-            view(
-              'scheduled-item-row',
-              { direction: 'row', justify: 'space-between', align: 'center', gap: 's' },
-              [
-                copy('scheduled-item-time', 'Scheduled', 'label'),
-                {
-                  id: 'scheduled-item-status',
-                  type: 'Badge',
-                  props: { children: 'status', color: 'neutral', variant: 'soft' },
-                },
-              ],
-            ),
-            action('scheduled-item-cancel', 'Cancel publication', {
-              variant: 'outline',
-              size: 's',
-            }),
-          ]),
-        ],
       },
+      action('scheduled-queue-cancel', 'Cancel selected publication', {
+        variant: 'outline',
+        size: 's',
+      }),
     ]),
   ]);
 }
@@ -1559,7 +1550,16 @@ const bindings: ComponentDataBindingRegistry = {
   'calendar-schedule': {
     componentId: 'calendar-schedule',
     componentType: 'Calendar',
-    props: { events: { value: calendarPublicationEvents() } },
+    props: {
+      events: { value: calendarPublicationEvents() },
+      view: {
+        value: {
+          kind: 'fallback',
+          value: stateValue('calendar.view'),
+          fallback: literal('week'),
+        },
+      },
+    },
     events: {
       dateChange: [
         setState('calendar.date', { capability: 'calendar.dateChange', path: 'payload.date' }),
@@ -1569,34 +1569,40 @@ const bindings: ComponentDataBindingRegistry = {
       ],
     },
   },
-  'approval-count': {
-    componentId: 'approval-count',
-    componentType: 'Badge',
+  'scheduled-queue': {
+    componentId: 'scheduled-queue',
+    componentType: 'DataTable',
     props: {
-      children: {
+      activeRowId: {
         value: {
-          kind: 'lookup',
-          source: {
-            kind: 'transform',
-            value: {
-              kind: 'filter',
-              source: {
-                kind: 'fallback',
-                value: slotValue('projects.social.publications.scheduled.list', SLOTS.scheduled),
-                fallback: literal([]),
-              },
-              rules: [{ path: 'status', value: literal('waiting_for_approval') }],
-            },
-            transforms: ['length'],
-          },
-          cases: [{ key: 0, value: literal('Nothing pending') }],
-          fallback: literal('Approval required'),
+          kind: 'fallback',
+          value: stateValue('queue.selectedPublicationId'),
+          fallback: literal(''),
         },
       },
+      rows: { value: scheduledPublicationRows() },
+    },
+    events: {
+      rowActivate: [
+        setState('queue.selectedPublicationId', {
+          capability: 'dataTable.rowActivate',
+          path: 'payload.rowId',
+        }),
+      ],
     },
   },
+  'scheduled-queue-cancel': pressBinding('scheduled-queue-cancel', 'Button', [
+    invoke(
+      'projects.social.publications.cancel',
+      { runId: stateValue('queue.selectedPublicationId') },
+      {
+        result: SLOTS.cancellation,
+        when: { source: stateValue('queue.selectedPublicationId'), operator: 'exists' },
+      },
+    ),
+    ...refreshPublications(),
+  ]),
   'approval-item-created': textBinding('approval-item-created', itemValue('createdAt')),
-  'approval-refresh': pressBinding('approval-refresh', 'Button', [...refreshPublications()]),
   'approval-approve': pressBinding('approval-approve', 'Button', [
     invoke(
       'projects.social.publications.approval.resolve',
@@ -1698,21 +1704,6 @@ const bindings: ComponentDataBindingRegistry = {
     'Badge',
     'children',
   ),
-  'scheduled-item-time': textBinding('scheduled-item-time', itemValue('range.start')),
-  'scheduled-item-status': textBinding(
-    'scheduled-item-status',
-    itemValue('status'),
-    'Badge',
-    'children',
-  ),
-  'scheduled-item-cancel': pressBinding('scheduled-item-cancel', 'Button', [
-    invoke(
-      'projects.social.publications.cancel',
-      { runId: itemValue('id') },
-      { result: SLOTS.cancellation },
-    ),
-    ...refreshPublications(),
-  ]),
   'history-item-time': textBinding(
     'history-item-time',
     withFallback(itemValue('completedAt'), 'Completed'),
@@ -1945,7 +1936,7 @@ function calendarScreen(): ScreenSpec {
           },
           [
             calendarColumn(),
-            view('calendar-dashboard-actions', { gap: 'm', flex: 1, minWidth: 0 }, [
+            view('calendar-dashboard-actions', { gap: 'm', flex: 35, minWidth: 0 }, [
               composerColumn(),
               sideColumn(),
             ]),
