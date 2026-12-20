@@ -325,6 +325,27 @@ function scheduledPublicationRows(): BindingExpression {
   };
 }
 
+/*** Project immutable host drafts into the compact row shape owned by the Content Hub. */
+function contentDraftRows(): BindingExpression {
+  return {
+    kind: 'fallback',
+    value: {
+      kind: 'project',
+      source: {
+        capability: apiCapability('projects.social.drafts.list'),
+        result: SLOTS.drafts,
+      },
+      fields: {
+        id: 'id',
+        revision: 'revision',
+        title: 'content.title',
+        updatedAt: 'updatedAt',
+      },
+    },
+    fallback: literal([]),
+  };
+}
+
 /*** Bind Calendar directly to Projects' released publication projection while preserving an empty first render. */
 function calendarPublicationEvents(): BindingExpression {
   return {
@@ -572,12 +593,14 @@ const SLOTS = {
   connections: 'social-manager.projects.social.connections.list',
   destinations: 'social-manager.projects.social.connections.destinations.list',
   draft: 'social-manager.draft.current',
+  drafts: 'social-manager.projects.social.drafts.list',
   history: 'social-manager.projects.social.publications.history.list',
   media: 'social-manager.projects.social.media.list',
   preview: 'social-manager.preview.current',
   publication: 'social-manager.publication.current',
   receipts: 'social-manager.projects.social.publications.receipts.list',
   scheduled: 'social-manager.projects.social.publications.scheduled.list',
+  selectedMediaContent: 'social-manager.content.selected-media',
   upload: 'social-manager.projects.social.media.upload',
 } as const;
 
@@ -1027,6 +1050,50 @@ function refreshMedia(): readonly EventBinding[] {
   return [invoke('projects.social.media.list', {}, { result: SLOTS.media })];
 }
 
+/*** Read one selected immutable draft into the shared composer session before opening its compact detail pane. */
+function selectContentDraft(): readonly EventBinding[] {
+  const selectedDraftId: BindingExpression = {
+    capability: 'dataTable.rowActivate' as Capability['id'],
+    path: 'payload.rowId',
+  };
+  const selectedMediaId = slotValue(
+    'projects.social.drafts.read',
+    SLOTS.draft,
+    'content.mediaIds.0',
+  );
+  return [
+    setState('draft.id', selectedDraftId),
+    invoke('projects.social.drafts.read', { draftId: selectedDraftId }, { result: SLOTS.draft }),
+    setState('draft.revision', slotValue('projects.social.drafts.read', SLOTS.draft, 'revision')),
+    setState('draft.title', slotValue('projects.social.drafts.read', SLOTS.draft, 'content.title')),
+    setState('draft.text', slotValue('projects.social.drafts.read', SLOTS.draft, 'content.text')),
+    setState('draft.mediaId', selectedMediaId),
+    setState(
+      'draft.connectionId',
+      slotValue('projects.social.drafts.read', SLOTS.draft, 'content.destinations.0.connectionId'),
+    ),
+    setState(
+      'draft.targetId',
+      slotValue('projects.social.drafts.read', SLOTS.draft, 'content.destinations.0.targetId'),
+    ),
+    invoke(
+      'projects.social.media.content',
+      { mediaId: selectedMediaId },
+      { result: SLOTS.selectedMediaContent },
+    ),
+    {
+      target: {
+        capability: 'state.set',
+        input: {
+          path: thumbnailPath(selectedMediaId),
+          value: slotValue('projects.social.media.content', SLOTS.selectedMediaContent, 'url'),
+        },
+      },
+    },
+    setState('content.activePane', literal('detail')),
+  ];
+}
+
 const THUMBNAIL_COUNT = 4;
 
 /*** Give the Calendar two thirds of the wide dashboard so its seven-day week fits, then stack the queues beneath it. */
@@ -1127,7 +1194,7 @@ function calendarColumn(): UiNode {
 function composerColumn(): UiNode {
   return view('calendar-dashboard-composer-column', { gap: 'm', minWidth: 0 }, [
     card('calendar-dashboard-composer', [
-      sectionHeader('calendar-dashboard-composer', 'Create post', [
+      sectionHeader('calendar-dashboard-composer', 'Post editor', [
         {
           id: 'composer-draft-status',
           type: 'Badge',
@@ -1223,9 +1290,19 @@ function composerColumn(): UiNode {
         ],
       ),
       copy('composer-publication-status', 'No publication has been requested yet.', 'bodySmall'),
-      card(
-        'composer-preview',
-        [
+      {
+        id: 'composer-preview',
+        type: 'PostCard',
+        props: {
+          author: {
+            name: 'Channel preview',
+            subtitle: 'Prepared by the connected host channel',
+            avatar: { initials: 'P', color: 'primary' },
+          },
+          contentOrder: 'mediaFirst',
+          tone: 'subtle',
+        },
+        children: [
           copy('composer-preview-title', 'Channel preview', 'label'),
           copy(
             'composer-preview-provider',
@@ -1234,8 +1311,7 @@ function composerColumn(): UiNode {
           ),
           copy('composer-preview-text', '', 'body'),
         ],
-        { tone: 'subtle' },
-      ),
+      },
     ]),
   ]);
 }
@@ -1408,6 +1484,48 @@ function defaultPublishAt(): string {
 /*** Bind every workspace control to released Runtime events and trusted-host operations. */
 const bindings: ComponentDataBindingRegistry = {
   'onboarding-continue': navigate('onboarding-continue', 'Button', '/calendar'),
+  'content-master-detail': {
+    componentId: 'content-master-detail',
+    componentType: 'MasterDetail',
+    props: { activePane: { value: sessionValue('content.activePane', 'master') } },
+  },
+  'content-status-tabs': setSessionValue(
+    'content-status-tabs',
+    'SegmentedControl',
+    'valueChange',
+    'segmentedControl.valueChange',
+    'payload.value',
+    'content.status',
+    'drafts',
+  ),
+  'content-search': setSessionValue(
+    'content-search',
+    'SearchInput',
+    'valueChange',
+    'searchInput.valueChange',
+    'payload.value',
+    'content.search',
+    '',
+  ),
+  'content-draft-table': {
+    componentId: 'content-draft-table',
+    componentType: 'DataTable',
+    props: {
+      rows: { value: contentDraftRows() },
+      activeRowId: { value: sessionValue('draft.id', '') },
+    },
+    events: { rowActivate: selectContentDraft() },
+  },
+  'content-new-post': pressBinding('content-new-post', 'Button', [
+    deleteState('draft.id'),
+    deleteState('draft.revision'),
+    setState('draft.title', literal('')),
+    setState('draft.text', literal('')),
+    setState('content.activePane', literal('detail')),
+  ]),
+  'content-back-to-list': pressBinding('content-back-to-list', 'Button', [
+    setState('content.activePane', literal('master')),
+  ]),
   'onboarding-ai-provider': setAiProviderMetadata('onboarding-ai-provider'),
   'onboarding-provider': setSessionValue(
     'onboarding-provider',
@@ -1864,6 +1982,108 @@ function calendarScreen(): ScreenSpec {
   };
 }
 
+/*** Create the responsive Content Hub that reads immutable drafts and opens the shared post editor. */
+function contentScreen(): ScreenSpec {
+  return {
+    id: 'content',
+    name: 'Content',
+    title: 'Content',
+    description: 'Review host-owned drafts and edit their exact immutable revisions.',
+    dataLoaders: [
+      {
+        capability: apiCapability('projects.social.drafts.list'),
+        result: SLOTS.drafts,
+      },
+      {
+        capability: apiCapability('projects.social.connections.list'),
+        result: SLOTS.connections,
+      },
+      mediaListLoader(),
+      ...thumbnailLoaders(),
+    ],
+    root: {
+      id: 'content-root',
+      type: 'Screen',
+      props: { scroll: false, width: 'wide' },
+      children: [
+        {
+          id: 'content-master-detail',
+          type: 'MasterDetail',
+          props: { activePane: 'master', desktopMode: 'split', masterWidth: 60 },
+          children: [
+            view('content-master-pane', { flex: 1, gap: 'm', p: 'm' }, [
+              view(
+                'content-heading-row',
+                {
+                  direction: { base: 'column', md: 'row' },
+                  justify: 'space-between',
+                  align: { base: 'flex-start', md: 'center' },
+                  gap: 's',
+                },
+                [
+                  view('content-heading-copy', { gap: 'xs' }, [
+                    heading('content-title', 'Active Content', 1),
+                    copy(
+                      'content-subtitle',
+                      'Manage drafts through the trusted host before scheduling a publication.',
+                      'body',
+                    ),
+                  ]),
+                  action('content-new-post', 'New post'),
+                ],
+              ),
+              {
+                id: 'content-status-tabs',
+                type: 'SegmentedControl',
+                props: {
+                  value: 'drafts',
+                  items: [
+                    { value: 'all', label: 'All' },
+                    { value: 'drafts', label: 'Drafts' },
+                    { value: 'scheduled', label: 'Scheduled' },
+                    { value: 'published', label: 'Published' },
+                  ],
+                  presentation: 'text',
+                },
+              },
+              {
+                id: 'content-search',
+                type: 'SearchInput',
+                props: { value: '', clearable: true, placeholder: 'Search drafts by exact title' },
+              },
+              {
+                id: 'content-draft-table',
+                type: 'DataTable',
+                props: {
+                  rows: [],
+                  rowKey: 'id',
+                  density: 'comfortable',
+                  emptyTitle: 'No drafts yet',
+                  emptyDescription: 'Create a post to save its first host-owned draft revision.',
+                  columns: [
+                    {
+                      id: 'title',
+                      header: 'Content',
+                      minWidth: 240,
+                      cell: { kind: 'text', value: 'title', weight: 'semiBold' },
+                    },
+                    { id: 'updatedAt', header: 'Updated', accessor: 'updatedAt', minWidth: 180 },
+                    { id: 'revision', header: 'Revision', accessor: 'revision', minWidth: 96 },
+                  ],
+                },
+              },
+            ]),
+            view('content-detail-pane', { flex: 1, gap: 'm', p: 'm' }, [
+              action('content-back-to-list', 'Back to content', { variant: 'ghost' }),
+              composerColumn(),
+            ]),
+          ],
+        },
+      ],
+    },
+  };
+}
+
 /*** Load the persisted media listing; uploads re-read it through the event chain. */
 function mediaListLoader(): NonNullable<ScreenSpec['dataLoaders']>[number] {
   return {
@@ -2092,6 +2312,13 @@ const manifest = {
               screenId: 'calendar',
             },
             {
+              name: 'content',
+              path: '/content',
+              label: 'Content',
+              icon: { name: 'layers' },
+              screenId: 'content',
+            },
+            {
               name: 'library',
               path: '/library',
               label: 'Assets',
@@ -2211,6 +2438,7 @@ const manifest = {
       },
     },
     calendar: calendarScreen(),
+    content: contentScreen(),
     library: libraryScreen(),
     approvals: approvalsScreen(),
     analytics: {
