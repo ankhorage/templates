@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.10.0
+
+### Minor Changes
+
+- e5912ae: Add a responsive, host-bound Social Media Manager approvals inbox with selected publication detail and approval controls.
+
 ## 13.9.5
 
 ### Patch Changes
