@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.9.2
+
+### Patch Changes
+
+- f7cfa2f: Update dependencies: `@ankhorage/contracts`, `@ankhorage/doctor`, `@ankhorage/navigator`, `@ankhorage/runtime`.
+
 ## 13.9.1
 
 ### Patch Changes
