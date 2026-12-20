@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.9.5
+
+### Patch Changes
+
+- 7ca0537: Update dependencies: `@ankhorage/doctor`, `@ankhorage/runtime`.
+
 ## 13.9.4
 
 ### Patch Changes
