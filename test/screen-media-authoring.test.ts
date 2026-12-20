@@ -9,10 +9,12 @@ import {
   createUrlMediaAsset,
   listMediaAssets,
   removeMediaAsset,
+  removeScreen,
   resolveTemplate,
   updateScreenMetadata,
   updateScreenRequirements,
   upsertMediaAsset,
+  upsertScreen,
 } from '../src';
 
 const hero: MediaAsset = {
@@ -75,6 +77,33 @@ test('rejects metadata updates for missing screens or mismatched identity', () =
   });
   expect(updateScreenMetadata(authored, 'home', { id: 'other', name: 'X' }).ok).toBe(false);
   expect(updateScreenMetadata(authored, 'toString', { id: 'toString', name: 'X' }).ok).toBe(false);
+});
+
+test('upserts and removes screen registry entries without assigning a registry order', () => {
+  const authored = manifest();
+  const draft: ScreenSpec = {
+    id: 'draft',
+    name: 'Draft',
+    root: { id: 'draft-root', type: 'Screen' },
+  };
+  const added = upsertScreen(authored, draft);
+  const replaced = upsertScreen(added.manifest, { ...draft, name: 'Updated draft' });
+  const removed = removeScreen(replaced.manifest, 'draft');
+
+  expect(added.ok && added.manifest.screens.draft).toBe(draft);
+  expect(replaced.ok && replaced.manifest.screens.draft?.name).toBe('Updated draft');
+  expect(removed.ok && removed.manifest.screens.draft).toBeUndefined();
+  expect(authored.screens.draft).toBeUndefined();
+  expect(removeScreen(authored, 'missing')).toEqual({ ok: false, manifest: authored });
+  expect(removeScreen(authored, 'toString')).toEqual({ ok: false, manifest: authored });
+  const referenced: AppManifest = {
+    ...authored,
+    navigator: {
+      ...authored.navigator,
+      routes: [...authored.navigator.routes, { name: 'home', screenId: 'home' }],
+    },
+  };
+  expect(removeScreen(referenced, 'home')).toEqual({ ok: false, manifest: referenced });
 });
 
 test('updates requirements and omits empty families', () => {

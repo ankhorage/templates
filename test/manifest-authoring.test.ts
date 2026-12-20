@@ -13,6 +13,8 @@ const authoringScreen: ScreenSpec = {
     children: [
       { id: 'text', type: 'Text', props: { text: 'Before' } },
       { id: 'button', type: 'Button', props: { children: 'Continue' } },
+      { id: 'view', type: 'View', props: { inverted: false } },
+      { id: 'breadcrumbs', type: 'Breadcrumbs', props: { maxItems: 3 } },
       { id: 'image', type: 'Image', props: { source: { mediaId: 'hero' } } },
     ],
     repeat: {
@@ -93,6 +95,41 @@ test('updates metadata-authorable Text, Heading, and Button content without muta
   });
   expect(authored.screens.home?.root.children?.[0]?.props?.text).toBe('Before');
   expect(button.manifest.dataBindings).toBe(authored.dataBindings);
+});
+
+test('updates published instance-authorable boolean and finite number literals', () => {
+  const authored = manifest();
+  const inverted = updateManifestUiNodeProperty(authored, {
+    nodeId: 'view',
+    property: 'inverted',
+    value: true,
+  });
+
+  expect(inverted).toMatchObject({
+    status: 'updated',
+    resolved: { node: { props: { inverted: true } } },
+  });
+  expect(
+    updateManifestUiNodeProperty(authored, {
+      nodeId: 'breadcrumbs',
+      property: 'maxItems',
+      value: 5,
+    }),
+  ).toMatchObject({ status: 'updated', resolved: { node: { props: { maxItems: 5 } } } });
+  expect(
+    updateManifestUiNodeProperty(authored, {
+      nodeId: 'view',
+      property: 'inverted',
+      value: 1,
+    }),
+  ).toMatchObject({ status: 'rejected', diagnostics: [{ code: 'invalid-property-value' }] });
+  expect(
+    updateManifestUiNodeProperty(authored, {
+      nodeId: 'breadcrumbs',
+      property: 'maxItems',
+      value: Number.NaN,
+    }),
+  ).toMatchObject({ status: 'rejected', diagnostics: [{ code: 'invalid-property-value' }] });
 });
 
 test('resolves and updates duplicate IDs only within one unambiguous selected screen', () => {
