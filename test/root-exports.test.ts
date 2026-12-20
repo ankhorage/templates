@@ -13,6 +13,7 @@ import {
   materializeTemplateRevision,
   resolveCategoryDesignPreset,
   resolveTemplate,
+  searchTemplates,
   validateTemplateManifest,
 } from '../src/index';
 
@@ -51,6 +52,7 @@ test('exposes authoring and standalone template APIs', () => {
   expect(typeof createTemplateArtifact).toBe('function');
   expect(typeof materializeTemplateRevision).toBe('function');
   expect(typeof resolveTemplate).toBe('function');
+  expect(typeof searchTemplates).toBe('function');
 });
 
 const expectedCatalogEntries: ReturnType<typeof catalogEntries> = [
@@ -125,6 +127,22 @@ test('discovers a manifest factory for every portable template', () => {
   expect(
     listTemplates().every((template) => typeof template.createAppManifest === 'function'),
   ).toBe(true);
+});
+
+test('searches published template metadata without changing catalog order', () => {
+  expect(searchTemplates('  GROSSMEISTER  ')).toMatchObject([grossmeisterCatalogEntry]);
+  expect(searchTemplates('education_learning')).toMatchObject([
+    { category: 'education_learning', slug: 'sharkprey' },
+  ]);
+  expect(searchTemplates('urban-water')).toMatchObject([{ slug: 'urban-water-monitor' }]);
+  expect(searchTemplates('social_community/chat')).toMatchObject([
+    { name: 'Close', selector: 'social_community/chat' },
+  ]);
+  expect(searchTemplates('social')).toEqual(
+    listTemplates().filter((template) => template.category === 'social_community'),
+  );
+  expect(searchTemplates('')).toEqual(listTemplates());
+  expect(searchTemplates('not-a-published-template')).toEqual([]);
 });
 
 test('exports an isolated chat manifest with portable runtime media', () => {

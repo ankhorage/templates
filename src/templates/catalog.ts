@@ -33,6 +33,17 @@ export function listTemplates(category?: AppCategory): readonly TemplateCatalogE
   ).map(createCatalogEntry);
 }
 
+/*** Search the canonical template catalog by published metadata. */
+export function searchTemplates(query: string): readonly TemplateCatalogEntry[] {
+  const normalizedQuery = query.trim().toLowerCase();
+
+  return listTemplates().filter((template) =>
+    [template.name, template.category, template.slug, template.selector].some((value) =>
+      value.toLowerCase().includes(normalizedQuery),
+    ),
+  );
+}
+
 /*** Resolve one standalone template by category and slug. */
 export function resolveTemplate(category: AppCategory, slug: string): TemplateCatalogEntry {
   const template = listTemplates(category).find((entry) => entry.slug === slug);
