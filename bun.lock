@@ -10,7 +10,7 @@
         "@ankhorage/contracts": "^29.17.0",
         "@ankhorage/data-sources": "^2.6.4",
         "@ankhorage/navigator": "^3.10.21",
-        "@ankhorage/runtime": "^6.5.2",
+        "@ankhorage/runtime": "^6.5.3",
         "@ankhorage/utility": "^1.14.0",
         "@ankhorage/zora": "^33.4.1",
       },
