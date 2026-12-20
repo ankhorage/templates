@@ -130,7 +130,7 @@
     "@ankhorage/color-theory": "^0.4.0",
     "@ankhorage/contracts": "^29.20.0",
     "@ankhorage/data-sources": "^2.6.6",
-    "@ankhorage/navigator": "^3.10.24",
+    "@ankhorage/navigator": "^3.10.25",
     "@ankhorage/runtime": "^6.5.7",
     "@ankhorage/utility": "^1.14.0",
     "@ankhorage/zora": "^33.6.1"
