@@ -9,11 +9,27 @@
     "inputs": [
       "Issues #814 and #815: portable Social Media Manager template bound to the released Projects Social Manager host.",
       "Approved desktop and mobile visual target: assets/screens/social-media-manager-approved-reference.png",
+      "Issue #1389: Channels desktop and compact mobile references in assets/screens/channels-*-reference.png.",
       "Deterministic recognition baseline: ../../../../../artifacts/social-media-manager/recognition/approved-reference.json"
     ],
     "evidence": [
       "createAppManifest.ts",
       "test/social-media-manager.test.ts",
+      {
+        "id": "channels-desktop-reference",
+        "path": "assets/screens/channels-desktop-reference.png",
+        "kind": "user-approved Channels desktop visual reference",
+        "dimensions": { "width": 1672, "height": 941 },
+        "sha256": "27723599f2b19d486aca05b6ed2d148aa72d4e454a025fd09630a8978fbcac52"
+      },
+      {
+        "id": "channels-mobile-reference",
+        "path": "assets/screens/channels-mobile-reference.png",
+        "kind": "user-approved Channels compact mobile visual reference",
+        "dimensions": { "width": 910, "height": 1728 },
+        "sha256": "532225545a6926cc02a54f2e2657f398b04d9b8d22512c5b0b4d47fdec756f07",
+        "notes": "Recognition completed with low confidence; issue #1389 and installed owner metadata resolve the DataTable and MasterDetail semantics."
+      },
       {
         "id": "social-media-manager-approved-reference",
         "path": "assets/screens/social-media-manager-approved-reference.png",
@@ -118,11 +134,28 @@
     "analytics",
     "audit",
     "automation"
+    ,"channels"
   ],
   "assets": {
     "bundlePath": null,
     "status": "pass",
     "entries": [
+      {
+        "id": "channels-desktop-reference",
+        "role": "screen evidence",
+        "path": "assets/screens/channels-desktop-reference.png",
+        "dimensions": { "width": 1672, "height": 941 },
+        "provenance": "User-supplied approved Channels desktop design",
+        "visualReview": "DataTable and selected host connection detail; intentionally not a runtime media region."
+      },
+      {
+        "id": "channels-mobile-reference",
+        "role": "screen evidence",
+        "path": "assets/screens/channels-mobile-reference.png",
+        "dimensions": { "width": 910, "height": 1728 },
+        "provenance": "User-supplied approved Channels compact mobile design",
+        "visualReview": "MasterDetail compact selection and detail actions; intentionally not a runtime media region."
+      },
       {
         "id": "social-media-manager-approved-reference",
         "role": "screen evidence",

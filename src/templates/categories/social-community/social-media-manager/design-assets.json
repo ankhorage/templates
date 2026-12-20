@@ -13,6 +13,14 @@
     {
       "sourcePath": "assets/screens/social-media-manager-approved-reference.png",
       "targetPath": "assets/screens/social-media-manager-approved-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/channels-desktop-reference.png",
+      "targetPath": "assets/screens/channels-desktop-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/channels-mobile-reference.png",
+      "targetPath": "assets/screens/channels-mobile-reference.png"
     }
   ]
 }
