@@ -583,6 +583,8 @@ const SLOTS = {
   draft: 'social-manager.draft.current',
   history: 'social-manager.projects.social.publications.history.list',
   media: 'social-manager.projects.social.media.list',
+  mediaContent: 'social-manager.library.media.content',
+  mediaDetail: 'social-manager.library.media.detail',
   preview: 'social-manager.preview.current',
   publication: 'social-manager.publication.current',
   receipts: 'social-manager.projects.social.publications.receipts.list',
@@ -1037,6 +1039,44 @@ function refreshMedia(): readonly EventBinding[] {
 }
 
 const THUMBNAIL_COUNT = 4;
+
+/*** Project the host media list into the released MediaExplorer item contract without inventing absent metadata. */
+function mediaExplorerItems(source: BindingExpression): BindingExpression {
+  return {
+    kind: 'project',
+    source,
+    fields: {
+      contentType: 'contentType',
+      id: 'mediaId',
+      kind: 'kind',
+      name: 'mediaId',
+      sizeBytes: 'byteLength',
+    },
+  };
+}
+
+/*** Select the requested host-backed media kind before presenting it through MediaExplorer. */
+function libraryMediaItems(): BindingExpression {
+  const media = {
+    kind: 'fallback' as const,
+    value: slotValue('projects.social.media.list', SLOTS.media),
+    fallback: literal([]),
+  };
+  const filtered = (kind: 'image' | 'video'): BindingExpression => ({
+    kind: 'filter',
+    source: media,
+    rules: [{ path: 'kind', value: literal(kind) }],
+  });
+  return {
+    kind: 'lookup',
+    source: withFallback(stateValue('library.kind'), 'all'),
+    cases: [
+      { key: 'image', value: mediaExplorerItems(filtered('image')) },
+      { key: 'video', value: mediaExplorerItems(filtered('video')) },
+    ],
+    fallback: mediaExplorerItems(media),
+  };
+}
 
 /*** Give the Calendar two thirds of the wide dashboard so its seven-day week fits, then stack the queues beneath it. */
 function calendarColumn(): UiNode {
@@ -1521,6 +1561,111 @@ const bindings: ComponentDataBindingRegistry = {
     componentType: 'Image',
     props: { source: { value: { kind: 'state', path: thumbnailPath(itemValue('mediaId')) } } },
   },
+  'library-media-uploader': {
+    componentId: 'library-media-uploader',
+    componentType: 'Uploader',
+    events: {
+      uploadRequest: [
+        {
+          target: {
+            capability: apiCapability('projects.social.media.upload'),
+            input: { body: { capability: 'uploader.uploadRequest', path: 'payload.asset' } },
+            result: SLOTS.upload,
+          },
+        },
+        setState(
+          'draft.mediaId',
+          slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId'),
+        ),
+        ...refreshMedia(),
+      ],
+    },
+  },
+  'library-media-explorer': {
+    componentId: 'library-media-explorer',
+    componentType: 'MediaExplorer',
+    props: {
+      items: { value: libraryMediaItems() },
+      selectedIds: { value: withFallback(stateValue('library.selectedMediaIds'), []) },
+    },
+    events: {
+      selectionChange: [
+        setState('library.selectedMediaIds', {
+          capability: 'explorer.selectionChange' as Capability['id'],
+          path: 'payload.selectedIds',
+        }),
+      ],
+      activate: [
+        setState('library.selectedMediaId', {
+          capability: 'explorer.activate' as Capability['id'],
+          path: 'payload.id',
+        }),
+        setState('library.activePane', literal('detail')),
+        invoke(
+          'projects.social.media.read',
+          { mediaId: { capability: 'explorer.activate' as Capability['id'], path: 'payload.id' } },
+          { result: SLOTS.mediaDetail },
+        ),
+        invoke(
+          'projects.social.media.content',
+          { mediaId: { capability: 'explorer.activate' as Capability['id'], path: 'payload.id' } },
+          { result: SLOTS.mediaContent },
+        ),
+        setState(
+          'library.previewUrl',
+          slotValue('projects.social.media.content', SLOTS.mediaContent, 'url'),
+        ),
+      ],
+    },
+  },
+  'library-master-detail': {
+    componentId: 'library-master-detail',
+    componentType: 'MasterDetail',
+    props: { activePane: { value: withFallback(stateValue('library.activePane'), 'master') } },
+  },
+  'library-filter-all': pressBinding('library-filter-all', 'Chip', [
+    setState('library.kind', literal('all')),
+  ]),
+  'library-filter-images': pressBinding('library-filter-images', 'Chip', [
+    setState('library.kind', literal('image')),
+  ]),
+  'library-filter-videos': pressBinding('library-filter-videos', 'Chip', [
+    setState('library.kind', literal('video')),
+  ]),
+  'library-back-to-media': pressBinding('library-back-to-media', 'Button', [
+    setState('library.activePane', literal('master')),
+  ]),
+  'library-use-in-post': pressBinding('library-use-in-post', 'Button', [
+    setState('draft.mediaId', stateValue('library.selectedMediaId')),
+  ]),
+  'library-delete-media': pressBinding('library-delete-media', 'Button', [
+    invoke('projects.social.media.remove', { mediaId: stateValue('library.selectedMediaId') }),
+    deleteState('library.previewUrl'),
+    deleteState('library.selectedMediaId'),
+    setState('library.selectedMediaIds', literal([])),
+    setState('library.activePane', literal('master')),
+    ...refreshMedia(),
+  ]),
+  'library-detail-media-id': textBinding(
+    'library-detail-media-id',
+    withFallback(
+      slotValue('projects.social.media.read', SLOTS.mediaDetail, 'mediaId'),
+      'Select an asset',
+    ),
+  ),
+  'library-detail-content-type': textBinding(
+    'library-detail-content-type',
+    withFallback(slotValue('projects.social.media.read', SLOTS.mediaDetail, 'contentType'), '—'),
+  ),
+  'library-detail-byte-length': textBinding(
+    'library-detail-byte-length',
+    withFallback(slotValue('projects.social.media.read', SLOTS.mediaDetail, 'byteLength'), '—'),
+  ),
+  'library-detail-preview': {
+    componentId: 'library-detail-preview',
+    componentType: 'Image',
+    props: { source: { value: stateValue('library.previewUrl') } },
+  },
   'calendar-media-kind': textBinding('calendar-media-kind', itemValue('contentType')),
   'calendar-media-choice': {
     componentId: 'calendar-media-choice',
@@ -1992,58 +2137,87 @@ function libraryScreen(): ScreenSpec {
     id: 'library',
     name: 'Media library',
     title: 'Media library',
-    description: 'Upload and review persisted media through the trusted host.',
+    description: 'Upload, select, preview, and use persisted media through the trusted host.',
     dataLoaders: [mediaListLoader(), ...thumbnailLoaders()],
     root: {
       id: 'library-root',
       type: 'Screen',
-      props: { scroll: true, width: 'default' },
+      props: { scroll: false, width: 'wide' },
       children: [
-        heading('library-title', 'Media library', 1),
-        copy(
-          'library-copy',
-          'Choose host-persisted media for the active draft. Thumbnails load through authenticated host responses.',
-        ),
         {
-          id: 'calendar-media-uploader',
-          type: 'Uploader',
-          props: { type: 'image', accept: 'image/*', label: 'Upload media', aspectRatio: 3 },
-        },
-        {
-          id: 'calendar-media-grid',
-          type: 'FlatList',
-          props: { horizontal: true, emptyText: 'No media uploaded yet.' },
-          repeat: {
-            source: {
-              kind: 'fallback',
-              value: slotValue('projects.social.media.list', SLOTS.media),
-              fallback: literal([]),
-            },
-            itemAlias: 'item',
-            keyPath: 'mediaId',
-          },
+          id: 'library-master-detail',
+          type: 'MasterDetail',
+          props: { activePane: 'master', desktopMode: 'split', masterWidth: 60 },
           children: [
-            card(
-              'calendar-media-choice',
+            view('library-master-pane', { gap: 'm', p: 'm', accessibilityLabel: 'Media library' }, [
+              view(
+                'library-heading',
+                { direction: { base: 'column', md: 'row' }, justify: 'space-between', gap: 'm' },
+                [
+                  view('library-heading-copy', { gap: 'xs' }, [
+                    heading('library-title', 'Media library', 1),
+                    copy(
+                      'library-copy',
+                      'Browse and manage host-persisted media for social posts.',
+                    ),
+                  ]),
+                  {
+                    id: 'library-media-uploader',
+                    type: 'Uploader',
+                    props: { accept: 'image/*,video/*', label: 'Upload media', type: 'file' },
+                  },
+                ],
+              ),
+              view('library-filter-row', { direction: 'row', gap: 's', wrap: 'wrap' }, [
+                { id: 'library-filter-all', type: 'Chip', props: { children: 'All' } },
+                { id: 'library-filter-images', type: 'Chip', props: { children: 'Images' } },
+                { id: 'library-filter-videos', type: 'Chip', props: { children: 'Videos' } },
+              ]),
+              {
+                id: 'library-search',
+                type: 'SearchInput',
+                props: { placeholder: 'Search media by media ID' },
+              },
+              {
+                id: 'library-media-explorer',
+                type: 'MediaExplorer',
+                props: {
+                  emptyText: 'No media uploaded yet.',
+                  selectionMode: 'single',
+                  showMetadata: true,
+                  thumbnailAspectRatio: 16 / 9,
+                  tileSize: 180,
+                },
+              },
+            ]),
+            view(
+              'library-detail-pane',
+              { gap: 'm', p: 'm', accessibilityLabel: 'Selected media detail' },
               [
+                action('library-back-to-media', 'Back to media', { variant: 'ghost' }),
                 {
-                  id: 'calendar-media-thumbnail',
+                  id: 'library-detail-preview',
                   type: 'Image',
                   props: {
-                    alt: 'Uploaded media',
-                    width: 96,
-                    height: 96,
+                    alt: 'Selected media preview',
+                    aspectRatio: 16 / 9,
                     fit: 'cover',
                     radius: 'm',
                   },
                 },
-                copy('calendar-media-kind', 'Media', 'caption'),
+                heading('library-detail-media-id', 'Select an asset', 2),
+                view('library-detail-metadata', { gap: 's' }, [
+                  copy('library-detail-content-type-label', 'Content type', 'label'),
+                  copy('library-detail-content-type', '—', 'body'),
+                  copy('library-detail-byte-length-label', 'Size (bytes)', 'label'),
+                  copy('library-detail-byte-length', '—', 'body'),
+                ]),
+                action('library-use-in-post', 'Use in post'),
+                action('library-delete-media', 'Delete', { variant: 'outline' }),
               ],
-              { compact: true, padding: 's' },
             ),
           ],
         },
-        action('library-compose', 'Compose with selected media'),
       ],
     },
   };

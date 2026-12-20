@@ -107,3 +107,42 @@ test('Social Media Manager composes the approved workspace with a Calendar-domin
   expectDashboardLoaders(manifest);
   expect(JSON.stringify(manifest.navigator)).toContain('calendar-month');
 });
+
+test('Social Media Manager owns the responsive media library through released explorer and host bindings', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const { library } = manifest.screens;
+  if (library === undefined) throw new Error('Missing Social Media Manager media library screen.');
+
+  const masterDetail = findNode(library.root, 'library-master-detail');
+  const explorer = findNode(library.root, 'library-media-explorer');
+
+  expect(library.root.props).toMatchObject({ scroll: false, width: 'wide' });
+  expect(masterDetail).toMatchObject({
+    type: 'MasterDetail',
+    props: { activePane: 'master', desktopMode: 'split', masterWidth: 60 },
+    children: [
+      expect.objectContaining({ id: 'library-master-pane' }),
+      expect.objectContaining({ id: 'library-detail-pane' }),
+    ],
+  });
+  expect(explorer).toMatchObject({
+    type: 'MediaExplorer',
+    props: { selectionMode: 'single', showMetadata: true, thumbnailAspectRatio: 16 / 9 },
+  });
+  expect(manifest.dataBindings?.['library-media-uploader']?.componentType).toBe('Uploader');
+  expect(manifest.dataBindings?.['library-filter-images']?.componentType).toBe('Chip');
+  expect(manifest.dataBindings?.['library-filter-videos']?.componentType).toBe('Chip');
+  expect(manifest.dataBindings?.['library-detail-preview']?.componentType).toBe('Image');
+  expect(manifest.dataBindings?.['library-use-in-post']?.componentType).toBe('Button');
+  expect(manifest.dataBindings?.['library-delete-media']?.componentType).toBe('Button');
+
+  const bindings = JSON.stringify(manifest.dataBindings);
+  expect(bindings).toContain('api.social-manager.projects.social.media.list');
+  expect(bindings).toContain('api.social-manager.projects.social.media.read');
+  expect(bindings).toContain('api.social-manager.projects.social.media.content');
+  expect(bindings).toContain('api.social-manager.projects.social.media.upload');
+  expect(bindings).toContain('api.social-manager.projects.social.media.remove');
+  expect(bindings).toContain('draft.mediaId');
+  expect(bindings).not.toContain('library-detail-dimensions');
+  expect(bindings).not.toContain('library-detail-duration');
+});
