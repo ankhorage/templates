@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.10.1
+
+### Patch Changes
+
+- 5362b26: Implement the responsive Social Media Manager Calendar and Publishing Queue with current ZORA Calendar event presentation, visible time range, and queue table bindings.
+
 ## 13.10.0
 
 ### Minor Changes
