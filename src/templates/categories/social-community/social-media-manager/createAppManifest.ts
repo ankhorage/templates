@@ -325,6 +325,15 @@ function scheduledPublicationRows(): BindingExpression {
   };
 }
 
+/*** Read only publication requests that the trusted host still exposes for approval. */
+function pendingApprovalRows(): BindingExpression {
+  return {
+    kind: 'filter',
+    source: scheduledPublicationRows(),
+    rules: [{ path: 'status', value: literal('waiting_for_approval') }],
+  };
+}
+
 /*** Bind Calendar directly to Projects' released publication projection while preserving an empty first render. */
 function calendarPublicationEvents(): BindingExpression {
   return {
@@ -1606,6 +1615,89 @@ const bindings: ComponentDataBindingRegistry = {
     ...refreshPublications(),
     ...refreshPublications(),
   ]),
+  'approvals-refresh': pressBinding('approvals-refresh', 'Button', [...refreshPublications()]),
+  'approvals-master-detail': {
+    componentId: 'approvals-master-detail',
+    componentType: 'MasterDetail',
+    props: { activePane: { value: sessionValue('approval.activePane', 'master') } },
+  },
+  'approvals-table': {
+    componentId: 'approvals-table',
+    componentType: 'DataTable',
+    props: {
+      activeRowId: { value: sessionValue('approval.runId', '') },
+      rows: { value: pendingApprovalRows() },
+    },
+    events: {
+      rowActivate: [
+        setState('approval.runId', { capability: 'dataTable.rowActivate', path: 'payload.rowId' }),
+        setState('approval.activePane', literal('detail')),
+        invoke(
+          'projects.social.publications.approval.status',
+          { runId: { capability: 'dataTable.rowActivate', path: 'payload.rowId' } },
+          { result: SLOTS.approval },
+        ),
+      ],
+    },
+  },
+  'approvals-post-card': {
+    componentId: 'approvals-post-card',
+    componentType: 'PostCard',
+    props: {
+      text: {
+        value: withFallback(
+          slotValue('projects.social.publications.approval.status', SLOTS.approval, 'caption'),
+          'Caption unavailable from the trusted host.',
+        ),
+      },
+    },
+  },
+  'approvals-run-id': textBinding(
+    'approvals-run-id',
+    withFallback(stateValue('approval.runId'), 'Select a publication request.'),
+  ),
+  'approvals-revision': textBinding(
+    'approvals-revision',
+    withFallback(
+      slotValue('projects.social.publications.approval.status', SLOTS.approval, 'revision'),
+      'Revision unavailable from the trusted host.',
+    ),
+  ),
+  'approvals-status': textBinding(
+    'approvals-status',
+    withFallback(
+      slotValue('projects.social.publications.approval.status', SLOTS.approval, 'status'),
+      'Status unavailable',
+    ),
+    'Badge',
+    'children',
+  ),
+  'approvals-approve': pressBinding('approvals-approve', 'Button', [
+    invoke(
+      'projects.social.publications.approval.resolve',
+      { runId: stateValue('approval.runId'), approved: true },
+      { result: SLOTS.approval },
+    ),
+    ...refreshPublications(),
+  ]),
+  'approvals-reject': pressBinding('approvals-reject', 'Button', [
+    invoke(
+      'projects.social.publications.approval.resolve',
+      { runId: stateValue('approval.runId'), approved: false },
+      { result: SLOTS.approval },
+    ),
+    ...refreshPublications(),
+  ]),
+  'approvals-other-pending-title': textBinding(
+    'approvals-other-pending-title',
+    withFallback(itemValue('title'), 'Publication request'),
+  ),
+  'approvals-other-pending-status': textBinding(
+    'approvals-other-pending-status',
+    itemValue('status'),
+    'Badge',
+    'children',
+  ),
   'scheduled-item-time': textBinding('scheduled-item-time', itemValue('range.start')),
   'scheduled-item-status': textBinding(
     'scheduled-item-status',
@@ -1973,39 +2065,124 @@ function approvalsScreen(): ScreenSpec {
     root: {
       id: 'approvals-root',
       type: 'Screen',
-      props: { scroll: true, width: 'default' },
+      props: { scroll: false, width: 'default' },
       children: [
-        heading('approvals-title', 'Approval inbox', 1),
-        card('approvals-card', [
-          {
-            id: 'approval-list',
-            type: 'FlatList',
-            props: { emptyText: 'Nothing is waiting for approval.' },
-            repeat: {
-              source: {
-                kind: 'filter',
-                source: {
-                  kind: 'fallback',
-                  value: slotValue('projects.social.publications.scheduled.list', SLOTS.scheduled),
-                  fallback: literal([]),
+        {
+          id: 'approvals-master-detail',
+          type: 'MasterDetail',
+          props: { activePane: 'master', desktopMode: 'split', masterWidth: 60 },
+          children: [
+            view('approvals-master', { gap: 'm', flex: 1 }, [
+              view(
+                'approvals-heading',
+                { direction: 'row', justify: 'space-between', align: 'center', gap: 'm' },
+                [
+                  view('approvals-heading-copy', { gap: 'xs', flex: 1 }, [
+                    heading('approvals-title', 'Approvals', 1),
+                    copy(
+                      'approvals-subtitle',
+                      'Review publication requests before the trusted host publishes them.',
+                    ),
+                  ]),
+                  action('approvals-refresh', 'Refresh', { variant: 'ghost', size: 's' }),
+                ],
+              ),
+              card('approvals-pending-card', [
+                sectionHeader('approvals-pending', 'Pending requests'),
+                {
+                  id: 'approvals-table',
+                  type: 'DataTable',
+                  props: {
+                    columns: [
+                      { id: 'title', header: 'Post title', accessor: 'title', minWidth: 180 },
+                      { id: 'channel', header: 'Channel', accessor: 'provider', minWidth: 120 },
+                      {
+                        id: 'scheduled',
+                        header: 'Scheduled date & time',
+                        accessor: 'range.start',
+                        minWidth: 180,
+                      },
+                      {
+                        id: 'status',
+                        header: 'Status',
+                        accessor: 'status',
+                        minWidth: 150,
+                        cell: { color: 'warning', type: 'badge', variant: 'soft' },
+                      },
+                    ],
+                    emptyDescription:
+                      'The trusted host has no publication requests waiting for approval.',
+                    emptyTitle: 'Nothing is waiting for approval',
+                    rowKey: 'id',
+                  },
                 },
-                rules: [{ path: 'status', value: literal('waiting_for_approval') }],
-              },
-              itemAlias: 'item',
-              keyPath: 'id',
-            },
-            children: [
-              view('approval-item', { gap: 's' }, [
-                copy('approval-item-title', 'Awaiting your approval', 'label'),
-                copy('approval-item-created', 'Requested', 'caption'),
-                view('approval-item-actions', { direction: 'row', gap: 's' }, [
-                  action('approval-approve', 'Approve'),
-                  action('approval-reject', 'Reject', { variant: 'outline' }),
-                ]),
               ]),
-            ],
-          },
-        ]),
+            ]),
+            view('approvals-detail', { gap: 'm', flex: 1 }, [
+              sectionHeader('approvals-detail', 'Selected publication'),
+              card('approvals-identity-card', [
+                copy('approvals-run-label', 'Host publication run', 'label'),
+                copy('approvals-run-id', 'Select a publication request.', 'bodySmall'),
+                copy('approvals-revision-label', 'Immutable revision', 'label'),
+                copy(
+                  'approvals-revision',
+                  'Revision unavailable from the trusted host.',
+                  'bodySmall',
+                ),
+                {
+                  id: 'approvals-status',
+                  type: 'Badge',
+                  props: { children: 'Status unavailable', color: 'warning', variant: 'soft' },
+                },
+              ]),
+              {
+                id: 'approvals-post-card',
+                type: 'PostCard',
+                props: {
+                  author: { name: 'Selected publication' },
+                  text: 'Caption unavailable from the trusted host.',
+                  tone: 'outline',
+                },
+              },
+              card('approvals-other-pending-card', [
+                sectionHeader('approvals-other-pending', 'Other pending requests'),
+                {
+                  id: 'approvals-other-pending',
+                  type: 'FlatList',
+                  props: { emptyText: 'No other publication requests are waiting.' },
+                  repeat: { source: pendingApprovalRows(), itemAlias: 'item', keyPath: 'id' },
+                  children: [
+                    view(
+                      'approvals-other-pending-row',
+                      { direction: 'row', justify: 'space-between', gap: 's' },
+                      [
+                        copy('approvals-other-pending-title', 'Publication request', 'label'),
+                        {
+                          id: 'approvals-other-pending-status',
+                          type: 'Badge',
+                          props: {
+                            children: 'Waiting for approval',
+                            color: 'warning',
+                            variant: 'soft',
+                            size: 's',
+                          },
+                        },
+                      ],
+                    ),
+                  ],
+                },
+              ]),
+              view(
+                'approvals-actions',
+                { direction: 'row', gap: 's', justify: 'flex-end', wrap: 'wrap' },
+                [
+                  action('approvals-reject', 'Reject', { variant: 'outline' }),
+                  action('approvals-approve', 'Approve'),
+                ],
+              ),
+            ]),
+          ],
+        },
       ],
     },
   };
