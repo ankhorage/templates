@@ -1,21 +1,18 @@
-import type { InfraAuthSpec } from '@ankhorage/contracts';
+import type { AuthOAuthConfig, AuthOAuthProviderConfig } from '@ankhorage/contracts/auth';
 
 export const OAUTH_CALLBACK_ROUTE = 'auth/callback';
 export const OAUTH_FIXTURE_IDS = ['google', 'apple', 'google-apple'] as const;
 
 export type OAuthFixtureId = (typeof OAUTH_FIXTURE_IDS)[number];
 
-type OAuthConfig = NonNullable<InfraAuthSpec['oauth']>;
-type OAuthProviderConfig = OAuthConfig['providers'][number];
-
 export interface OAuthFixtureDefinition {
   readonly description: string;
   readonly id: OAuthFixtureId;
   readonly label: string;
-  readonly oauth: OAuthConfig;
+  readonly oauth: AuthOAuthConfig;
 }
 
-function createOAuthConfig(providers: readonly OAuthProviderConfig[]): OAuthConfig {
+function createOAuthConfig(providers: readonly AuthOAuthProviderConfig[]): AuthOAuthConfig {
   return {
     enabled: true,
     callbackRoute: OAUTH_CALLBACK_ROUTE,
@@ -23,7 +20,7 @@ function createOAuthConfig(providers: readonly OAuthProviderConfig[]): OAuthConf
   };
 }
 
-const GOOGLE_PROVIDER: OAuthProviderConfig = {
+const GOOGLE_PROVIDER: AuthOAuthProviderConfig = {
   id: 'google',
   label: 'Continue with Google',
   enabled: true,
@@ -38,7 +35,7 @@ const GOOGLE_PROVIDER: OAuthProviderConfig = {
   },
 };
 
-const APPLE_PROVIDER: OAuthProviderConfig = {
+const APPLE_PROVIDER: AuthOAuthProviderConfig = {
   id: 'apple',
   label: 'Continue with Apple',
   enabled: true,
