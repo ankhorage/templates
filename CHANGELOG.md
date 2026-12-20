@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.10.5
+
+### Patch Changes
+
+- 337b2e5: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/doctor`, `@ankhorage/navigator`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
 ## 13.10.4
 
 ### Patch Changes
