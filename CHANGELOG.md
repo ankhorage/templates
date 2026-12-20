@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.9.1
+
+### Patch Changes
+
+- 16218d8: Update dependencies: `@ankhorage/zora`.
+
 ## 13.9.0
 
 ### Minor Changes
