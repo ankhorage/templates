@@ -713,36 +713,6 @@ function providerLabel(source: BindingExpression, fallback = 'Channel'): Binding
   };
 }
 
-/*** Map a provider identity to the initials of its channel avatar. */
-function providerInitials(source: BindingExpression): BindingExpression {
-  return {
-    kind: 'lookup',
-    source,
-    cases: [
-      { key: 'facebook-login', value: literal('f') },
-      { key: 'instagram-login', value: literal('IG') },
-      { key: 'linkedin', value: literal('in') },
-      { key: 'pinterest', value: literal('P') },
-    ],
-    fallback: literal('?'),
-  };
-}
-
-/*** Map a provider identity to the semantic color of its channel avatar. */
-function providerColor(source: BindingExpression): BindingExpression {
-  return {
-    kind: 'lookup',
-    source,
-    cases: [
-      { key: 'facebook-login', value: literal('info') },
-      { key: 'instagram-login', value: literal('danger') },
-      { key: 'linkedin', value: literal('primary') },
-      { key: 'pinterest', value: literal('warning') },
-    ],
-    fallback: literal('neutral'),
-  };
-}
-
 /*** Create one semantic heading in the shared Studio-inspired visual hierarchy. */
 function heading(id: string, text: string, level: 1 | 2 | 3 = 2): UiNode {
   return { id, type: 'Heading', props: { text, level, size: `h${level}` } };
@@ -826,6 +796,16 @@ function field(id: string, label: string, children: readonly UiNode[]): UiNode {
   return view(id, { gap: 'xs' }, [copy(`${id}-label`, label, 'label'), ...children]);
 }
 
+/*** Create the released Navigator invocation for one canonical workspace path. */
+function navigateTo(route: string): EventBinding {
+  return {
+    target: {
+      capability: 'navigator.navigate',
+      input: { route: { kind: 'literal', value: route } },
+    },
+  };
+}
+
 /*** Bind a released Button or Card event to an authored Navigator route. */
 function navigate(
   componentId: string,
@@ -836,14 +816,7 @@ function navigate(
     componentId,
     componentType,
     events: {
-      press: [
-        {
-          target: {
-            capability: 'navigator.navigate',
-            input: { route: { kind: 'literal', value: route } },
-          },
-        },
-      ],
+      press: [navigateTo(route)],
     },
   };
 }
@@ -1489,6 +1462,64 @@ function calendarColumn(): UiNode {
   ]);
 }
 
+/*** Keep publication history and provider receipts on Calendar until a dedicated released destination owns them. */
+function historyColumn(): UiNode {
+  return view('calendar-history-column', { gap: 'm', minWidth: 0 }, [
+    card('calendar-dashboard-history', [
+      sectionHeader('calendar-dashboard-history', 'Publishing history'),
+      {
+        id: 'history-list',
+        type: 'FlatList',
+        props: { emptyText: 'Published and cancelled posts appear here.' },
+        repeat: {
+          source: {
+            kind: 'fallback',
+            value: slotValue('projects.social.publications.history.list', SLOTS.history),
+            fallback: literal([]),
+          },
+          itemAlias: 'item',
+          keyPath: 'id',
+        },
+        children: [
+          view(
+            'history-item',
+            { direction: 'row', justify: 'space-between', align: 'center', gap: 's' },
+            [
+              copy('history-item-time', 'Completed', 'caption'),
+              {
+                id: 'history-item-status',
+                type: 'Badge',
+                props: { children: 'status', color: 'neutral', variant: 'soft', size: 's' },
+              },
+            ],
+          ),
+        ],
+      },
+      copy('receipts-title', 'Receipts', 'label'),
+      {
+        id: 'receipt-list',
+        type: 'FlatList',
+        props: { emptyText: 'Provider receipts appear after a publication succeeds.' },
+        repeat: {
+          source: {
+            kind: 'fallback',
+            value: slotValue('projects.social.publications.receipts.list', SLOTS.receipts),
+            fallback: literal([]),
+          },
+          itemAlias: 'item',
+          keyPath: 'receiptId',
+        },
+        children: [
+          view('receipt-item', { gap: 'xs' }, [
+            copy('receipt-item-provider', 'Provider', 'label'),
+            copy('receipt-item-resource', 'Resource', 'caption'),
+          ]),
+        ],
+      },
+    ]),
+  ]);
+}
+
 /*** Compose the integrated composer that creates drafts, previews channels, and requests publication. */
 function composerColumn(): UiNode {
   return view('calendar-dashboard-composer-column', { gap: 'm', minWidth: 0 }, [
@@ -1615,163 +1646,6 @@ function composerColumn(): UiNode {
   ]);
 }
 
-/*** Compose the channel, media, and history regions that reflect durable host state. */
-function sideColumn(): UiNode {
-  return view('calendar-dashboard-side', { gap: 'm', minWidth: 0 }, [
-    card('calendar-dashboard-channels', [
-      sectionHeader('calendar-dashboard-channels', 'Connected channels'),
-      {
-        id: 'calendar-connected-channels',
-        type: 'FlatList',
-        props: {
-          horizontal: true,
-          emptyText: 'No channels connected yet.',
-        },
-        repeat: {
-          source: {
-            kind: 'fallback',
-            value: slotValue('projects.social.connections.list', SLOTS.connections),
-            fallback: literal([]),
-          },
-          itemAlias: 'item',
-          keyPath: 'connectionId',
-        },
-        children: [
-          view('calendar-connected-channel-card', { gap: 'xs', align: 'center', width: 96 }, [
-            {
-              id: 'calendar-connected-channel-mark',
-              type: 'Avatar',
-              props: {
-                label: 'Channel',
-                initials: '?',
-                size: 'l',
-                shape: 'rounded',
-                color: 'primary',
-              },
-            },
-            copy('calendar-connected-channel-provider', 'Provider', 'label', { align: 'center' }),
-            {
-              id: 'calendar-connected-channel-status',
-              type: 'Badge',
-              props: { children: 'connected', color: 'success', variant: 'soft', size: 's' },
-            },
-          ]),
-        ],
-      },
-      view(
-        'calendar-connect-row',
-        { direction: 'row', gap: 's', align: 'flex-end', wrap: 'wrap' },
-        [
-          view('calendar-connect-select', { flex: 1, minWidth: 140 }, [
-            {
-              id: 'calendar-connect-provider',
-              type: 'Select',
-              props: {
-                defaultValue: 'instagram-login',
-                options: [
-                  { value: 'facebook-login', label: 'Facebook Pages' },
-                  { value: 'instagram-login', label: 'Instagram Professional' },
-                  { value: 'linkedin', label: 'LinkedIn' },
-                  { value: 'pinterest', label: 'Pinterest' },
-                ],
-              },
-            },
-          ]),
-          action('calendar-connect-channel', 'Connect'),
-        ],
-      ),
-    ]),
-    card('calendar-dashboard-media', [
-      sectionHeader('calendar-dashboard-media', 'Media library'),
-      {
-        id: 'calendar-media-uploader',
-        type: 'Uploader',
-        props: { type: 'image', accept: 'image/*', label: 'Upload media', aspectRatio: 3 },
-      },
-      {
-        id: 'calendar-media-grid',
-        type: 'FlatList',
-        props: { horizontal: true, emptyText: 'No media uploaded yet.' },
-        repeat: {
-          source: {
-            kind: 'fallback',
-            value: slotValue('projects.social.media.list', SLOTS.media),
-            fallback: literal([]),
-          },
-          itemAlias: 'item',
-          keyPath: 'mediaId',
-        },
-        children: [
-          card(
-            'calendar-media-choice',
-            [
-              {
-                id: 'calendar-media-thumbnail',
-                type: 'Image',
-                props: { alt: 'Uploaded media', width: 96, height: 96, fit: 'cover', radius: 'm' },
-              },
-              copy('calendar-media-kind', 'Media', 'caption'),
-            ],
-            { compact: true, padding: 's' },
-          ),
-        ],
-      },
-    ]),
-    card('calendar-dashboard-history', [
-      sectionHeader('calendar-dashboard-history', 'Publishing history'),
-      {
-        id: 'history-list',
-        type: 'FlatList',
-        props: { emptyText: 'Published and cancelled posts appear here.' },
-        repeat: {
-          source: {
-            kind: 'fallback',
-            value: slotValue('projects.social.publications.history.list', SLOTS.history),
-            fallback: literal([]),
-          },
-          itemAlias: 'item',
-          keyPath: 'id',
-        },
-        children: [
-          view(
-            'history-item',
-            { direction: 'row', justify: 'space-between', align: 'center', gap: 's' },
-            [
-              copy('history-item-time', 'Completed', 'caption'),
-              {
-                id: 'history-item-status',
-                type: 'Badge',
-                props: { children: 'status', color: 'neutral', variant: 'soft', size: 's' },
-              },
-            ],
-          ),
-        ],
-      },
-      copy('receipts-title', 'Receipts', 'label'),
-      {
-        id: 'receipt-list',
-        type: 'FlatList',
-        props: { emptyText: 'Provider receipts appear after a publication succeeds.' },
-        repeat: {
-          source: {
-            kind: 'fallback',
-            value: slotValue('projects.social.publications.receipts.list', SLOTS.receipts),
-            fallback: literal([]),
-          },
-          itemAlias: 'item',
-          keyPath: 'receiptId',
-        },
-        children: [
-          view('receipt-item', { gap: 'xs' }, [
-            copy('receipt-item-provider', 'Provider', 'label'),
-            copy('receipt-item-resource', 'Resource', 'caption'),
-          ]),
-        ],
-      },
-    ]),
-  ]);
-}
-
 /*** Create the date used as the initial publication instant for a newly generated application. */
 function defaultPublishAt(): string {
   const date = new Date();
@@ -1878,6 +1752,9 @@ const bindings: ComponentDataBindingRegistry = {
     ...refreshConnections(),
   ]),
   'onboarding-continue': navigate('onboarding-continue', 'Button', '/calendar'),
+  'more-channels': navigate('more-channels', 'Button', '/channels'),
+  'more-assets': navigate('more-assets', 'Button', '/library'),
+  'more-analytics': navigate('more-analytics', 'Button', '/insights'),
   'content-master-detail': {
     componentId: 'content-master-detail',
     componentType: 'MasterDetail',
@@ -1917,6 +1794,14 @@ const bindings: ComponentDataBindingRegistry = {
     setState('draft.text', literal('')),
     setState('content.activePane', literal('detail')),
   ]),
+  'calendar-new-post': pressBinding('calendar-new-post', 'Button', [
+    deleteState('draft.id'),
+    deleteState('draft.revision'),
+    setState('draft.title', literal('')),
+    setState('draft.text', literal('')),
+    setState('content.activePane', literal('detail')),
+    navigateTo('/content'),
+  ]),
   'content-back-to-list': pressBinding('content-back-to-list', 'Button', [
     setState('content.activePane', literal('master')),
   ]),
@@ -1947,83 +1832,6 @@ const bindings: ComponentDataBindingRegistry = {
       'No connected provider accounts are available yet.',
     ),
   ),
-  'calendar-connect-provider': setSessionValue(
-    'calendar-connect-provider',
-    'Select',
-    'valueChange',
-    'select.valueChange',
-    'payload.value',
-    'workspace.provider',
-    'instagram-login',
-  ),
-  'calendar-connect-channel': pressBinding('calendar-connect-channel', 'Button', [
-    ...connectProviderInvocations('workspace.provider'),
-  ]),
-  'calendar-connected-channel-mark': {
-    componentId: 'calendar-connected-channel-mark',
-    componentType: 'Avatar',
-    props: {
-      initials: { value: providerInitials(itemValue('provider')) },
-      color: { value: providerColor(itemValue('provider')) },
-    },
-  },
-  'calendar-connected-channel-provider': textBinding(
-    'calendar-connected-channel-provider',
-    providerLabel(itemValue('provider')),
-  ),
-  'calendar-connected-channel-status': textBinding(
-    'calendar-connected-channel-status',
-    itemValue('status'),
-    'Badge',
-    'children',
-  ),
-  'calendar-media-uploader': {
-    componentId: 'calendar-media-uploader',
-    componentType: 'Uploader',
-    events: {
-      uploadRequest: [
-        {
-          target: {
-            capability: apiCapability('projects.social.media.upload'),
-            input: {
-              body: { capability: 'uploader.uploadRequest', path: 'payload.asset' },
-            },
-            result: SLOTS.upload,
-          },
-        },
-        invoke(
-          'projects.social.media.content',
-          { mediaId: slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId') },
-          { result: 'social-manager.projects.social.media.content' },
-        ),
-        {
-          target: {
-            capability: 'state.set',
-            input: {
-              path: thumbnailPath(
-                slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId'),
-              ),
-              value: slotValue(
-                'projects.social.media.content',
-                'social-manager.projects.social.media.content',
-                'url',
-              ),
-            },
-          },
-        },
-        setState(
-          'draft.mediaId',
-          slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId'),
-        ),
-        ...refreshMedia(),
-      ],
-    },
-  },
-  'calendar-media-thumbnail': {
-    componentId: 'calendar-media-thumbnail',
-    componentType: 'Image',
-    props: { source: { value: { kind: 'state', path: thumbnailPath(itemValue('mediaId')) } } },
-  },
   'library-media-uploader': {
     componentId: 'library-media-uploader',
     componentType: 'Uploader',
@@ -2109,6 +1917,8 @@ const bindings: ComponentDataBindingRegistry = {
   ]),
   'library-use-in-post': pressBinding('library-use-in-post', 'Button', [
     setState('draft.mediaId', stateValue('library.selectedMediaId')),
+    setState('content.activePane', literal('detail')),
+    navigateTo('/content'),
   ]),
   'library-delete-media': pressBinding('library-delete-media', 'Button', [
     invoke('projects.social.media.remove', { mediaId: stateValue('library.selectedMediaId') }),
@@ -2137,34 +1947,6 @@ const bindings: ComponentDataBindingRegistry = {
     componentId: 'library-detail-preview',
     componentType: 'Image',
     props: { source: { value: stateValue('library.previewUrl') } },
-  },
-  'calendar-media-kind': textBinding('calendar-media-kind', itemValue('contentType')),
-  'calendar-media-choice': {
-    componentId: 'calendar-media-choice',
-    componentType: 'Card',
-    events: {
-      press: [
-        setState('draft.mediaId', itemValue('mediaId')),
-        invoke(
-          'projects.social.media.content',
-          { mediaId: itemValue('mediaId') },
-          { result: 'social-manager.projects.social.media.content' },
-        ),
-        {
-          target: {
-            capability: 'state.set',
-            input: {
-              path: thumbnailPath(itemValue('mediaId')),
-              value: slotValue(
-                'projects.social.media.content',
-                'social-manager.projects.social.media.content',
-                'url',
-              ),
-            },
-          },
-        },
-      ],
-    },
   },
   'composer-selected-media': {
     componentId: 'composer-selected-media',
@@ -2649,7 +2431,7 @@ function analyticsScreen(): ScreenSpec {
   };
 }
 
-/*** Create the dashboard that composes Calendar, composer, channels, media, and publishing history. */
+/*** Create the Calendar page with the durable publication information that has no dedicated route. */
 function calendarScreen(): ScreenSpec {
   return {
     id: 'calendar',
@@ -2662,10 +2444,6 @@ function calendarScreen(): ScreenSpec {
         result: SLOTS.calendar,
       },
       {
-        capability: apiCapability('projects.social.publications.scheduled.list'),
-        result: SLOTS.scheduled,
-      },
-      {
         capability: apiCapability('projects.social.publications.history.list'),
         result: SLOTS.history,
       },
@@ -2673,12 +2451,6 @@ function calendarScreen(): ScreenSpec {
         capability: apiCapability('projects.social.publications.receipts.list'),
         result: SLOTS.receipts,
       },
-      {
-        capability: apiCapability('projects.social.connections.list'),
-        result: SLOTS.connections,
-      },
-      mediaListLoader(),
-      ...thumbnailLoaders(),
     ],
     root: {
       id: 'calendar-root',
@@ -2708,11 +2480,7 @@ function calendarScreen(): ScreenSpec {
                 ]),
               ],
             ),
-            {
-              id: 'workspace-badge',
-              type: 'Badge',
-              props: { children: 'Local workspace', color: 'primary', variant: 'soft', size: 'm' },
-            },
+            action('calendar-new-post', 'New post'),
           ],
         ),
         view(
@@ -2723,13 +2491,7 @@ function calendarScreen(): ScreenSpec {
             align: { base: 'stretch', xl: 'flex-start' },
             accessibilityLabel: 'Social Media Manager workspace',
           },
-          [
-            calendarColumn(),
-            view('calendar-dashboard-actions', { gap: 'm', flex: 35, minWidth: 0 }, [
-              composerColumn(),
-              sideColumn(),
-            ]),
-          ],
+          [calendarColumn(), historyColumn()],
         ),
       ],
     },
@@ -2833,6 +2595,38 @@ function contentScreen(): ScreenSpec {
             ]),
           ],
         },
+      ],
+    },
+  };
+}
+
+/*** Create the compact-only destination for primary routes that remain visible in the desktop sidebar. */
+function moreScreen(): ScreenSpec {
+  return {
+    id: 'more',
+    name: 'More',
+    title: 'More',
+    description: 'Open the remaining Social Media Manager workspace destinations.',
+    root: {
+      id: 'more-root',
+      type: 'Screen',
+      props: { scroll: true, width: 'narrow' },
+      children: [
+        heading('more-title', 'More', 1),
+        card('more-destinations', [
+          view('more-channels-row', { gap: 'xs' }, [
+            action('more-channels', 'Channels', { variant: 'ghost' }),
+            copy('more-channels-description', 'Manage connected accounts.', 'body'),
+          ]),
+          view('more-assets-row', { gap: 'xs' }, [
+            action('more-assets', 'Assets', { variant: 'ghost' }),
+            copy('more-assets-description', 'Browse the media library.', 'body'),
+          ]),
+          view('more-analytics-row', { gap: 'xs' }, [
+            action('more-analytics', 'Analytics', { variant: 'ghost' }),
+            copy('more-analytics-description', 'View post performance.', 'body'),
+          ]),
+        ]),
       ],
     },
   };
@@ -3187,13 +2981,6 @@ const manifest = {
               screenId: 'content',
             },
             {
-              name: 'library',
-              path: '/library',
-              label: 'Assets',
-              icon: { name: 'image' },
-              screenId: 'library',
-            },
-            {
               name: 'approvals',
               path: '/approvals',
               label: 'Approvals',
@@ -3201,18 +2988,45 @@ const manifest = {
               screenId: 'approvals',
             },
             {
-              name: 'insights',
-              path: '/insights',
-              label: 'Analytics',
-              icon: { name: 'bar-chart' },
-              screenId: 'analytics',
-            },
-            {
               name: 'channels',
               path: '/channels',
               label: 'Channels',
               icon: { name: 'layers' },
               screenId: 'channels',
+              primaryNavigation: {
+                activeRouteName: 'more',
+                visibility: { compact: false, medium: false },
+              },
+            },
+            {
+              name: 'library',
+              path: '/library',
+              label: 'Assets',
+              icon: { name: 'image' },
+              screenId: 'library',
+              primaryNavigation: {
+                activeRouteName: 'more',
+                visibility: { compact: false, medium: false },
+              },
+            },
+            {
+              name: 'insights',
+              path: '/insights',
+              label: 'Analytics',
+              icon: { name: 'bar-chart' },
+              screenId: 'analytics',
+              primaryNavigation: {
+                activeRouteName: 'more',
+                visibility: { compact: false, medium: false },
+              },
+            },
+            {
+              name: 'more',
+              path: '/more',
+              label: 'More',
+              icon: { name: 'apps' },
+              screenId: 'more',
+              primaryNavigation: { visibility: { expanded: false } },
             },
           ],
         },
@@ -3316,6 +3130,7 @@ const manifest = {
     calendar: calendarScreen(),
     content: contentScreen(),
     library: libraryScreen(),
+    more: moreScreen(),
     approvals: approvalsScreen(),
     analytics: analyticsScreen(),
     audit: {

@@ -14,14 +14,13 @@ function findNode(node: UiNode, id: string): UiNode | undefined {
   return undefined;
 }
 
-/*** Assert the Calendar column outweighs the stacked composer and side column on wide screens. */
-function expectCalendarDominantColumns(root: UiNode): void {
+/*** Assert Calendar retains only the publication regions without dedicated workspace routes. */
+function expectCalendarOwnedRegions(root: UiNode): void {
   expect(findNode(root, 'calendar-dashboard-calendar-column')?.props).toMatchObject({ flex: 65 });
-  expect(findNode(root, 'calendar-dashboard-actions')?.props).toMatchObject({ flex: 35 });
-  expect(findNode(root, 'calendar-dashboard-actions')?.children?.map(({ id }) => id)).toEqual([
-    'calendar-dashboard-composer-column',
-    'calendar-dashboard-side',
-  ]);
+  expect(findNode(root, 'calendar-history-column')).toBeDefined();
+  expect(findNode(root, 'composer-title-input')).toBeUndefined();
+  expect(findNode(root, 'calendar-connected-channels')).toBeUndefined();
+  expect(findNode(root, 'calendar-media-grid')).toBeUndefined();
 }
 
 /*** Assert the queue uses the supported table cells and preserves host-owned cancellation. */
@@ -72,36 +71,13 @@ function expectQueueCancellation(manifest: AppManifest): void {
   });
 }
 
-function expectUploadAndThumbnailBindings(manifest: AppManifest): void {
-  expect(
-    manifest.dataBindings?.['calendar-media-uploader']?.events?.uploadRequest?.[0]?.target,
-  ).toMatchObject({
-    capability: 'api.social-manager.projects.social.media.upload',
-    input: {
-      body: { capability: 'uploader.uploadRequest', path: 'payload.asset' },
-    },
-  });
-  expect(JSON.stringify(manifest.dataBindings?.['calendar-media-choice'])).toContain(
-    '"capability":"context.item","path":"mediaId"',
-  );
-  expect(JSON.stringify(manifest.dataBindings?.['calendar-media-thumbnail'])).toContain(
-    '"kind":"state"',
-  );
-  expect(JSON.stringify(manifest.screens.calendar?.dataLoaders)).toContain(
-    'api.social-manager.projects.social.media.content',
-  );
-}
-
 function expectDashboardLoaders(manifest: AppManifest): void {
   const { calendar } = manifest.screens;
   if (calendar === undefined) throw new Error('Missing Social Media Manager calendar screen.');
   for (const operation of [
     'publications.calendar.list',
-    'publications.scheduled.list',
     'publications.history.list',
     'publications.receipts.list',
-    'connections.list',
-    'media.list',
   ]) {
     expect(calendar.dataLoaders).toContainEqual({
       capability: `api.social-manager.projects.social.${operation}`,
@@ -142,7 +118,7 @@ function expectLibraryBindings(manifest: AppManifest): void {
   expect(bindings).not.toContain('library-detail-duration');
 }
 
-test('Social Media Manager composes the approved workspace with a Calendar-dominant desktop column from real ZORA components', () => {
+test('Social Media Manager keeps Calendar focused on calendar, queue, history, and receipts', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const { calendar } = manifest.screens;
   if (calendar === undefined) throw new Error('Missing Social Media Manager calendar screen.');
@@ -153,9 +129,9 @@ test('Social Media Manager composes the approved workspace with a Calendar-domin
   expect(workspace?.props).toMatchObject({ direction: { base: 'column', xl: 'row' } });
   expect(workspace?.children?.map(({ id }) => id)).toEqual([
     'calendar-dashboard-calendar-column',
-    'calendar-dashboard-actions',
+    'calendar-history-column',
   ]);
-  expectCalendarDominantColumns(calendar.root);
+  expectCalendarOwnedRegions(calendar.root);
   expect(findNode(calendar.root, 'calendar-schedule')).toMatchObject({
     type: 'Calendar',
     props: {
@@ -169,21 +145,6 @@ test('Social Media Manager composes the approved workspace with a Calendar-domin
       visibleTimeRange: { end: '18:00', start: '08:00' },
     },
   });
-  expect(findNode(calendar.root, 'composer-title-input')?.type).toBe('TextInput');
-  expect(findNode(calendar.root, 'composer-save-draft')?.type).toBe('Button');
-  expect(findNode(calendar.root, 'calendar-connected-channels')?.repeat?.source).toMatchObject({
-    value: { capability: 'api.social-manager.projects.social.connections.list' },
-  });
-  expect(findNode(calendar.root, 'calendar-connected-channel-mark')?.type).toBe('Avatar');
-  expect(findNode(calendar.root, 'calendar-media-grid')?.repeat?.source).toMatchObject({
-    value: { capability: 'api.social-manager.projects.social.media.list' },
-  });
-  expect(findNode(calendar.root, 'calendar-media-thumbnail')?.type).toBe('Image');
-  expect(findNode(calendar.root, 'calendar-media-uploader')).toMatchObject({
-    type: 'Uploader',
-    props: { accept: 'image/*', type: 'image' },
-  });
-  expectUploadAndThumbnailBindings(manifest);
   expectDashboardLoaders(manifest);
   expectPublishingQueue(manifest, calendar.root);
   expect(JSON.stringify(manifest.navigator)).toContain('calendar-month');
@@ -225,10 +186,11 @@ test('Social Media Manager adds the responsive Content Hub with host-owned draft
   expect(workspaceRoute.navigator.routes.map(({ name }) => name)).toEqual([
     'calendar',
     'content',
-    'library',
     'approvals',
-    'insights',
     'channels',
+    'library',
+    'insights',
+    'more',
   ]);
   expect(content.dataLoaders).toContainEqual({
     capability: 'api.social-manager.projects.social.drafts.list',
@@ -252,4 +214,29 @@ test('Social Media Manager adds the responsive Content Hub with host-owned draft
   expect(JSON.stringify(manifest.dataBindings?.['content-draft-table'])).toContain(
     'content.activePane',
   );
+});
+
+test('Social Media Manager uses released primary-navigation visibility and More proxies', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const [, workspaceRoute] = manifest.navigator.routes;
+  const routes = workspaceRoute?.navigator?.routes ?? [];
+  const route = (name: string) => routes.find((candidate) => candidate.name === name);
+
+  expect(route('more')).toMatchObject({
+    path: '/more',
+    primaryNavigation: { visibility: { expanded: false } },
+  });
+  for (const name of ['channels', 'library', 'insights']) {
+    expect(route(name)?.primaryNavigation).toEqual({
+      activeRouteName: 'more',
+      visibility: { compact: false, medium: false },
+    });
+  }
+  expect(
+    findNode(manifest.screens.more?.root ?? { id: '', type: '' }, 'more-destinations'),
+  ).toBeDefined();
+  expect(manifest.dataBindings?.['more-channels']?.events?.press?.[0]?.target).toMatchObject({
+    capability: 'navigator.navigate',
+    input: { route: { value: '/channels' } },
+  });
 });

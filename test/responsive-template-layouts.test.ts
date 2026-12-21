@@ -114,6 +114,7 @@ const expectedWidths = {
     calendar: 'wide',
     content: 'wide',
     library: 'wide',
+    more: 'narrow',
     approvals: 'default',
     analytics: 'wide',
     audit: 'default',
