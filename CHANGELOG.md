@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.12.1
+
+### Patch Changes
+
+- c1f94a2: Update dependencies: `@ankhorage/navigator`, `@ankhorage/runtime`.
+
 ## 13.12.0
 
 ### Minor Changes
