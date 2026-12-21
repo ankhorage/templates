@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.14.1
+
+### Patch Changes
+
+- d545a13: Update dependencies: `@ankhorage/data-sources`.
+
 ## 13.14.0
 
 ### Minor Changes
