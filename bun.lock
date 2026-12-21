@@ -8,7 +8,7 @@
         "@ankhorage/capability": "^0.2.3",
         "@ankhorage/color-theory": "^0.4.0",
         "@ankhorage/contracts": "^29.20.0",
-        "@ankhorage/data-sources": "^2.6.7",
+        "@ankhorage/data-sources": "^2.6.8",
         "@ankhorage/navigator": "^3.10.26",
         "@ankhorage/runtime": "^6.5.12",
         "@ankhorage/utility": "^1.14.0",
@@ -55,7 +55,7 @@
 
     "@ankhorage/contracts": ["@ankhorage/contracts@29.20.0", "", { "dependencies": { "@ankhorage/color-theory": "^0.4.0", "@ankhorage/structure": "^0.4.1", "@ankhorage/utility": "^1.14.0" } }, "sha512-4gVDc8AawXU+VqJ4wF2XHr822H37q2KaQ03edUvpVtdCwuBZ59F9EAM3XLzLUTAEwSuidI1SaotP8o+0/NjhwQ=="],
 
-    "@ankhorage/data-sources": ["@ankhorage/data-sources@2.6.7", "", { "dependencies": { "@ankhorage/contracts": "^29.21.0" } }, "sha512-v/aKf3RUrIfUop9t55UK5l9e4dUE2RiSwUZpTm8Yum+ZkrpXohkBQbA+DEoDXkknPCHFuUK50bfkaexSNAbGtw=="],
+    "@ankhorage/data-sources": ["@ankhorage/data-sources@2.6.8", "", { "dependencies": { "@ankhorage/contracts": "^29.22.1" } }, "sha512-yg1mQPLM+8UCbDEXrhNIi+V0LR4Qc8wjFlU825h6fI0kCl7evJO3bWfc+89h+VtcT82kF9dB2h9ILpKJEojnIQ=="],
 
     "@ankhorage/db-postgres": ["@ankhorage/db-postgres@0.3.1", "", { "dependencies": { "@ankhorage/contracts": "^29.9.0", "@neondatabase/serverless": "^1.2.2", "pg": "^8.23.1" } }, "sha512-/3SdRBPH8VE0a3jZI7aXUCDlm8V9Rn55+GgCA1vmEH2Z4iG/qOFqREEfvKFFW+pneJvnFbnjGnWcwaYY88YiTA=="],
 
@@ -2335,7 +2335,7 @@
 
     "@ankhorage/capability/@ankhorage/contracts": ["@ankhorage/contracts@26.20.1", "", { "dependencies": { "@ankhorage/color-theory": "^0.3.4", "@ankhorage/utility": "^1.11.0" } }, "sha512-CfEQFqpsxk0FM9zkL8sP40E96tJRpIsAVk+NcHt4y2Y8KWjdxVrrhp38ZjMVwcCi6Wt112FqsCvA61Op6W5hdw=="],
 
-    "@ankhorage/data-sources/@ankhorage/contracts": ["@ankhorage/contracts@29.21.0", "", { "dependencies": { "@ankhorage/color-theory": "^0.4.0", "@ankhorage/structure": "^0.4.2", "@ankhorage/utility": "^1.14.0" } }, "sha512-utR6QX3DEh+C/V4//e28cWly4t8yr820e/3Ru02Y8IemQwlOsZZlbROHnUPYRrK7NFk+gFI7NOZT1omnkwW7dg=="],
+    "@ankhorage/data-sources/@ankhorage/contracts": ["@ankhorage/contracts@29.22.1", "", { "dependencies": { "@ankhorage/color-theory": "^0.4.0", "@ankhorage/structure": "^0.4.3", "@ankhorage/utility": "^1.14.0" } }, "sha512-zq+Awdkcbomy87lZJoZzStY983vvmF5N6MXp0MihobHNeT/jhc/HN9/tDOUX3K88u4keej67TqKcpMZ8R0nGjg=="],
 
     "@ankhorage/dependency-graph/@ankhorage/api": ["@ankhorage/api@0.2.0", "", { "dependencies": { "@ankhorage/contracts": "^22.8.102" } }, "sha512-JicY8iiKy9iF89ie8eZcvzqkslzBRRQ76ZKBeoFQoxHPEZ2TQQ3tBKJFICT0N5SUS3kreHKPxiBUk/b+e+vfXQ=="],
 
