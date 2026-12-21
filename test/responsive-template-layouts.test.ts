@@ -112,7 +112,7 @@ const expectedWidths = {
     onboarding: 'narrow',
     calendar: 'wide',
     content: 'wide',
-    library: 'default',
+    library: 'wide',
     approvals: 'default',
     analytics: 'wide',
     audit: 'default',
