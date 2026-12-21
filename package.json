@@ -242,7 +242,7 @@
     "@ankhorage/color-theory": "^0.4.0",
     "@ankhorage/contracts": "^29.23.0",
     "@ankhorage/data-sources": "^2.6.9",
-    "@ankhorage/navigator": "^3.11.0",
+    "@ankhorage/navigator": "^3.11.1",
     "@ankhorage/runtime": "^6.5.16",
     "@ankhorage/utility": "^1.14.0",
     "@ankhorage/zora": "^33.7.2"
@@ -250,7 +250,7 @@
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.8",
     "@ankhorage/devtools": "^2.17.1",
-    "@ankhorage/doctor": "^0.16.39",
+    "@ankhorage/doctor": "^0.16.40",
     "@ankhorage/paradox": "^0.7.8",
     "@techstark/opencv-js": "^5.0.0-release.1",
     "@types/bun": "^1.4.5",
