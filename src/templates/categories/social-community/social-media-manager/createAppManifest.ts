@@ -59,7 +59,11 @@ const SOCIAL_MANAGER_OPERATIONS = {
       schema: {
         type: 'object',
         required: ['contentType', 'base64'],
-        properties: { contentType: { type: 'string' }, base64: { type: 'string' } },
+        properties: {
+          contentType: { type: 'string' },
+          name: { type: 'string' },
+          base64: { type: 'string' },
+        },
       },
     },
     response: { status: 201, contentType: 'application/json', schema: mediaSchema() },
@@ -297,9 +301,10 @@ function pathParameter(name: string) {
 function mediaSchema() {
   return {
     type: 'object' as const,
-    required: ['mediaId', 'kind', 'contentType', 'byteLength', 'createdAt'],
+    required: ['mediaId', 'name', 'kind', 'contentType', 'byteLength', 'createdAt'],
     properties: {
       mediaId: { type: 'string' as const },
+      name: { type: 'string' as const },
       kind: { type: 'string' as const, enum: ['image', 'video'] },
       contentType: { type: 'string' as const },
       byteLength: { type: 'integer' as const },
@@ -1333,7 +1338,7 @@ function selectContentDraft(): readonly EventBinding[] {
   ];
 }
 
-/*** Project the host media list into the released MediaExplorer item contract without inventing absent metadata. */
+/*** Project the host media list into the released MediaExplorer item contract without inventing media URLs. */
 function mediaExplorerItems(source: BindingExpression): BindingExpression {
   return {
     kind: 'project',
@@ -1342,6 +1347,7 @@ function mediaExplorerItems(source: BindingExpression): BindingExpression {
       contentType: 'contentType',
       id: 'mediaId',
       kind: 'kind',
+      name: 'name',
       sizeBytes: 'byteLength',
     },
   };
@@ -1354,10 +1360,21 @@ function libraryMediaItems(): BindingExpression {
     value: slotValue('projects.social.media.list', SLOTS.media),
     fallback: literal([]),
   };
-  const filtered = (kind: 'image' | 'video'): BindingExpression => ({
+  const filtered = (kind?: 'image' | 'video'): BindingExpression => ({
     kind: 'filter',
     source: media,
-    rules: [{ path: 'kind', value: literal(kind) }],
+    rules: [
+      ...(kind === undefined ? [] : [{ path: 'kind', value: literal(kind) }]),
+      {
+        path: 'name',
+        value: stateValue('library.search'),
+        when: {
+          operator: 'neq',
+          source: stateValue('library.search'),
+          value: literal(''),
+        },
+      },
+    ],
   });
   return {
     kind: 'lookup',
@@ -1366,7 +1383,7 @@ function libraryMediaItems(): BindingExpression {
       { key: 'image', value: mediaExplorerItems(filtered('image')) },
       { key: 'video', value: mediaExplorerItems(filtered('video')) },
     ],
-    fallback: mediaExplorerItems(media),
+    fallback: mediaExplorerItems(filtered()),
   };
 }
 
@@ -1879,6 +1896,23 @@ const bindings: ComponentDataBindingRegistry = {
           'library.previewUrl',
           slotValue('projects.social.media.content', SLOTS.mediaContent, 'url'),
         ),
+      ],
+    },
+  },
+  'library-media-search': {
+    componentId: 'library-media-search',
+    componentType: 'SearchInput',
+    props: { value: { value: withFallback(stateValue('library.search'), '') } },
+    events: {
+      valueChange: [
+        setState('library.search', {
+          kind: 'transform',
+          value: {
+            capability: 'searchInput.valueChange' as Capability['id'],
+            path: 'payload.value',
+          },
+          transforms: ['trim'],
+        }),
       ],
     },
   },
@@ -2665,6 +2699,11 @@ function libraryScreen(): ScreenSpec {
                 { id: 'library-filter-images', type: 'Chip', props: { children: 'Images' } },
                 { id: 'library-filter-videos', type: 'Chip', props: { children: 'Videos' } },
               ]),
+              {
+                id: 'library-media-search',
+                type: 'SearchInput',
+                props: { clearable: true, placeholder: 'Search assets by exact name', value: '' },
+              },
               {
                 id: 'library-media-explorer',
                 type: 'MediaExplorer',

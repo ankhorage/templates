@@ -98,6 +98,7 @@ function expectDashboardLoaders(manifest: AppManifest): void {
 /*** Assert library controls use the released component and binding boundary. */
 function expectLibraryBindings(manifest: AppManifest): void {
   expect(manifest.dataBindings?.['library-media-uploader']?.componentType).toBe('Uploader');
+  expect(manifest.dataBindings?.['library-media-search']?.componentType).toBe('SearchInput');
   expect(manifest.dataBindings?.['library-filter-images']?.componentType).toBe('Chip');
   expect(manifest.dataBindings?.['library-filter-videos']?.componentType).toBe('Chip');
   expect(manifest.dataBindings?.['library-detail-preview']?.componentType).toBe('Image');
@@ -113,6 +114,8 @@ function expectLibraryBindings(manifest: AppManifest): void {
   expect(bindings).toContain('api.social-manager.projects.social.media.remove');
   expect(bindings).toContain('draft.mediaId');
   expect(bindings).toContain('mediaId');
+  expect(bindings).toContain('library.search');
+  expect(bindings).toContain('"path":"name"');
   expect(bindings).not.toContain('thumbnailUri');
   expect(bindings).not.toContain('0.mediaId');
   expect(bindings).not.toContain('library-detail-dimensions');
@@ -182,6 +185,10 @@ test('Social Media Manager owns the responsive media library through released ex
   const explorer = findNode(library.root, 'library-media-explorer');
 
   expect(library.root.props).toMatchObject({ scroll: false, width: 'wide' });
+  expect(findNode(library.root, 'library-media-search')).toMatchObject({
+    type: 'SearchInput',
+    props: { clearable: true, placeholder: 'Search assets by exact name' },
+  });
   expect(masterDetail).toMatchObject({
     type: 'MasterDetail',
     props: { activePane: 'master', desktopMode: 'split', masterWidth: 60 },
@@ -194,6 +201,13 @@ test('Social Media Manager owns the responsive media library through released ex
     type: 'MediaExplorer',
     props: { selectionMode: 'single', showMetadata: true, thumbnailAspectRatio: 16 / 9 },
   });
+  const mediaListSchema = JSON.stringify(
+    manifest.infra.apis?.['social-manager']?.endpoints.social?.operations[
+      'projects.social.media.list'
+    ]?.response?.schema,
+  );
+  expect(mediaListSchema).toContain('"required":["mediaId","name"');
+  expect(mediaListSchema).toContain('"name":{"type":"string"}');
   expectLibraryBindings(manifest);
 });
 

@@ -74,7 +74,7 @@
     "limitations": [
       "The manifest declares the released Projects 0.11.2 internal REST operation surface. Provider credentials remain host-owned and never enter the manifest or client bundle.",
       "Released Navigator headless tabs do not render route icons, so the sidebar and bottom navigation show labels only. Released ZORA Calendar requires 96px per displayed day, so the week view shows only the days that fit its column (five at 1672px, three at 390px) and the Previous/Next controls move the visible week.",
-      "Published @ankhorage/expo-runtime@10.7.22 serializes local UploadAsset values into the declared Projects base64 body for both local and authenticated operation transports. Projects media list/read responses expose only mediaId, kind, contentType, byteLength, and createdAt: they provide neither an authoritative media name nor a thumbnail URL. The released binding model cannot invoke the authenticated content operation dynamically for each MediaExplorer item, so list thumbnails and filename search remain unavailable without a Projects or Runtime owner API."
+      "Published @ankhorage/expo-runtime@10.7.22 serializes local UploadAsset values into the declared Projects base64 body for both local and authenticated operation transports. Projects media list/read responses provide the authoritative name, which MediaExplorer projects and the manifest filters by exact name through the released binding operations. The independent thumbnail blocker remains: the released binding model cannot invoke the authenticated content operation dynamically for each MediaExplorer item, so list thumbnails remain unavailable without a Projects or Runtime owner API."
     ]
   },
   "config": {
