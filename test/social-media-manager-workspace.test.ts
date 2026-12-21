@@ -181,6 +181,7 @@ test('Social Media Manager adds the responsive Content Hub with host-owned draft
     'library',
     'approvals',
     'insights',
+    'channels',
   ]);
   expect(content.dataLoaders).toContainEqual({
     capability: 'api.social-manager.projects.social.drafts.list',
