@@ -699,13 +699,13 @@ Search the canonical template catalog by published metadata.
 
 Kind: `unknown`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:135:1`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:136:1`
 
 ## SplashScreenSpec
 
 Kind: `type`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:140:1`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:141:1`
 
 ### Members
 

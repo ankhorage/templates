@@ -1,5 +1,77 @@
 # @ankhorage/templates
 
+## 13.11.1
+
+### Patch Changes
+
+- 47f2bd8: Update dependencies: `@ankhorage/contracts`, `@ankhorage/runtime`.
+
+## 13.11.0
+
+### Minor Changes
+
+- 5e732fb: Add the responsive Social Media Manager Content Hub and reusable post editor backed by host-owned draft revisions.
+- 02a79d4: Publish canonical capability descriptors for existing immutable manifest screen, instance-property, and binding mutations. Execution remains exclusively host-authorized.
+
+### Patch Changes
+
+- dcce3b9: Update dependencies: `@ankhorage/runtime`.
+- de91777: Update dependencies: `@ankhorage/data-sources`.
+- c27dece: Update dependencies: `@ankhorage/navigator`.
+- a2b10d4: Update dependencies: `@ankhorage/zora`.
+- ca40522: Update dependencies: `@ankhorage/runtime`.
+- 0de6a66: Update dependencies: `@ankhorage/navigator`.
+- 5ad5a3b: Update dependencies: `@ankhorage/data-sources`.
+- 34dd6c1: Update dependencies: `@ankhorage/zora`.
+
+## 13.10.8
+
+### Patch Changes
+
+- 9392fbc: Update dependencies: `@ankhorage/zora`.
+
+## 13.10.7
+
+### Patch Changes
+
+- b8e3527: Update dependencies: `@ankhorage/runtime`.
+
+## 13.10.6
+
+### Patch Changes
+
+- d242a9f: Update dependencies: `@ankhorage/navigator`.
+
+## 13.10.5
+
+### Patch Changes
+
+- 337b2e5: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/doctor`, `@ankhorage/navigator`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
+## 13.10.4
+
+### Patch Changes
+
+- 201872e: Update dependencies: `@ankhorage/contracts`.
+
+## 13.10.3
+
+### Patch Changes
+
+- e414dfd: Update dependencies: `@ankhorage/contracts`.
+
+## 13.10.2
+
+### Patch Changes
+
+- e10a602: Update dependencies: `@ankhorage/navigator`.
+
+## 13.10.1
+
+### Patch Changes
+
+- 5362b26: Implement the responsive Social Media Manager Calendar and Publishing Queue with current ZORA Calendar event presentation, visible time range, and queue table bindings.
+
 ## 13.10.0
 
 ### Minor Changes
