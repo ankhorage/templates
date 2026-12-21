@@ -240,7 +240,7 @@
   "dependencies": {
     "@ankhorage/capability": "^0.2.3",
     "@ankhorage/color-theory": "^0.4.0",
-    "@ankhorage/contracts": "^29.22.2",
+    "@ankhorage/contracts": "^29.23.0",
     "@ankhorage/data-sources": "^2.6.9",
     "@ankhorage/navigator": "^3.11.0",
     "@ankhorage/runtime": "^6.5.15",
