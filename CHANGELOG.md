@@ -1,5 +1,23 @@
 # @ankhorage/templates
 
+## 13.11.0
+
+### Minor Changes
+
+- 5e732fb: Add the responsive Social Media Manager Content Hub and reusable post editor backed by host-owned draft revisions.
+- 02a79d4: Publish canonical capability descriptors for existing immutable manifest screen, instance-property, and binding mutations. Execution remains exclusively host-authorized.
+
+### Patch Changes
+
+- dcce3b9: Update dependencies: `@ankhorage/runtime`.
+- de91777: Update dependencies: `@ankhorage/data-sources`.
+- c27dece: Update dependencies: `@ankhorage/navigator`.
+- a2b10d4: Update dependencies: `@ankhorage/zora`.
+- ca40522: Update dependencies: `@ankhorage/runtime`.
+- 0de6a66: Update dependencies: `@ankhorage/navigator`.
+- 5ad5a3b: Update dependencies: `@ankhorage/data-sources`.
+- 34dd6c1: Update dependencies: `@ankhorage/zora`.
+
 ## 13.10.8
 
 ### Patch Changes
