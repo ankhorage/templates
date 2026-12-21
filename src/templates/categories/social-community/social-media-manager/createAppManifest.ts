@@ -313,15 +313,56 @@ function mediaListSchema() {
   return { type: 'array' as const, items: mediaSchema() };
 }
 
-/*** Project the trusted host's scheduled publication queue into the reactive workspace table. */
+/*** Project the Calendar's host-owned publication events into the reactive queue table. */
 function scheduledPublicationRows(): BindingExpression {
   return {
     kind: 'fallback',
     value: {
-      capability: 'api.social-manager.projects.social.publications.scheduled.list',
-      result: 'social-manager.projects.social.publications.scheduled.list',
+      kind: 'project',
+      source: {
+        capability: 'api.social-manager.projects.social.publications.calendar.list',
+        result: 'social-manager.projects.social.publications.calendar.list',
+      },
+      fields: {
+        channel: 'metadata.channel',
+        id: 'id',
+        plannedAt: 'range.start',
+        status: 'status',
+        thumbnail: 'metadata.thumbnail',
+        title: 'title',
+      },
     },
     fallback: { kind: 'literal', value: [] },
+  };
+}
+
+/*** Project immutable host drafts into the compact row shape owned by the Content Hub. */
+function contentDraftRows(): BindingExpression {
+  return {
+    kind: 'fallback',
+    value: {
+      kind: 'project',
+      source: {
+        capability: apiCapability('projects.social.drafts.list'),
+        result: SLOTS.drafts,
+      },
+      fields: {
+        id: 'id',
+        revision: 'revision',
+        title: 'content.title',
+        updatedAt: 'updatedAt',
+      },
+    },
+    fallback: literal([]),
+  };
+}
+
+/*** Read only publication requests that the trusted host still exposes for approval. */
+function pendingApprovalRows(): BindingExpression {
+  return {
+    kind: 'filter',
+    source: scheduledPublicationRows(),
+    rules: [{ path: 'status', value: literal('waiting_for_approval') }],
   };
 }
 
@@ -572,12 +613,14 @@ const SLOTS = {
   connections: 'social-manager.projects.social.connections.list',
   destinations: 'social-manager.projects.social.connections.destinations.list',
   draft: 'social-manager.draft.current',
+  drafts: 'social-manager.projects.social.drafts.list',
   history: 'social-manager.projects.social.publications.history.list',
   media: 'social-manager.projects.social.media.list',
   preview: 'social-manager.preview.current',
   publication: 'social-manager.publication.current',
   receipts: 'social-manager.projects.social.publications.receipts.list',
   scheduled: 'social-manager.projects.social.publications.scheduled.list',
+  selectedMediaContent: 'social-manager.content.selected-media',
   upload: 'social-manager.projects.social.media.upload',
 } as const;
 
@@ -1270,11 +1313,55 @@ function refreshMedia(): readonly EventBinding[] {
   return [invoke('projects.social.media.list', {}, { result: SLOTS.media })];
 }
 
+/*** Read one selected immutable draft into the shared composer session before opening its compact detail pane. */
+function selectContentDraft(): readonly EventBinding[] {
+  const selectedDraftId: BindingExpression = {
+    capability: 'dataTable.rowActivate' as Capability['id'],
+    path: 'payload.rowId',
+  };
+  const selectedMediaId = slotValue(
+    'projects.social.drafts.read',
+    SLOTS.draft,
+    'content.mediaIds.0',
+  );
+  return [
+    setState('draft.id', selectedDraftId),
+    invoke('projects.social.drafts.read', { draftId: selectedDraftId }, { result: SLOTS.draft }),
+    setState('draft.revision', slotValue('projects.social.drafts.read', SLOTS.draft, 'revision')),
+    setState('draft.title', slotValue('projects.social.drafts.read', SLOTS.draft, 'content.title')),
+    setState('draft.text', slotValue('projects.social.drafts.read', SLOTS.draft, 'content.text')),
+    setState('draft.mediaId', selectedMediaId),
+    setState(
+      'draft.connectionId',
+      slotValue('projects.social.drafts.read', SLOTS.draft, 'content.destinations.0.connectionId'),
+    ),
+    setState(
+      'draft.targetId',
+      slotValue('projects.social.drafts.read', SLOTS.draft, 'content.destinations.0.targetId'),
+    ),
+    invoke(
+      'projects.social.media.content',
+      { mediaId: selectedMediaId },
+      { result: SLOTS.selectedMediaContent },
+    ),
+    {
+      target: {
+        capability: 'state.set',
+        input: {
+          path: thumbnailPath(selectedMediaId),
+          value: slotValue('projects.social.media.content', SLOTS.selectedMediaContent, 'url'),
+        },
+      },
+    },
+    setState('content.activePane', literal('detail')),
+  ];
+}
+
 const THUMBNAIL_COUNT = 4;
 
-/*** Give the Calendar two thirds of the wide dashboard so its seven-day week fits, then stack the queues beneath it. */
+/*** Give the Calendar the dominant wide column, preserve its host events, and place the queue beneath it. */
 function calendarColumn(): UiNode {
-  return view('calendar-dashboard-calendar-column', { gap: 'm', flex: 2, minWidth: 0 }, [
+  return view('calendar-dashboard-calendar-column', { gap: 'm', flex: 65, minWidth: 0 }, [
     card('calendar-dashboard-calendar', [
       sectionHeader('calendar-dashboard-calendar', 'Content calendar'),
       {
@@ -1283,85 +1370,65 @@ function calendarColumn(): UiNode {
         props: {
           view: 'week',
           density: 'compact',
+          eventPresentation: {
+            leadingImage: 'metadata.channelIcon',
+            status: 'status',
+            thumbnail: 'metadata.thumbnail',
+            title: 'title',
+          },
           timeZone: 'Europe/Zurich',
+          visibleTimeRange: { end: '18:00', start: '08:00' },
           weekStartsOn: 1,
         },
       },
     ]),
-    card('calendar-dashboard-approvals', [
-      sectionHeader('calendar-dashboard-approvals', 'Approval', [
-        {
-          id: 'approval-count',
-          type: 'Badge',
-          props: { children: '0 pending', color: 'primary', variant: 'soft' },
-        },
-        action('approval-refresh', 'Refresh', { variant: 'ghost', size: 's' }),
-      ]),
-      {
-        id: 'approval-list',
-        type: 'FlatList',
-        props: { emptyText: 'Nothing is waiting for approval.' },
-        repeat: {
-          source: {
-            kind: 'filter',
-            source: {
-              kind: 'fallback',
-              value: slotValue('projects.social.publications.scheduled.list', SLOTS.scheduled),
-              fallback: literal([]),
-            },
-            rules: [{ path: 'status', value: literal('waiting_for_approval') }],
-          },
-          itemAlias: 'item',
-          keyPath: 'id',
-        },
-        children: [
-          view('approval-item', { gap: 's' }, [
-            copy('approval-item-title', 'Awaiting your approval', 'label'),
-            copy('approval-item-created', 'Requested', 'caption'),
-            view('approval-item-actions', { direction: 'row', gap: 's' }, [
-              action('approval-approve', 'Approve'),
-              action('approval-reject', 'Reject', { variant: 'outline' }),
-            ]),
-          ]),
-        ],
-      },
-    ]),
     card('calendar-dashboard-queue', [
-      sectionHeader('calendar-dashboard-queue', 'Scheduled publications'),
+      sectionHeader('calendar-dashboard-queue', 'Publishing queue'),
       {
-        id: 'scheduled-list',
-        type: 'FlatList',
-        props: { emptyText: 'No publications are scheduled.' },
-        repeat: {
-          source: {
-            kind: 'fallback',
-            value: slotValue('projects.social.publications.calendar.list', SLOTS.calendar),
-            fallback: literal([]),
-          },
-          itemAlias: 'item',
-          keyPath: 'id',
+        id: 'scheduled-queue',
+        type: 'DataTable',
+        props: {
+          columns: [
+            {
+              id: 'post',
+              header: 'Post',
+              minWidth: 240,
+              cell: {
+                kind: 'stack',
+                direction: 'row',
+                align: 'center',
+                gap: 's',
+                children: [
+                  { kind: 'image', source: 'thumbnail', alt: 'title' },
+                  { kind: 'text', value: 'title', weight: 'bold' },
+                ],
+              },
+            },
+            { id: 'channel', header: 'Channel', accessor: 'channel', minWidth: 140 },
+            {
+              id: 'plannedAt',
+              header: 'Planned date & time',
+              accessor: 'plannedAt',
+              minWidth: 200,
+            },
+            {
+              id: 'status',
+              header: 'Status',
+              minWidth: 160,
+              cell: { kind: 'badge', label: 'status', variant: 'soft' },
+            },
+          ],
+          density: 'compact',
+          emptyDescription: 'Scheduled posts appear here after the trusted host accepts them.',
+          emptyTitle: 'No publications are scheduled',
+          rowKey: 'id',
+          rows: [],
         },
-        children: [
-          view('scheduled-item', { gap: 'xs' }, [
-            view(
-              'scheduled-item-row',
-              { direction: 'row', justify: 'space-between', align: 'center', gap: 's' },
-              [
-                copy('scheduled-item-time', 'Scheduled', 'label'),
-                {
-                  id: 'scheduled-item-status',
-                  type: 'Badge',
-                  props: { children: 'status', color: 'neutral', variant: 'soft' },
-                },
-              ],
-            ),
-            action('scheduled-item-cancel', 'Cancel publication', {
-              variant: 'outline',
-              size: 's',
-            }),
-          ]),
-        ],
       },
+      action('scheduled-queue-cancel', 'Cancel selected publication', {
+        variant: 'outline',
+        size: 's',
+      }),
     ]),
   ]);
 }
@@ -1370,7 +1437,7 @@ function calendarColumn(): UiNode {
 function composerColumn(): UiNode {
   return view('calendar-dashboard-composer-column', { gap: 'm', minWidth: 0 }, [
     card('calendar-dashboard-composer', [
-      sectionHeader('calendar-dashboard-composer', 'Create post', [
+      sectionHeader('calendar-dashboard-composer', 'Post editor', [
         {
           id: 'composer-draft-status',
           type: 'Badge',
@@ -1466,9 +1533,19 @@ function composerColumn(): UiNode {
         ],
       ),
       copy('composer-publication-status', 'No publication has been requested yet.', 'bodySmall'),
-      card(
-        'composer-preview',
-        [
+      {
+        id: 'composer-preview',
+        type: 'PostCard',
+        props: {
+          author: {
+            name: 'Channel preview',
+            subtitle: 'Prepared by the connected host channel',
+            avatar: { initials: 'P', color: 'primary' },
+          },
+          contentOrder: 'mediaFirst',
+          tone: 'subtle',
+        },
+        children: [
           copy('composer-preview-title', 'Channel preview', 'label'),
           copy(
             'composer-preview-provider',
@@ -1477,8 +1554,7 @@ function composerColumn(): UiNode {
           ),
           copy('composer-preview-text', '', 'body'),
         ],
-        { tone: 'subtle' },
-      ),
+      },
     ]),
   ]);
 }
@@ -1746,6 +1822,48 @@ const bindings: ComponentDataBindingRegistry = {
     ...refreshConnections(),
   ]),
   'onboarding-continue': navigate('onboarding-continue', 'Button', '/calendar'),
+  'content-master-detail': {
+    componentId: 'content-master-detail',
+    componentType: 'MasterDetail',
+    props: { activePane: { value: sessionValue('content.activePane', 'master') } },
+  },
+  'content-status-tabs': setSessionValue(
+    'content-status-tabs',
+    'SegmentedControl',
+    'valueChange',
+    'segmentedControl.valueChange',
+    'payload.value',
+    'content.status',
+    'drafts',
+  ),
+  'content-search': setSessionValue(
+    'content-search',
+    'SearchInput',
+    'valueChange',
+    'searchInput.valueChange',
+    'payload.value',
+    'content.search',
+    '',
+  ),
+  'content-draft-table': {
+    componentId: 'content-draft-table',
+    componentType: 'DataTable',
+    props: {
+      rows: { value: contentDraftRows() },
+      activeRowId: { value: sessionValue('draft.id', '') },
+    },
+    events: { rowActivate: selectContentDraft() },
+  },
+  'content-new-post': pressBinding('content-new-post', 'Button', [
+    deleteState('draft.id'),
+    deleteState('draft.revision'),
+    setState('draft.title', literal('')),
+    setState('draft.text', literal('')),
+    setState('content.activePane', literal('detail')),
+  ]),
+  'content-back-to-list': pressBinding('content-back-to-list', 'Button', [
+    setState('content.activePane', literal('master')),
+  ]),
   'onboarding-ai-provider': setAiProviderMetadata('onboarding-ai-provider'),
   'onboarding-provider': setSessionValue(
     'onboarding-provider',
@@ -1888,7 +2006,16 @@ const bindings: ComponentDataBindingRegistry = {
   'calendar-schedule': {
     componentId: 'calendar-schedule',
     componentType: 'Calendar',
-    props: { events: { value: calendarPublicationEvents() } },
+    props: {
+      events: { value: calendarPublicationEvents() },
+      view: {
+        value: {
+          kind: 'fallback',
+          value: stateValue('calendar.view'),
+          fallback: literal('week'),
+        },
+      },
+    },
     events: {
       dateChange: [
         setState('calendar.date', { capability: 'calendar.dateChange', path: 'payload.date' }),
@@ -1898,34 +2025,40 @@ const bindings: ComponentDataBindingRegistry = {
       ],
     },
   },
-  'approval-count': {
-    componentId: 'approval-count',
-    componentType: 'Badge',
+  'scheduled-queue': {
+    componentId: 'scheduled-queue',
+    componentType: 'DataTable',
     props: {
-      children: {
+      activeRowId: {
         value: {
-          kind: 'lookup',
-          source: {
-            kind: 'transform',
-            value: {
-              kind: 'filter',
-              source: {
-                kind: 'fallback',
-                value: slotValue('projects.social.publications.scheduled.list', SLOTS.scheduled),
-                fallback: literal([]),
-              },
-              rules: [{ path: 'status', value: literal('waiting_for_approval') }],
-            },
-            transforms: ['length'],
-          },
-          cases: [{ key: 0, value: literal('Nothing pending') }],
-          fallback: literal('Approval required'),
+          kind: 'fallback',
+          value: stateValue('queue.selectedPublicationId'),
+          fallback: literal(''),
         },
       },
+      rows: { value: scheduledPublicationRows() },
+    },
+    events: {
+      rowActivate: [
+        setState('queue.selectedPublicationId', {
+          capability: 'dataTable.rowActivate',
+          path: 'payload.rowId',
+        }),
+      ],
     },
   },
+  'scheduled-queue-cancel': pressBinding('scheduled-queue-cancel', 'Button', [
+    invoke(
+      'projects.social.publications.cancel',
+      { runId: stateValue('queue.selectedPublicationId') },
+      {
+        result: SLOTS.cancellation,
+        when: { source: stateValue('queue.selectedPublicationId'), operator: 'exists' },
+      },
+    ),
+    ...refreshPublications(),
+  ]),
   'approval-item-created': textBinding('approval-item-created', itemValue('createdAt')),
-  'approval-refresh': pressBinding('approval-refresh', 'Button', [...refreshPublications()]),
   'approval-approve': pressBinding('approval-approve', 'Button', [
     invoke(
       'projects.social.publications.approval.resolve',
@@ -1944,21 +2077,89 @@ const bindings: ComponentDataBindingRegistry = {
     ...refreshPublications(),
     ...refreshPublications(),
   ]),
-  'scheduled-item-time': textBinding('scheduled-item-time', itemValue('range.start')),
-  'scheduled-item-status': textBinding(
-    'scheduled-item-status',
+  'approvals-refresh': pressBinding('approvals-refresh', 'Button', [...refreshPublications()]),
+  'approvals-master-detail': {
+    componentId: 'approvals-master-detail',
+    componentType: 'MasterDetail',
+    props: { activePane: { value: sessionValue('approval.activePane', 'master') } },
+  },
+  'approvals-table': {
+    componentId: 'approvals-table',
+    componentType: 'DataTable',
+    props: {
+      activeRowId: { value: sessionValue('approval.runId', '') },
+      rows: { value: pendingApprovalRows() },
+    },
+    events: {
+      rowActivate: [
+        setState('approval.runId', { capability: 'dataTable.rowActivate', path: 'payload.rowId' }),
+        setState('approval.activePane', literal('detail')),
+        invoke(
+          'projects.social.publications.approval.status',
+          { runId: { capability: 'dataTable.rowActivate', path: 'payload.rowId' } },
+          { result: SLOTS.approval },
+        ),
+      ],
+    },
+  },
+  'approvals-post-card': {
+    componentId: 'approvals-post-card',
+    componentType: 'PostCard',
+    props: {
+      text: {
+        value: withFallback(
+          slotValue('projects.social.publications.approval.status', SLOTS.approval, 'caption'),
+          'Caption unavailable from the trusted host.',
+        ),
+      },
+    },
+  },
+  'approvals-run-id': textBinding(
+    'approvals-run-id',
+    withFallback(stateValue('approval.runId'), 'Select a publication request.'),
+  ),
+  'approvals-revision': textBinding(
+    'approvals-revision',
+    withFallback(
+      slotValue('projects.social.publications.approval.status', SLOTS.approval, 'revision'),
+      'Revision unavailable from the trusted host.',
+    ),
+  ),
+  'approvals-status': textBinding(
+    'approvals-status',
+    withFallback(
+      slotValue('projects.social.publications.approval.status', SLOTS.approval, 'status'),
+      'Status unavailable',
+    ),
+    'Badge',
+    'children',
+  ),
+  'approvals-approve': pressBinding('approvals-approve', 'Button', [
+    invoke(
+      'projects.social.publications.approval.resolve',
+      { runId: stateValue('approval.runId'), approved: true },
+      { result: SLOTS.approval },
+    ),
+    ...refreshPublications(),
+  ]),
+  'approvals-reject': pressBinding('approvals-reject', 'Button', [
+    invoke(
+      'projects.social.publications.approval.resolve',
+      { runId: stateValue('approval.runId'), approved: false },
+      { result: SLOTS.approval },
+    ),
+    ...refreshPublications(),
+  ]),
+  'approvals-other-pending-title': textBinding(
+    'approvals-other-pending-title',
+    withFallback(itemValue('title'), 'Publication request'),
+  ),
+  'approvals-other-pending-status': textBinding(
+    'approvals-other-pending-status',
     itemValue('status'),
     'Badge',
     'children',
   ),
-  'scheduled-item-cancel': pressBinding('scheduled-item-cancel', 'Button', [
-    invoke(
-      'projects.social.publications.cancel',
-      { runId: itemValue('id') },
-      { result: SLOTS.cancellation },
-    ),
-    ...refreshPublications(),
-  ]),
   'history-item-time': textBinding(
     'history-item-time',
     withFallback(itemValue('completedAt'), 'Completed'),
@@ -2191,12 +2392,114 @@ function calendarScreen(): ScreenSpec {
           },
           [
             calendarColumn(),
-            view('calendar-dashboard-actions', { gap: 'm', flex: 1, minWidth: 0 }, [
+            view('calendar-dashboard-actions', { gap: 'm', flex: 35, minWidth: 0 }, [
               composerColumn(),
               sideColumn(),
             ]),
           ],
         ),
+      ],
+    },
+  };
+}
+
+/*** Create the responsive Content Hub that reads immutable drafts and opens the shared post editor. */
+function contentScreen(): ScreenSpec {
+  return {
+    id: 'content',
+    name: 'Content',
+    title: 'Content',
+    description: 'Review host-owned drafts and edit their exact immutable revisions.',
+    dataLoaders: [
+      {
+        capability: apiCapability('projects.social.drafts.list'),
+        result: SLOTS.drafts,
+      },
+      {
+        capability: apiCapability('projects.social.connections.list'),
+        result: SLOTS.connections,
+      },
+      mediaListLoader(),
+      ...thumbnailLoaders(),
+    ],
+    root: {
+      id: 'content-root',
+      type: 'Screen',
+      props: { scroll: false, width: 'wide' },
+      children: [
+        {
+          id: 'content-master-detail',
+          type: 'MasterDetail',
+          props: { activePane: 'master', desktopMode: 'split', masterWidth: 60 },
+          children: [
+            view('content-master-pane', { flex: 1, gap: 'm', p: 'm' }, [
+              view(
+                'content-heading-row',
+                {
+                  direction: { base: 'column', md: 'row' },
+                  justify: 'space-between',
+                  align: { base: 'flex-start', md: 'center' },
+                  gap: 's',
+                },
+                [
+                  view('content-heading-copy', { gap: 'xs' }, [
+                    heading('content-title', 'Active Content', 1),
+                    copy(
+                      'content-subtitle',
+                      'Manage drafts through the trusted host before scheduling a publication.',
+                      'body',
+                    ),
+                  ]),
+                  action('content-new-post', 'New post'),
+                ],
+              ),
+              {
+                id: 'content-status-tabs',
+                type: 'SegmentedControl',
+                props: {
+                  value: 'drafts',
+                  items: [
+                    { value: 'all', label: 'All' },
+                    { value: 'drafts', label: 'Drafts' },
+                    { value: 'scheduled', label: 'Scheduled' },
+                    { value: 'published', label: 'Published' },
+                  ],
+                  presentation: 'text',
+                },
+              },
+              {
+                id: 'content-search',
+                type: 'SearchInput',
+                props: { value: '', clearable: true, placeholder: 'Search drafts by exact title' },
+              },
+              {
+                id: 'content-draft-table',
+                type: 'DataTable',
+                props: {
+                  rows: [],
+                  rowKey: 'id',
+                  density: 'comfortable',
+                  emptyTitle: 'No drafts yet',
+                  emptyDescription: 'Create a post to save its first host-owned draft revision.',
+                  columns: [
+                    {
+                      id: 'title',
+                      header: 'Content',
+                      minWidth: 240,
+                      cell: { kind: 'text', value: 'title', weight: 'semiBold' },
+                    },
+                    { id: 'updatedAt', header: 'Updated', accessor: 'updatedAt', minWidth: 180 },
+                    { id: 'revision', header: 'Revision', accessor: 'revision', minWidth: 96 },
+                  ],
+                },
+              },
+            ]),
+            view('content-detail-pane', { flex: 1, gap: 'm', p: 'm' }, [
+              action('content-back-to-list', 'Back to content', { variant: 'ghost' }),
+              composerColumn(),
+            ]),
+          ],
+        },
       ],
     },
   };
@@ -2311,39 +2614,124 @@ function approvalsScreen(): ScreenSpec {
     root: {
       id: 'approvals-root',
       type: 'Screen',
-      props: { scroll: true, width: 'default' },
+      props: { scroll: false, width: 'default' },
       children: [
-        heading('approvals-title', 'Approval inbox', 1),
-        card('approvals-card', [
-          {
-            id: 'approval-list',
-            type: 'FlatList',
-            props: { emptyText: 'Nothing is waiting for approval.' },
-            repeat: {
-              source: {
-                kind: 'filter',
-                source: {
-                  kind: 'fallback',
-                  value: slotValue('projects.social.publications.scheduled.list', SLOTS.scheduled),
-                  fallback: literal([]),
+        {
+          id: 'approvals-master-detail',
+          type: 'MasterDetail',
+          props: { activePane: 'master', desktopMode: 'split', masterWidth: 60 },
+          children: [
+            view('approvals-master', { gap: 'm', flex: 1 }, [
+              view(
+                'approvals-heading',
+                { direction: 'row', justify: 'space-between', align: 'center', gap: 'm' },
+                [
+                  view('approvals-heading-copy', { gap: 'xs', flex: 1 }, [
+                    heading('approvals-title', 'Approvals', 1),
+                    copy(
+                      'approvals-subtitle',
+                      'Review publication requests before the trusted host publishes them.',
+                    ),
+                  ]),
+                  action('approvals-refresh', 'Refresh', { variant: 'ghost', size: 's' }),
+                ],
+              ),
+              card('approvals-pending-card', [
+                sectionHeader('approvals-pending', 'Pending requests'),
+                {
+                  id: 'approvals-table',
+                  type: 'DataTable',
+                  props: {
+                    columns: [
+                      { id: 'title', header: 'Post title', accessor: 'title', minWidth: 180 },
+                      { id: 'channel', header: 'Channel', accessor: 'provider', minWidth: 120 },
+                      {
+                        id: 'scheduled',
+                        header: 'Scheduled date & time',
+                        accessor: 'range.start',
+                        minWidth: 180,
+                      },
+                      {
+                        id: 'status',
+                        header: 'Status',
+                        accessor: 'status',
+                        minWidth: 150,
+                        cell: { color: 'warning', type: 'badge', variant: 'soft' },
+                      },
+                    ],
+                    emptyDescription:
+                      'The trusted host has no publication requests waiting for approval.',
+                    emptyTitle: 'Nothing is waiting for approval',
+                    rowKey: 'id',
+                  },
                 },
-                rules: [{ path: 'status', value: literal('waiting_for_approval') }],
-              },
-              itemAlias: 'item',
-              keyPath: 'id',
-            },
-            children: [
-              view('approval-item', { gap: 's' }, [
-                copy('approval-item-title', 'Awaiting your approval', 'label'),
-                copy('approval-item-created', 'Requested', 'caption'),
-                view('approval-item-actions', { direction: 'row', gap: 's' }, [
-                  action('approval-approve', 'Approve'),
-                  action('approval-reject', 'Reject', { variant: 'outline' }),
-                ]),
               ]),
-            ],
-          },
-        ]),
+            ]),
+            view('approvals-detail', { gap: 'm', flex: 1 }, [
+              sectionHeader('approvals-detail', 'Selected publication'),
+              card('approvals-identity-card', [
+                copy('approvals-run-label', 'Host publication run', 'label'),
+                copy('approvals-run-id', 'Select a publication request.', 'bodySmall'),
+                copy('approvals-revision-label', 'Immutable revision', 'label'),
+                copy(
+                  'approvals-revision',
+                  'Revision unavailable from the trusted host.',
+                  'bodySmall',
+                ),
+                {
+                  id: 'approvals-status',
+                  type: 'Badge',
+                  props: { children: 'Status unavailable', color: 'warning', variant: 'soft' },
+                },
+              ]),
+              {
+                id: 'approvals-post-card',
+                type: 'PostCard',
+                props: {
+                  author: { name: 'Selected publication' },
+                  text: 'Caption unavailable from the trusted host.',
+                  tone: 'outline',
+                },
+              },
+              card('approvals-other-pending-card', [
+                sectionHeader('approvals-other-pending', 'Other pending requests'),
+                {
+                  id: 'approvals-other-pending',
+                  type: 'FlatList',
+                  props: { emptyText: 'No other publication requests are waiting.' },
+                  repeat: { source: pendingApprovalRows(), itemAlias: 'item', keyPath: 'id' },
+                  children: [
+                    view(
+                      'approvals-other-pending-row',
+                      { direction: 'row', justify: 'space-between', gap: 's' },
+                      [
+                        copy('approvals-other-pending-title', 'Publication request', 'label'),
+                        {
+                          id: 'approvals-other-pending-status',
+                          type: 'Badge',
+                          props: {
+                            children: 'Waiting for approval',
+                            color: 'warning',
+                            variant: 'soft',
+                            size: 's',
+                          },
+                        },
+                      ],
+                    ),
+                  ],
+                },
+              ]),
+              view(
+                'approvals-actions',
+                { direction: 'row', gap: 's', justify: 'flex-end', wrap: 'wrap' },
+                [
+                  action('approvals-reject', 'Reject', { variant: 'outline' }),
+                  action('approvals-approve', 'Approve'),
+                ],
+              ),
+            ]),
+          ],
+        },
       ],
     },
   };
@@ -2428,6 +2816,13 @@ const manifest = {
               label: 'Calendar',
               icon: { name: 'calendar-month' },
               screenId: 'calendar',
+            },
+            {
+              name: 'content',
+              path: '/content',
+              label: 'Content',
+              icon: { name: 'layers' },
+              screenId: 'content',
             },
             {
               name: 'library',
@@ -2557,6 +2952,7 @@ const manifest = {
       },
     },
     calendar: calendarScreen(),
+    content: contentScreen(),
     library: libraryScreen(),
     approvals: approvalsScreen(),
     analytics: {
