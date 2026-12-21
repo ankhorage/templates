@@ -100,10 +100,10 @@ function expectLibraryBindings(manifest: AppManifest): void {
   expect(manifest.dataBindings?.['library-media-uploader']?.componentType).toBe('Uploader');
   expect(manifest.dataBindings?.['library-filter-images']?.componentType).toBe('Chip');
   expect(manifest.dataBindings?.['library-filter-videos']?.componentType).toBe('Chip');
-  expect(manifest.dataBindings?.['library-search']?.componentType).toBe('SearchInput');
   expect(manifest.dataBindings?.['library-detail-preview']?.componentType).toBe('Image');
   expect(manifest.dataBindings?.['library-use-in-post']?.componentType).toBe('Button');
   expect(manifest.dataBindings?.['library-delete-media']?.componentType).toBe('Button');
+  expectUploaderWorkflow(manifest);
 
   const bindings = JSON.stringify(manifest.dataBindings);
   expect(bindings).toContain('api.social-manager.projects.social.media.list');
@@ -112,10 +112,33 @@ function expectLibraryBindings(manifest: AppManifest): void {
   expect(bindings).toContain('api.social-manager.projects.social.media.upload');
   expect(bindings).toContain('api.social-manager.projects.social.media.remove');
   expect(bindings).toContain('draft.mediaId');
-  expect(bindings).toContain('library.search');
   expect(bindings).toContain('mediaId');
+  expect(bindings).not.toContain('thumbnailUri');
+  expect(bindings).not.toContain('0.mediaId');
   expect(bindings).not.toContain('library-detail-dimensions');
   expect(bindings).not.toContain('library-detail-duration');
+}
+
+/*** Assert uploader transport, reloading, and Runtime-owned feedback remain declarative. */
+function expectUploaderWorkflow(manifest: AppManifest): void {
+  const uploader = manifest.dataBindings?.['library-media-uploader'];
+  expect(uploader?.events?.uploadRequest?.[0]?.target).toMatchObject({
+    capability: 'api.social-manager.projects.social.media.upload',
+    input: { body: { capability: 'uploader.uploadRequest', path: 'payload.asset' } },
+  });
+  expect(uploader?.events?.uploadRequest?.[1]?.target.capability).toBe('state.set');
+  expect(uploader?.events?.uploadRequest?.[2]?.target.capability).toBe(
+    'api.social-manager.projects.social.media.list',
+  );
+  expect(uploader?.props).toMatchObject({
+    errorText: { value: { capability: 'runtime.eventOperation', path: 'errorMessage' } },
+    uploadState: {
+      value: {
+        kind: 'lookup',
+        source: { capability: 'runtime.eventOperation', path: 'status' },
+      },
+    },
+  });
 }
 
 test('Social Media Manager keeps Calendar focused on calendar, queue, history, and receipts', () => {
