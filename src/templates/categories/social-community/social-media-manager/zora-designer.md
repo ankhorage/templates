@@ -17,7 +17,8 @@
       "Deterministic recognition baseline: ../../../../../artifacts/social-media-manager/recognition/approved-reference.json",
       "Issue #1392: one responsive Navigator-owned Flow shell with compact More selection and selected-item proxies.",
       "Issue #1441: published Navigator 3.13.0 resolves the media-backed sidebar background and inline NavigationBranding; the shell uses the supplied decorative SVG asset rather than a screenshot.",
-      "Deterministic recognition of assets/screens/social-media-manager-more-mobile-reference.png retained the supplied compact More structure as evidence; route semantics resolve the low-confidence visual matches."
+      "Deterministic recognition of assets/screens/social-media-manager-more-mobile-reference.png retained the supplied compact More structure as evidence; route semantics resolve the low-confidence visual matches.",
+      "Issue #1440: Content Hub and shared post editor composition reconstructed from assets/screens/social-media-manager-content-reference.png and assets/screens/social-media-manager-content-editor-reference.png using released @ankhorage/zora owner metadata."
     ],
     "evidence": [
       "createAppManifest.ts",
@@ -76,6 +77,8 @@
       "The manifest declares the released Projects 0.11.2 internal REST operation surface. Provider credentials remain host-owned and never enter the manifest or client bundle.",
       "Released Navigator headless tabs do not render route icons, so the sidebar and bottom navigation show labels only. Released ZORA Calendar requires 96px per displayed day, so the week view shows only the days that fit its column (five at 1672px, three at 390px) and the Previous/Next controls move the visible week.",
       "Published @ankhorage/expo-runtime@10.7.22 serializes local UploadAsset values into the declared Projects base64 body for both local and authenticated operation transports. Projects media list/read responses provide the authoritative name, which MediaExplorer projects and the manifest filters by exact name through the released binding operations. The independent thumbnail blocker remains: the released binding model cannot invoke the authenticated content operation dynamically for each MediaExplorer item, so list thumbnails remain unavailable without a Projects or Runtime owner API."
+      "The declared drafts.list response exposes only draft identity, revision, timestamps, content title, opaque destination identifiers, and media identifiers. It does not expose a Content Hub row projection with a provider label, target display name, publication status, planned timestamp, or thumbnail URL. Those table fields remain a Projects Social Manager host/API contract gap; this template does not invent them.",
+      "ZORA MasterDetail owns compact pane selection and desktop split proportions, but its released public props have no breakpoint-specific child visibility. The compact Back to content action remains necessary for host-owned pane navigation and cannot be hidden only on desktop without a ZORA owner API; the template does not add custom responsive styling."
     ]
   },
   "config": {

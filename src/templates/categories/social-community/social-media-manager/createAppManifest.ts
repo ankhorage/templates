@@ -1412,15 +1412,10 @@ function selectContentDraft(): readonly EventBinding[] {
       { mediaId: selectedMediaId },
       { result: SLOTS.selectedMediaContent },
     ),
-    {
-      target: {
-        capability: 'state.set',
-        input: {
-          path: thumbnailPath(selectedMediaId),
-          value: slotValue('projects.social.media.content', SLOTS.selectedMediaContent, 'url'),
-        },
-      },
-    },
+    setState(
+      'content.selected-media',
+      slotValue('projects.social.media.content', SLOTS.selectedMediaContent, 'url'),
+    ),
     setState('content.activePane', literal('detail')),
   ];
 }
@@ -1610,25 +1605,28 @@ function historyColumn(): UiNode {
 /*** Compose the integrated composer that creates drafts, previews channels, and requests publication. */
 function composerColumn(): UiNode {
   return view('calendar-dashboard-composer-column', { gap: 'm', minWidth: 0 }, [
-    card('calendar-dashboard-composer', [
-      sectionHeader('calendar-dashboard-composer', 'Post editor', [
+    card('content-composer', [
+      sectionHeader('content-composer', 'Edit post', [
         {
           id: 'composer-draft-status',
           type: 'Badge',
           props: { children: 'New draft', color: 'neutral', variant: 'soft' },
         },
       ]),
-      {
-        id: 'composer-title-input',
-        type: 'TextInput',
-        props: { placeholder: 'Internal title', value: '' },
-      },
-      {
-        id: 'composer-caption',
-        type: 'TextInput',
-        props: { placeholder: 'Write your post…', value: '', multiline: true },
-        style: { minHeight: 120 },
-      },
+      field('composer-title-field', 'Internal title', [
+        {
+          id: 'composer-title-input',
+          type: 'TextInput',
+          props: { placeholder: 'Internal title', value: '' },
+        },
+      ]),
+      field('composer-caption-field', 'Caption', [
+        {
+          id: 'composer-caption',
+          type: 'TextInput',
+          props: { placeholder: 'Write your post…', value: '', multiline: true },
+        },
+      ]),
       field('composer-channel-field', 'Channel', [
         {
           id: 'calendar-composer-connections',
@@ -1679,12 +1677,53 @@ function composerColumn(): UiNode {
           type: 'Image',
           props: { alt: 'Selected media', height: 120, width: 120, fit: 'cover', radius: 'm' },
         },
-      ]),
-      field('composer-schedule-field', 'Publish at (UTC instant)', [
         {
-          id: 'schedule-run-at',
-          type: 'TextInput',
-          props: { value: defaultPublishAt(), placeholder: 'YYYY-MM-DDTHH:mm:ss.000Z' },
+          id: 'composer-media-uploader',
+          type: 'Uploader',
+          props: {
+            label: 'Upload or replace image',
+            description: 'The trusted host stores the selected image with this draft.',
+            type: 'image',
+          },
+        },
+        view('composer-media-actions', { direction: 'row', gap: 's', wrap: 'wrap' }, [
+          action('composer-choose-media', 'Choose from assets', { variant: 'outline', size: 's' }),
+          action('composer-remove-media', 'Remove image', { variant: 'ghost', size: 's' }),
+        ]),
+        copy(
+          'composer-media-upload-status',
+          'Upload an image or choose one from your existing assets.',
+          'bodySmall',
+        ),
+      ]),
+      field('composer-schedule-field', 'Date & time (UTC)', [
+        view('composer-schedule-pickers', { direction: { base: 'column', sm: 'row' }, gap: 's' }, [
+          {
+            id: 'schedule-date',
+            type: 'DatePicker',
+            props: {
+              description: 'UTC calendar date',
+              label: 'Date',
+              placeholder: 'Choose date',
+              value: null,
+            },
+          },
+          {
+            id: 'schedule-time',
+            type: 'TimePicker',
+            props: {
+              description: 'UTC time',
+              label: 'Time',
+              placeholder: 'Choose time',
+              stepMinutes: 30,
+              value: null,
+            },
+          },
+        ]),
+        {
+          id: 'schedule-utc-notice',
+          type: 'Text',
+          props: { text: 'The selected date and time are serialized as a UTC instant.' },
         },
       ]),
       view(
@@ -1728,17 +1767,36 @@ function composerColumn(): UiNode {
           ),
           copy('composer-preview-text', '', 'body'),
         ],
+        slots: {
+          media: [
+            {
+              id: 'composer-preview-image',
+              type: 'Image',
+              props: {
+                alt: 'Post media preview',
+                aspectRatio: 16 / 9,
+                fit: 'cover',
+                width: '100%',
+              },
+            },
+          ],
+        },
       },
     ]),
   ]);
 }
 
-/*** Create the date used as the initial publication instant for a newly generated application. */
-function defaultPublishAt(): string {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() + 1);
-  date.setUTCHours(9, 0, 0, 0);
-  return date.toISOString();
+/*** Serialize independently selected UTC calendar fields into the host's required timestamp contract. */
+function schedulePublishAt(): BindingExpression {
+  return {
+    kind: 'string',
+    parts: [
+      stateValue('schedule.date'),
+      literal('T'),
+      stateValue('schedule.time'),
+      literal(':00.000Z'),
+    ],
+  };
 }
 
 /*** Bind every workspace control to released Runtime events and trusted-host operations. */
@@ -1879,6 +1937,10 @@ const bindings: ComponentDataBindingRegistry = {
     deleteState('draft.revision'),
     setState('draft.title', literal('')),
     setState('draft.text', literal('')),
+    deleteState('draft.mediaId'),
+    deleteState('content.selected-media'),
+    deleteState('schedule.date'),
+    deleteState('schedule.time'),
     setState('content.activePane', literal('detail')),
   ]),
   'calendar-new-post': pressBinding('calendar-new-post', 'Button', [
@@ -1886,6 +1948,10 @@ const bindings: ComponentDataBindingRegistry = {
     deleteState('draft.revision'),
     setState('draft.title', literal('')),
     setState('draft.text', literal('')),
+    deleteState('draft.mediaId'),
+    deleteState('content.selected-media'),
+    deleteState('schedule.date'),
+    deleteState('schedule.time'),
     setState('content.activePane', literal('detail')),
     navigateTo('/content'),
   ]),
@@ -2068,7 +2134,14 @@ const bindings: ComponentDataBindingRegistry = {
     componentId: 'composer-selected-media',
     componentType: 'Image',
     props: {
-      source: { value: { kind: 'state', path: thumbnailPath(stateValue('draft.mediaId')) } },
+      source: { value: stateValue('content.selected-media') },
+    },
+  },
+  'composer-preview-image': {
+    componentId: 'composer-preview-image',
+    componentType: 'Image',
+    props: {
+      source: { value: stateValue('content.selected-media') },
     },
   },
   'calendar-schedule': {
@@ -2261,14 +2334,23 @@ const bindings: ComponentDataBindingRegistry = {
     'draft.text',
     '',
   ),
-  'schedule-run-at': setSessionValue(
-    'schedule-run-at',
-    'TextInput',
-    'changeText',
-    'textInput.changeText',
+  'schedule-date': setSessionValue(
+    'schedule-date',
+    'DatePicker',
+    'valueChange',
+    'datePicker.valueChange',
     'payload.value',
-    'schedule.runAt',
-    defaultPublishAt(),
+    'schedule.date',
+    null,
+  ),
+  'schedule-time': setSessionValue(
+    'schedule-time',
+    'TimePicker',
+    'valueChange',
+    'timePicker.valueChange',
+    'payload.value',
+    'schedule.time',
+    null,
   ),
   'composer-connection-choice': {
     componentId: 'composer-connection-choice',
@@ -2326,7 +2408,50 @@ const bindings: ComponentDataBindingRegistry = {
     deleteState('draft.revision'),
     setState('draft.title', literal('')),
     setState('draft.text', literal('')),
+    deleteState('draft.mediaId'),
+    deleteState('content.selected-media'),
+    deleteState('schedule.date'),
+    deleteState('schedule.time'),
   ]),
+  'composer-media-uploader': {
+    componentId: 'composer-media-uploader',
+    componentType: 'Uploader',
+    events: {
+      uploadRequest: [
+        invoke(
+          'projects.social.media.upload',
+          { body: { capability: 'uploader.uploadRequest', path: 'payload.asset' } },
+          { result: SLOTS.upload },
+        ),
+        setState(
+          'draft.mediaId',
+          slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId'),
+        ),
+        invoke(
+          'projects.social.media.content',
+          { mediaId: slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId') },
+          { result: SLOTS.selectedMediaContent },
+        ),
+        setState(
+          'content.selected-media',
+          slotValue('projects.social.media.content', SLOTS.selectedMediaContent, 'url'),
+        ),
+        ...refreshMedia(),
+      ],
+    },
+  },
+  'composer-choose-media': navigate('composer-choose-media', 'Button', '/library'),
+  'composer-remove-media': pressBinding('composer-remove-media', 'Button', [
+    deleteState('draft.mediaId'),
+    deleteState('content.selected-media'),
+  ]),
+  'composer-media-upload-status': textBinding(
+    'composer-media-upload-status',
+    withFallback(
+      slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId'),
+      'Upload an image or choose one from your existing assets.',
+    ),
+  ),
   'composer-save-draft': pressBinding('composer-save-draft', 'Button', [
     invoke(
       'projects.social.drafts.update',
@@ -2367,8 +2492,8 @@ const bindings: ComponentDataBindingRegistry = {
   'schedule-confirm': pressBinding('schedule-confirm', 'Button', [
     invoke(
       'projects.social.publications.schedule',
-      { ...savedDraftSelection(), runAt: sessionValue('schedule.runAt', defaultPublishAt()) },
-      { result: SLOTS.publication },
+      { ...savedDraftSelection(), runAt: schedulePublishAt() },
+      { result: SLOTS.publication, when: { source: schedulePublishAt(), operator: 'exists' } },
     ),
     ...refreshPublications(),
     ...refreshPublications(),
