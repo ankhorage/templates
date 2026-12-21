@@ -21,6 +21,14 @@
     {
       "sourcePath": "assets/screens/social-media-manager-analytics-mobile-reference.png",
       "targetPath": "assets/screens/social-media-manager-analytics-mobile-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/calendar-week-desktop.png",
+      "targetPath": "assets/screens/calendar-week-desktop.png"
+    },
+    {
+      "sourcePath": "assets/screens/calendar-week-mobile.png",
+      "targetPath": "assets/screens/calendar-week-mobile.png"
     }
   ]
 }

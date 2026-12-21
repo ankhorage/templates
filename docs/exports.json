@@ -2265,7 +2265,7 @@
     "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
     "sourceLocation": {
       "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-      "line": 135,
+      "line": 136,
       "column": 1
     },
     "exportPaths": [
@@ -2285,7 +2285,7 @@
     "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
     "sourceLocation": {
       "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-      "line": 140,
+      "line": 141,
       "column": 1
     },
     "exportPaths": [

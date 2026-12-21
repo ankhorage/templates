@@ -1,6 +1,6 @@
 {
   "name": "@ankhorage/templates",
-  "version": "13.9.5",
+  "version": "13.11.1",
   "description": "Portable Ankhorage app templates, presets, and manifest authoring helpers.",
   "keywords": [
     "ankhorage",
@@ -104,6 +104,118 @@
             "target"
           ]
         }
+      },
+      {
+        "id": "templates.manifest.screen.upsert",
+        "owner": "@ankhorage/templates",
+        "access": [
+          "invoke"
+        ],
+        "binding": {
+          "kind": "action",
+          "bindableAs": [
+            "target"
+          ]
+        },
+        "description": "Request a host-authorized immutable screen registry upsert."
+      },
+      {
+        "id": "templates.manifest.screen.remove",
+        "owner": "@ankhorage/templates",
+        "access": [
+          "invoke"
+        ],
+        "binding": {
+          "kind": "action",
+          "bindableAs": [
+            "target"
+          ]
+        },
+        "description": "Request a host-authorized immutable screen registry removal."
+      },
+      {
+        "id": "templates.manifest.instance-property.update",
+        "owner": "@ankhorage/templates",
+        "access": [
+          "invoke"
+        ],
+        "binding": {
+          "kind": "action",
+          "bindableAs": [
+            "target"
+          ]
+        },
+        "description": "Request a host-authorized immutable instance property update."
+      },
+      {
+        "id": "templates.manifest.binding.prop.upsert",
+        "owner": "@ankhorage/templates",
+        "access": [
+          "invoke"
+        ],
+        "binding": {
+          "kind": "action",
+          "bindableAs": [
+            "target"
+          ]
+        },
+        "description": "Request a host-authorized immutable prop binding upsert."
+      },
+      {
+        "id": "templates.manifest.binding.prop.remove",
+        "owner": "@ankhorage/templates",
+        "access": [
+          "invoke"
+        ],
+        "binding": {
+          "kind": "action",
+          "bindableAs": [
+            "target"
+          ]
+        },
+        "description": "Request a host-authorized immutable prop binding removal."
+      },
+      {
+        "id": "templates.manifest.binding.event.append",
+        "owner": "@ankhorage/templates",
+        "access": [
+          "invoke"
+        ],
+        "binding": {
+          "kind": "action",
+          "bindableAs": [
+            "target"
+          ]
+        },
+        "description": "Request a host-authorized immutable event action append."
+      },
+      {
+        "id": "templates.manifest.binding.event.remove",
+        "owner": "@ankhorage/templates",
+        "access": [
+          "invoke"
+        ],
+        "binding": {
+          "kind": "action",
+          "bindableAs": [
+            "target"
+          ]
+        },
+        "description": "Request a host-authorized immutable event action removal."
+      },
+      {
+        "id": "templates.manifest.binding.event.move",
+        "owner": "@ankhorage/templates",
+        "access": [
+          "invoke"
+        ],
+        "binding": {
+          "kind": "action",
+          "bindableAs": [
+            "target"
+          ]
+        },
+        "description": "Request a host-authorized immutable event action move."
       }
     ]
   },
@@ -128,18 +240,19 @@
   "dependencies": {
     "@ankhorage/capability": "^0.2.3",
     "@ankhorage/color-theory": "^0.4.0",
-    "@ankhorage/contracts": "^29.19.1",
-    "@ankhorage/data-sources": "^2.6.5",
-    "@ankhorage/navigator": "^3.10.22",
-    "@ankhorage/runtime": "^6.5.6",
+    "@ankhorage/contracts": "^29.22.1",
+    "@ankhorage/data-sources": "^2.6.8",
+    "@ankhorage/navigator": "^3.10.27",
+    "@ankhorage/runtime": "^6.5.13",
     "@ankhorage/utility": "^1.14.0",
-    "@ankhorage/zora": "^33.6.0"
+    "@ankhorage/zora": "^33.7.0"
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.8",
     "@ankhorage/devtools": "^2.17.1",
-    "@ankhorage/doctor": "^0.16.29",
+    "@ankhorage/doctor": "^0.16.36",
     "@ankhorage/paradox": "^0.7.8",
+    "@techstark/opencv-js": "^5.0.0-release.1",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
@@ -147,6 +260,7 @@
     "playwright": "^1.66.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3"
   }
 }
