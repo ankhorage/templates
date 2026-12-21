@@ -11,6 +11,18 @@
   ],
   "screens": [
     {
+      "sourcePath": "assets/screens/social-media-manager-approved-reference.png",
+      "targetPath": "assets/screens/social-media-manager-approved-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-analytics-desktop-reference.png",
+      "targetPath": "assets/screens/social-media-manager-analytics-desktop-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-analytics-mobile-reference.png",
+      "targetPath": "assets/screens/social-media-manager-analytics-mobile-reference.png"
+    },
+    {
       "sourcePath": "assets/screens/calendar-week-desktop.png",
       "targetPath": "assets/screens/calendar-week-desktop.png"
     },

@@ -114,7 +114,7 @@ const expectedWidths = {
     content: 'wide',
     library: 'default',
     approvals: 'default',
-    analytics: 'default',
+    analytics: 'wide',
     audit: 'default',
     automation: 'default',
   },
