@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.13.0
+
+### Minor Changes
+
+- bf98ab3: Unify the Social Media Manager Flow workspace navigation across responsive layouts.
+
 ## 13.12.7
 
 ### Patch Changes
