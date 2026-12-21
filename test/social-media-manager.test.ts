@@ -81,6 +81,7 @@ test('Social Media Manager is a release-valid portable social community template
   expect(Object.keys(manifest.screens)).toEqual([
     'onboarding',
     'calendar',
+    'content',
     'library',
     'approvals',
     'analytics',

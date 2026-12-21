@@ -165,3 +165,43 @@ test('Social Media Manager composes the approved workspace with a Calendar-domin
   expectPublishingQueue(manifest, calendar.root);
   expect(JSON.stringify(manifest.navigator)).toContain('calendar-month');
 });
+
+test('Social Media Manager adds the responsive Content Hub with host-owned draft revisions and the shared composer', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const { content } = manifest.screens;
+  if (content === undefined) throw new Error('Missing Social Media Manager content screen.');
+  const [, workspaceRoute] = manifest.navigator.routes;
+  if (workspaceRoute?.navigator === undefined) {
+    throw new Error('Missing Social Media Manager workspace navigator.');
+  }
+
+  expect(workspaceRoute.navigator.routes.map(({ name }) => name)).toEqual([
+    'calendar',
+    'content',
+    'library',
+    'approvals',
+    'insights',
+  ]);
+  expect(content.dataLoaders).toContainEqual({
+    capability: 'api.social-manager.projects.social.drafts.list',
+    result: 'social-manager.projects.social.drafts.list',
+  });
+  expect(findNode(content.root, 'content-master-detail')).toMatchObject({
+    type: 'MasterDetail',
+    props: { masterWidth: 60 },
+  });
+  expect(findNode(content.root, 'content-draft-table')).toMatchObject({
+    type: 'DataTable',
+    props: { rowKey: 'id' },
+  });
+  expect(findNode(content.root, 'composer-preview')?.type).toBe('PostCard');
+  expect(JSON.stringify(manifest.dataBindings?.['content-draft-table'])).toContain(
+    'projects.social.drafts.read',
+  );
+  expect(JSON.stringify(manifest.dataBindings?.['content-draft-table'])).toContain(
+    'draft.revision',
+  );
+  expect(JSON.stringify(manifest.dataBindings?.['content-draft-table'])).toContain(
+    'content.activePane',
+  );
+});
