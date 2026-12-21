@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.13.2",
+      "value": "v13.14.0",
       "color": "cb3837"
     },
     {
@@ -148,6 +148,7 @@
       "path": "src/authoring/createAnkhAuthoringConfiguration.ts",
       "isEntrypoint": false,
       "dependencies": [
+        "src/authoring/createAnkhAuthoringOperationActions.ts",
         "src/authoring/createAnkhAuthoringRoutes.ts",
         "src/types/ankh-authoring.ts"
       ],
@@ -155,6 +156,16 @@
         "AnkhAuthoringConfiguration",
         "createAnkhAuthoringConfiguration",
         "CreateAnkhAuthoringConfigurationInput"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhAuthoringOperationActions.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/types/ankh-authoring.ts"
+      ],
+      "exports": [
+        "createAnkhAuthoringOperationActions"
       ]
     },
     {
@@ -198,11 +209,23 @@
       "isEntrypoint": false,
       "dependencies": [],
       "exports": [
+        "AnkhAuthoringBindingEventAppendAction",
+        "AnkhAuthoringBindingEventMoveAction",
+        "AnkhAuthoringBindingEventRemoveAction",
+        "AnkhAuthoringBindingPropRemoveAction",
+        "AnkhAuthoringBindingPropUpsertAction",
+        "AnkhAuthoringInstancePropertyUpdateAction",
+        "AnkhAuthoringManifestMutationOperation",
+        "AnkhAuthoringMutationActions",
         "AnkhAuthoringMutationCapabilities",
+        "AnkhAuthoringMutationContext",
+        "AnkhAuthoringOperationActionConfiguration",
         "AnkhAuthoringOwnerGap",
         "AnkhAuthoringRoute",
         "AnkhAuthoringRouteAvailability",
         "AnkhAuthoringRouteId",
+        "AnkhAuthoringScreenRemoveAction",
+        "AnkhAuthoringScreenUpsertAction",
         "appendBindingEvent",
         "collectMediaAssetUsages",
         "createAnkhAuthoringConfiguration",
@@ -840,11 +863,23 @@
       "isEntrypoint": false,
       "dependencies": [],
       "exports": [
+        "AnkhAuthoringBindingEventAppendAction",
+        "AnkhAuthoringBindingEventMoveAction",
+        "AnkhAuthoringBindingEventRemoveAction",
+        "AnkhAuthoringBindingPropRemoveAction",
+        "AnkhAuthoringBindingPropUpsertAction",
+        "AnkhAuthoringInstancePropertyUpdateAction",
+        "AnkhAuthoringManifestMutationOperation",
+        "AnkhAuthoringMutationActions",
         "AnkhAuthoringMutationCapabilities",
+        "AnkhAuthoringMutationContext",
+        "AnkhAuthoringOperationActionConfiguration",
         "AnkhAuthoringOwnerGap",
         "AnkhAuthoringRoute",
         "AnkhAuthoringRouteAvailability",
-        "AnkhAuthoringRouteId"
+        "AnkhAuthoringRouteId",
+        "AnkhAuthoringScreenRemoveAction",
+        "AnkhAuthoringScreenUpsertAction"
       ]
     },
     {
@@ -4108,7 +4143,7 @@
       "description": "Compose the portable `/ankh` routes that Templates can truthfully project from supplied canonical state.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 66,
+        "line": 73,
         "column": 1
       }
     },
@@ -4117,7 +4152,7 @@
       "description": "Project every supplied Contracts root through the released ZORA projection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 87,
+        "line": 101,
         "column": 1
       }
     },
@@ -4126,7 +4161,7 @@
       "description": "Place owner-projected regions in the authoring screens that own their presentation.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 125,
+        "line": 139,
         "column": 1
       }
     },
@@ -4135,7 +4170,7 @@
       "description": "Expose only the operation-specific mutation authority the host explicitly supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 145,
+        "line": 171,
         "column": 1
       }
     },
@@ -4144,7 +4179,7 @@
       "description": "Project an optional owner value only when its Runtime state path is supplied with it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 162,
+        "line": 188,
         "column": 1
       }
     },
@@ -4153,7 +4188,7 @@
       "description": "Project one Contracts-owned structure through ZORA without introducing a second authoring model.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 175,
+        "line": 201,
         "column": 1
       }
     },
@@ -4162,7 +4197,7 @@
       "description": "Convert supplied Contracts values to the JSON-safe value shape accepted by the published Structure projection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 218,
+        "line": 244,
         "column": 1
       }
     },
@@ -4171,7 +4206,7 @@
       "description": "Resolve references within the published Contracts descriptor document for ZORA's canonical projection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 234,
+        "line": 260,
         "column": 1
       }
     },
@@ -4180,7 +4215,61 @@
       "description": "Create a normal manifest UI root around one or more owner-projected regions.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 246,
+        "line": 272,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhAuthoringOperationActions",
+      "description": "Compose direct controls only from exact host operation inputs and an explicit host capability context.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringOperationActions.ts",
+        "line": 90,
+        "column": 1
+      }
+    },
+    {
+      "name": "createOperationAction",
+      "description": "Build one operation-specific invocation without interpreting or authorizing the host request.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringOperationActions.ts",
+        "line": 111,
+        "column": 1
+      }
+    },
+    {
+      "name": "unavailableOperation",
+      "description": "Retain unavailable operations as explicit configuration rather than emitting nonfunctional controls.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringOperationActions.ts",
+        "line": 162,
+        "column": 1
+      }
+    },
+    {
+      "name": "actionBindings",
+      "description": "Retain action bindings only for controls that passed every host and owner precondition.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringOperationActions.ts",
+        "line": 172,
+        "column": 1
+      }
+    },
+    {
+      "name": "actionNodes",
+      "description": "Group rendered action controls by the supplied authoring surface that owns them.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringOperationActions.ts",
+        "line": 183,
+        "column": 1
+      }
+    },
+    {
+      "name": "actionsForSurface",
+      "description": "Select controls for one surface without representing unavailable operations as nodes.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringOperationActions.ts",
+        "line": 194,
         "column": 1
       }
     },
@@ -7499,8 +7588,18 @@
       },
       {
         "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "toPath": "src/authoring/createAnkhAuthoringOperationActions.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
         "toPath": "src/authoring/createAnkhAuthoringRoutes.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringOperationActions.ts",
+        "toPath": "src/types/ankh-authoring.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringOperationActions.ts"
       },
       {
         "fromPath": "src/authoring/createAnkhAuthoringRoutes.ts",
@@ -8424,6 +8523,12 @@
       },
       {
         "fromSymbol": "createAnkhAuthoringConfiguration",
+        "toSymbol": "createAnkhAuthoringOperationActions",
+        "callExpression": "createAnkhAuthoringOperationActions",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringConfiguration",
         "toSymbol": "manifestMutationCapabilities",
         "callExpression": "manifestMutationCapabilities",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
@@ -8481,6 +8586,54 @@
         "toSymbol": "toStructureValue",
         "callExpression": "toStructureValue",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringOperationActions.ts",
+        "toSymbol": "createOperationAction",
+        "callExpression": "createOperationAction",
+        "sourcePath": "src/authoring/createAnkhAuthoringOperationActions.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringOperationActions",
+        "toSymbol": "actionBindings",
+        "callExpression": "actionBindings",
+        "sourcePath": "src/authoring/createAnkhAuthoringOperationActions.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringOperationActions",
+        "toSymbol": "actionNodes",
+        "callExpression": "actionNodes",
+        "sourcePath": "src/authoring/createAnkhAuthoringOperationActions.ts"
+      },
+      {
+        "fromSymbol": "createOperationAction",
+        "toSymbol": "action",
+        "callExpression": "definition.action",
+        "sourcePath": "src/authoring/createAnkhAuthoringOperationActions.ts"
+      },
+      {
+        "fromSymbol": "createOperationAction",
+        "toSymbol": "capability",
+        "callExpression": "definition.capability",
+        "sourcePath": "src/authoring/createAnkhAuthoringOperationActions.ts"
+      },
+      {
+        "fromSymbol": "createOperationAction",
+        "toSymbol": "unavailableOperation",
+        "callExpression": "unavailableOperation",
+        "sourcePath": "src/authoring/createAnkhAuthoringOperationActions.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringOperationActions.ts",
+        "toSymbol": "withOwnProperty",
+        "callExpression": "withOwnProperty",
+        "sourcePath": "src/authoring/createAnkhAuthoringOperationActions.ts"
+      },
+      {
+        "fromSymbol": "actionNodes",
+        "toSymbol": "actionsForSurface",
+        "callExpression": "actionsForSurface",
+        "sourcePath": "src/authoring/createAnkhAuthoringOperationActions.ts"
       },
       {
         "fromSymbol": "createAnkhAuthoringRoutes",

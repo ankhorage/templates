@@ -1,5 +1,15 @@
 # @ankhorage/templates
 
+## 13.14.0
+
+### Minor Changes
+
+- 75da767: Compose host-contextual, operation-specific manifest authoring actions for the published `/ankh` configuration surfaces.
+
+### Patch Changes
+
+- 67bf4cb: Update dependencies: `@ankhorage/doctor`, `@ankhorage/navigator`.
+
 ## 13.13.2
 
 ### Patch Changes
