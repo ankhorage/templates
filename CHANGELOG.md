@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.11.2
+
+### Patch Changes
+
+- 482a125: Add the responsive Social Media Manager media library with authenticated upload, selection, preview, use, and delete bindings.
+- d98ec21: Add the responsive Social Media Manager analytics dashboard with declarative ZORA metric, chart, and table empty states.
+
 ## 13.11.1
 
 ### Patch Changes
