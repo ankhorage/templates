@@ -951,10 +951,10 @@ function setSessionValue(
 }
 
 /*** Derive the deterministic local fixture callback only from the selected released provider. */
-function localFixtureCallback(providerPath: string): BindingExpression {
+function localFixtureCallback(provider: string | BindingExpression): BindingExpression {
   return {
     kind: 'lookup',
-    source: sessionValue(providerPath, 'instagram-login'),
+    source: providerSelection(provider),
     cases: [
       { key: 'facebook-login', value: literal('local-fixture:facebook-login:authorized') },
       { key: 'instagram-login', value: literal('local-fixture:instagram-login:authorized') },
@@ -966,10 +966,10 @@ function localFixtureCallback(providerPath: string): BindingExpression {
 }
 
 /*** Select the released delegated-authorization scopes for the provider chosen in the workspace. */
-function localFixtureRequestedScopes(providerPath: string): BindingExpression {
+function localFixtureRequestedScopes(provider: string | BindingExpression): BindingExpression {
   return {
     kind: 'lookup',
-    source: sessionValue(providerPath, 'instagram-login'),
+    source: providerSelection(provider),
     cases: [
       {
         key: 'facebook-login',
@@ -987,13 +987,18 @@ function localFixtureRequestedScopes(providerPath: string): BindingExpression {
 }
 
 /*** Run the provider-owned authorization attempt and its deterministic local completion in order. */
-function connectProviderInvocations(providerPath: string): readonly EventBinding[] {
+function providerSelection(provider: string | BindingExpression): BindingExpression {
+  return typeof provider === 'string' ? sessionValue(provider, 'instagram-login') : provider;
+}
+
+/*** Run the provider-owned authorization attempt and local-fixture completion for one selected provider. */
+function connectProviderInvocations(provider: string | BindingExpression): readonly EventBinding[] {
   return [
     invoke(
       'projects.social.connections.connect',
       {
-        provider: sessionValue(providerPath, 'instagram-login'),
-        requestedScopes: localFixtureRequestedScopes(providerPath),
+        provider: providerSelection(provider),
+        requestedScopes: localFixtureRequestedScopes(provider),
       },
       { result: SLOTS.connect },
     ),
@@ -1001,7 +1006,7 @@ function connectProviderInvocations(providerPath: string): readonly EventBinding
       'projects.social.connections.complete',
       {
         attemptId: slotValue('projects.social.connections.connect', SLOTS.connect, 'attemptId'),
-        payload: localFixtureCallback(providerPath),
+        payload: localFixtureCallback(provider),
       },
       { result: SLOTS.complete },
     ),
@@ -1066,6 +1071,244 @@ function refreshPublications(): readonly EventBinding[] {
 /*** Re-read the connected provider accounts after authorization completes. */
 function refreshConnections(): readonly EventBinding[] {
   return [invoke('projects.social.connections.list', {}, { result: SLOTS.connections })];
+}
+
+/*** Read the selected host connection identity without substituting an invented account. */
+function selectedChannelConnectionId(): BindingExpression {
+  return stateValue('channels.connectionId');
+}
+
+/*** Read the selected host destination identity required by the destructive disconnect operation. */
+function selectedChannelTargetId(): BindingExpression {
+  return stateValue('channels.targetId');
+}
+
+/*** Select a host-owned connection, then refresh its scoped health and publishing destinations. */
+function selectChannelBindings(connectionId: BindingExpression): readonly EventBinding[] {
+  return [
+    setState('channels.connectionId', connectionId),
+    invoke(
+      'projects.social.connections.destinations.list',
+      { connectionId, operation: 'publish' },
+      { result: SLOTS.destinations },
+    ),
+    setState(
+      'channels.targetId',
+      withFallback(
+        slotValue(
+          'projects.social.connections.destinations.list',
+          SLOTS.destinations,
+          '0.target.targetId',
+        ),
+        '',
+      ),
+    ),
+    invoke(
+      'projects.social.connections.health',
+      { connectionId },
+      { result: 'social-manager.channel.health' },
+    ),
+    setState('channels.activePane', literal('detail')),
+  ];
+}
+
+/*** Restrict a host operation to a real selected connection rather than an authored fallback. */
+function selectedChannelWhen(): NonNullable<EventBinding['when']> {
+  return { source: selectedChannelConnectionId(), operator: 'neq', value: literal('') };
+}
+
+/*** Restrict disconnection to a destination returned by the selected host connection. */
+function selectedChannelTargetWhen(): NonNullable<EventBinding['when']> {
+  return { source: selectedChannelTargetId(), operator: 'neq', value: literal('') };
+}
+
+/*** Compose the responsive host-backed Channels screen without placing credentials in the manifest. */
+function channelsScreen(): ScreenSpec {
+  return {
+    id: 'channels',
+    name: 'Channels',
+    title: 'Channels',
+    description: 'Inspect and manage host-authorized publishing channels.',
+    dataLoaders: [
+      {
+        capability: apiCapability('projects.social.connections.list'),
+        result: SLOTS.connections,
+      },
+    ],
+    root: {
+      id: 'channels-root',
+      type: 'Screen',
+      props: { width: 'wide' },
+      children: [
+        {
+          id: 'channels-master-detail',
+          type: 'MasterDetail',
+          props: { activePane: 'master', desktopMode: 'split', masterWidth: 58 },
+          children: [
+            view(
+              'channels-master-pane',
+              { flex: 1, p: 'm', gap: 'm', accessibilityLabel: 'Channels' },
+              [
+                view(
+                  'channels-header',
+                  { direction: 'row', justify: 'space-between', align: 'center', gap: 'm' },
+                  [
+                    view('channels-heading', { gap: 'xs', flex: 1 }, [
+                      heading('channels-title', 'Channels', 1),
+                      copy(
+                        'channels-subtitle',
+                        'Manage host-authorized publishing accounts.',
+                        'body',
+                      ),
+                    ]),
+                    action('channels-connect', 'Connect account'),
+                  ],
+                ),
+                {
+                  id: 'channels-provider',
+                  type: 'Select',
+                  props: {
+                    label: 'Provider to connect',
+                    options: [
+                      { value: 'facebook-login', label: 'Facebook Pages' },
+                      { value: 'instagram-login', label: 'Instagram' },
+                      { value: 'linkedin', label: 'LinkedIn' },
+                      { value: 'pinterest', label: 'Pinterest' },
+                    ],
+                  },
+                },
+                {
+                  id: 'channels-table',
+                  type: 'DataTable',
+                  props: {
+                    rows: [],
+                    rowKey: 'connectionId',
+                    density: 'comfortable',
+                    emptyTitle: 'No channels connected',
+                    emptyDescription: 'Connect a supported provider in your host application.',
+                    columns: [
+                      {
+                        id: 'provider',
+                        header: 'Platform',
+                        cell: { kind: 'text', value: 'provider', weight: 'bold' },
+                        minWidth: 160,
+                      },
+                      {
+                        id: 'accountId',
+                        header: 'Account',
+                        cell: { kind: 'text', value: 'accountId' },
+                        minWidth: 180,
+                      },
+                      {
+                        id: 'status',
+                        header: 'Health',
+                        cell: { kind: 'badge', label: 'status', variant: 'soft' },
+                        minWidth: 120,
+                      },
+                      {
+                        id: 'open',
+                        header: 'Actions',
+                        cell: {
+                          kind: 'action',
+                          actionId: 'open',
+                          label: 'provider',
+                          variant: 'ghost',
+                        },
+                        minWidth: 120,
+                      },
+                    ],
+                  },
+                },
+                {
+                  id: 'channels-supported-table',
+                  type: 'DataTable',
+                  props: {
+                    rows: [
+                      {
+                        provider: 'Facebook Pages',
+                        providerId: 'facebook-login',
+                        status: 'Unconnected',
+                        actionLabel: 'Connect',
+                      },
+                      {
+                        provider: 'Instagram',
+                        providerId: 'instagram-login',
+                        status: 'Unconnected',
+                        actionLabel: 'Connect',
+                      },
+                      {
+                        provider: 'LinkedIn',
+                        providerId: 'linkedin',
+                        status: 'Unconnected',
+                        actionLabel: 'Connect',
+                      },
+                      {
+                        provider: 'Pinterest',
+                        providerId: 'pinterest',
+                        status: 'Unconnected',
+                        actionLabel: 'Connect',
+                      },
+                    ],
+                    rowKey: 'providerId',
+                    density: 'compact',
+                    columns: [
+                      {
+                        id: 'provider',
+                        header: 'Supported platform',
+                        cell: { kind: 'text', value: 'provider', weight: 'bold' },
+                        minWidth: 180,
+                      },
+                      {
+                        id: 'status',
+                        header: 'Status',
+                        cell: { kind: 'badge', label: 'status', variant: 'soft' },
+                        minWidth: 130,
+                      },
+                      {
+                        id: 'connect',
+                        header: 'Actions',
+                        cell: { kind: 'action', actionId: 'connect', label: 'actionLabel' },
+                        minWidth: 120,
+                      },
+                    ],
+                  },
+                },
+              ],
+            ),
+            view(
+              'channels-detail-pane',
+              { flex: 1, p: 'm', gap: 'm', accessibilityLabel: 'Selected channel details' },
+              [
+                action('channels-back', 'Back to channels', { variant: 'ghost' }),
+                heading('channels-detail-title', 'Selected channel', 2),
+                card('channels-detail-card', [
+                  copy('channels-connection-label', 'Connection ID', 'label'),
+                  copy('channels-connection-id', 'No channel selected.', 'body'),
+                  copy('channels-health-label', 'Connection health', 'label'),
+                  {
+                    id: 'channels-health',
+                    type: 'Badge',
+                    props: { children: 'Unavailable', color: 'neutral', variant: 'soft' },
+                  },
+                  copy('channels-destination-label', 'Publishing destination', 'label'),
+                  copy('channels-destination-id', 'No destination available.', 'bodySmall'),
+                ]),
+                view(
+                  'channels-detail-actions',
+                  { direction: { base: 'column', md: 'row' }, wrap: true, gap: 's' },
+                  [
+                    action('channels-refresh', 'Refresh', { variant: 'outline' }),
+                    action('channels-reconnect', 'Reconnect'),
+                    action('channels-disconnect', 'Disconnect', { variant: 'outline' }),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        },
+      ],
+    },
+  };
 }
 
 /*** Re-read the persisted media listing after an upload returns. */
@@ -1539,6 +1782,101 @@ function defaultPublishAt(): string {
 
 /*** Bind every workspace control to released Runtime events and trusted-host operations. */
 const bindings: ComponentDataBindingRegistry = {
+  'channels-master-detail': {
+    componentId: 'channels-master-detail',
+    componentType: 'MasterDetail',
+    props: { activePane: { value: sessionValue('channels.activePane', 'master') } },
+  },
+  'channels-provider': setSessionValue(
+    'channels-provider',
+    'Select',
+    'valueChange',
+    'select.valueChange',
+    'payload.value',
+    'channels.provider',
+    'instagram-login',
+  ),
+  'channels-connect': pressBinding('channels-connect', 'Button', [
+    ...connectProviderInvocations('channels.provider'),
+  ]),
+  'channels-table': {
+    componentId: 'channels-table',
+    componentType: 'DataTable',
+    props: {
+      rows: {
+        value: withFallback(slotValue('projects.social.connections.list', SLOTS.connections), []),
+      },
+      activeRowId: { value: sessionValue('channels.connectionId', '') },
+    },
+    events: {
+      rowActivate: selectChannelBindings({
+        capability: 'dataTable.rowActivate',
+        path: 'payload.rowId',
+      }),
+      action: selectChannelBindings({ capability: 'dataTable.action', path: 'payload.rowId' }),
+    },
+  },
+  'channels-supported-table': {
+    componentId: 'channels-supported-table',
+    componentType: 'DataTable',
+    events: {
+      action: [
+        ...connectProviderInvocations({ capability: 'dataTable.action', path: 'payload.rowId' }),
+      ],
+    },
+  },
+  'channels-back': pressBinding('channels-back', 'Button', [
+    setState('channels.activePane', literal('master')),
+  ]),
+  'channels-connection-id': textBinding(
+    'channels-connection-id',
+    withFallback(selectedChannelConnectionId(), 'No channel selected.'),
+  ),
+  'channels-destination-id': textBinding(
+    'channels-destination-id',
+    withFallback(selectedChannelTargetId(), 'No destination available.'),
+  ),
+  'channels-health': textBinding(
+    'channels-health',
+    withFallback(
+      slotValue('projects.social.connections.health', 'social-manager.channel.health', 'status'),
+      'Unavailable',
+    ),
+    'Badge',
+    'children',
+  ),
+  'channels-refresh': pressBinding('channels-refresh', 'Button', [
+    invoke(
+      'projects.social.connections.refresh',
+      { connectionId: selectedChannelConnectionId() },
+      { when: selectedChannelWhen() },
+    ),
+    invoke(
+      'projects.social.connections.health',
+      { connectionId: selectedChannelConnectionId() },
+      { result: 'social-manager.channel.health', when: selectedChannelWhen() },
+    ),
+    ...refreshConnections(),
+  ]),
+  'channels-reconnect': pressBinding('channels-reconnect', 'Button', [
+    invoke(
+      'projects.social.connections.reconnect',
+      { connectionId: selectedChannelConnectionId() },
+      { when: selectedChannelWhen() },
+    ),
+    ...refreshConnections(),
+  ]),
+  'channels-disconnect': pressBinding('channels-disconnect', 'Button', [
+    invoke(
+      'projects.social.connections.disconnect',
+      { connectionId: selectedChannelConnectionId(), targetId: selectedChannelTargetId() },
+      { when: selectedChannelTargetWhen() },
+    ),
+    setState('channels.connectionId', literal('')),
+    setState('channels.targetId', literal('')),
+    setState('channels.activePane', literal('master')),
+    ...refreshConnections(),
+  ]),
   'onboarding-continue': navigate('onboarding-continue', 'Button', '/calendar'),
   'content-master-detail': {
     componentId: 'content-master-detail',
@@ -2869,6 +3207,13 @@ const manifest = {
               icon: { name: 'bar-chart' },
               screenId: 'analytics',
             },
+            {
+              name: 'channels',
+              path: '/channels',
+              label: 'Channels',
+              icon: { name: 'layers' },
+              screenId: 'channels',
+            },
           ],
         },
       },
@@ -2877,6 +3222,7 @@ const manifest = {
     ],
   },
   screens: {
+    channels: channelsScreen(),
     onboarding: {
       id: 'onboarding',
       name: 'Workspace onboarding',

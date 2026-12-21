@@ -29,6 +29,14 @@
     {
       "sourcePath": "assets/screens/calendar-week-mobile.png",
       "targetPath": "assets/screens/calendar-week-mobile.png"
+    },
+    {
+      "sourcePath": "assets/screens/channels-desktop-reference.png",
+      "targetPath": "assets/screens/channels-desktop-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/channels-mobile-reference.png",
+      "targetPath": "assets/screens/channels-mobile-reference.png"
     }
   ]
 }
