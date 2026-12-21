@@ -245,7 +245,7 @@
     "@ankhorage/navigator": "^3.11.1",
     "@ankhorage/runtime": "^6.5.17",
     "@ankhorage/utility": "^1.14.0",
-    "@ankhorage/zora": "^33.7.2"
+    "@ankhorage/zora": "^33.7.3"
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.8",
