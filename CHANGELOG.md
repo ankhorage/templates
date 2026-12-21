@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.12.5
+
+### Patch Changes
+
+- c80032e: Update dependencies: `@ankhorage/zora`.
+
 ## 13.12.4
 
 ### Patch Changes
