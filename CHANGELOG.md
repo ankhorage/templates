@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.12.2
+
+### Patch Changes
+
+- b8e847e: Add the responsive host-backed Channels workspace to the Social Media Manager template.
+
 ## 13.12.1
 
 ### Patch Changes

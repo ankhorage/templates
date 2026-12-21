@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.12.1",
+      "value": "v13.12.2",
       "color": "cb3837"
     },
     {
@@ -6750,7 +6750,7 @@
       }
     },
     {
-      "name": "connectProviderInvocations",
+      "name": "providerSelection",
       "description": "Run the provider-owned authorization attempt and its deterministic local completion in order.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
@@ -6759,11 +6759,20 @@
       }
     },
     {
+      "name": "connectProviderInvocations",
+      "description": "Run the provider-owned authorization attempt and local-fixture completion for one selected provider.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 995,
+        "column": 1
+      }
+    },
+    {
       "name": "draftContentInput",
       "description": "Build the exact draft content shared by durable create and update requests.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1013,
+        "line": 1018,
         "column": 1
       }
     },
@@ -6772,7 +6781,7 @@
       "description": "Retain the exact durable draft identity and revision returned by the host.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1040,
+        "line": 1045,
         "column": 1
       }
     },
@@ -6781,7 +6790,7 @@
       "description": "Identify the exact saved draft revision selected for preview, publication, and scheduling.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1048,
+        "line": 1053,
         "column": 1
       }
     },
@@ -6790,7 +6799,7 @@
       "description": "Re-read the publication projections after a host mutation so every bound region shows durable truth.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1057,
+        "line": 1062,
         "column": 1
       }
     },
@@ -6799,7 +6808,61 @@
       "description": "Re-read the connected provider accounts after authorization completes.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1067,
+        "line": 1072,
+        "column": 1
+      }
+    },
+    {
+      "name": "selectedChannelConnectionId",
+      "description": "Read the selected host connection identity without substituting an invented account.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 1077,
+        "column": 1
+      }
+    },
+    {
+      "name": "selectedChannelTargetId",
+      "description": "Read the selected host destination identity required by the destructive disconnect operation.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 1082,
+        "column": 1
+      }
+    },
+    {
+      "name": "selectChannelBindings",
+      "description": "Select a host-owned connection, then refresh its scoped health and publishing destinations.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 1087,
+        "column": 1
+      }
+    },
+    {
+      "name": "selectedChannelWhen",
+      "description": "Restrict a host operation to a real selected connection rather than an authored fallback.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 1116,
+        "column": 1
+      }
+    },
+    {
+      "name": "selectedChannelTargetWhen",
+      "description": "Restrict disconnection to a destination returned by the selected host connection.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 1121,
+        "column": 1
+      }
+    },
+    {
+      "name": "channelsScreen",
+      "description": "Compose the responsive host-backed Channels screen without placing credentials in the manifest.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 1126,
         "column": 1
       }
     },
@@ -6808,7 +6871,7 @@
       "description": "Re-read the persisted media listing after an upload returns.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1072,
+        "line": 1315,
         "column": 1
       }
     },
@@ -6817,7 +6880,7 @@
       "description": "Read one selected immutable draft into the shared composer session before opening its compact detail pane.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1077,
+        "line": 1320,
         "column": 1
       }
     },
@@ -6826,7 +6889,7 @@
       "description": "Project the host media list into the released MediaExplorer item contract without inventing absent metadata.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1123,
+        "line": 1366,
         "column": 1
       }
     },
@@ -6835,7 +6898,7 @@
       "description": "Select the requested host-backed media kind before presenting it through MediaExplorer.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1138,
+        "line": 1381,
         "column": 1
       }
     },
@@ -6844,7 +6907,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1159,
+        "line": 1402,
         "column": 9
       }
     },
@@ -6853,7 +6916,7 @@
       "description": "Give the Calendar the dominant wide column, preserve its host events, and place the queue beneath it.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1176,
+        "line": 1419,
         "column": 1
       }
     },
@@ -6862,7 +6925,7 @@
       "description": "Compose the integrated composer that creates drafts, previews channels, and requests publication.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1250,
+        "line": 1493,
         "column": 1
       }
     },
@@ -6871,7 +6934,7 @@
       "description": "Compose the channel, media, and history regions that reflect durable host state.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1376,
+        "line": 1619,
         "column": 1
       }
     },
@@ -6880,7 +6943,7 @@
       "description": "Create the date used as the initial publication instant for a newly generated application.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1533,
+        "line": 1776,
         "column": 1
       }
     },
@@ -6889,7 +6952,7 @@
       "description": "Create the portable analytics layout without inventing provider metrics or result contracts.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2152,
+        "line": 2490,
         "column": 1
       }
     },
@@ -6898,7 +6961,7 @@
       "description": "Create the dashboard that composes Calendar, composer, channels, media, and publishing history.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2315,
+        "line": 2653,
         "column": 1
       }
     },
@@ -6907,7 +6970,7 @@
       "description": "Create the responsive Content Hub that reads immutable drafts and opens the shared post editor.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2402,
+        "line": 2740,
         "column": 1
       }
     },
@@ -6916,7 +6979,7 @@
       "description": "Load the persisted media listing; uploads re-read it through the event chain.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2504,
+        "line": 2842,
         "column": 1
       }
     },
@@ -6925,7 +6988,7 @@
       "description": "Fetch the first persisted images through the authenticated binary route and keep their object URLs by identity.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2512,
+        "line": 2850,
         "column": 1
       }
     },
@@ -6934,7 +6997,7 @@
       "description": "Create the dedicated asset screen that reuses the dashboard's authenticated upload and thumbnail bindings.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2534,
+        "line": 2872,
         "column": 1
       }
     },
@@ -6943,7 +7006,7 @@
       "description": "Create the approval inbox backed by the host's pending publication approvals.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2626,
+        "line": 2964,
         "column": 1
       }
     },
@@ -10713,8 +10776,8 @@
       },
       {
         "fromSymbol": "localFixtureCallback",
-        "toSymbol": "sessionValue",
-        "callExpression": "sessionValue",
+        "toSymbol": "providerSelection",
+        "callExpression": "providerSelection",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -10725,14 +10788,20 @@
       },
       {
         "fromSymbol": "localFixtureRequestedScopes",
-        "toSymbol": "sessionValue",
-        "callExpression": "sessionValue",
+        "toSymbol": "providerSelection",
+        "callExpression": "providerSelection",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
         "fromSymbol": "localFixtureRequestedScopes",
         "toSymbol": "literal",
         "callExpression": "literal",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "providerSelection",
+        "toSymbol": "sessionValue",
+        "callExpression": "sessionValue",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -10743,8 +10812,8 @@
       },
       {
         "fromSymbol": "connectProviderInvocations",
-        "toSymbol": "sessionValue",
-        "callExpression": "sessionValue",
+        "toSymbol": "providerSelection",
+        "callExpression": "providerSelection",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -10811,6 +10880,108 @@
         "fromSymbol": "refreshConnections",
         "toSymbol": "invoke",
         "callExpression": "invoke",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectedChannelConnectionId",
+        "toSymbol": "stateValue",
+        "callExpression": "stateValue",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectedChannelTargetId",
+        "toSymbol": "stateValue",
+        "callExpression": "stateValue",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectChannelBindings",
+        "toSymbol": "setState",
+        "callExpression": "setState",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectChannelBindings",
+        "toSymbol": "invoke",
+        "callExpression": "invoke",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectChannelBindings",
+        "toSymbol": "withFallback",
+        "callExpression": "withFallback",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectChannelBindings",
+        "toSymbol": "slotValue",
+        "callExpression": "slotValue",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectChannelBindings",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectedChannelWhen",
+        "toSymbol": "selectedChannelConnectionId",
+        "callExpression": "selectedChannelConnectionId",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectedChannelWhen",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectedChannelTargetWhen",
+        "toSymbol": "selectedChannelTargetId",
+        "callExpression": "selectedChannelTargetId",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectedChannelTargetWhen",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "channelsScreen",
+        "toSymbol": "apiCapability",
+        "callExpression": "apiCapability",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "channelsScreen",
+        "toSymbol": "view",
+        "callExpression": "view",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "channelsScreen",
+        "toSymbol": "heading",
+        "callExpression": "heading",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "channelsScreen",
+        "toSymbol": "copy",
+        "callExpression": "copy",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "channelsScreen",
+        "toSymbol": "action",
+        "callExpression": "action",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "channelsScreen",
+        "toSymbol": "card",
+        "callExpression": "card",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -11013,12 +11184,6 @@
       },
       {
         "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "toSymbol": "navigate",
-        "callExpression": "navigate",
-        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
-      },
-      {
-        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
         "toSymbol": "sessionValue",
         "callExpression": "sessionValue",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
@@ -11031,26 +11196,32 @@
       },
       {
         "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "toSymbol": "contentDraftRows",
-        "callExpression": "contentDraftRows",
-        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
-      },
-      {
-        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "toSymbol": "selectContentDraft",
-        "callExpression": "selectContentDraft",
-        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
-      },
-      {
-        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
         "toSymbol": "pressBinding",
         "callExpression": "pressBinding",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
         "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "toSymbol": "deleteState",
-        "callExpression": "deleteState",
+        "toSymbol": "connectProviderInvocations",
+        "callExpression": "connectProviderInvocations",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "withFallback",
+        "callExpression": "withFallback",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "slotValue",
+        "callExpression": "slotValue",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "selectChannelBindings",
+        "callExpression": "selectChannelBindings",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -11067,32 +11238,74 @@
       },
       {
         "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "toSymbol": "setAiProviderMetadata",
-        "callExpression": "setAiProviderMetadata",
-        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
-      },
-      {
-        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "toSymbol": "connectProviderInvocations",
-        "callExpression": "connectProviderInvocations",
-        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
-      },
-      {
-        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
         "toSymbol": "textBinding",
         "callExpression": "textBinding",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
         "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "toSymbol": "withFallback",
-        "callExpression": "withFallback",
+        "toSymbol": "selectedChannelConnectionId",
+        "callExpression": "selectedChannelConnectionId",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
         "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "toSymbol": "slotValue",
-        "callExpression": "slotValue",
+        "toSymbol": "selectedChannelTargetId",
+        "callExpression": "selectedChannelTargetId",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "invoke",
+        "callExpression": "invoke",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "selectedChannelWhen",
+        "callExpression": "selectedChannelWhen",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "refreshConnections",
+        "callExpression": "refreshConnections",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "selectedChannelTargetWhen",
+        "callExpression": "selectedChannelTargetWhen",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "navigate",
+        "callExpression": "navigate",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "contentDraftRows",
+        "callExpression": "contentDraftRows",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "selectContentDraft",
+        "callExpression": "selectContentDraft",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "deleteState",
+        "callExpression": "deleteState",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "setAiProviderMetadata",
+        "callExpression": "setAiProviderMetadata",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -11123,12 +11336,6 @@
         "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
         "toSymbol": "apiCapability",
         "callExpression": "apiCapability",
-        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
-      },
-      {
-        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "toSymbol": "invoke",
-        "callExpression": "invoke",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -11453,6 +11660,12 @@
         "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
         "toSymbol": "createSocialManagerApi",
         "callExpression": "createSocialManagerApi",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "channelsScreen",
+        "callExpression": "channelsScreen",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
