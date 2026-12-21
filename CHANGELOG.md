@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.11.1
+
+### Patch Changes
+
+- 47f2bd8: Update dependencies: `@ankhorage/contracts`, `@ankhorage/runtime`.
+
 ## 13.11.0
 
 ### Minor Changes
