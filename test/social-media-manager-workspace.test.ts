@@ -173,7 +173,9 @@ test('Social Media Manager keeps Calendar focused on calendar, queue, history, a
   });
   expectDashboardLoaders(manifest);
   expectPublishingQueue(manifest, calendar.root);
-  expect(JSON.stringify(manifest.navigator)).toContain('calendar-month');
+  expect(manifest.navigator.routes[1]?.navigator?.routes[0]).toMatchObject({
+    icon: { name: 'calendar-outline', provider: 'Ionicons' },
+  });
 });
 
 test('Social Media Manager owns the responsive media library through released explorer and host bindings', () => {
@@ -276,4 +278,50 @@ test('Social Media Manager uses released primary-navigation visibility and More 
     capability: 'navigator.navigate',
     input: { route: { value: '/channels' } },
   });
+});
+
+test('Social Media Manager composes one owner-backed workspace header and valid Navigator icons', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const [, workspaceRoute] = manifest.navigator.routes;
+  const routes = workspaceRoute?.navigator?.routes ?? [];
+
+  expect(routes.map(({ icon, name }) => ({ icon, name }))).toEqual([
+    { icon: { name: 'calendar-outline', provider: 'Ionicons' }, name: 'calendar' },
+    { icon: { name: 'layers-outline', provider: 'Ionicons' }, name: 'content' },
+    { icon: { name: 'shield-checkmark-outline', provider: 'Ionicons' }, name: 'approvals' },
+    { icon: { name: 'share-social-outline', provider: 'Ionicons' }, name: 'channels' },
+    { icon: { name: 'image-outline', provider: 'Ionicons' }, name: 'library' },
+    { icon: { name: 'bar-chart-outline', provider: 'Ionicons' }, name: 'insights' },
+    { icon: { name: 'grid-outline', provider: 'Ionicons' }, name: 'more' },
+  ]);
+  for (const screen of [
+    manifest.screens.calendar,
+    manifest.screens.content,
+    manifest.screens.approvals,
+    manifest.screens.channels,
+    manifest.screens.library,
+    manifest.screens.analytics,
+  ]) {
+    if (screen === undefined) throw new Error('Missing Social Media Manager workspace screen.');
+    expect(screen.root.children?.[0]).toMatchObject({
+      type: 'AppBar',
+      props: { divider: true, safeAreaTop: true, title: 'Social Media Manager' },
+      slots: { branding: [expect.objectContaining({ type: 'Heading' })] },
+    });
+  }
+  expect(manifest.screens.more?.root.children?.[0]).toMatchObject({
+    type: 'AppBar',
+    props: { title: 'More' },
+  });
+  expect(
+    findNode(manifest.screens.more?.root ?? { id: '', type: '' }, 'more-channels'),
+  ).toMatchObject({
+    props: {
+      leadingIcon: { name: 'share-social-outline', provider: 'Ionicons' },
+      trailingIcon: { name: 'chevron-forward-outline', provider: 'Ionicons' },
+    },
+  });
+  expect(
+    findNode(manifest.screens.calendar?.root ?? { id: '', type: '' }, 'workspace-header'),
+  ).toBeUndefined();
 });
