@@ -26,7 +26,11 @@ graph TD
   module_src_authoring_create_manifest_shell_ts --> module_src_internal_defaults_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts["src/authoring/createAnkhAuthoringConfiguration.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringConfiguration_ts
+  module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhAuthoringRoutes_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_types_ankh_authoring_ts
+  module_src_authoring_createAnkhAuthoringRoutes_ts["src/authoring/createAnkhAuthoringRoutes.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringRoutes_ts
+  module_src_authoring_createAnkhAuthoringRoutes_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createMediaAssetId_ts["src/authoring/createMediaAssetId.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createMediaAssetId_ts
   module_src_authoring_createMediaAssetReference_ts["src/authoring/createMediaAssetReference.ts"]

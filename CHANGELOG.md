@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.12.0
+
+### Minor Changes
+
+- 628f285: Project supplied screen registries, selected UI nodes, and binding registries through the published authoring configuration.
+
 ## 13.11.3
 
 ### Patch Changes

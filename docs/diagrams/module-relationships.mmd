@@ -6,6 +6,7 @@ graph LR
   module_src_authoring_compose_category_manifest_ts["src/authoring/compose-category-manifest.ts"]
   module_src_authoring_create_manifest_shell_ts["src/authoring/create-manifest-shell.ts"]
   module_src_authoring_createAnkhAuthoringConfiguration_ts["src/authoring/createAnkhAuthoringConfiguration.ts"]
+  module_src_authoring_createAnkhAuthoringRoutes_ts["src/authoring/createAnkhAuthoringRoutes.ts"]
   module_src_authoring_createMediaAssetId_ts["src/authoring/createMediaAssetId.ts"]
   module_src_authoring_createMediaAssetReference_ts["src/authoring/createMediaAssetReference.ts"]
   module_src_authoring_createUrlMediaAsset_ts["src/authoring/createUrlMediaAsset.ts"]
@@ -68,7 +69,9 @@ graph LR
   module_src_authoring_compose_category_manifest_ts --> module_src_presets_category_design_ts
   module_src_authoring_create_manifest_shell_ts --> module_src_authoring_splash_screen_ts
   module_src_authoring_create_manifest_shell_ts --> module_src_internal_defaults_ts
+  module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhAuthoringRoutes_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_types_ankh_authoring_ts
+  module_src_authoring_createAnkhAuthoringRoutes_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createUrlMediaAsset_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_moveBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts

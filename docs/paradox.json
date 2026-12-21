@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.11.3",
+      "value": "v13.12.0",
       "color": "cb3837"
     },
     {
@@ -148,12 +148,23 @@
       "path": "src/authoring/createAnkhAuthoringConfiguration.ts",
       "isEntrypoint": false,
       "dependencies": [
+        "src/authoring/createAnkhAuthoringRoutes.ts",
         "src/types/ankh-authoring.ts"
       ],
       "exports": [
         "AnkhAuthoringConfiguration",
         "createAnkhAuthoringConfiguration",
         "CreateAnkhAuthoringConfigurationInput"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhAuthoringRoutes.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/types/ankh-authoring.ts"
+      ],
+      "exports": [
+        "createAnkhAuthoringRoutes"
       ]
     },
     {
@@ -4097,7 +4108,43 @@
       "description": "Compose the portable `/ankh` routes that Templates can truthfully project from supplied canonical state.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 132,
+        "line": 66,
+        "column": 1
+      }
+    },
+    {
+      "name": "createProjections",
+      "description": "Project every supplied Contracts root through the released ZORA projection.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "line": 87,
+        "column": 1
+      }
+    },
+    {
+      "name": "screens",
+      "description": "Place owner-projected regions in the authoring screens that own their presentation.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "line": 125,
+        "column": 1
+      }
+    },
+    {
+      "name": "manifestMutationCapabilities",
+      "description": "Expose only the operation-specific mutation authority the host explicitly supplied.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "line": 145,
+        "column": 1
+      }
+    },
+    {
+      "name": "projectOptional",
+      "description": "Project an optional owner value only when its Runtime state path is supplied with it.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "line": 162,
         "column": 1
       }
     },
@@ -4106,7 +4153,7 @@
       "description": "Project one Contracts-owned structure through ZORA without introducing a second authoring model.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 170,
+        "line": 175,
         "column": 1
       }
     },
@@ -4115,7 +4162,7 @@
       "description": "Convert supplied Contracts values to the JSON-safe value shape accepted by the published Structure projection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 203,
+        "line": 218,
         "column": 1
       }
     },
@@ -4124,7 +4171,7 @@
       "description": "Resolve references within the published Contracts descriptor document for ZORA's canonical projection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 219,
+        "line": 234,
         "column": 1
       }
     },
@@ -4133,7 +4180,43 @@
       "description": "Create a normal manifest UI root around one or more owner-projected regions.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 231,
+        "line": 246,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhAuthoringRoutes",
+      "description": "Create the portable route catalogue and owner gaps from the values the host supplied.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "line": 10,
+        "column": 1
+      }
+    },
+    {
+      "name": "routes",
+      "description": "Keep routes unavailable until the host supplies both the owner value and its Runtime state path.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "line": 67,
+        "column": 1
+      }
+    },
+    {
+      "name": "ownerGaps",
+      "description": "Report only the owner values that remain unavailable to this portable configuration.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "line": 97,
+        "column": 1
+      }
+    },
+    {
+      "name": "missingGap",
+      "description": "Produce one owner gap only when the corresponding canonical owner value was not supplied.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "line": 138,
         "column": 1
       }
     },
@@ -4141,8 +4224,8 @@
       "name": "unavailable",
       "description": "Record one route that remains unavailable until its responsible owner publishes the missing boundary.",
       "sourceLocation": {
-        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 240,
+        "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "line": 147,
         "column": 1
       }
     },
@@ -7352,6 +7435,16 @@
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
+        "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "toPath": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "toPath": "src/types/ankh-authoring.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
         "fromPath": "src/authoring/createUrlMediaAsset.ts",
         "toPath": "src/types/manifest-authoring.ts",
         "sourcePath": "src/authoring/createUrlMediaAsset.ts"
@@ -8255,21 +8348,51 @@
         "sourcePath": "src/authoring/create-manifest-shell.ts"
       },
       {
-        "fromSymbol": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "toSymbol": "unavailable",
-        "callExpression": "unavailable",
+        "fromSymbol": "createAnkhAuthoringConfiguration",
+        "toSymbol": "createProjections",
+        "callExpression": "createProjections",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
         "fromSymbol": "createAnkhAuthoringConfiguration",
+        "toSymbol": "createAnkhAuthoringRoutes",
+        "callExpression": "createAnkhAuthoringRoutes",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringConfiguration",
+        "toSymbol": "manifestMutationCapabilities",
+        "callExpression": "manifestMutationCapabilities",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringConfiguration",
+        "toSymbol": "screens",
+        "callExpression": "screens",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "createProjections",
         "toSymbol": "project",
         "callExpression": "project",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
-        "fromSymbol": "createAnkhAuthoringConfiguration",
+        "fromSymbol": "createProjections",
+        "toSymbol": "projectOptional",
+        "callExpression": "projectOptional",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "screens",
         "toSymbol": "screen",
         "callExpression": "screen",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "projectOptional",
+        "toSymbol": "project",
+        "callExpression": "project",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
@@ -8295,6 +8418,36 @@
         "toSymbol": "toStructureValue",
         "callExpression": "toStructureValue",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringRoutes",
+        "toSymbol": "ownerGaps",
+        "callExpression": "ownerGaps",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringRoutes",
+        "toSymbol": "routes",
+        "callExpression": "routes",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "toSymbol": "unavailable",
+        "callExpression": "unavailable",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromSymbol": "routes",
+        "toSymbol": "unavailable",
+        "callExpression": "unavailable",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromSymbol": "ownerGaps",
+        "toSymbol": "missingGap",
+        "callExpression": "missingGap",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
       },
       {
         "fromSymbol": "createMediaAssetId",
