@@ -1,6 +1,7 @@
 import {
   type ComponentDataBindingRegistry,
   type ScreenMetadataSpec,
+  type ScreenRegistry,
   type ScreenRequirements,
   STRUCTURE_DESCRIPTOR,
   type ThemeConfig,
@@ -15,8 +16,9 @@ import type {
   AnkhAuthoringMutationCapabilities,
   AnkhAuthoringOwnerGap,
   AnkhAuthoringRoute,
-  AnkhAuthoringRouteId,
 } from '../types/ankh-authoring.js';
+
+import { createAnkhAuthoringRoutes } from './createAnkhAuthoringRoutes.js';
 
 export interface CreateAnkhAuthoringConfigurationInput {
   readonly screenMetadata: ScreenMetadataSpec;
@@ -25,113 +27,64 @@ export interface CreateAnkhAuthoringConfigurationInput {
     readonly screenMetadata: readonly string[];
     readonly screenRequirements: readonly string[];
     readonly theme: readonly string[];
+    readonly componentDataBindingRegistry?: readonly string[];
+    readonly screenRegistry?: readonly string[];
+    readonly uiNode?: readonly string[];
   };
   readonly theme: ThemeConfig;
+  readonly componentDataBindingRegistry?: ComponentDataBindingRegistry;
   readonly mutationCapabilities?: AnkhAuthoringMutationCapabilities;
+  readonly screenRegistry?: ScreenRegistry;
+  readonly uiNode?: UiNode;
 }
 
 export interface AnkhAuthoringConfiguration {
   readonly dataBindings: ComponentDataBindingRegistry;
+  readonly manifestMutationCapabilities: readonly Capability['id'][];
   readonly ownerGaps: readonly AnkhAuthoringOwnerGap[];
   readonly routes: readonly AnkhAuthoringRoute[];
-  readonly screens: Readonly<Record<'screen-detail' | 'theme', UiNode>>;
+  readonly screens: Readonly<
+    Partial<Record<'bindings' | 'properties' | 'screens', UiNode>> &
+      Record<'screen-detail' | 'theme', UiNode>
+  >;
 }
 
-const ROUTES: readonly AnkhAuthoringRoute[] = [
-  unavailable(
-    'screens',
-    '/ankh/screens',
-    'Templates has no screen-collection descriptor or mutation capability.',
-  ),
-  { availability: 'manifest-ready', id: 'screen-detail', pathname: '/ankh/screens/:screenId' },
-  unavailable(
-    'media',
-    '/ankh/media',
-    'Templates has no media storage or import capability binding.',
-  ),
-  { availability: 'manifest-ready', id: 'theme', pathname: '/ankh/theme' },
-  unavailable(
-    'theme-colors',
-    '/ankh/theme/colors',
-    'Templates has no route-state selector for a theme section.',
-  ),
-  unavailable(
-    'theme-typography',
-    '/ankh/theme/typography',
-    'Templates has no route-state selector for a theme section.',
-  ),
-  unavailable(
-    'theme-spacing',
-    '/ankh/theme/spacing',
-    'Templates has no route-state selector for a theme section.',
-  ),
-  unavailable(
-    'theme-radii',
-    '/ankh/theme/radii',
-    'Templates has no route-state selector for a theme section.',
-  ),
-  unavailable(
-    'theme-shadows',
-    '/ankh/theme/shadows',
-    'Templates has no route-state selector for a theme section.',
-  ),
-  unavailable(
-    'theme-component',
-    '/ankh/theme/components/:recipeName',
-    'Templates has no component-recipe descriptor or route-state selector.',
-  ),
-  unavailable(
-    'theme-pattern',
-    '/ankh/theme/patterns/:recipeName',
-    'Templates has no pattern descriptor or route-state selector.',
-  ),
-  unavailable(
-    'properties',
-    '/ankh/properties/:nodeId',
-    'Templates has no selected-node value and metadata state binding.',
-  ),
-  unavailable(
-    'bindings',
-    '/ankh/bindings/:nodeId',
-    'Templates has no selected-node binding state or capability catalog binding.',
-  ),
-];
-
-const OWNER_GAPS: readonly AnkhAuthoringOwnerGap[] = [
-  {
-    routeIds: ['screens'],
-    summary:
-      'A published screen-collection descriptor and authorized create, remove, and reorder mutation capability are required.',
-  },
-  {
-    routeIds: ['media'],
-    summary:
-      'A published storage/import capability is required before media mutations can be rendered as actions.',
-  },
-  {
-    routeIds: [
-      'theme-colors',
-      'theme-typography',
-      'theme-spacing',
-      'theme-radii',
-      'theme-shadows',
-      'theme-component',
-      'theme-pattern',
-    ],
-    summary:
-      'Navigator route parameters and owner-backed theme-section values are required for section-specific screens.',
-  },
-  {
-    routeIds: ['properties', 'bindings'],
-    summary:
-      'A published selected-node state, component metadata projection, and authorized manifest mutation capability are required.',
-  },
-];
+interface Projection {
+  readonly bindings: ComponentDataBindingRegistry;
+  readonly node: UiNode;
+}
+interface Projections {
+  readonly componentDataBindingRegistry: Projection | undefined;
+  readonly metadata: Projection;
+  readonly requirements: Projection;
+  readonly screenRegistry: Projection | undefined;
+  readonly theme: Projection;
+  readonly uiNode: Projection | undefined;
+}
 
 /*** Compose the portable `/ankh` routes that Templates can truthfully project from supplied canonical state. */
 export function createAnkhAuthoringConfiguration(
   input: CreateAnkhAuthoringConfigurationInput,
 ): AnkhAuthoringConfiguration {
+  const projections = createProjections(input);
+  const routeConfiguration = createAnkhAuthoringRoutes(projections);
+  return {
+    dataBindings: {
+      ...projections.metadata.bindings,
+      ...projections.requirements.bindings,
+      ...projections.theme.bindings,
+      ...projections.screenRegistry?.bindings,
+      ...projections.uiNode?.bindings,
+      ...projections.componentDataBindingRegistry?.bindings,
+    },
+    manifestMutationCapabilities: manifestMutationCapabilities(input.mutationCapabilities),
+    ...routeConfiguration,
+    screens: screens(projections),
+  };
+}
+
+/*** Project every supplied Contracts root through the released ZORA projection. */
+function createProjections(input: CreateAnkhAuthoringConfigurationInput): Projections {
   const metadata = project(
     'screen-metadata',
     input.screenMetadata,
@@ -151,27 +104,88 @@ export function createAnkhAuthoringConfiguration(
   const theme = project('theme-config', input.theme, input.statePaths.theme, {
     mutationCapability: input.mutationCapabilities?.theme,
   });
+  const screenRegistry = projectOptional(
+    'screen-registry',
+    input.screenRegistry,
+    input.statePaths.screenRegistry,
+  );
+  const uiNode = projectOptional('ui-node', input.uiNode, input.statePaths.uiNode, {
+    presentation: { props: { readOnly: true } },
+  });
+  const componentDataBindingRegistry = projectOptional(
+    'component-data-binding-registry',
+    input.componentDataBindingRegistry,
+    input.statePaths.componentDataBindingRegistry,
+  );
 
+  return { componentDataBindingRegistry, metadata, requirements, screenRegistry, theme, uiNode };
+}
+
+/*** Place owner-projected regions in the authoring screens that own their presentation. */
+function screens(projections: Projections): AnkhAuthoringConfiguration['screens'] {
+  const { componentDataBindingRegistry, metadata, requirements, screenRegistry, theme, uiNode } =
+    projections;
   return {
-    dataBindings: { ...metadata.bindings, ...requirements.bindings, ...theme.bindings },
-    ownerGaps: OWNER_GAPS,
-    routes: ROUTES,
-    screens: {
-      'screen-detail': screen('ankh-screen-detail', 'Screen details', [
-        metadata.node,
-        requirements.node,
-      ]),
-      theme: screen('ankh-theme', 'Theme', [theme.node]),
-    },
+    ...(screenRegistry
+      ? { screens: screen('ankh-screens', 'Screens', [screenRegistry.node]) }
+      : {}),
+    'screen-detail': screen('ankh-screen-detail', 'Screen details', [
+      metadata.node,
+      requirements.node,
+    ]),
+    theme: screen('ankh-theme', 'Theme', [theme.node]),
+    ...(uiNode ? { properties: screen('ankh-properties', 'Properties', [uiNode.node]) } : {}),
+    ...(componentDataBindingRegistry
+      ? { bindings: screen('ankh-bindings', 'Bindings', [componentDataBindingRegistry.node]) }
+      : {}),
   };
+}
+
+/*** Expose only the operation-specific mutation authority the host explicitly supplied. */
+function manifestMutationCapabilities(
+  capabilities: AnkhAuthoringMutationCapabilities | undefined,
+): readonly Capability['id'][] {
+  if (capabilities === undefined) return [];
+  return [
+    capabilities.screenUpsert,
+    capabilities.screenRemove,
+    capabilities.instancePropertyUpdate,
+    capabilities.bindingPropUpsert,
+    capabilities.bindingPropRemove,
+    capabilities.bindingEventAppend,
+    capabilities.bindingEventRemove,
+    capabilities.bindingEventMove,
+  ].filter((capability): capability is Capability['id'] => capability !== undefined);
+}
+
+/*** Project an optional owner value only when its Runtime state path is supplied with it. */
+function projectOptional(
+  root: keyof typeof STRUCTURE_DESCRIPTOR.roots,
+  value: ComponentDataBindingRegistry | ScreenRegistry | UiNode | undefined,
+  statePath: readonly string[] | undefined,
+  options: {
+    readonly presentation?: StructureProjectionInput['presentation'];
+  } = {},
+): undefined | { readonly bindings: ComponentDataBindingRegistry; readonly node: UiNode } {
+  if (value === undefined || statePath === undefined) return undefined;
+  return project(root, value, statePath, options);
 }
 
 /*** Project one Contracts-owned structure through ZORA without introducing a second authoring model. */
 function project(
   root: keyof typeof STRUCTURE_DESCRIPTOR.roots,
-  value: ScreenMetadataSpec | ScreenRequirements | ThemeConfig,
+  value:
+    | ComponentDataBindingRegistry
+    | ScreenMetadataSpec
+    | ScreenRegistry
+    | ScreenRequirements
+    | ThemeConfig
+    | UiNode,
   statePath: readonly string[],
-  options: { readonly mutationCapability: Capability['id'] | undefined },
+  options: {
+    readonly mutationCapability?: Capability['id'] | undefined;
+    readonly presentation?: StructureProjectionInput['presentation'];
+  } = {},
 ): { readonly bindings: ComponentDataBindingRegistry; readonly node: UiNode } {
   const descriptorId = Object.entries(STRUCTURE_DESCRIPTOR.roots).find(
     ([name]) => name === root,
@@ -188,6 +202,7 @@ function project(
       : { mutationCapability: options.mutationCapability }),
     resolveReference: resolveContractReference,
     statePath,
+    ...(options.presentation === undefined ? {} : { presentation: options.presentation }),
     structure: definition.descriptor,
     value: toStructureValue(value),
   });
@@ -234,13 +249,4 @@ function screen(id: string, title: string, children: readonly UiNode[]): UiNode 
     type: 'Screen',
     children: [{ id: `${id}-title`, type: 'Heading', props: { text: title } }, ...children],
   };
-}
-
-/*** Record one route that remains unavailable until its responsible owner publishes the missing boundary. */
-function unavailable(
-  id: AnkhAuthoringRouteId,
-  pathname: string,
-  reason: string,
-): AnkhAuthoringRoute {
-  return { availability: 'unavailable', id, pathname, reason };
 }

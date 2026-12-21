@@ -606,6 +606,7 @@ const STATE_PREFIX = 'social-media-manager';
 /*** Name the Runtime result slots that connect host responses to later workspace actions. */
 const SLOTS = {
   approval: 'social-manager.publication.approval',
+  analyticsCapabilities: 'social-manager.projects.social.analytics.capabilities',
   calendar: 'social-manager.projects.social.publications.calendar.list',
   cancellation: 'social-manager.publication.cancellation',
   complete: 'social-manager.projects.social.connections.complete',
@@ -616,6 +617,8 @@ const SLOTS = {
   drafts: 'social-manager.projects.social.drafts.list',
   history: 'social-manager.projects.social.publications.history.list',
   media: 'social-manager.projects.social.media.list',
+  mediaContent: 'social-manager.library.media.content',
+  mediaDetail: 'social-manager.library.media.detail',
   preview: 'social-manager.preview.current',
   publication: 'social-manager.publication.current',
   receipts: 'social-manager.projects.social.publications.receipts.list',
@@ -1359,6 +1362,59 @@ function selectContentDraft(): readonly EventBinding[] {
 
 const THUMBNAIL_COUNT = 4;
 
+/*** Project the host media list into the released MediaExplorer item contract without inventing absent metadata. */
+function mediaExplorerItems(source: BindingExpression): BindingExpression {
+  return {
+    kind: 'project',
+    source,
+    fields: {
+      contentType: 'contentType',
+      id: 'mediaId',
+      kind: 'kind',
+      name: 'mediaId',
+      sizeBytes: 'byteLength',
+    },
+  };
+}
+
+/*** Select the requested host-backed media kind before presenting it through MediaExplorer. */
+function libraryMediaItems(): BindingExpression {
+  const media = {
+    kind: 'fallback' as const,
+    value: slotValue('projects.social.media.list', SLOTS.media),
+    fallback: literal([]),
+  };
+  const searchedMedia: BindingExpression = {
+    kind: 'filter',
+    source: media,
+    rules: [
+      {
+        path: 'mediaId',
+        value: stateValue('library.search'),
+        when: {
+          operator: 'neq',
+          source: stateValue('library.search'),
+          value: literal(''),
+        },
+      },
+    ],
+  };
+  const filtered = (kind: 'image' | 'video'): BindingExpression => ({
+    kind: 'filter',
+    source: searchedMedia,
+    rules: [{ path: 'kind', value: literal(kind) }],
+  });
+  return {
+    kind: 'lookup',
+    source: withFallback(stateValue('library.kind'), 'all'),
+    cases: [
+      { key: 'image', value: mediaExplorerItems(filtered('image')) },
+      { key: 'video', value: mediaExplorerItems(filtered('video')) },
+    ],
+    fallback: mediaExplorerItems(searchedMedia),
+  };
+}
+
 /*** Give the Calendar the dominant wide column, preserve its host events, and place the queue beneath it. */
 function calendarColumn(): UiNode {
   return view('calendar-dashboard-calendar-column', { gap: 'm', flex: 65, minWidth: 0 }, [
@@ -1968,6 +2024,120 @@ const bindings: ComponentDataBindingRegistry = {
     componentType: 'Image',
     props: { source: { value: { kind: 'state', path: thumbnailPath(itemValue('mediaId')) } } },
   },
+  'library-media-uploader': {
+    componentId: 'library-media-uploader',
+    componentType: 'Uploader',
+    events: {
+      uploadRequest: [
+        {
+          target: {
+            capability: apiCapability('projects.social.media.upload'),
+            input: { body: { capability: 'uploader.uploadRequest', path: 'payload.asset' } },
+            result: SLOTS.upload,
+          },
+        },
+        setState(
+          'draft.mediaId',
+          slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId'),
+        ),
+        ...refreshMedia(),
+      ],
+    },
+  },
+  'library-media-explorer': {
+    componentId: 'library-media-explorer',
+    componentType: 'MediaExplorer',
+    props: {
+      items: { value: libraryMediaItems() },
+      selectedIds: { value: withFallback(stateValue('library.selectedMediaIds'), []) },
+    },
+    events: {
+      selectionChange: [
+        setState('library.selectedMediaIds', {
+          capability: 'explorer.selectionChange' as Capability['id'],
+          path: 'payload.selectedIds',
+        }),
+      ],
+      activate: [
+        setState('library.selectedMediaId', {
+          capability: 'explorer.activate' as Capability['id'],
+          path: 'payload.id',
+        }),
+        setState('library.activePane', literal('detail')),
+        invoke(
+          'projects.social.media.read',
+          { mediaId: { capability: 'explorer.activate' as Capability['id'], path: 'payload.id' } },
+          { result: SLOTS.mediaDetail },
+        ),
+        invoke(
+          'projects.social.media.content',
+          { mediaId: { capability: 'explorer.activate' as Capability['id'], path: 'payload.id' } },
+          { result: SLOTS.mediaContent },
+        ),
+        setState(
+          'library.previewUrl',
+          slotValue('projects.social.media.content', SLOTS.mediaContent, 'url'),
+        ),
+      ],
+    },
+  },
+  'library-search': setSessionValue(
+    'library-search',
+    'SearchInput',
+    'valueChange',
+    'searchInput.valueChange',
+    'payload.value',
+    'library.search',
+    '',
+  ),
+  'library-master-detail': {
+    componentId: 'library-master-detail',
+    componentType: 'MasterDetail',
+    props: { activePane: { value: withFallback(stateValue('library.activePane'), 'master') } },
+  },
+  'library-filter-all': pressBinding('library-filter-all', 'Chip', [
+    setState('library.kind', literal('all')),
+  ]),
+  'library-filter-images': pressBinding('library-filter-images', 'Chip', [
+    setState('library.kind', literal('image')),
+  ]),
+  'library-filter-videos': pressBinding('library-filter-videos', 'Chip', [
+    setState('library.kind', literal('video')),
+  ]),
+  'library-back-to-media': pressBinding('library-back-to-media', 'Button', [
+    setState('library.activePane', literal('master')),
+  ]),
+  'library-use-in-post': pressBinding('library-use-in-post', 'Button', [
+    setState('draft.mediaId', stateValue('library.selectedMediaId')),
+  ]),
+  'library-delete-media': pressBinding('library-delete-media', 'Button', [
+    invoke('projects.social.media.remove', { mediaId: stateValue('library.selectedMediaId') }),
+    deleteState('library.previewUrl'),
+    deleteState('library.selectedMediaId'),
+    setState('library.selectedMediaIds', literal([])),
+    setState('library.activePane', literal('master')),
+    ...refreshMedia(),
+  ]),
+  'library-detail-media-id': textBinding(
+    'library-detail-media-id',
+    withFallback(
+      slotValue('projects.social.media.read', SLOTS.mediaDetail, 'mediaId'),
+      'Select an asset',
+    ),
+  ),
+  'library-detail-content-type': textBinding(
+    'library-detail-content-type',
+    withFallback(slotValue('projects.social.media.read', SLOTS.mediaDetail, 'contentType'), '—'),
+  ),
+  'library-detail-byte-length': textBinding(
+    'library-detail-byte-length',
+    withFallback(slotValue('projects.social.media.read', SLOTS.mediaDetail, 'byteLength'), '—'),
+  ),
+  'library-detail-preview': {
+    componentId: 'library-detail-preview',
+    componentType: 'Image',
+    props: { source: { value: stateValue('library.previewUrl') } },
+  },
   'calendar-media-kind': textBinding('calendar-media-kind', itemValue('contentType')),
   'calendar-media-choice': {
     componentId: 'calendar-media-choice',
@@ -2316,6 +2486,169 @@ const bindings: ComponentDataBindingRegistry = {
   'analytics-open-audit': navigate('analytics-open-audit', 'Button', '/audit'),
 };
 
+/*** Create the portable analytics layout without inventing provider metrics or result contracts. */
+function analyticsScreen(): ScreenSpec {
+  return {
+    id: 'analytics',
+    name: 'Analytics',
+    title: 'Analytics',
+    description: 'Analytics dashboard that distinguishes unavailable data from measured outcomes.',
+    dataLoaders: [
+      {
+        capability: apiCapability('projects.social.analytics.capabilities'),
+        result: SLOTS.analyticsCapabilities,
+      },
+    ],
+    root: {
+      id: 'analytics-root',
+      type: 'Screen',
+      props: { scroll: true, width: 'wide' },
+      children: [
+        view(
+          'analytics-header',
+          { direction: { base: 'column', md: 'row' }, justify: 'space-between', gap: 'm' },
+          [
+            view('analytics-heading', { gap: 'xs' }, [
+              heading('analytics-title', 'Analytics', 1),
+              copy(
+                'analytics-subtitle',
+                'Track available social performance measurements.',
+                'lead',
+              ),
+            ]),
+            view('analytics-filters', { direction: { base: 'column', md: 'row' }, gap: 's' }, [
+              {
+                id: 'analytics-provider-filter',
+                type: 'Select',
+                props: { label: 'Provider', value: '', options: [], disabled: true },
+              },
+              {
+                id: 'analytics-destination-filter',
+                type: 'Select',
+                props: { label: 'Destination', value: '', options: [], disabled: true },
+              },
+              {
+                id: 'analytics-range-filter',
+                type: 'Select',
+                props: { label: 'Date range', value: '', options: [], disabled: true },
+              },
+            ]),
+          ],
+        ),
+        copy(
+          'analytics-unavailable',
+          'Provider, destination, and date-range options await the host analytics capability contract.',
+          'bodySmall',
+        ),
+        view('analytics-metrics', { direction: { base: 'column', md: 'row' }, gap: 'm' }, [
+          {
+            id: 'analytics-reach',
+            type: 'MetricCard',
+            props: {
+              label: 'Reach',
+              value: '—',
+              description: 'Unavailable until provider retrieval.',
+            },
+          },
+          {
+            id: 'analytics-impressions',
+            type: 'MetricCard',
+            props: {
+              label: 'Impressions',
+              value: '—',
+              description: 'Unavailable until provider retrieval.',
+            },
+          },
+          {
+            id: 'analytics-engagements',
+            type: 'MetricCard',
+            props: {
+              label: 'Engagements',
+              value: '—',
+              description: 'Unavailable until provider retrieval.',
+            },
+          },
+        ]),
+        view('analytics-summary', { direction: { base: 'column', lg: 'row' }, gap: 'm' }, [
+          card('analytics-trend-card', [
+            sectionHeader('analytics-trend', 'Reach trend'),
+            {
+              id: 'analytics-reach-trend',
+              type: 'LineChart',
+              props: {
+                data: [],
+                area: true,
+                height: 280,
+                xAxisLabel: 'Date',
+                yAxisLabel: 'Reach',
+              },
+            },
+            copy(
+              'analytics-trend-empty',
+              'No provider-native reach series is available.',
+              'bodySmall',
+            ),
+          ]),
+          card('analytics-channel-card', [
+            sectionHeader('analytics-channel-summary', 'Channel summary'),
+            {
+              id: 'analytics-channel-summary-table',
+              type: 'DataTable',
+              props: {
+                rows: [],
+                rowKey: 'id',
+                density: 'compact',
+                emptyTitle: 'No channel measurements available',
+                emptyDescription:
+                  'Connect a provider analytics adapter to show measured channel results.',
+                columns: [
+                  { id: 'provider', header: 'Provider', accessor: 'provider', minWidth: 160 },
+                  { id: 'reach', header: 'Reach', accessor: 'reach', align: 'end', minWidth: 100 },
+                  {
+                    id: 'engagements',
+                    header: 'Engagements',
+                    accessor: 'engagements',
+                    align: 'end',
+                    minWidth: 120,
+                  },
+                ],
+              },
+            },
+          ]),
+        ]),
+        card('analytics-posts-card', [
+          sectionHeader('analytics-posts', 'Top posts'),
+          {
+            id: 'analytics-posts-table',
+            type: 'DataTable',
+            props: {
+              rows: [],
+              rowKey: 'id',
+              density: 'compact',
+              emptyTitle: 'No post measurements available',
+              emptyDescription:
+                'Post-level analytics appear only after the host returns supported metrics.',
+              columns: [
+                { id: 'title', header: 'Post', accessor: 'title', minWidth: 240 },
+                { id: 'provider', header: 'Provider', accessor: 'provider', minWidth: 140 },
+                { id: 'reach', header: 'Reach', accessor: 'reach', align: 'end', minWidth: 100 },
+                {
+                  id: 'engagements',
+                  header: 'Engagements',
+                  accessor: 'engagements',
+                  align: 'end',
+                  minWidth: 120,
+                },
+              ],
+            },
+          },
+        ]),
+        action('analytics-open-audit', 'Open analytics integration status', { variant: 'outline' }),
+      ],
+    },
+  };
+}
+
 /*** Create the dashboard that composes Calendar, composer, channels, media, and publishing history. */
 function calendarScreen(): ScreenSpec {
   return {
@@ -2541,58 +2874,87 @@ function libraryScreen(): ScreenSpec {
     id: 'library',
     name: 'Media library',
     title: 'Media library',
-    description: 'Upload and review persisted media through the trusted host.',
+    description: 'Upload, select, preview, and use persisted media through the trusted host.',
     dataLoaders: [mediaListLoader(), ...thumbnailLoaders()],
     root: {
       id: 'library-root',
       type: 'Screen',
-      props: { scroll: true, width: 'default' },
+      props: { scroll: false, width: 'wide' },
       children: [
-        heading('library-title', 'Media library', 1),
-        copy(
-          'library-copy',
-          'Choose host-persisted media for the active draft. Thumbnails load through authenticated host responses.',
-        ),
         {
-          id: 'calendar-media-uploader',
-          type: 'Uploader',
-          props: { type: 'image', accept: 'image/*', label: 'Upload media', aspectRatio: 3 },
-        },
-        {
-          id: 'calendar-media-grid',
-          type: 'FlatList',
-          props: { horizontal: true, emptyText: 'No media uploaded yet.' },
-          repeat: {
-            source: {
-              kind: 'fallback',
-              value: slotValue('projects.social.media.list', SLOTS.media),
-              fallback: literal([]),
-            },
-            itemAlias: 'item',
-            keyPath: 'mediaId',
-          },
+          id: 'library-master-detail',
+          type: 'MasterDetail',
+          props: { activePane: 'master', desktopMode: 'split', masterWidth: 60 },
           children: [
-            card(
-              'calendar-media-choice',
+            view('library-master-pane', { gap: 'm', p: 'm', accessibilityLabel: 'Media library' }, [
+              view(
+                'library-heading',
+                { direction: { base: 'column', md: 'row' }, justify: 'space-between', gap: 'm' },
+                [
+                  view('library-heading-copy', { gap: 'xs' }, [
+                    heading('library-title', 'Media library', 1),
+                    copy(
+                      'library-copy',
+                      'Browse and manage host-persisted media for social posts.',
+                    ),
+                  ]),
+                  {
+                    id: 'library-media-uploader',
+                    type: 'Uploader',
+                    props: { accept: 'image/*,video/*', label: 'Upload media', type: 'file' },
+                  },
+                ],
+              ),
+              view('library-filter-row', { direction: 'row', gap: 's', wrap: 'wrap' }, [
+                { id: 'library-filter-all', type: 'Chip', props: { children: 'All' } },
+                { id: 'library-filter-images', type: 'Chip', props: { children: 'Images' } },
+                { id: 'library-filter-videos', type: 'Chip', props: { children: 'Videos' } },
+              ]),
+              {
+                id: 'library-search',
+                type: 'SearchInput',
+                props: { clearable: true, placeholder: 'Search by exact media ID' },
+              },
+              {
+                id: 'library-media-explorer',
+                type: 'MediaExplorer',
+                props: {
+                  emptyText: 'No media uploaded yet.',
+                  selectionMode: 'single',
+                  showMetadata: true,
+                  thumbnailAspectRatio: 16 / 9,
+                  tileSize: 180,
+                },
+              },
+            ]),
+            view(
+              'library-detail-pane',
+              { gap: 'm', p: 'm', accessibilityLabel: 'Selected media detail' },
               [
+                action('library-back-to-media', 'Back to media', { variant: 'ghost' }),
                 {
-                  id: 'calendar-media-thumbnail',
+                  id: 'library-detail-preview',
                   type: 'Image',
                   props: {
-                    alt: 'Uploaded media',
-                    width: 96,
-                    height: 96,
+                    alt: 'Selected media preview',
+                    aspectRatio: 16 / 9,
                     fit: 'cover',
                     radius: 'm',
                   },
                 },
-                copy('calendar-media-kind', 'Media', 'caption'),
+                heading('library-detail-media-id', 'Select an asset', 2),
+                view('library-detail-metadata', { gap: 's' }, [
+                  copy('library-detail-content-type-label', 'Content type', 'label'),
+                  copy('library-detail-content-type', '—', 'body'),
+                  copy('library-detail-byte-length-label', 'Size (bytes)', 'label'),
+                  copy('library-detail-byte-length', '—', 'body'),
+                ]),
+                action('library-use-in-post', 'Use in post'),
+                action('library-delete-media', 'Delete', { variant: 'outline' }),
               ],
-              { compact: true, padding: 's' },
             ),
           ],
         },
-        action('library-compose', 'Compose with selected media'),
       ],
     },
   };
@@ -2955,40 +3317,7 @@ const manifest = {
     content: contentScreen(),
     library: libraryScreen(),
     approvals: approvalsScreen(),
-    analytics: {
-      id: 'analytics',
-      name: 'Analytics',
-      title: 'Analytics',
-      description:
-        'Analytics dashboard that distinguishes unavailable data from measured outcomes.',
-      root: {
-        id: 'analytics-root',
-        type: 'Screen',
-        props: { scroll: true, width: 'default' },
-        children: [
-          heading('analytics-title', 'Analytics', 1),
-          {
-            id: 'analytics-status',
-            type: 'MetricCard',
-            props: {
-              label: 'Connected analytics',
-              value: 'Unavailable',
-              description: 'Connect a channel analytics adapter to read measured results.',
-            },
-          },
-          {
-            id: 'analytics-reach',
-            type: 'MetricCard',
-            props: {
-              label: 'Reach',
-              value: '—',
-              description: 'Provider-native metrics appear only after host retrieval.',
-            },
-          },
-          action('analytics-open-audit', 'Open audit status'),
-        ],
-      },
-    },
+    analytics: analyticsScreen(),
     audit: {
       id: 'audit',
       name: 'Audit status',
@@ -3012,6 +3341,13 @@ const manifest = {
             copy(
               'audit-provider-copy',
               'Deterministic local provider fixtures are host-owned. Real-provider acceptance remains outstanding, and no successful publication or metrics are shown locally.',
+            ),
+          ]),
+          card('audit-analytics-gap', [
+            heading('audit-analytics-title', 'Analytics integration', 2),
+            copy(
+              'audit-analytics-copy',
+              'The host exposes projects.social.analytics.capabilities and projects.social.analytics.retrieve, but has not published provider, destination, date-range, aggregate, series, channel, or post response contracts. Analytics controls remain unavailable until those owner contracts are released.',
             ),
           ]),
           card('audit-flow-gap', [

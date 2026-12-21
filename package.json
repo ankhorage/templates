@@ -1,6 +1,6 @@
 {
   "name": "@ankhorage/templates",
-  "version": "13.11.1",
+  "version": "13.11.3",
   "description": "Portable Ankhorage app templates, presets, and manifest authoring helpers.",
   "keywords": [
     "ankhorage",
@@ -240,7 +240,7 @@
   "dependencies": {
     "@ankhorage/capability": "^0.2.3",
     "@ankhorage/color-theory": "^0.4.0",
-    "@ankhorage/contracts": "^29.22.1",
+    "@ankhorage/contracts": "^29.22.2",
     "@ankhorage/data-sources": "^2.6.8",
     "@ankhorage/navigator": "^3.10.27",
     "@ankhorage/runtime": "^6.5.13",
