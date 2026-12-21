@@ -37,6 +37,30 @@
     {
       "sourcePath": "assets/screens/channels-mobile-reference.png",
       "targetPath": "assets/screens/channels-mobile-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-content-reference.png",
+      "targetPath": "assets/screens/social-media-manager-content-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-content-editor-reference.png",
+      "targetPath": "assets/screens/social-media-manager-content-editor-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-approvals-reference.png",
+      "targetPath": "assets/screens/social-media-manager-approvals-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-more-mobile-reference.png",
+      "targetPath": "assets/screens/social-media-manager-more-mobile-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-assets-reference.png",
+      "targetPath": "assets/screens/social-media-manager-assets-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-assets-tip-reference.png",
+      "targetPath": "assets/screens/social-media-manager-assets-tip-reference.png"
     }
   ]
 }

@@ -14,7 +14,9 @@
       "Approved mobile visual target: assets/screens/calendar-week-mobile.png",
       "Deterministic recognition ran on both approved references with low aggregate confidence (desktop 0.1121, compact 0.1596) and a MasterDetail root candidate score of 1.0. The responsive View remains the appropriate supported layout because MasterDetail would hide the existing Composer or side column on compact screens without a permitted navigation path. Unresolved regions were refined through the Calendar, DataTable, and Composer responsibilities.",
       "Issue #1389: Channels desktop and compact mobile references in assets/screens/channels-*-reference.png.",
-      "Deterministic recognition baseline: ../../../../../artifacts/social-media-manager/recognition/approved-reference.json"
+      "Deterministic recognition baseline: ../../../../../artifacts/social-media-manager/recognition/approved-reference.json",
+      "Issue #1392: one responsive Navigator-owned Flow shell with compact More selection and selected-item proxies.",
+      "Deterministic recognition of assets/screens/social-media-manager-more-mobile-reference.png retained the supplied compact More structure as evidence; route semantics resolve the low-confidence visual matches."
     ],
     "evidence": [
       "createAppManifest.ts",
@@ -59,6 +61,14 @@
         "dimensions": { "width": 910, "height": 1728 },
         "sha256": "532225545a6926cc02a54f2e2657f398b04d9b8d22512c5b0b4d47fdec756f07",
         "notes": "Recognition completed with low confidence; issue #1389 and installed owner metadata resolve the DataTable and MasterDetail semantics."
+      },
+      {
+        "id": "social-media-manager-more-mobile-reference",
+        "path": "assets/screens/social-media-manager-more-mobile-reference.png",
+        "kind": "user-approved compact More visual reference",
+        "dimensions": { "width": 910, "height": 1728 },
+        "sha256": "826d4b67b7c294d19b1db8299473136c2e0accae8d8267103f732f4282194492",
+        "notes": "Recognition used @ankhorage/zora 33.7.1 and Contracts 29.22.2; semantic destination rows resolve to released Buttons with Navigator route bindings."
       }
     ],
     "limitations": [
@@ -89,7 +99,13 @@
         "assets/screens/calendar-week-desktop.png",
         "assets/screens/calendar-week-mobile.png",
         "assets/screens/channels-desktop-reference.png",
-        "assets/screens/channels-mobile-reference.png"
+        "assets/screens/channels-mobile-reference.png",
+        "assets/screens/social-media-manager-content-reference.png",
+        "assets/screens/social-media-manager-content-editor-reference.png",
+        "assets/screens/social-media-manager-approvals-reference.png",
+        "assets/screens/social-media-manager-more-mobile-reference.png",
+        "assets/screens/social-media-manager-assets-reference.png",
+        "assets/screens/social-media-manager-assets-tip-reference.png"
       ],
       "origin": "user",
       "scope": "authoritative desktop and mobile target; not a runtime image asset"
@@ -113,11 +129,11 @@
   },
   "derivation": {
     "provenance": [
-      "@ankhorage/contracts@28.0.0",
+      "@ankhorage/contracts@29.22.2",
       "@ankhorage/projects@0.11.0",
-      "@ankhorage/navigator@3.9.1",
-      "@ankhorage/runtime@5.8.2",
-      "@ankhorage/zora@28.8.0",
+      "@ankhorage/navigator@3.11.0",
+      "@ankhorage/runtime@6.5.15",
+      "@ankhorage/zora@33.7.1",
       "@ankhorage/utility@0.5.5 recognition pipeline with sharp@0.35.6 and @techstark/opencv-js@5.0.0-release.1"
     ],
     "diagnostics": [],
@@ -150,6 +166,8 @@
     "onboarding",
     "calendar",
     "library",
+    "content",
+    "more",
     "approvals",
     "analytics",
     "audit",
@@ -199,6 +217,54 @@
         "dimensions": { "width": 910, "height": 1728 },
         "provenance": "User-supplied approved Channels compact mobile design",
         "visualReview": "MasterDetail compact selection and detail actions; intentionally not a runtime media region."
+      },
+      {
+        "id": "social-media-manager-content-reference",
+        "role": "screen evidence",
+        "path": "assets/screens/social-media-manager-content-reference.png",
+        "dimensions": { "width": 910, "height": 1727 },
+        "provenance": "User-supplied approved compact Content design",
+        "visualReview": "Content Hub comparison target; intentionally not a runtime media region."
+      },
+      {
+        "id": "social-media-manager-content-editor-reference",
+        "role": "screen evidence",
+        "path": "assets/screens/social-media-manager-content-editor-reference.png",
+        "dimensions": { "width": 1672, "height": 941 },
+        "provenance": "User-supplied approved desktop Content Editor design",
+        "visualReview": "Content editor comparison target; intentionally not a runtime media region."
+      },
+      {
+        "id": "social-media-manager-approvals-reference",
+        "role": "screen evidence",
+        "path": "assets/screens/social-media-manager-approvals-reference.png",
+        "dimensions": { "width": 910, "height": 1728 },
+        "provenance": "User-supplied approved compact Approvals design",
+        "visualReview": "Approvals comparison target; intentionally not a runtime media region."
+      },
+      {
+        "id": "social-media-manager-more-mobile-reference",
+        "role": "screen evidence",
+        "path": "assets/screens/social-media-manager-more-mobile-reference.png",
+        "dimensions": { "width": 910, "height": 1728 },
+        "provenance": "User-supplied approved compact More design",
+        "visualReview": "More destination comparison target; intentionally not a runtime media region."
+      },
+      {
+        "id": "social-media-manager-assets-reference",
+        "role": "screen evidence",
+        "path": "assets/screens/social-media-manager-assets-reference.png",
+        "dimensions": { "width": 911, "height": 1727 },
+        "provenance": "User-supplied approved compact Assets design",
+        "visualReview": "Assets comparison target; intentionally not a runtime media region."
+      },
+      {
+        "id": "social-media-manager-assets-tip-reference",
+        "role": "screen evidence",
+        "path": "assets/screens/social-media-manager-assets-tip-reference.png",
+        "dimensions": { "width": 1672, "height": 941 },
+        "provenance": "User-supplied approved desktop Assets detail design",
+        "visualReview": "Assets detail comparison target; intentionally not a runtime media region."
       }
     ]
   },

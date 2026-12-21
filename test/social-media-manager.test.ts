@@ -84,6 +84,7 @@ test('Social Media Manager is a release-valid portable social community template
     'calendar',
     'content',
     'library',
+    'more',
     'approvals',
     'analytics',
     'audit',
@@ -103,7 +104,7 @@ test('Social Media Manager declares server-authoritative Social Manager operatio
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const stateAdapter = runtime.createRuntimeMemoryStateAdapter();
 
-  await dispatchWorkflowAction(manifest, stateAdapter, 'calendar', 'composer-save-draft');
+  await dispatchWorkflowAction(manifest, stateAdapter, 'content', 'composer-save-draft');
 
   expect(JSON.stringify(stateAdapter.get('social-media-manager.workflow'))).not.toContain(
     '"stage":"draft"',
@@ -165,7 +166,7 @@ test('Social Media Manager retains actual draft input in the active Runtime sess
   await dispatchWorkflowAction(
     manifest,
     stateAdapter,
-    'calendar',
+    'content',
     'composer-title-input',
     'changeText',
     { value: 'Launch day' },
@@ -173,7 +174,7 @@ test('Social Media Manager retains actual draft input in the active Runtime sess
   await dispatchWorkflowAction(
     manifest,
     stateAdapter,
-    'calendar',
+    'content',
     'composer-caption',
     'changeText',
     { value: 'A real provider-backed draft.' },
@@ -245,25 +246,30 @@ test('Social Media Manager selects released host accounts, destinations, and med
 
   expect(serialized).not.toContain('composer-connection-id');
   expect(serialized).not.toContain('composer-target-id');
-  expect(manifest.screens.calendar?.dataLoaders).toContainEqual({
+  expect(manifest.screens.content?.dataLoaders).toContainEqual({
     capability: 'api.social-manager.projects.social.connections.list',
     result: 'social-manager.projects.social.connections.list',
   });
   expect(
     pressTargets(manifest, 'composer-connection-choice').map(({ capability }) => capability),
   ).toContain('api.social-manager.projects.social.connections.destinations.list');
-  expect(pressTargets(manifest, 'calendar-media-choice')[0]?.input).toMatchObject({
-    value: { capability: 'context.item', path: 'mediaId' },
+  const useInPost = pressTargets(manifest, 'library-use-in-post');
+  expect(useInPost.map(({ capability }) => capability)).toContain('navigator.navigate');
+  expect(useInPost.at(-1)?.input).toMatchObject({
+    route: { kind: 'literal', value: '/content' },
+  });
+  expect(useInPost[0]?.input).toMatchObject({
+    value: { capability: 'state.social-media-manager', path: 'library.selectedMediaId' },
   });
 });
 
 test('Social Media Manager offers all released fixture providers and completes their lifecycle', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const providerNode = findNode(
-    manifest.screens.calendar?.root ?? { id: '', type: '' },
-    'calendar-connect-provider',
+    manifest.screens.channels?.root ?? { id: '', type: '' },
+    'channels-provider',
   );
-  const press = pressTargets(manifest, 'calendar-connect-channel');
+  const press = pressTargets(manifest, 'channels-connect');
 
   expect(
     (providerNode?.props?.options as readonly { readonly value: string }[]).map(
