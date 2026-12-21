@@ -13,11 +13,15 @@ import { projectStructure } from '@ankhorage/zora/structure-projection';
 import type { StructureProjectionInput } from '@ankhorage/zora/structure-projection';
 
 import type {
+  AnkhAuthoringMutationActions,
   AnkhAuthoringMutationCapabilities,
+  AnkhAuthoringMutationContext,
+  AnkhAuthoringOperationActionConfiguration,
   AnkhAuthoringOwnerGap,
   AnkhAuthoringRoute,
 } from '../types/ankh-authoring.js';
 
+import { createAnkhAuthoringOperationActions } from './createAnkhAuthoringOperationActions.js';
 import { createAnkhAuthoringRoutes } from './createAnkhAuthoringRoutes.js';
 
 export interface CreateAnkhAuthoringConfigurationInput {
@@ -33,7 +37,9 @@ export interface CreateAnkhAuthoringConfigurationInput {
   };
   readonly theme: ThemeConfig;
   readonly componentDataBindingRegistry?: ComponentDataBindingRegistry;
+  readonly mutationActions?: AnkhAuthoringMutationActions;
   readonly mutationCapabilities?: AnkhAuthoringMutationCapabilities;
+  readonly mutationContext?: AnkhAuthoringMutationContext;
   readonly screenRegistry?: ScreenRegistry;
   readonly uiNode?: UiNode;
 }
@@ -41,6 +47,7 @@ export interface CreateAnkhAuthoringConfigurationInput {
 export interface AnkhAuthoringConfiguration {
   readonly dataBindings: ComponentDataBindingRegistry;
   readonly manifestMutationCapabilities: readonly Capability['id'][];
+  readonly operationActions: readonly AnkhAuthoringOperationActionConfiguration[];
   readonly ownerGaps: readonly AnkhAuthoringOwnerGap[];
   readonly routes: readonly AnkhAuthoringRoute[];
   readonly screens: Readonly<
@@ -68,6 +75,11 @@ export function createAnkhAuthoringConfiguration(
 ): AnkhAuthoringConfiguration {
   const projections = createProjections(input);
   const routeConfiguration = createAnkhAuthoringRoutes(projections);
+  const actionConfiguration = createAnkhAuthoringOperationActions(input, {
+    bindings: projections.componentDataBindingRegistry !== undefined,
+    properties: projections.uiNode !== undefined,
+    screens: projections.screenRegistry !== undefined,
+  });
   return {
     dataBindings: {
       ...projections.metadata.bindings,
@@ -76,10 +88,12 @@ export function createAnkhAuthoringConfiguration(
       ...projections.screenRegistry?.bindings,
       ...projections.uiNode?.bindings,
       ...projections.componentDataBindingRegistry?.bindings,
+      ...actionConfiguration.bindings,
     },
     manifestMutationCapabilities: manifestMutationCapabilities(input.mutationCapabilities),
+    operationActions: actionConfiguration.operations,
     ...routeConfiguration,
-    screens: screens(projections),
+    screens: screens(projections, actionConfiguration.nodes),
   };
 }
 
@@ -122,21 +136,33 @@ function createProjections(input: CreateAnkhAuthoringConfigurationInput): Projec
 }
 
 /*** Place owner-projected regions in the authoring screens that own their presentation. */
-function screens(projections: Projections): AnkhAuthoringConfiguration['screens'] {
+function screens(
+  projections: Projections,
+  actions: Readonly<Record<'bindings' | 'properties' | 'screens', readonly UiNode[]>>,
+): AnkhAuthoringConfiguration['screens'] {
   const { componentDataBindingRegistry, metadata, requirements, screenRegistry, theme, uiNode } =
     projections;
   return {
     ...(screenRegistry
-      ? { screens: screen('ankh-screens', 'Screens', [screenRegistry.node]) }
+      ? { screens: screen('ankh-screens', 'Screens', [screenRegistry.node, ...actions.screens]) }
       : {}),
     'screen-detail': screen('ankh-screen-detail', 'Screen details', [
       metadata.node,
       requirements.node,
     ]),
     theme: screen('ankh-theme', 'Theme', [theme.node]),
-    ...(uiNode ? { properties: screen('ankh-properties', 'Properties', [uiNode.node]) } : {}),
+    ...(uiNode
+      ? {
+          properties: screen('ankh-properties', 'Properties', [uiNode.node, ...actions.properties]),
+        }
+      : {}),
     ...(componentDataBindingRegistry
-      ? { bindings: screen('ankh-bindings', 'Bindings', [componentDataBindingRegistry.node]) }
+      ? {
+          bindings: screen('ankh-bindings', 'Bindings', [
+            componentDataBindingRegistry.node,
+            ...actions.bindings,
+          ]),
+        }
       : {}),
   };
 }

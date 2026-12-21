@@ -77,54 +77,144 @@ test('keeps owner-gated routes explicit instead of presenting placeholder screen
   });
 });
 
-const ownerValuesConfiguration = () =>
+const OWNER_VALUES_INPUT = {
+  componentDataBindingRegistry: {
+    title: {
+      componentId: 'title',
+      componentType: 'Text',
+      props: { text: { value: { kind: 'literal', value: 'Welcome' } } },
+    },
+  },
+  mutationCapabilities: {
+    bindingEventAppend: 'templates.manifest.binding.event.append',
+    bindingEventMove: 'templates.manifest.binding.event.move',
+    bindingEventRemove: 'templates.manifest.binding.event.remove',
+    bindingPropRemove: 'templates.manifest.binding.prop.remove',
+    bindingPropUpsert: 'templates.manifest.binding.prop.upsert',
+    instancePropertyUpdate: 'templates.manifest.instance-property.update',
+    screenRemove: 'templates.manifest.screen.remove',
+    screenUpsert: 'templates.manifest.screen.upsert',
+  },
+  mutationActions: {
+    bindingEventAppend: {
+      id: 'append-press',
+      label: 'Append press action',
+      input: {
+        binding: { kind: 'literal', value: { target: { capability: 'navigator.navigate' } } },
+        eventName: { kind: 'literal', value: 'press' },
+        nodeId: { kind: 'literal', value: 'title' },
+      },
+    },
+    bindingEventMove: {
+      id: 'move-press',
+      label: 'Move press action',
+      input: {
+        destinationIndex: { kind: 'literal', value: 0 },
+        eventName: { kind: 'literal', value: 'press' },
+        nodeId: { kind: 'literal', value: 'title' },
+        sourceIndex: { kind: 'literal', value: 1 },
+      },
+    },
+    bindingEventRemove: {
+      id: 'remove-press',
+      label: 'Remove press action',
+      input: {
+        eventName: { kind: 'literal', value: 'press' },
+        index: { kind: 'literal', value: 0 },
+        nodeId: { kind: 'literal', value: 'title' },
+      },
+    },
+    bindingPropRemove: {
+      id: 'remove-text-binding',
+      label: 'Remove text binding',
+      input: {
+        nodeId: { kind: 'literal', value: 'title' },
+        propName: { kind: 'literal', value: 'text' },
+      },
+    },
+    bindingPropUpsert: {
+      id: 'upsert-text-binding',
+      label: 'Bind text',
+      input: {
+        binding: { kind: 'literal', value: { value: { kind: 'literal', value: 'Welcome' } } },
+        nodeId: { kind: 'literal', value: 'title' },
+        propName: { kind: 'literal', value: 'text' },
+      },
+    },
+    instancePropertyUpdate: {
+      id: 'update-title-text',
+      label: 'Set title text',
+      input: {
+        nodeId: { kind: 'literal', value: 'title' },
+        property: { kind: 'literal', value: 'text' },
+        screenId: { kind: 'literal', value: 'home' },
+        value: { kind: 'literal', value: 'Updated title' },
+      },
+    },
+    screenRemove: {
+      id: 'remove-home',
+      label: 'Remove home',
+      input: { screenId: { kind: 'literal', value: 'home' } },
+    },
+    screenUpsert: {
+      id: 'upsert-home',
+      label: 'Upsert home',
+      input: {
+        screen: {
+          kind: 'literal',
+          value: { id: 'home', name: 'Home', root: { id: 'home-root', props: {}, type: 'View' } },
+        },
+      },
+    },
+  },
+  screenMetadata: { id: 'home', name: 'Home' },
+  screenRegistry: {
+    home: {
+      id: 'home',
+      name: 'Home',
+      root: { id: 'home-root', props: {}, type: 'View' },
+    },
+  },
+  screenRequirements: {},
+  statePaths: {
+    componentDataBindingRegistry: ['authoring', 'bindings'],
+    screenMetadata: ['authoring', 'screenMetadata'],
+    screenRegistry: ['authoring', 'screens'],
+    screenRequirements: ['authoring', 'screenRequirements'],
+    theme: ['authoring', 'theme'],
+    uiNode: ['authoring', 'selectedNode'],
+  },
+  theme: {
+    dark: { harmony: 'monochromatic', primaryColor: '#312E81' },
+    id: 'default',
+    light: { harmony: 'monochromatic', primaryColor: '#4F46E5' },
+    name: 'Default',
+  },
+  uiNode: { id: 'title', props: { text: 'Welcome' }, type: 'Text' },
+} satisfies Parameters<typeof createAnkhAuthoringConfiguration>[0];
+
+const MUTATION_CONTEXT = {
+  input: {
+    projectId: { kind: 'literal', value: 'project-1' },
+    revisionId: { kind: 'literal', value: 'revision-1' },
+  },
+} as const;
+
+const ownerValuesConfiguration = (withContext = true) =>
   createAnkhAuthoringConfiguration({
-    componentDataBindingRegistry: {
-      title: {
-        componentId: 'title',
-        componentType: 'Text',
-        props: { text: { value: { kind: 'literal', value: 'Welcome' } } },
-      },
-    },
-    mutationCapabilities: {
-      bindingEventAppend: 'templates.manifest.binding.event.append',
-      bindingEventMove: 'templates.manifest.binding.event.move',
-      bindingEventRemove: 'templates.manifest.binding.event.remove',
-      bindingPropRemove: 'templates.manifest.binding.prop.remove',
-      bindingPropUpsert: 'templates.manifest.binding.prop.upsert',
-      instancePropertyUpdate: 'templates.manifest.instance-property.update',
-      screenRemove: 'templates.manifest.screen.remove',
-      screenUpsert: 'templates.manifest.screen.upsert',
-    },
-    screenMetadata: { id: 'home', name: 'Home' },
-    screenRegistry: {
-      home: {
-        id: 'home',
-        name: 'Home',
-        root: { id: 'home-root', props: {}, type: 'View' },
-      },
-    },
-    screenRequirements: {},
-    statePaths: {
-      componentDataBindingRegistry: ['authoring', 'bindings'],
-      screenMetadata: ['authoring', 'screenMetadata'],
-      screenRegistry: ['authoring', 'screens'],
-      screenRequirements: ['authoring', 'screenRequirements'],
-      theme: ['authoring', 'theme'],
-      uiNode: ['authoring', 'selectedNode'],
-    },
-    theme: {
-      dark: { harmony: 'monochromatic', primaryColor: '#312E81' },
-      id: 'default',
-      light: { harmony: 'monochromatic', primaryColor: '#4F46E5' },
-      name: 'Default',
-    },
-    uiNode: { id: 'title', props: { text: 'Welcome' }, type: 'Text' },
+    ...OWNER_VALUES_INPUT,
+    ...(withContext ? { mutationContext: MUTATION_CONTEXT } : {}),
   });
 
 test('projects supplied registry, selected node, and bindings through their canonical descriptor roots', () => {
   const authored = ownerValuesConfiguration();
 
+  expectAuthoringSurfaces(authored);
+  expectAuthoringActions(authored);
+  expectAuthoringActionBindings(authored);
+});
+
+function expectAuthoringSurfaces(authored: ReturnType<typeof ownerValuesConfiguration>): void {
   expect(
     authored.routes
       .filter(({ availability }) => availability === 'manifest-ready')
@@ -160,4 +250,46 @@ test('projects supplied registry, selected node, and bindings through their cano
     'templates.manifest.binding.event.remove',
     'templates.manifest.binding.event.move',
   ]);
+}
+
+function expectAuthoringActions(authored: ReturnType<typeof ownerValuesConfiguration>): void {
+  expect(
+    authored.operationActions.map(({ availability, operation }) => ({ availability, operation })),
+  ).toEqual([
+    { availability: 'available', operation: 'screenUpsert' },
+    { availability: 'available', operation: 'screenRemove' },
+    { availability: 'available', operation: 'instancePropertyUpdate' },
+    { availability: 'available', operation: 'bindingPropUpsert' },
+    { availability: 'available', operation: 'bindingPropRemove' },
+    { availability: 'available', operation: 'bindingEventAppend' },
+    { availability: 'available', operation: 'bindingEventRemove' },
+    { availability: 'available', operation: 'bindingEventMove' },
+  ]);
+}
+
+function expectAuthoringActionBindings(
+  authored: ReturnType<typeof ownerValuesConfiguration>,
+): void {
+  expect(authored.dataBindings['update-title-text']?.events?.press?.[0]?.target).toEqual({
+    capability: 'templates.manifest.instance-property.update',
+    input: {
+      nodeId: { kind: 'literal', value: 'title' },
+      projectId: { kind: 'literal', value: 'project-1' },
+      property: { kind: 'literal', value: 'text' },
+      revisionId: { kind: 'literal', value: 'revision-1' },
+      screenId: { kind: 'literal', value: 'home' },
+      value: { kind: 'literal', value: 'Updated title' },
+    },
+  });
+}
+
+test('does not render configured mutation actions without explicit host context', () => {
+  const authored = ownerValuesConfiguration(false);
+
+  expect(authored.operationActions).toContainEqual({
+    availability: 'unavailable',
+    operation: 'instancePropertyUpdate',
+    reason: 'The host has not supplied capability context for this operation.',
+  });
+  expect(authored.dataBindings['update-title-text']).toBeUndefined();
 });

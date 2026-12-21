@@ -1,9 +1,21 @@
 export type {
+  AnkhAuthoringBindingEventAppendAction,
+  AnkhAuthoringBindingEventMoveAction,
+  AnkhAuthoringBindingEventRemoveAction,
+  AnkhAuthoringBindingPropRemoveAction,
+  AnkhAuthoringBindingPropUpsertAction,
+  AnkhAuthoringInstancePropertyUpdateAction,
+  AnkhAuthoringManifestMutationOperation,
+  AnkhAuthoringMutationActions,
   AnkhAuthoringMutationCapabilities,
+  AnkhAuthoringMutationContext,
+  AnkhAuthoringOperationActionConfiguration,
   AnkhAuthoringOwnerGap,
   AnkhAuthoringRoute,
   AnkhAuthoringRouteAvailability,
   AnkhAuthoringRouteId,
+  AnkhAuthoringScreenRemoveAction,
+  AnkhAuthoringScreenUpsertAction,
 } from '../types/ankh-authoring.js';
 export type {
   ManifestUiNodeAuthoringDiagnostic,

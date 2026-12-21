@@ -1,3 +1,4 @@
+import type { BindingExpression, BindingInputMap } from '@ankhorage/contracts';
 import type { Capability } from '@ankhorage/contracts/capability';
 
 export type AnkhAuthoringRouteId =
@@ -36,6 +37,114 @@ export interface AnkhAuthoringMutationCapabilities {
   readonly screenRequirements?: Capability['id'];
   readonly screenUpsert?: Capability['id'];
   readonly theme?: Capability['id'];
+}
+
+export type AnkhAuthoringManifestMutationOperation =
+  | 'bindingEventAppend'
+  | 'bindingEventMove'
+  | 'bindingEventRemove'
+  | 'bindingPropRemove'
+  | 'bindingPropUpsert'
+  | 'instancePropertyUpdate'
+  | 'screenRemove'
+  | 'screenUpsert';
+
+interface AnkhAuthoringMutationAction {
+  readonly id: string;
+  readonly label: string;
+}
+
+/*** Host-owned request context included with every operation; Templates does not interpret or authorize it. */
+export interface AnkhAuthoringMutationContext {
+  readonly input: BindingInputMap;
+}
+
+/*** Exact published inputs for one screen upsert request. */
+export interface AnkhAuthoringScreenUpsertAction extends AnkhAuthoringMutationAction {
+  readonly input: Readonly<{ readonly screen: BindingExpression }>;
+}
+
+/*** Exact published inputs for one screen removal request. */
+export interface AnkhAuthoringScreenRemoveAction extends AnkhAuthoringMutationAction {
+  readonly input: Readonly<{ readonly screenId: BindingExpression }>;
+}
+
+/*** Exact published inputs for one literal instance-property update request. */
+export interface AnkhAuthoringInstancePropertyUpdateAction extends AnkhAuthoringMutationAction {
+  readonly input: Readonly<{
+    readonly nodeId: BindingExpression;
+    readonly property: BindingExpression;
+    readonly value: BindingExpression;
+    readonly screenId?: BindingExpression;
+  }>;
+}
+
+/*** Exact published inputs for one binding-property upsert request. */
+export interface AnkhAuthoringBindingPropUpsertAction extends AnkhAuthoringMutationAction {
+  readonly input: Readonly<{
+    readonly binding: BindingExpression;
+    readonly nodeId: BindingExpression;
+    readonly propName: BindingExpression;
+    readonly screenId?: BindingExpression;
+  }>;
+}
+
+/*** Exact published inputs for one binding-property removal request. */
+export interface AnkhAuthoringBindingPropRemoveAction extends AnkhAuthoringMutationAction {
+  readonly input: Readonly<{
+    readonly nodeId: BindingExpression;
+    readonly propName: BindingExpression;
+    readonly screenId?: BindingExpression;
+  }>;
+}
+
+/*** Exact published inputs for one binding-event append request. */
+export interface AnkhAuthoringBindingEventAppendAction extends AnkhAuthoringMutationAction {
+  readonly input: Readonly<{
+    readonly binding: BindingExpression;
+    readonly eventName: BindingExpression;
+    readonly nodeId: BindingExpression;
+    readonly screenId?: BindingExpression;
+  }>;
+}
+
+/*** Exact published inputs for one binding-event removal request. */
+export interface AnkhAuthoringBindingEventRemoveAction extends AnkhAuthoringMutationAction {
+  readonly input: Readonly<{
+    readonly eventName: BindingExpression;
+    readonly index: BindingExpression;
+    readonly nodeId: BindingExpression;
+    readonly screenId?: BindingExpression;
+  }>;
+}
+
+/*** Exact published inputs for one binding-event move request. */
+export interface AnkhAuthoringBindingEventMoveAction extends AnkhAuthoringMutationAction {
+  readonly input: Readonly<{
+    readonly destinationIndex: BindingExpression;
+    readonly eventName: BindingExpression;
+    readonly nodeId: BindingExpression;
+    readonly sourceIndex: BindingExpression;
+    readonly screenId?: BindingExpression;
+  }>;
+}
+
+/*** Host-selected operation requests; each remains independent rather than becoming a generic mutation payload. */
+export interface AnkhAuthoringMutationActions {
+  readonly bindingEventAppend?: AnkhAuthoringBindingEventAppendAction;
+  readonly bindingEventMove?: AnkhAuthoringBindingEventMoveAction;
+  readonly bindingEventRemove?: AnkhAuthoringBindingEventRemoveAction;
+  readonly bindingPropRemove?: AnkhAuthoringBindingPropRemoveAction;
+  readonly bindingPropUpsert?: AnkhAuthoringBindingPropUpsertAction;
+  readonly instancePropertyUpdate?: AnkhAuthoringInstancePropertyUpdateAction;
+  readonly screenRemove?: AnkhAuthoringScreenRemoveAction;
+  readonly screenUpsert?: AnkhAuthoringScreenUpsertAction;
+}
+
+export interface AnkhAuthoringOperationActionConfiguration {
+  readonly availability: 'available' | 'unavailable';
+  readonly operation: AnkhAuthoringManifestMutationOperation;
+  readonly reason?: string;
 }
 
 export interface AnkhAuthoringOwnerGap {
