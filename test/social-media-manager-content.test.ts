@@ -96,6 +96,41 @@ test('Social Media Manager keeps table identity separate from selected draft ide
       ],
     },
   });
+  expect(JSON.stringify(manifest.dataBindings?.['composer-save-draft'])).toContain(
+    'projects.social.drafts.update',
+  );
+  expect(JSON.stringify(manifest.dataBindings?.['composer-save-draft'])).toContain(
+    'projects.social.drafts.create',
+  );
+  expect(JSON.stringify(manifest.dataBindings?.['content-new-post'])).toContain(
+    'content.selectedRow',
+  );
+});
+
+test('Social Media Manager derives a publication selection from the activated pending row', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const activation = manifest.dataBindings?.['content-draft-table']?.events?.rowActivate;
+
+  expect(
+    activation?.find(
+      ({ target }) =>
+        target.capability === 'state.set' &&
+        JSON.stringify(target.input).includes('social-media-manager.content.editorMode') &&
+        JSON.stringify(target.input).includes('publication'),
+    ),
+  ).toMatchObject({
+    when: {
+      operator: 'eq',
+      source: { capability: 'state.social-media-manager', path: 'content.pendingRow.0.kind' },
+      value: { kind: 'literal', value: 'publication' },
+    },
+  });
+});
+
+test('Social Media Manager derives a draft selection after publication from the activated pending row', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const activation = manifest.dataBindings?.['content-draft-table']?.events?.rowActivate;
+
   expect(
     activation?.find(
       ({ target }) => target.capability === 'api.social-manager.projects.social.drafts.read',
@@ -107,15 +142,6 @@ test('Social Media Manager keeps table identity separate from selected draft ide
       value: { kind: 'literal', value: 'draft' },
     },
   });
-  expect(JSON.stringify(manifest.dataBindings?.['composer-save-draft'])).toContain(
-    'projects.social.drafts.update',
-  );
-  expect(JSON.stringify(manifest.dataBindings?.['composer-save-draft'])).toContain(
-    'projects.social.drafts.create',
-  );
-  expect(JSON.stringify(manifest.dataBindings?.['content-new-post'])).toContain(
-    'content.selectedRow',
-  );
 });
 
 test('Social Media Manager saves created drafts as editable drafts and keeps publications read-only', () => {

@@ -1557,12 +1557,12 @@ function pendingContentRowIsDraft(): BindingCondition & { readonly value: Bindin
   };
 }
 
-/*** Determine whether the activated Content Hub row is a read-only publication. */
-function selectedContentRowIsPublication(): BindingCondition & {
+/*** Determine whether the pending activated Content Hub row is a read-only publication. */
+function pendingContentRowIsPublication(): BindingCondition & {
   readonly value: BindingExpression;
 } {
   return {
-    source: stateValue('content.selectedRow.0.kind'),
+    source: stateValue('content.pendingRow.0.kind'),
     operator: 'eq',
     value: literal('publication'),
   };
@@ -1654,7 +1654,7 @@ function selectContentDraft(): readonly EventBinding[] {
     SLOTS.draft,
     'content.mediaIds.0',
   );
-  const selectedPublication = selectedContentRowIsPublication();
+  const selectedPublication = pendingContentRowIsPublication();
   const selectedDraft = pendingContentRowIsDraft();
   const readDraft = successfulDraftOperation('projects.social.drafts.read', selectedDraft);
   return [
