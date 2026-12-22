@@ -1,8 +1,5 @@
-import type { ComponentDataBinding } from '@ankhorage/contracts';
-import { readOwnProperty } from '@ankhorage/utility/object';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 import type { ZoraComponentPropSchema } from '@ankhorage/zora/metadata';
-import type { StructureProjectionInput } from '@ankhorage/zora/structure-projection';
 
 import type {
   AnkhAuthoringInputFragment,
@@ -25,32 +22,16 @@ export function createAnkhAuthoringPropertyInputs(
   );
 }
 
-/*** Gate one property on the same metadata and binding rules the update operation enforces. */
+/*** Compose one property control; the draft descriptor decides whether it is editable. */
 function propertyInput(
   target: AnkhAuthoringInputTarget,
   name: string,
   schema: ZoraComponentPropSchema,
 ): AnkhAuthoringInputFragment {
-  if (schema.authoring?.authority !== 'instance') {
-    return unavailable('The property is not instance-authorable.', name);
-  }
-  const bound = readOwnProperty<ComponentDataBinding>(target.registry, target.node.id)?.props;
-  if (bound && readOwnProperty(bound, name)) {
-    return unavailable('The property is bound and cannot be replaced with a literal.', name);
-  }
-  const structure = propertyStructure(schema);
-  if (!structure) {
-    return unavailable(
-      `The instance property update contract does not accept "${schema.type}" values.`,
-      name,
-    );
-  }
   const literal = (value: string) => ({ kind: 'literal', value }) as const;
   return createAnkhAuthoringDraftInput(target, {
     identity: { name, operation: 'instancePropertyUpdate' },
-    nameKey: 'property',
     section: 'properties',
-    structure,
     request: (value) => ({
       instancePropertyUpdate: {
         id: `ankh-input-property-${encodeURIComponent(target.node.id)}-${encodeURIComponent(name)}`,
@@ -66,27 +47,14 @@ function propertyInput(
   });
 }
 
-/*** Describe only the scalar literal types accepted by the instance property update operation. */
-function propertyStructure(
-  schema: ZoraComponentPropSchema,
-): StructureProjectionInput['structure'] | undefined {
-  if (schema.type === 'boolean' || schema.type === 'number') {
-    return { kind: 'scalar', type: schema.type };
-  }
-  if (schema.type !== 'string') return undefined;
-  const values = schema.enum?.filter((value) => typeof value === 'string');
-  return values ? { kind: 'enum', values } : { kind: 'scalar', type: 'string' };
-}
-
 /*** Report one property control that must not be rendered. */
-function unavailable(reason: string, name?: string): AnkhAuthoringInputFragment {
+function unavailable(reason: string): AnkhAuthoringInputFragment {
   return {
     bindings: {},
     inputs: [
       {
         availability: 'unavailable',
         operation: 'instancePropertyUpdate',
-        ...(name === undefined ? {} : { name }),
         reason,
       },
     ],

@@ -1,5 +1,4 @@
 import type { ComponentDataBinding } from '@ankhorage/contracts';
-import { STRUCTURE_DESCRIPTOR } from '@ankhorage/contracts';
 import { readOwnProperty } from '@ankhorage/utility/object';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
@@ -28,9 +27,7 @@ export function createAnkhAuthoringPropBindingInputs(
 function upsertInput(target: AnkhAuthoringInputTarget, name: string): AnkhAuthoringInputFragment {
   return createAnkhAuthoringDraftInput(target, {
     identity: { name, operation: 'bindingPropUpsert' },
-    nameKey: 'propName',
     section: 'propBindings',
-    structure: STRUCTURE_DESCRIPTOR.descriptors.PropBinding.descriptor,
     request: (binding) => ({
       bindingPropUpsert: {
         id: `ankh-input-prop-${encodeURIComponent(target.node.id)}-${encodeURIComponent(name)}`,

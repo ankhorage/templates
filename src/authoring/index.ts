@@ -1,7 +1,10 @@
 export type {
   AnkhAuthoringDraftContext,
+  AnkhAuthoringDraftMutationRequest,
   AnkhAuthoringInputConfiguration,
   AnkhAuthoringInputContext,
+  ApplyAnkhAuthoringDraftMutationInput,
+  ApplyAnkhAuthoringDraftMutationResult,
 } from '../types/ankh-authoring-inputs.js';
 export type {
   AnkhAuthoringBindingEventAppendAction,
@@ -41,6 +44,7 @@ export type {
   UrlMediaAssetResult,
 } from '../types/manifest-authoring.js';
 export { appendBindingEvent } from './appendBindingEvent.js';
+export { applyAnkhAuthoringDraftMutation } from './applyAnkhAuthoringDraftMutation.js';
 export { applyManifestThemeMutation } from './applyManifestThemeMutation.js';
 export { collectMediaAssetUsages } from './collectMediaAssetUsages.js';
 export { createAnkhAuthoringConfiguration } from './createAnkhAuthoringConfiguration.js';

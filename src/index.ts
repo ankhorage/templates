@@ -10,7 +10,12 @@ export {
   validateTemplateManifest,
 } from './authoring/compose-category-manifest.js';
 export type {
+  AnkhAuthoringDraftContext,
+  AnkhAuthoringDraftMutationRequest,
+  AnkhAuthoringInputContext,
   AnkhAuthoringThemeMutationRequest,
+  ApplyAnkhAuthoringDraftMutationInput,
+  ApplyAnkhAuthoringDraftMutationResult,
   ApplyManifestThemeMutationInput,
   ApplyManifestThemeMutationResult,
   ManifestThemeMutationDiagnostic,
@@ -22,6 +27,7 @@ export type {
 } from './authoring/index.js';
 export {
   appendBindingEvent,
+  applyAnkhAuthoringDraftMutation,
   applyManifestThemeMutation,
   collectMediaAssetUsages,
   createMediaAssetId,

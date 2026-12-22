@@ -10,7 +10,6 @@ import type {
 import { combineAnkhAuthoringInputs } from './combineAnkhAuthoringInputs.js';
 import { createAnkhAuthoringDraftInput } from './createAnkhAuthoringDraftInput.js';
 import { createAnkhAuthoringRequestInput } from './createAnkhAuthoringRequestInput.js';
-import { createAnkhEventBindingDescriptor } from './createAnkhEventBindingDescriptor.js';
 
 /*** Compose append inputs for published events and ordered controls for existing event actions. */
 export function createAnkhAuthoringEventInputs(
@@ -30,26 +29,9 @@ export function createAnkhAuthoringEventInputs(
 
 /*** Edit one Contracts EventBinding draft whose target is limited to Runtime binding options. */
 function appendInput(target: AnkhAuthoringInputTarget, name: string): AnkhAuthoringInputFragment {
-  const identity = { name, operation: 'bindingEventAppend' } as const;
-  const event = createAnkhEventBindingDescriptor(target.bindingCapabilities);
-  if (!event) {
-    return {
-      bindings: {},
-      inputs: [
-        {
-          ...identity,
-          availability: 'unavailable',
-          reason: 'The host has not supplied any bindable target capability.',
-        },
-      ],
-      nodes: [],
-    };
-  }
   return createAnkhAuthoringDraftInput(target, {
-    identity,
-    nameKey: 'eventName',
+    identity: { name, operation: 'bindingEventAppend' },
     section: 'eventBindings',
-    ...event,
     request: (binding) => ({
       bindingEventAppend: {
         id: `ankh-input-event-${encodeURIComponent(target.node.id)}-${encodeURIComponent(name)}`,

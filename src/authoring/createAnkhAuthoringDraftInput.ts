@@ -3,16 +3,18 @@ import { readOwnProperty } from '@ankhorage/utility/object';
 import { projectStructure } from '@ankhorage/zora/structure-projection';
 import type { StructureProjectionInput } from '@ankhorage/zora/structure-projection';
 
+import { ANKH_AUTHORING_DRAFT_NAME_KEYS } from '../constants/ankhAuthoringDraft.js';
 import type {
   AnkhAuthoringDraftContext,
+  AnkhAuthoringDraftSection,
   AnkhAuthoringInputConfiguration,
   AnkhAuthoringInputFragment,
   AnkhAuthoringInputTarget,
 } from '../types/ankh-authoring-inputs.js';
 import type { AnkhAuthoringMutationActions } from '../types/ankh-authoring.js';
 
+import { createAnkhAuthoringDraftDescriptor } from './createAnkhAuthoringDraftDescriptor.js';
 import { createAnkhAuthoringRequestInput } from './createAnkhAuthoringRequestInput.js';
-import { resolveContractReference } from './resolveContractReference.js';
 import { toStructureValue } from './toStructureValue.js';
 
 interface DraftInput {
@@ -20,10 +22,7 @@ interface DraftInput {
     readonly name: string;
     readonly operation: AnkhAuthoringInputConfiguration['operation'];
   };
-  readonly nameKey: 'eventName' | 'property' | 'propName';
-  readonly section: 'eventBindings' | 'propBindings' | 'properties';
-  readonly structure: StructureProjectionInput['structure'];
-  readonly resolveReference?: StructureProjectionInput['resolveReference'];
+  readonly section: AnkhAuthoringDraftSection;
   readonly request: (draft: BindingExpression) => AnkhAuthoringMutationActions;
 }
 
@@ -33,8 +32,10 @@ export function createAnkhAuthoringDraftInput(
   input: DraftInput,
 ): AnkhAuthoringInputFragment {
   const { draft } = target;
-  if (draft === undefined) return unavailable(input, 'The host has not supplied draft context.');
   const { name } = input.identity;
+  const described = createAnkhAuthoringDraftDescriptor(target, input.section, name);
+  if (!described.ok) return unavailable(input, described.reason);
+  if (draft === undefined) return unavailable(input, 'The host has not supplied draft context.');
   const value = readOwnProperty<unknown>(draft[input.section] ?? {}, name);
   if (value === undefined) return unavailable(input, 'The host has not supplied a draft value.');
   const statePath = [...draft.statePath, input.section, name];
@@ -45,7 +46,7 @@ export function createAnkhAuthoringDraftInput(
   );
   const [button] = submit.nodes;
   if (!button) return submit;
-  const projection = projectDraft(target, input, draft, statePath, value);
+  const projection = projectDraft(target, input, described, draft, statePath, value);
   if (!projection.ok) {
     return unavailable(input, projection.diagnostics.map(({ message }) => message).join(' '));
   }
@@ -71,6 +72,7 @@ export function createAnkhAuthoringDraftInput(
 function projectDraft(
   target: AnkhAuthoringInputTarget,
   input: DraftInput,
+  described: Pick<Required<StructureProjectionInput>, 'resolveReference' | 'structure'>,
   draft: AnkhAuthoringDraftContext,
   statePath: readonly string[],
   value: unknown,
@@ -81,7 +83,7 @@ function projectDraft(
     draftPath: { kind: 'literal', value: [...statePath] },
     nodeId: { kind: 'literal', value: target.node.id },
     screenId: { kind: 'literal', value: target.screenId },
-    [input.nameKey]: { kind: 'literal', value: name },
+    [ANKH_AUTHORING_DRAFT_NAME_KEYS[input.section]]: { kind: 'literal', value: name },
   };
   return projectStructure({
     idPrefix: `ankh-draft-${operation}-${encodeURIComponent(target.node.id)}-${encodeURIComponent(name)}`,
@@ -89,9 +91,9 @@ function projectDraft(
     mutationCapability: draft.capability,
     mutationContext,
     presentation: { '': { label: name } },
-    resolveReference: input.resolveReference ?? resolveContractReference,
+    resolveReference: described.resolveReference,
     statePath,
-    structure: input.structure,
+    structure: described.structure,
     value: toStructureValue(value),
   });
 }
