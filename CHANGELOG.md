@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.15.8
+
+### Patch Changes
+
+- a04c8df: Match the Social Media Manager workspace shell with the published Navigator and ZORA composition APIs.
+
 ## 13.15.7
 
 ### Patch Changes
