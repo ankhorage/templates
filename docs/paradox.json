@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.15.10",
+      "value": "v13.16.0",
       "color": "cb3837"
     },
     {
@@ -87,6 +87,17 @@
       ],
       "exports": [
         "appendBindingEvent"
+      ]
+    },
+    {
+      "path": "src/authoring/applyManifestThemeMutation.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/toStructureValue.ts",
+        "src/types/manifest-authoring.ts"
+      ],
+      "exports": [
+        "applyManifestThemeMutation"
       ]
     },
     {
@@ -250,12 +261,17 @@
         "AnkhAuthoringScreens",
         "AnkhAuthoringScreenUpsertAction",
         "appendBindingEvent",
+        "applyManifestThemeMutation",
+        "ApplyManifestThemeMutationInput",
+        "ApplyManifestThemeMutationResult",
         "collectMediaAssetUsages",
         "createAnkhAuthoringConfiguration",
         "createMediaAssetId",
         "createMediaAssetReference",
         "createUrlMediaAsset",
         "listMediaAssets",
+        "ManifestThemeMutationDiagnostic",
+        "ManifestThemeMutationDiagnosticCode",
         "ManifestUiNodeAuthoringDiagnostic",
         "ManifestUiNodeAuthoringDiagnosticCode",
         "MediaAssetRemovalResult",
@@ -301,7 +317,9 @@
     {
       "path": "src/authoring/projectAnkhAuthoringStructure.ts",
       "isEntrypoint": false,
-      "dependencies": [],
+      "dependencies": [
+        "src/authoring/toStructureValue.ts"
+      ],
       "exports": [
         "projectAnkhAuthoringStructure"
       ]
@@ -365,6 +383,14 @@
       "exports": [
         "AppManifestWithSplashScreen",
         "createSplashScreen"
+      ]
+    },
+    {
+      "path": "src/authoring/toStructureValue.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "toStructureValue"
       ]
     },
     {
@@ -563,6 +589,9 @@
         "APP_CATEGORIES",
         "AppCategory",
         "appendBindingEvent",
+        "applyManifestThemeMutation",
+        "ApplyManifestThemeMutationInput",
+        "ApplyManifestThemeMutationResult",
         "assertTemplateManifestReady",
         "CAPABILITIES",
         "CATEGORY_PRESET_RECONCILIATION",
@@ -592,6 +621,8 @@
         "listMediaAssets",
         "listOAuthFixtures",
         "listTemplates",
+        "ManifestThemeMutationDiagnostic",
+        "ManifestThemeMutationDiagnosticCode",
         "ManifestUiNodeAuthoringDiagnostic",
         "ManifestUiNodeAuthoringDiagnosticCode",
         "materializeTemplateRevision",
@@ -919,6 +950,10 @@
       "isEntrypoint": false,
       "dependencies": [],
       "exports": [
+        "ApplyManifestThemeMutationInput",
+        "ApplyManifestThemeMutationResult",
+        "ManifestThemeMutationDiagnostic",
+        "ManifestThemeMutationDiagnosticCode",
         "ManifestUiNodeAuthoringDiagnostic",
         "ManifestUiNodeAuthoringDiagnosticCode",
         "MediaAssetRemovalResult",
@@ -1022,6 +1057,104 @@
           "returnDescription": null
         }
       ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "applyManifestThemeMutation",
+      "description": "Apply one ZORA-emitted Structure mutation to a single manifest theme without changing registry identity.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/applyManifestThemeMutation.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestThemeMutation.ts",
+        "line": 26,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "ApplyManifestThemeMutationInput",
+        "ApplyManifestThemeMutationResult"
+      ],
+      "signatures": [
+        {
+          "label": "(manifest: AppManifest, input: ApplyManifestThemeMutationInput) => ApplyManifestThemeMutationResult",
+          "parameters": [
+            {
+              "name": "input",
+              "type": "ApplyManifestThemeMutationInput",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "manifest",
+              "type": "AppManifest",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "ApplyManifestThemeMutationResult",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "ApplyManifestThemeMutationInput",
+      "description": "Resolved Structure mutation payload emitted by ZORA for one manifest ThemeConfig projection.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 18,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [
+        {
+          "name": "mutation",
+          "kind": "property",
+          "type": "StructureMutation",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "themeId",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        }
+      ],
+      "structuredRows": []
+    },
+    {
+      "name": "ApplyManifestThemeMutationResult",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 23,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
       "members": [],
       "structuredRows": []
     },
@@ -2269,6 +2402,63 @@
       "structuredRows": []
     },
     {
+      "name": "ManifestThemeMutationDiagnostic",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 12,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "ManifestThemeMutationDiagnosticCode"
+      ],
+      "signatures": [],
+      "members": [
+        {
+          "name": "code",
+          "kind": "property",
+          "type": "ManifestThemeMutationDiagnosticCode",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "message",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        }
+      ],
+      "structuredRows": []
+    },
+    {
+      "name": "ManifestThemeMutationDiagnosticCode",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 4,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
       "name": "ManifestUiNodeAuthoringDiagnostic",
       "description": null,
       "isReadme": false,
@@ -2277,7 +2467,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 14,
+        "line": 45,
         "column": 1
       },
       "exportPaths": [
@@ -2328,7 +2518,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 3,
+        "line": 34,
         "column": 1
       },
       "exportPaths": [
@@ -2436,7 +2626,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 70,
+        "line": 101,
         "column": 1
       },
       "exportPaths": [
@@ -2456,7 +2646,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 61,
+        "line": 92,
         "column": 1
       },
       "exportPaths": [
@@ -2955,7 +3145,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 21,
+        "line": 52,
         "column": 1
       },
       "exportPaths": [
@@ -3045,7 +3235,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 27,
+        "line": 58,
         "column": 1
       },
       "exportPaths": [
@@ -3143,7 +3333,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 57,
+        "line": 88,
         "column": 1
       },
       "exportPaths": [
@@ -3643,7 +3833,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 38,
+        "line": 69,
         "column": 1
       },
       "exportPaths": [
@@ -3692,7 +3882,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 45,
+        "line": 76,
         "column": 1
       },
       "exportPaths": [
@@ -3942,7 +4132,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 78,
+        "line": 109,
         "column": 1
       },
       "exportPaths": [
@@ -4005,6 +4195,69 @@
       "sourceLocation": {
         "filePath": "src/authoring/appendBindingEvent.ts",
         "line": 12,
+        "column": 1
+      }
+    },
+    {
+      "name": "applyManifestThemeMutation",
+      "description": "Apply one ZORA-emitted Structure mutation to a single manifest theme without changing registry identity.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestThemeMutation.ts",
+        "line": 26,
+        "column": 1
+      }
+    },
+    {
+      "name": "structureValue",
+      "description": "Retain only ThemeConfig fields that the published descriptor can resolve without recipe-owner metadata.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestThemeMutation.ts",
+        "line": 55,
+        "column": 1
+      }
+    },
+    {
+      "name": "restoreRecipes",
+      "description": "Restore recipe values unchanged because their component and pattern schema remains outside this boundary.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestThemeMutation.ts",
+        "line": 61,
+        "column": 1
+      }
+    },
+    {
+      "name": "mutationScopeDiagnostic",
+      "description": "Reject malformed ZORA payloads and paths that exceed the manifest theme mutation boundary.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestThemeMutation.ts",
+        "line": 67,
+        "column": 1
+      }
+    },
+    {
+      "name": "isStructureMutation",
+      "description": "Verify the resolved event payload shape before Structure evaluates its path or operation fields.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestThemeMutation.ts",
+        "line": 92,
+        "column": 1
+      }
+    },
+    {
+      "name": "isPathSegment",
+      "description": "Accept only string paths because Structure mutation paths are serialized ZORA event values.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestThemeMutation.ts",
+        "line": 108,
+        "column": 1
+      }
+    },
+    {
+      "name": "reject",
+      "description": "Return one immutable rejection with the original manifest intentionally omitted.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestThemeMutation.ts",
+        "line": 113,
         "column": 1
       }
     },
@@ -4562,7 +4815,7 @@
       "description": "Project one exact published Contracts descriptor through ZORA without a local descriptor interpreter.",
       "sourceLocation": {
         "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
-        "line": 14,
+        "line": 15,
         "column": 1
       }
     },
@@ -4571,7 +4824,7 @@
       "description": "Resolve a descriptor document root or the published ThemeConfig token subsection it owns.",
       "sourceLocation": {
         "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
-        "line": 43,
+        "line": 44,
         "column": 1
       }
     },
@@ -4580,16 +4833,7 @@
       "description": "Select the exact optional token field from the published ThemeGlobalTokenOverrides descriptor.",
       "sourceLocation": {
         "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
-        "line": 52,
-        "column": 1
-      }
-    },
-    {
-      "name": "toStructureValue",
-      "description": "Convert supplied Contracts values to the JSON-safe value shape accepted by the published Structure projection.",
-      "sourceLocation": {
-        "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
-        "line": 60,
+        "line": 53,
         "column": 1
       }
     },
@@ -4598,7 +4842,7 @@
       "description": "Resolve references within the published Contracts descriptor document for ZORA's canonical projection.",
       "sourceLocation": {
         "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
-        "line": 76,
+        "line": 61,
         "column": 1
       }
     },
@@ -4689,6 +4933,15 @@
       "sourceLocation": {
         "filePath": "src/authoring/splash-screen.ts",
         "line": 8,
+        "column": 1
+      }
+    },
+    {
+      "name": "toStructureValue",
+      "description": "Convert serializable Contracts-owned authoring data to Structure's JSON-safe value boundary.",
+      "sourceLocation": {
+        "filePath": "src/authoring/toStructureValue.ts",
+        "line": 5,
         "column": 1
       }
     },
@@ -7421,6 +7674,14 @@
     },
     {
       "kind": "export",
+      "name": "applyManifestThemeMutation",
+      "sourcePath": "src/authoring/applyManifestThemeMutation.ts",
+      "symbolName": "applyManifestThemeMutation",
+      "description": "Apply one ZORA-emitted Structure mutation to a single manifest theme without changing registry identity.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
       "name": "assertTemplateManifestReady",
       "sourcePath": "src/authoring/compose-category-manifest.ts",
       "symbolName": "assertTemplateManifestReady",
@@ -7785,6 +8046,16 @@
         "sourcePath": "src/authoring/appendBindingEvent.ts"
       },
       {
+        "fromPath": "src/authoring/applyManifestThemeMutation.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyManifestThemeMutation.ts",
+        "toPath": "src/authoring/toStructureValue.ts",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
         "fromPath": "src/authoring/collectMediaAssetUsages.ts",
         "toPath": "src/types/manifest-authoring.ts",
         "sourcePath": "src/authoring/collectMediaAssetUsages.ts"
@@ -7896,6 +8167,11 @@
       },
       {
         "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/applyManifestThemeMutation.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
         "toPath": "src/authoring/collectMediaAssetUsages.ts",
         "sourcePath": "src/authoring/index.ts"
       },
@@ -7988,6 +8264,11 @@
         "fromPath": "src/authoring/moveBindingEvent.ts",
         "toPath": "src/authoring/writeComponentDataBinding.ts",
         "sourcePath": "src/authoring/moveBindingEvent.ts"
+      },
+      {
+        "fromPath": "src/authoring/projectAnkhAuthoringStructure.ts",
+        "toPath": "src/authoring/toStructureValue.ts",
+        "sourcePath": "src/authoring/projectAnkhAuthoringStructure.ts"
       },
       {
         "fromPath": "src/authoring/removeBindingEvent.ts",
@@ -8598,6 +8879,72 @@
         "sourcePath": "src/authoring/appendBindingEvent.ts"
       },
       {
+        "fromSymbol": "src/authoring/applyManifestThemeMutation.ts",
+        "toSymbol": "createStructureReferenceResolver",
+        "callExpression": "createStructureReferenceResolver",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyManifestThemeMutation",
+        "toSymbol": "reject",
+        "callExpression": "reject",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyManifestThemeMutation",
+        "toSymbol": "mutationScopeDiagnostic",
+        "callExpression": "mutationScopeDiagnostic",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyManifestThemeMutation",
+        "toSymbol": "applyMutation",
+        "callExpression": "applyMutation",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyManifestThemeMutation",
+        "toSymbol": "structureValue",
+        "callExpression": "structureValue",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyManifestThemeMutation",
+        "toSymbol": "parseAppManifest",
+        "callExpression": "parseAppManifest",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyManifestThemeMutation",
+        "toSymbol": "restoreRecipes",
+        "callExpression": "restoreRecipes",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromSymbol": "structureValue",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromSymbol": "restoreRecipes",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromSymbol": "mutationScopeDiagnostic",
+        "toSymbol": "isStructureMutation",
+        "callExpression": "isStructureMutation",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromSymbol": "isStructureMutation",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
         "fromSymbol": "collectMediaAssetUsages",
         "toSymbol": "visitUiNode",
         "callExpression": "visitUiNode",
@@ -9174,18 +9521,6 @@
         "sourcePath": "src/authoring/projectAnkhAuthoringStructure.ts"
       },
       {
-        "fromSymbol": "toStructureValue",
-        "toSymbol": "isRecord",
-        "callExpression": "isRecord",
-        "sourcePath": "src/authoring/projectAnkhAuthoringStructure.ts"
-      },
-      {
-        "fromSymbol": "src/authoring/projectAnkhAuthoringStructure.ts",
-        "toSymbol": "toStructureValue",
-        "callExpression": "toStructureValue",
-        "sourcePath": "src/authoring/projectAnkhAuthoringStructure.ts"
-      },
-      {
         "fromSymbol": "removeBindingEvent",
         "toSymbol": "readOwnProperty",
         "callExpression": "readOwnProperty",
@@ -9298,6 +9633,18 @@
         "toSymbol": "visitUiNode",
         "callExpression": "visitUiNode",
         "sourcePath": "src/authoring/resolve-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "toStructureValue",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/toStructureValue.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/toStructureValue.ts",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/toStructureValue.ts"
       },
       {
         "fromSymbol": "updateManifestUiNodeProperty",
@@ -12558,6 +12905,16 @@
         "sourcePath": "src/authoring/compose-category-manifest.ts"
       },
       {
+        "fromSymbol": "ApplyManifestThemeMutationInput",
+        "toType": "StructureMutation",
+        "sourcePath": "src/types/manifest-authoring.ts"
+      },
+      {
+        "fromSymbol": "ManifestThemeMutationDiagnostic",
+        "toType": "ManifestThemeMutationDiagnosticCode",
+        "sourcePath": "src/types/manifest-authoring.ts"
+      },
+      {
         "fromSymbol": "appendBindingEvent",
         "toType": "ComponentDataBindingRegistry",
         "sourcePath": "src/authoring/appendBindingEvent.ts"
@@ -12571,6 +12928,21 @@
         "fromSymbol": "appendBindingEvent",
         "toType": "UiNode",
         "sourcePath": "src/authoring/appendBindingEvent.ts"
+      },
+      {
+        "fromSymbol": "applyManifestThemeMutation",
+        "toType": "ApplyManifestThemeMutationInput",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyManifestThemeMutation",
+        "toType": "ApplyManifestThemeMutationResult",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyManifestThemeMutation",
+        "toType": "AppManifest",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
       },
       {
         "fromSymbol": "collectMediaAssetUsages",

@@ -1,6 +1,7 @@
 graph LR
   module_package_json["package.json"]
   module_src_authoring_appendBindingEvent_ts["src/authoring/appendBindingEvent.ts"]
+  module_src_authoring_applyManifestThemeMutation_ts["src/authoring/applyManifestThemeMutation.ts"]
   module_src_authoring_collectMediaAssetUsages_ts["src/authoring/collectMediaAssetUsages.ts"]
   module_src_authoring_component_validation_ts["src/authoring/component-validation.ts"]
   module_src_authoring_compose_category_manifest_ts["src/authoring/compose-category-manifest.ts"]
@@ -23,6 +24,7 @@ graph LR
   module_src_authoring_removeScreen_ts["src/authoring/removeScreen.ts"]
   module_src_authoring_resolve_manifest_ui_node_ts["src/authoring/resolve-manifest-ui-node.ts"]
   module_src_authoring_splash_screen_ts["src/authoring/splash-screen.ts"]
+  module_src_authoring_toStructureValue_ts["src/authoring/toStructureValue.ts"]
   module_src_authoring_update_manifest_ui_node_property_ts["src/authoring/update-manifest-ui-node-property.ts"]
   module_src_authoring_updateScreenMetadata_ts["src/authoring/updateScreenMetadata.ts"]
   module_src_authoring_updateScreenRequirements_ts["src/authoring/updateScreenRequirements.ts"]
@@ -64,6 +66,8 @@ graph LR
   module_src_types_ankh_authoring_ts["src/types/ankh-authoring.ts"]
   module_src_types_manifest_authoring_ts["src/types/manifest-authoring.ts"]
   module_src_authoring_appendBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
+  module_src_authoring_applyManifestThemeMutation_ts --> module_src_authoring_toStructureValue_ts
+  module_src_authoring_applyManifestThemeMutation_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_collectMediaAssetUsages_ts --> module_src_authoring_component_validation_ts
   module_src_authoring_collectMediaAssetUsages_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_component_validation_ts --> module_src_authoring_compose_category_manifest_ts
@@ -84,6 +88,7 @@ graph LR
   module_src_authoring_createAnkhAuthoringScreens_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createUrlMediaAsset_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_moveBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
+  module_src_authoring_projectAnkhAuthoringStructure_ts --> module_src_authoring_toStructureValue_ts
   module_src_authoring_removeBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeBindingProp_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeMediaAsset_ts --> module_src_authoring_collectMediaAssetUsages_ts

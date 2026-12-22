@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.16.0
+
+### Minor Changes
+
+- 96a22cf: Add the manifest-specific ThemeConfig Structure mutation operation to the authoring API.
+
 ## 13.15.10
 
 ### Patch Changes

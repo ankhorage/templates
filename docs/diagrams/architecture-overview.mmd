@@ -7,6 +7,10 @@ graph TD
   module_src_authoring_appendBindingEvent_ts["src/authoring/appendBindingEvent.ts"]
   package__ankhorage_templates -.-> module_src_authoring_appendBindingEvent_ts
   module_src_authoring_appendBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
+  module_src_authoring_applyManifestThemeMutation_ts["src/authoring/applyManifestThemeMutation.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_applyManifestThemeMutation_ts
+  module_src_authoring_applyManifestThemeMutation_ts --> module_src_authoring_toStructureValue_ts
+  module_src_authoring_applyManifestThemeMutation_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_collectMediaAssetUsages_ts["src/authoring/collectMediaAssetUsages.ts"]
   package__ankhorage_templates -.-> module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_collectMediaAssetUsages_ts --> module_src_authoring_component_validation_ts
@@ -59,6 +63,7 @@ graph TD
   module_src_authoring_moveBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_projectAnkhAuthoringStructure_ts["src/authoring/projectAnkhAuthoringStructure.ts"]
   package__ankhorage_templates -.-> module_src_authoring_projectAnkhAuthoringStructure_ts
+  module_src_authoring_projectAnkhAuthoringStructure_ts --> module_src_authoring_toStructureValue_ts
   module_src_authoring_removeBindingEvent_ts["src/authoring/removeBindingEvent.ts"]
   package__ankhorage_templates -.-> module_src_authoring_removeBindingEvent_ts
   module_src_authoring_removeBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
@@ -78,6 +83,8 @@ graph TD
   module_src_authoring_resolve_manifest_ui_node_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_splash_screen_ts["src/authoring/splash-screen.ts"]
   package__ankhorage_templates -.-> module_src_authoring_splash_screen_ts
+  module_src_authoring_toStructureValue_ts["src/authoring/toStructureValue.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_toStructureValue_ts
   module_src_authoring_update_manifest_ui_node_property_ts["src/authoring/update-manifest-ui-node-property.ts"]
   package__ankhorage_templates -.-> module_src_authoring_update_manifest_ui_node_property_ts
   module_src_authoring_update_manifest_ui_node_property_ts --> module_src_authoring_resolve_manifest_ui_node_ts

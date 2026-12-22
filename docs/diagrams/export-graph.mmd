@@ -1,6 +1,7 @@
 graph LR
   module_package_json["package.json"]
   module_src_authoring_appendBindingEvent_ts["src/authoring/appendBindingEvent.ts"]
+  module_src_authoring_applyManifestThemeMutation_ts["src/authoring/applyManifestThemeMutation.ts"]
   module_src_authoring_collectMediaAssetUsages_ts["src/authoring/collectMediaAssetUsages.ts"]
   module_src_authoring_component_validation_ts["src/authoring/component-validation.ts"]
   module_src_authoring_compose_category_manifest_ts["src/authoring/compose-category-manifest.ts"]
@@ -23,6 +24,7 @@ graph LR
   module_src_authoring_removeScreen_ts["src/authoring/removeScreen.ts"]
   module_src_authoring_resolve_manifest_ui_node_ts["src/authoring/resolve-manifest-ui-node.ts"]
   module_src_authoring_splash_screen_ts["src/authoring/splash-screen.ts"]
+  module_src_authoring_toStructureValue_ts["src/authoring/toStructureValue.ts"]
   module_src_authoring_update_manifest_ui_node_property_ts["src/authoring/update-manifest-ui-node-property.ts"]
   module_src_authoring_updateScreenMetadata_ts["src/authoring/updateScreenMetadata.ts"]
   module_src_authoring_updateScreenRequirements_ts["src/authoring/updateScreenRequirements.ts"]
@@ -69,6 +71,14 @@ graph LR
   module_node_modules__ankhorage_contracts_dist_types_d_ts --> export_AppCategory
   export_appendBindingEvent["appendBindingEvent"]
   module_src_authoring_appendBindingEvent_ts --> export_appendBindingEvent
+  export_applyManifestThemeMutation["applyManifestThemeMutation"]
+  module_src_authoring_applyManifestThemeMutation_ts --> export_applyManifestThemeMutation
+  export_applyManifestThemeMutation -.-> export_ApplyManifestThemeMutationInput
+  export_applyManifestThemeMutation -.-> export_ApplyManifestThemeMutationResult
+  export_ApplyManifestThemeMutationInput["ApplyManifestThemeMutationInput"]
+  module_src_types_manifest_authoring_ts --> export_ApplyManifestThemeMutationInput
+  export_ApplyManifestThemeMutationResult["ApplyManifestThemeMutationResult"]
+  module_src_types_manifest_authoring_ts --> export_ApplyManifestThemeMutationResult
   export_assertTemplateManifestReady["assertTemplateManifestReady"]
   module_src_authoring_compose_category_manifest_ts --> export_assertTemplateManifestReady
   export_assertTemplateManifestReady -.-> export_CategoryAppManifestComposition
@@ -148,6 +158,11 @@ graph LR
   export_listTemplates["listTemplates"]
   module_src_templates_catalog_ts --> export_listTemplates
   export_listTemplates -.-> export_TemplateCatalogEntry
+  export_ManifestThemeMutationDiagnostic["ManifestThemeMutationDiagnostic"]
+  module_src_types_manifest_authoring_ts --> export_ManifestThemeMutationDiagnostic
+  export_ManifestThemeMutationDiagnostic -.-> export_ManifestThemeMutationDiagnosticCode
+  export_ManifestThemeMutationDiagnosticCode["ManifestThemeMutationDiagnosticCode"]
+  module_src_types_manifest_authoring_ts --> export_ManifestThemeMutationDiagnosticCode
   export_ManifestUiNodeAuthoringDiagnostic["ManifestUiNodeAuthoringDiagnostic"]
   module_src_types_manifest_authoring_ts --> export_ManifestUiNodeAuthoringDiagnostic
   export_ManifestUiNodeAuthoringDiagnostic -.-> export_ManifestUiNodeAuthoringDiagnosticCode

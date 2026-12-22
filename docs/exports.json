@@ -92,6 +92,104 @@
     "structuredRows": []
   },
   {
+    "name": "applyManifestThemeMutation",
+    "description": "Apply one ZORA-emitted Structure mutation to a single manifest theme without changing registry identity.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/applyManifestThemeMutation.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/applyManifestThemeMutation.ts",
+      "line": 26,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ApplyManifestThemeMutationInput",
+      "ApplyManifestThemeMutationResult"
+    ],
+    "signatures": [
+      {
+        "label": "(manifest: AppManifest, input: ApplyManifestThemeMutationInput) => ApplyManifestThemeMutationResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "ApplyManifestThemeMutationInput",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "manifest",
+            "type": "AppManifest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ApplyManifestThemeMutationResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "ApplyManifestThemeMutationInput",
+    "description": "Resolved Structure mutation payload emitted by ZORA for one manifest ThemeConfig projection.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 18,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "mutation",
+        "kind": "property",
+        "type": "StructureMutation",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "themeId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "ApplyManifestThemeMutationResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 23,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "assertTemplateManifestReady",
     "description": "Fail catalog registration or release finalization while any blocker remains.",
     "isReadme": false,
@@ -1335,6 +1433,63 @@
     "structuredRows": []
   },
   {
+    "name": "ManifestThemeMutationDiagnostic",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 12,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ManifestThemeMutationDiagnosticCode"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "code",
+        "kind": "property",
+        "type": "ManifestThemeMutationDiagnosticCode",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "message",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "ManifestThemeMutationDiagnosticCode",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 4,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "ManifestUiNodeAuthoringDiagnostic",
     "description": null,
     "isReadme": false,
@@ -1343,7 +1498,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 14,
+      "line": 45,
       "column": 1
     },
     "exportPaths": [
@@ -1394,7 +1549,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 3,
+      "line": 34,
       "column": 1
     },
     "exportPaths": [
@@ -1502,7 +1657,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 70,
+      "line": 101,
       "column": 1
     },
     "exportPaths": [
@@ -1522,7 +1677,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 61,
+      "line": 92,
       "column": 1
     },
     "exportPaths": [
@@ -2021,7 +2176,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 21,
+      "line": 52,
       "column": 1
     },
     "exportPaths": [
@@ -2111,7 +2266,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 27,
+      "line": 58,
       "column": 1
     },
     "exportPaths": [
@@ -2209,7 +2364,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 57,
+      "line": 88,
       "column": 1
     },
     "exportPaths": [
@@ -2709,7 +2864,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 38,
+      "line": 69,
       "column": 1
     },
     "exportPaths": [
@@ -2758,7 +2913,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 45,
+      "line": 76,
       "column": 1
     },
     "exportPaths": [
@@ -3008,7 +3163,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 78,
+      "line": 109,
       "column": 1
     },
     "exportPaths": [
