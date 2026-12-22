@@ -143,17 +143,7 @@
     "unsupported": [
       "Advanced authoring and FlowCanvas remain outside this template. Real-provider acceptance remains outstanding; only deterministic local provider fixtures are authorized."
     ],
-    "ownerRuntimeDrift": [
-      {
-        "owner": "@ankhorage/projects@0.11.0",
-        "path": "createExpoProjectMaterializer.navigator.bindings.themeRoleResolver",
-        "ownerValue": "caller-supplied module binding is required",
-        "designTarget": "approved responsive plum sidebar with resolved navigation theme roles",
-        "evidence": "The exact packed Templates candidate fails materialization with 'Missing binding for Headless Tabs theme-role resolver.' when no consuming-application module is available.",
-        "failedGate": "executable app generation",
-        "requiredOwnerChange": "A consuming application must provide a released theme-role resolver or Projects must materialize one through its owner boundary."
-      }
-    ]
+    "ownerRuntimeDrift": []
   },
   "tokens": {},
   "components": {

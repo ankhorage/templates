@@ -311,7 +311,7 @@ test('Social Media Manager composes one owner-backed workspace header and valid 
   }
   expect(manifest.screens.more?.root.children?.[0]).toMatchObject({
     type: 'AppBar',
-    props: { title: 'More' },
+    props: { inverted: true, title: 'More' },
   });
   expect(
     findNode(manifest.screens.more?.root ?? { id: '', type: '' }, 'more-channels'),

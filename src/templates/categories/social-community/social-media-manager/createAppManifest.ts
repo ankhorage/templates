@@ -806,11 +806,11 @@ function field(id: string, label: string, children: readonly UiNode[]): UiNode {
 }
 
 /*** Create the shared owner-rendered workspace header without adding an application-specific shell. */
-function workspaceAppBar(id: string, title = 'Social Media Manager'): UiNode {
+function workspaceAppBar(id: string, title = 'Social Media Manager', inverted = false): UiNode {
   return {
     id,
     type: 'AppBar',
-    props: { divider: true, safeAreaTop: true, title },
+    props: { divider: true, inverted, safeAreaTop: true, title },
     slots: {
       branding: [heading(`${id}-brand`, 'ankhorage/flow', 2)],
     },
@@ -2623,7 +2623,7 @@ function moreScreen(): ScreenSpec {
       type: 'Screen',
       props: { scroll: true, width: 'narrow' },
       children: [
-        workspaceAppBar('more-workspace-header', 'More'),
+        workspaceAppBar('more-workspace-header', 'More', true),
         card('more-destinations', [
           view('more-channels-row', { gap: 'xs' }, [
             action('more-channels', 'Channels', {
