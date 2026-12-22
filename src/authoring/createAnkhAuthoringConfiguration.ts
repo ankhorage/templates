@@ -1,4 +1,5 @@
 import {
+  type AppManifest,
   type ComponentDataBindingRegistry,
   type ScreenMetadataSpec,
   type ScreenRegistry,
@@ -23,6 +24,7 @@ import type {
 import { createAnkhAuthoringOperationActions } from './createAnkhAuthoringOperationActions.js';
 import { createAnkhAuthoringRoutes } from './createAnkhAuthoringRoutes.js';
 import { createAnkhAuthoringScreens } from './createAnkhAuthoringScreens.js';
+import { createAnkhMediaPoolProjection } from './createAnkhMediaPoolProjection.js';
 import { createThemeProjections } from './createThemeProjections.js';
 import { projectAnkhAuthoringStructure } from './projectAnkhAuthoringStructure.js';
 
@@ -37,6 +39,8 @@ export interface CreateAnkhAuthoringConfigurationInput {
   };
   readonly theme: ThemeConfig;
   readonly componentDataBindingRegistry?: ComponentDataBindingRegistry;
+  /*** Actual owner-supplied manifest used to derive the media registry, references, and usage context. */
+  readonly mediaManifest?: AppManifest;
   readonly mutationActions?: AnkhAuthoringMutationActions;
   readonly mutationCapabilities?: AnkhAuthoringMutationCapabilities;
   readonly mutationContext?: AnkhAuthoringMutationContext;
@@ -68,6 +72,7 @@ type ProjectableValue =
   | UiNode;
 interface Projections {
   readonly componentDataBindingRegistry: Projection | undefined;
+  readonly media: UiNode | undefined;
   readonly metadata: Projection | undefined;
   readonly requirements: Projection | undefined;
   readonly screenRegistry: Projection | undefined;
@@ -142,6 +147,10 @@ function createProjections(input: CreateAnkhAuthoringConfigurationInput): Projec
 
   return {
     componentDataBindingRegistry,
+    media:
+      input.mediaManifest === undefined
+        ? undefined
+        : createAnkhMediaPoolProjection(input.mediaManifest),
     ...screenContext,
     screenRegistry,
     theme,

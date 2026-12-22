@@ -9,6 +9,7 @@ import type {
 /*** Create the portable route catalogue and owner gaps from the values the host supplied. */
 export function createAnkhAuthoringRoutes(input: {
   readonly componentDataBindingRegistry: undefined | { readonly node: UiNode };
+  readonly media: UiNode | undefined;
   readonly metadata: undefined | { readonly node: UiNode };
   readonly requirements: undefined | { readonly node: UiNode };
   readonly screenRegistry: undefined | { readonly node: UiNode };
@@ -23,15 +24,6 @@ export function createAnkhAuthoringRoutes(input: {
 } {
   return { ownerGaps: ownerGaps(input), routes: routes(input) };
 }
-
-const CORE_ROUTES: readonly AnkhAuthoringRoute[] = [
-  unavailable(
-    'media',
-    '/ankh/media',
-    'Templates has no media storage or import capability binding.',
-  ),
-  { availability: 'manifest-ready', id: 'theme', pathname: '/ankh/theme' },
-];
 
 const RECIPE_ROUTES: readonly AnkhAuthoringRoute[] = [
   unavailable(
@@ -59,7 +51,14 @@ function routes(
           'The owner has not supplied a screen registry value and Runtime state path.',
         ),
     screenDetailRoute(input),
-    ...CORE_ROUTES,
+    input.media
+      ? { availability: 'manifest-ready', id: 'media', pathname: '/ankh/media' }
+      : unavailable(
+          'media',
+          '/ankh/media',
+          'The owner has not supplied a manifest for the media inventory and usage context.',
+        ),
+    { availability: 'manifest-ready', id: 'theme', pathname: '/ankh/theme' },
     { availability: 'manifest-ready', id: 'theme-colors', pathname: '/ankh/theme/colors' },
     themeSectionRoute(
       input.themeTypography,
@@ -93,11 +92,15 @@ function ownerGaps(
   input: Parameters<typeof createAnkhAuthoringRoutes>[0],
 ): readonly AnkhAuthoringOwnerGap[] {
   return [
-    {
-      routeIds: ['media'],
-      summary:
-        'A published storage/import capability is required before media mutations can be rendered as actions.',
-    },
+    ...(input.media
+      ? []
+      : [
+          {
+            routeIds: ['media'] as const,
+            summary:
+              'An owner-supplied manifest is required to derive the media inventory, references, and usage context.',
+          },
+        ]),
     ...missingScreenDetailGap(input),
     ...themeSectionGaps(input),
     {

@@ -68,7 +68,12 @@ test('keeps owner-gated routes explicit instead of presenting placeholder screen
     pathname: '/ankh/properties/:nodeId',
     reason: 'The owner has not supplied a selected UiNode value and Runtime state path.',
   });
-  expect(authored.routes.find(({ id }) => id === 'media')?.availability).toBe('unavailable');
+  expect(authored.routes.find(({ id }) => id === 'media')).toEqual({
+    availability: 'unavailable',
+    id: 'media',
+    pathname: '/ankh/media',
+    reason: 'The owner has not supplied a manifest for the media inventory and usage context.',
+  });
   expect(authored.routes.find(({ id }) => id === 'theme-colors')).toEqual({
     availability: 'manifest-ready',
     id: 'theme-colors',

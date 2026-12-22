@@ -9,6 +9,7 @@ interface Projection {
 
 interface Projections {
   readonly componentDataBindingRegistry: Projection | undefined;
+  readonly media: UiNode | undefined;
   readonly metadata: Projection | undefined;
   readonly requirements: Projection | undefined;
   readonly screenRegistry: Projection | undefined;
@@ -27,6 +28,7 @@ export function createAnkhAuthoringScreens(
   actions: Readonly<Record<'bindings' | 'properties' | 'screens', readonly UiNode[]>>,
 ): AnkhAuthoringScreens {
   return {
+    ...media(projections),
     ...screenRegistry(projections, actions.screens),
     ...screenDetail(projections),
     theme: screen('ankh-theme', 'Theme', [projections.theme.node]),
@@ -38,6 +40,11 @@ export function createAnkhAuthoringScreens(
     ...properties(projections, actions.properties),
     ...bindings(projections, actions.bindings),
   };
+}
+
+/*** Render the media pool whenever the host supplied the manifest authority that owns its inventory. */
+function media(projections: Projections): Readonly<Record<string, UiNode>> {
+  return projections.media ? { media: projections.media } : {};
 }
 
 /*** Render screen collection actions only beside the supplied screen registry. */
