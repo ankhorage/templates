@@ -17,6 +17,7 @@ import type {
   ManifestThemeMutationDiagnostic,
 } from '../types/manifest-authoring.js';
 
+import { isStructureMutation } from './isStructureMutation.js';
 import { toStructureValue } from './toStructureValue.js';
 
 const THEME_STRUCTURE = STRUCTURE_DESCRIPTOR.descriptors.ThemeConfig.descriptor;
@@ -86,27 +87,6 @@ function mutationScopeDiagnostic(
   return section === 'recipes'
     ? { code: 'out-of-scope-mutation', message: 'Theme recipe mutation is not supported.' }
     : undefined;
-}
-
-/*** Verify the resolved event payload shape before Structure evaluates its path or operation fields. */
-function isStructureMutation(value: unknown): value is StructureMutation {
-  if (!isRecord(value) || !Array.isArray(value.path) || !value.path.every(isPathSegment))
-    return false;
-  if (value.kind === 'set') return Object.hasOwn(value, 'value');
-  if (value.kind === 'unset') return true;
-  if (value.kind === 'rename-key')
-    return typeof value.fromKey === 'string' && typeof value.toKey === 'string';
-  return (
-    value.kind === 'move-ordered-list-item' &&
-    Array.isArray(value.expectedList) &&
-    Number.isInteger(value.destinationIndex) &&
-    Number.isInteger(value.sourceIndex)
-  );
-}
-
-/*** Accept only string paths because Structure mutation paths are serialized ZORA event values. */
-function isPathSegment(value: unknown): value is string {
-  return typeof value === 'string';
 }
 
 /*** Return one immutable rejection with the original manifest intentionally omitted. */
