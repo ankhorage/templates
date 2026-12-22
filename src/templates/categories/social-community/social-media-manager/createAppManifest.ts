@@ -344,20 +344,35 @@ function scheduledPublicationRows(): BindingExpression {
 
 /*** Project immutable host drafts into the compact row shape owned by the Content Hub. */
 function contentDraftRows(): BindingExpression {
+  const search = {
+    kind: 'fallback' as const,
+    value: stateValue('content.search'),
+    fallback: literal(''),
+  };
   return {
     kind: 'fallback',
     value: {
-      kind: 'project',
+      kind: 'filter',
       source: {
-        capability: apiCapability('projects.social.drafts.list'),
-        result: SLOTS.drafts,
+        kind: 'project',
+        source: {
+          capability: apiCapability('projects.social.drafts.list'),
+          result: SLOTS.drafts,
+        },
+        fields: {
+          id: 'id',
+          revision: 'revision',
+          title: 'content.title',
+          updatedAt: 'updatedAt',
+        },
       },
-      fields: {
-        id: 'id',
-        revision: 'revision',
-        title: 'content.title',
-        updatedAt: 'updatedAt',
-      },
+      rules: [
+        {
+          path: 'title',
+          value: search,
+          when: { source: search, operator: 'neq', value: literal('') },
+        },
+      ],
     },
     fallback: literal([]),
   };
@@ -1905,15 +1920,6 @@ const bindings: ComponentDataBindingRegistry = {
     componentType: 'MasterDetail',
     props: { activePane: { value: sessionValue('content.activePane', 'master') } },
   },
-  'content-status-tabs': setSessionValue(
-    'content-status-tabs',
-    'SegmentedControl',
-    'valueChange',
-    'segmentedControl.valueChange',
-    'payload.value',
-    'content.status',
-    'drafts',
-  ),
   'content-search': setSessionValue(
     'content-search',
     'SearchInput',
@@ -2772,12 +2778,7 @@ function contentScreen(): ScreenSpec {
                 type: 'SegmentedControl',
                 props: {
                   value: 'drafts',
-                  items: [
-                    { value: 'all', label: 'All' },
-                    { value: 'drafts', label: 'Drafts' },
-                    { value: 'scheduled', label: 'Scheduled' },
-                    { value: 'published', label: 'Published' },
-                  ],
+                  items: [{ value: 'drafts', label: 'Drafts' }],
                   presentation: 'text',
                 },
               },
