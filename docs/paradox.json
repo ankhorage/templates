@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.19.0",
+      "value": "v13.20.0",
       "color": "cb3837"
     },
     {
@@ -5004,7 +5004,7 @@
     },
     {
       "name": "propertyStructure",
-      "description": "Describe only the scalar literal types accepted by the instance property update operation.",
+      "description": "Describe only the literal types accepted by the instance property update operation.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
         "line": 63,
@@ -5016,7 +5016,7 @@
       "description": "Describe a PropBinding draft only for a published bindable prop.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 75,
+        "line": 78,
         "column": 1
       }
     },
@@ -5025,7 +5025,7 @@
       "description": "Describe an EventBinding draft only for a published event with a Runtime-offered target.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 87,
+        "line": 90,
         "column": 1
       }
     },
@@ -5034,7 +5034,7 @@
       "description": "Explain why no draft of this identity can be edited.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 99,
+        "line": 102,
         "column": 1
       }
     },

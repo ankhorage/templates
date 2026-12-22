@@ -1,5 +1,15 @@
 # @ankhorage/templates
 
+## 13.20.0
+
+### Minor Changes
+
+- 7a8de4f: `/ankh` property controls and `applyAnkhAuthoringDraftMutation` now support instance-authorable enum properties such as `Heading.level`, limited to the members declared by ZORA component metadata and preserving their literal type.
+
+### Patch Changes
+
+- 086d8b5: Update dependencies: `@ankhorage/navigator`.
+
 ## 13.19.0
 
 ### Minor Changes
