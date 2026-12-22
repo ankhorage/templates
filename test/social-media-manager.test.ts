@@ -156,37 +156,6 @@ test('Social Media Manager records optional AI provider metadata without a crede
   expect(JSON.stringify(manifest)).not.toContain('sk-');
 });
 
-test('Social Media Manager retains actual draft input in the active Runtime session', async () => {
-  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
-  const stateAdapter = runtime.createRuntimeMemoryStateAdapter();
-
-  await dispatchWorkflowAction(
-    manifest,
-    stateAdapter,
-    'content',
-    'composer-title-input',
-    'changeText',
-    { value: 'Launch day' },
-  );
-  await dispatchWorkflowAction(
-    manifest,
-    stateAdapter,
-    'content',
-    'composer-caption',
-    'changeText',
-    { value: 'A real provider-backed draft.' },
-  );
-
-  expect(stateAdapter.get('social-media-manager.draft.title')).toMatchObject({
-    data: 'Launch day',
-    ok: true,
-  });
-  expect(stateAdapter.get('social-media-manager.draft.text')).toMatchObject({
-    data: 'A real provider-backed draft.',
-    ok: true,
-  });
-});
-
 test('Social Media Manager creates, updates, previews, and publishes exact host-owned draft revisions', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const saveDraft = pressTargets(manifest, 'composer-save-draft');

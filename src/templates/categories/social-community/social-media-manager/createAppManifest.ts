@@ -1159,33 +1159,41 @@ function draftContentInput(): Record<string, BindingExpression | BindingValue> {
 
 /*** Retain the exact durable identity returned after creating a new draft. */
 function rememberCreatedDraft(): readonly EventBinding[] {
+  const createdDraft = successfulDraftOperation(
+    'projects.social.drafts.create',
+    composerModeIs('new'),
+  );
   return [
     setState(
       'draft.id',
       slotValue('projects.social.drafts.create', SLOTS.draft, 'id'),
-      composerModeIs('new'),
+      createdDraft,
     ),
     setState(
       'draft.revision',
       slotValue('projects.social.drafts.create', SLOTS.draft, 'revision'),
-      composerModeIs('new'),
+      createdDraft,
     ),
-    setState('content.editorMode', literal('draft'), composerModeIs('new')),
+    setState('content.editorMode', literal('draft'), createdDraft),
   ];
 }
 
 /*** Retain the authoritative revision returned after updating the selected draft. */
 function rememberUpdatedDraft(): readonly EventBinding[] {
+  const updatedDraft = successfulDraftOperation(
+    'projects.social.drafts.update',
+    composerModeIs('draft'),
+  );
   return [
     setState(
       'draft.id',
       slotValue('projects.social.drafts.update', SLOTS.draft, 'id'),
-      composerModeIs('draft'),
+      updatedDraft,
     ),
     setState(
       'draft.revision',
       slotValue('projects.social.drafts.update', SLOTS.draft, 'revision'),
-      composerModeIs('draft'),
+      updatedDraft,
     ),
   ];
 }
@@ -1540,17 +1548,65 @@ function selectedContentRow(): BindingExpression {
   };
 }
 
-/*** Determine whether the selected authoritative content row remains editable as a current draft. */
-function selectedContentRowIsDraft(): BindingCondition {
+/*** Determine whether the pending Content Hub row remains an editable current draft. */
+function pendingContentRowIsDraft(): BindingCondition & { readonly value: BindingExpression } {
   return {
-    source: stateValue('content.selectedRow.0.kind'),
+    source: stateValue('content.pendingRow.0.kind'),
     operator: 'eq',
     value: literal('draft'),
   };
 }
 
+/*** Determine whether the activated Content Hub row is a read-only publication. */
+function selectedContentRowIsPublication(): BindingCondition & {
+  readonly value: BindingExpression;
+} {
+  return {
+    source: stateValue('content.selectedRow.0.kind'),
+    operator: 'eq',
+    value: literal('publication'),
+  };
+}
+
+/*** Require both the operation guard and a newly materialized host draft result before state changes. */
+function successfulDraftOperation(
+  operationId:
+    | 'projects.social.drafts.create'
+    | 'projects.social.drafts.read'
+    | 'projects.social.drafts.update',
+  guard: BindingCondition & { readonly value: BindingExpression },
+): BindingCondition {
+  return {
+    source: {
+      kind: 'transform',
+      value: {
+        kind: 'filter',
+        source: {
+          kind: 'array',
+          items: [
+            {
+              kind: 'object',
+              fields: {
+                guard: guard.source,
+                id: slotValue(operationId, SLOTS.draft, 'id'),
+              },
+            },
+          ],
+        },
+        rules: [{ path: 'guard', value: guard.value }],
+        existence: [{ operator: 'exists', path: 'id' }],
+      },
+      transforms: ['length'],
+    },
+    operator: 'neq',
+    value: literal(0),
+  };
+}
+
 /*** Restrict composer mutations to the session explicitly established by selection or New post. */
-function composerModeIs(mode: 'draft' | 'new'): BindingCondition {
+function composerModeIs(
+  mode: 'draft' | 'new',
+): BindingCondition & { readonly value: BindingExpression } {
   return {
     source: sessionValue('content.editorMode', 'new'),
     operator: 'eq',
@@ -1592,74 +1648,84 @@ function publicationDetailsVisibility(): BindingExpression {
 
 /*** Read one selected current draft into the shared composer without dereferencing publication rows. */
 function selectContentDraft(): readonly EventBinding[] {
-  const selectedDraftId = stateValue('content.selectedRow.0.draftId');
+  const selectedDraftId = stateValue('content.pendingRow.0.draftId');
   const selectedMediaId = slotValue(
     'projects.social.drafts.read',
     SLOTS.draft,
     'content.mediaIds.0',
   );
+  const selectedPublication = selectedContentRowIsPublication();
+  const selectedDraft = pendingContentRowIsDraft();
+  const readDraft = successfulDraftOperation('projects.social.drafts.read', selectedDraft);
   return [
-    setState('content.selectedRow', selectedContentRow()),
-    setState('content.selectedRowId', {
+    setState('content.pendingRow', selectedContentRow()),
+    setState('content.pendingRowId', {
       capability: 'dataTable.rowActivate' as Capability['id'],
       path: 'payload.rowId',
     }),
-    setState('content.editorMode', literal('publication')),
-    deleteState('draft.id'),
-    deleteState('draft.revision'),
-    deleteState('draft.title'),
-    deleteState('draft.text'),
-    deleteState('draft.mediaId'),
-    deleteState('content.selected-media'),
+    setState('content.selectedRow', selectedContentRow(), selectedPublication),
+    setState(
+      'content.selectedRowId',
+      {
+        capability: 'dataTable.rowActivate' as Capability['id'],
+        path: 'payload.rowId',
+      },
+      selectedPublication,
+    ),
+    setState('content.editorMode', literal('publication'), selectedPublication),
+    deleteState('draft.id', selectedPublication),
+    deleteState('draft.revision', selectedPublication),
+    deleteState('draft.title', selectedPublication),
+    deleteState('draft.text', selectedPublication),
+    deleteState('draft.mediaId', selectedPublication),
+    deleteState('content.selected-media', selectedPublication),
     invoke(
       'projects.social.drafts.read',
       { draftId: selectedDraftId },
       {
         result: SLOTS.draft,
-        when: selectedContentRowIsDraft(),
+        when: selectedDraft,
       },
     ),
-    setState(
-      'draft.id',
-      slotValue('projects.social.drafts.read', SLOTS.draft, 'id'),
-      selectedContentRowIsDraft(),
-    ),
-    setState('content.editorMode', literal('draft'), selectedContentRowIsDraft()),
+    setState('content.selectedRow', stateValue('content.pendingRow'), readDraft),
+    setState('content.selectedRowId', stateValue('content.pendingRowId'), readDraft),
+    setState('draft.id', slotValue('projects.social.drafts.read', SLOTS.draft, 'id'), readDraft),
+    setState('content.editorMode', literal('draft'), readDraft),
     setState(
       'draft.revision',
       slotValue('projects.social.drafts.read', SLOTS.draft, 'revision'),
-      selectedContentRowIsDraft(),
+      readDraft,
     ),
     setState(
       'draft.title',
       slotValue('projects.social.drafts.read', SLOTS.draft, 'content.title'),
-      selectedContentRowIsDraft(),
+      readDraft,
     ),
     setState(
       'draft.text',
       slotValue('projects.social.drafts.read', SLOTS.draft, 'content.text'),
-      selectedContentRowIsDraft(),
+      readDraft,
     ),
-    setState('draft.mediaId', selectedMediaId, selectedContentRowIsDraft()),
+    setState('draft.mediaId', selectedMediaId, readDraft),
     setState(
       'draft.connectionId',
       slotValue('projects.social.drafts.read', SLOTS.draft, 'content.destinations.0.connectionId'),
-      selectedContentRowIsDraft(),
+      readDraft,
     ),
     setState(
       'draft.targetId',
       slotValue('projects.social.drafts.read', SLOTS.draft, 'content.destinations.0.targetId'),
-      selectedContentRowIsDraft(),
+      readDraft,
     ),
     invoke(
       'projects.social.media.content',
       { mediaId: selectedMediaId },
-      { result: SLOTS.selectedMediaContent, when: selectedContentRowIsDraft() },
+      { result: SLOTS.selectedMediaContent, when: readDraft },
     ),
     setState(
       'content.selected-media',
       slotValue('projects.social.media.content', SLOTS.selectedMediaContent, 'url'),
-      selectedContentRowIsDraft(),
+      readDraft,
     ),
     setState('content.activePane', literal('detail')),
   ];

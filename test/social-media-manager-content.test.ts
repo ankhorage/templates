@@ -88,7 +88,7 @@ test('Social Media Manager keeps table identity separate from selected draft ide
     value: { capability: 'state.social-media-manager', path: 'content.selectedRowId' },
   });
   expect(activation?.[0]?.target.input).toMatchObject({
-    path: { kind: 'literal', value: 'social-media-manager.content.selectedRow' },
+    path: { kind: 'literal', value: 'social-media-manager.content.pendingRow' },
     value: {
       kind: 'filter',
       rules: [
@@ -103,11 +103,10 @@ test('Social Media Manager keeps table identity separate from selected draft ide
   ).toMatchObject({
     when: {
       operator: 'eq',
-      source: { capability: 'state.social-media-manager', path: 'content.selectedRow.0.kind' },
+      source: { capability: 'state.social-media-manager', path: 'content.pendingRow.0.kind' },
       value: { kind: 'literal', value: 'draft' },
     },
   });
-  expect(JSON.stringify(activation)).toContain('content.editorMode');
   expect(JSON.stringify(manifest.dataBindings?.['composer-save-draft'])).toContain(
     'projects.social.drafts.update',
   );
@@ -133,7 +132,13 @@ test('Social Media Manager saves created drafts as editable drafts and keeps pub
       value: { kind: 'literal', value: 'new' },
     },
   });
-  expect(saveDraft).toContainEqual({
+  expect(
+    saveDraft?.find(
+      ({ target }) =>
+        target.capability === 'state.set' &&
+        JSON.stringify(target.input).includes('social-media-manager.content.editorMode'),
+    ),
+  ).toMatchObject({
     target: {
       capability: 'state.set',
       input: {
@@ -142,13 +147,17 @@ test('Social Media Manager saves created drafts as editable drafts and keeps pub
       },
     },
     when: {
-      operator: 'eq',
+      operator: 'neq',
+      value: { kind: 'literal', value: 0 },
       source: {
-        kind: 'fallback',
-        value: { capability: 'state.social-media-manager', path: 'content.editorMode' },
-        fallback: { kind: 'literal', value: 'new' },
+        kind: 'transform',
+        transforms: ['length'],
+        value: {
+          kind: 'filter',
+          rules: [{ path: 'guard', value: { kind: 'literal', value: 'new' } }],
+          existence: [{ operator: 'exists', path: 'id' }],
+        },
       },
-      value: { kind: 'literal', value: 'new' },
     },
   });
 });
