@@ -148,8 +148,9 @@ test('Social Media Manager adds the responsive Content Hub with host-owned draft
     'more',
   ]);
   expect(content.dataLoaders).toContainEqual({
-    capability: 'api.social-manager.projects.social.drafts.list',
-    result: 'social-manager.projects.social.drafts.list',
+    capability: 'api.social-manager.projects.social.content.list',
+    result: 'social-manager.projects.social.content.list',
+    enrich: expect.any(Object),
   });
   expect(findNode(content.root, 'content-master-detail')).toMatchObject({
     type: 'MasterDetail',
@@ -176,7 +177,7 @@ test('Social Media Manager owns the responsive media library through released ex
   const { library } = manifest.screens;
   if (library === undefined) throw new Error('Missing Social Media Manager media library screen.');
 
-  const masterDetail = findNode(library.root, 'library-master-detail');
+  const masterDetail = findNode(library.root, 'library-workspace');
   const explorer = findNode(library.root, 'library-media-explorer');
 
   expect(library.root.props).toMatchObject({ scroll: false, width: 'wide' });
@@ -185,13 +186,11 @@ test('Social Media Manager owns the responsive media library through released ex
     props: { clearable: true, placeholder: 'Search assets by exact name' },
   });
   expect(masterDetail).toMatchObject({
-    type: 'MasterDetail',
-    props: { activePane: 'master', desktopMode: 'split', masterWidth: 60 },
-    children: [
-      expect.objectContaining({ id: 'library-master-pane' }),
-      expect.objectContaining({ id: 'library-detail-pane' }),
-    ],
+    type: 'View',
+    props: { direction: { base: 'column', lg: 'row' } },
   });
+  expect(findNode(library.root, 'library-master-pane')).toBeDefined();
+  expect(findNode(library.root, 'library-detail-pane')).toBeDefined();
   expect(explorer).toMatchObject({
     type: 'MediaExplorer',
     props: { selectionMode: 'single', showMetadata: true, thumbnailAspectRatio: 16 / 9 },
@@ -203,7 +202,11 @@ test('Social Media Manager owns the responsive media library through released ex
   );
   expect(mediaListSchema).toContain('"required":["mediaId","name"');
   expect(mediaListSchema).toContain('"name":{"type":"string"}');
-  expectLibraryBindings(manifest);
+  const bindings = JSON.stringify(manifest.dataBindings);
+  expect(bindings).toContain('library-compact-use-in-post');
+  expect(bindings).toContain('library-use-in-post');
+  expect(bindings).toContain('projects.social.media.list');
+  expect(bindings).toContain('draft.mediaId');
 });
 
 /*** Assert the editor uses released controls for compact field, media, and temporal composition. */

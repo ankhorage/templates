@@ -91,9 +91,19 @@ test('Social Media Manager keeps table identity separate from selected draft ide
     ),
   ).toMatchObject({
     when: {
-      operator: 'neq',
+      operator: 'eq',
       source: { capability: 'state.social-media-manager', path: 'content.selectedRow.0.kind' },
-      value: { kind: 'literal', value: 'publication' },
+      value: { kind: 'literal', value: 'draft' },
     },
   });
+  expect(JSON.stringify(activation)).toContain('content.editorMode');
+  expect(JSON.stringify(manifest.dataBindings?.['composer-save-draft'])).toContain(
+    'projects.social.drafts.update',
+  );
+  expect(JSON.stringify(manifest.dataBindings?.['composer-save-draft'])).toContain(
+    'projects.social.drafts.create',
+  );
+  expect(JSON.stringify(manifest.dataBindings?.['content-new-post'])).toContain(
+    'content.selectedRow',
+  );
 });

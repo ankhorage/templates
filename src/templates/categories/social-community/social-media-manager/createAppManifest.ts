@@ -968,19 +968,25 @@ function navigate(
 }
 
 /*** Create one portable state mutation invocation. */
-function setState(path: string, value: BindingExpression): EventBinding {
+function setState(
+  path: string,
+  value: BindingExpression,
+  when?: EventBinding['when'],
+): EventBinding {
   return {
     target: {
       capability: 'state.set',
       input: { path: literal(`${STATE_PREFIX}.${path}`), value },
     },
+    ...(when === undefined ? {} : { when }),
   };
 }
 
 /*** Create one portable state deletion invocation. */
-function deleteState(path: string): EventBinding {
+function deleteState(path: string, when?: EventBinding['when']): EventBinding {
   return {
     target: { capability: 'state.delete', input: { path: literal(`${STATE_PREFIX}.${path}`) } },
+    ...(when === undefined ? {} : { when }),
   };
 }
 
@@ -1165,11 +1171,35 @@ function draftContentInput(): Record<string, BindingExpression | BindingValue> {
   };
 }
 
-/*** Retain the exact durable draft identity and revision returned by the host. */
-function rememberDraft(): readonly EventBinding[] {
+/*** Retain the exact durable identity returned after creating a new draft. */
+function rememberCreatedDraft(): readonly EventBinding[] {
   return [
-    setState('draft.id', slotValue('projects.social.drafts.create', SLOTS.draft, 'id')),
-    setState('draft.revision', slotValue('projects.social.drafts.create', SLOTS.draft, 'revision')),
+    setState(
+      'draft.id',
+      slotValue('projects.social.drafts.create', SLOTS.draft, 'id'),
+      composerModeIs('new'),
+    ),
+    setState(
+      'draft.revision',
+      slotValue('projects.social.drafts.create', SLOTS.draft, 'revision'),
+      composerModeIs('new'),
+    ),
+  ];
+}
+
+/*** Retain the authoritative revision returned after updating the selected draft. */
+function rememberUpdatedDraft(): readonly EventBinding[] {
+  return [
+    setState(
+      'draft.id',
+      slotValue('projects.social.drafts.update', SLOTS.draft, 'id'),
+      composerModeIs('draft'),
+    ),
+    setState(
+      'draft.revision',
+      slotValue('projects.social.drafts.update', SLOTS.draft, 'revision'),
+      composerModeIs('draft'),
+    ),
   ];
 }
 
@@ -1514,9 +1544,14 @@ function selectedContentRow(): BindingExpression {
 function selectedContentRowIsDraft(): BindingCondition {
   return {
     source: stateValue('content.selectedRow.0.kind'),
-    operator: 'neq',
-    value: literal('publication'),
+    operator: 'eq',
+    value: literal('draft'),
   };
+}
+
+/*** Restrict composer mutations to the session explicitly established by selection or New post. */
+function composerModeIs(mode: 'draft' | 'new'): BindingCondition {
+  return { source: stateValue('content.editorMode'), operator: 'eq', value: literal(mode) };
 }
 
 /*** Read one selected current draft into the shared composer without dereferencing publication rows. */
@@ -1533,6 +1568,7 @@ function selectContentDraft(): readonly EventBinding[] {
       capability: 'dataTable.rowActivate' as Capability['id'],
       path: 'payload.rowId',
     }),
+    setState('content.editorMode', literal('publication')),
     deleteState('draft.id'),
     deleteState('draft.revision'),
     deleteState('draft.title'),
@@ -1547,17 +1583,37 @@ function selectContentDraft(): readonly EventBinding[] {
         when: selectedContentRowIsDraft(),
       },
     ),
-    setState('draft.revision', slotValue('projects.social.drafts.read', SLOTS.draft, 'revision')),
-    setState('draft.title', slotValue('projects.social.drafts.read', SLOTS.draft, 'content.title')),
-    setState('draft.text', slotValue('projects.social.drafts.read', SLOTS.draft, 'content.text')),
-    setState('draft.mediaId', selectedMediaId),
+    setState(
+      'draft.id',
+      slotValue('projects.social.drafts.read', SLOTS.draft, 'id'),
+      selectedContentRowIsDraft(),
+    ),
+    setState('content.editorMode', literal('draft'), selectedContentRowIsDraft()),
+    setState(
+      'draft.revision',
+      slotValue('projects.social.drafts.read', SLOTS.draft, 'revision'),
+      selectedContentRowIsDraft(),
+    ),
+    setState(
+      'draft.title',
+      slotValue('projects.social.drafts.read', SLOTS.draft, 'content.title'),
+      selectedContentRowIsDraft(),
+    ),
+    setState(
+      'draft.text',
+      slotValue('projects.social.drafts.read', SLOTS.draft, 'content.text'),
+      selectedContentRowIsDraft(),
+    ),
+    setState('draft.mediaId', selectedMediaId, selectedContentRowIsDraft()),
     setState(
       'draft.connectionId',
       slotValue('projects.social.drafts.read', SLOTS.draft, 'content.destinations.0.connectionId'),
+      selectedContentRowIsDraft(),
     ),
     setState(
       'draft.targetId',
       slotValue('projects.social.drafts.read', SLOTS.draft, 'content.destinations.0.targetId'),
+      selectedContentRowIsDraft(),
     ),
     invoke(
       'projects.social.media.content',
@@ -1567,6 +1623,7 @@ function selectContentDraft(): readonly EventBinding[] {
     setState(
       'content.selected-media',
       slotValue('projects.social.media.content', SLOTS.selectedMediaContent, 'url'),
+      selectedContentRowIsDraft(),
     ),
     setState('content.activePane', literal('detail')),
   ];
@@ -2085,6 +2142,9 @@ const bindings: ComponentDataBindingRegistry = {
     events: { rowActivate: selectContentDraft() },
   },
   'content-new-post': pressBinding('content-new-post', 'Button', [
+    deleteState('content.selectedRow'),
+    deleteState('content.selectedRowId'),
+    setState('content.editorMode', literal('new')),
     deleteState('draft.id'),
     deleteState('draft.revision'),
     setState('draft.title', literal('')),
@@ -2096,6 +2156,9 @@ const bindings: ComponentDataBindingRegistry = {
     setState('content.activePane', literal('detail')),
   ]),
   'calendar-new-post': pressBinding('calendar-new-post', 'Button', [
+    deleteState('content.selectedRow'),
+    deleteState('content.selectedRowId'),
+    setState('content.editorMode', literal('new')),
     deleteState('draft.id'),
     deleteState('draft.revision'),
     setState('draft.title', literal('')),
@@ -2556,6 +2619,9 @@ const bindings: ComponentDataBindingRegistry = {
     'children',
   ),
   'composer-new-draft': pressBinding('composer-new-draft', 'Button', [
+    deleteState('content.selectedRow'),
+    deleteState('content.selectedRowId'),
+    setState('content.editorMode', literal('new')),
     deleteState('draft.id'),
     deleteState('draft.revision'),
     setState('draft.title', literal('')),
@@ -2612,13 +2678,14 @@ const bindings: ComponentDataBindingRegistry = {
         expectedRevision: stateValue('draft.revision'),
         ...draftContentInput(),
       },
-      { result: SLOTS.draft, when: { source: stateValue('draft.id'), operator: 'exists' } },
+      { result: SLOTS.draft, when: composerModeIs('draft') },
     ),
+    ...rememberUpdatedDraft(),
     invoke('projects.social.drafts.create', draftContentInput(), {
       result: SLOTS.draft,
-      when: { source: stateValue('draft.id'), operator: 'notExists' },
+      when: composerModeIs('new'),
     }),
-    ...rememberDraft(),
+    ...rememberCreatedDraft(),
     ...refreshContent(),
   ]),
   'composer-preview-draft': pressBinding('composer-preview-draft', 'Button', [
