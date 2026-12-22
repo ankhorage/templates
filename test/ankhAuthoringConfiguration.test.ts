@@ -69,6 +69,18 @@ test('keeps owner-gated routes explicit instead of presenting placeholder screen
     reason: 'The owner has not supplied a selected UiNode value and Runtime state path.',
   });
   expect(authored.routes.find(({ id }) => id === 'media')?.availability).toBe('unavailable');
+  expect(authored.routes.find(({ id }) => id === 'theme-colors')).toEqual({
+    availability: 'manifest-ready',
+    id: 'theme-colors',
+    pathname: '/ankh/theme/colors',
+  });
+  expect(authored.routes.find(({ id }) => id === 'theme-spacing')).toEqual({
+    availability: 'unavailable',
+    id: 'theme-spacing',
+    pathname: '/ankh/theme/spacing',
+    reason: 'The supplied ThemeConfig has no spacing token overrides.',
+  });
+  expect(authored.ownerGaps.some(({ routeIds }) => routeIds.includes('theme-colors'))).toBe(false);
   expect(authored.ownerGaps.find(({ routeIds }) => routeIds.includes('properties'))).toMatchObject({
     routeIds: ['properties'],
   });
