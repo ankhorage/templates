@@ -29,6 +29,7 @@ interface MediaPoolExplorerItem {
 /*** Project a supplied manifest's canonical media registry into the supported ZORA media-pool surfaces. */
 export function createAnkhMediaPoolProjection(manifest: AppManifest): UiNode {
   const assets = listMediaAssets(manifest);
+  const explorerAssets = assets.filter(isMediaExplorerAsset);
   return {
     id: 'ankh-media',
     type: 'Screen',
@@ -38,8 +39,8 @@ export function createAnkhMediaPoolProjection(manifest: AppManifest): UiNode {
         id: 'ankh-media-explorer',
         type: 'MediaExplorer',
         props: {
-          emptyText: 'The manifest media registry is empty.',
-          items: assets.map(toExplorerItem),
+          emptyText: mediaExplorerEmptyText(assets, explorerAssets),
+          items: explorerAssets.map(toExplorerItem),
           readOnly: true,
           selectionMode: 'single',
           showMetadata: true,
@@ -80,13 +81,26 @@ function toExplorerItem(asset: MediaAsset): MediaPoolExplorerItem {
       : { durationSeconds: asset.metadata.durationMs / 1000 }),
     ...(asset.metadata?.height === undefined ? {} : { height: asset.metadata.height }),
     ...(asset.metadata?.sizeBytes === undefined ? {} : { sizeBytes: asset.metadata.sizeBytes }),
-    ...(asset.kind === 'image' || asset.kind === 'video' || asset.kind === 'audio'
-      ? url === undefined
-        ? {}
-        : { thumbnailUri: url, uri: url }
-      : {}),
+    ...(url === undefined ? {} : { uri: url }),
+    ...(asset.kind === 'image' && url !== undefined ? { thumbnailUri: url } : {}),
     ...(asset.metadata?.width === undefined ? {} : { width: asset.metadata.width }),
   };
+}
+
+/*** Keep the ZORA media-only explorer contract explicit while retaining all canonical assets in the inventory. */
+function isMediaExplorerAsset(asset: MediaAsset): boolean {
+  return asset.kind === 'audio' || asset.kind === 'image' || asset.kind === 'video';
+}
+
+/*** Distinguish an empty registry from a non-empty registry with no media-explorer-compatible assets. */
+function mediaExplorerEmptyText(
+  assets: readonly MediaAsset[],
+  explorerAssets: readonly MediaAsset[],
+): string {
+  if (assets.length === 0) return 'The manifest media registry is empty.';
+  if (explorerAssets.length === 0)
+    return 'No image, video, or audio assets are available for Media Explorer. All canonical assets remain listed in the inventory.';
+  return 'No media assets are available.';
 }
 
 /*** Preserve every Templates media kind through the closest supported Explorer item kind. */

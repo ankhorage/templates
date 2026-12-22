@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import { isRecord } from '@ankhorage/utility/object';
+
 import { resolveTemplate } from '../src';
 import { createAnkhAuthoringConfiguration } from '../src/authoring';
 
@@ -22,7 +24,11 @@ test('projects the supplied manifest media registry into the read-only canonical
     id: 'media',
     pathname: '/ankh/media',
   });
-  expect(authored.ownerGaps.some(({ routeIds }) => routeIds.includes('media'))).toBe(false);
+  expect(authored.ownerGaps.find(({ routeIds }) => routeIds.includes('media'))).toEqual({
+    routeIds: ['media'],
+    summary:
+      'A published storage/import capability and host request context are required before media mutations can be rendered as actions.',
+  });
   expect(authored.screens.media).toMatchObject({ id: 'ankh-media', type: 'Screen' });
   expectMediaPoolPresentation(authored);
 });
@@ -42,6 +48,82 @@ test('distinguishes an empty supplied media registry from unavailable owner data
   expect(mediaPoolChild(authored, 'ankh-media-inventory')).toMatchObject({
     props: { emptyTitle: 'No media assets', rows: [] },
   });
+});
+
+test('keeps every canonical asset in the inventory when MediaExplorer filters its kinds', () => {
+  const base = resolveTemplate('games', 'grossmeister').createAppManifest();
+  const authored = createAnkhAuthoringConfiguration({
+    mediaManifest: {
+      ...base,
+      media: {
+        assets: {
+          contract: {
+            id: 'contract',
+            kind: 'file',
+            name: 'Contract',
+            source: { kind: 'url', url: 'https://example.com/contract.pdf' },
+          },
+        },
+      },
+    },
+    statePaths: { theme: ['authoring', 'theme'] },
+    theme,
+  });
+
+  expect(mediaPoolChild(authored, 'ankh-media-explorer')).toMatchObject({
+    props: {
+      emptyText:
+        'No image, video, or audio assets are available for Media Explorer. All canonical assets remain listed in the inventory.',
+      items: [],
+    },
+  });
+  expect(mediaPoolChild(authored, 'ankh-media-inventory')).toMatchObject({
+    props: {
+      rows: [
+        {
+          id: 'contract',
+          source: 'URL: https://example.com/contract.pdf',
+        },
+      ],
+    },
+  });
+});
+
+test('does not project audio or video URLs as image thumbnails', () => {
+  const base = resolveTemplate('games', 'grossmeister').createAppManifest();
+  const authored = createAnkhAuthoringConfiguration({
+    mediaManifest: {
+      ...base,
+      media: {
+        assets: {
+          audio: {
+            id: 'audio',
+            kind: 'audio',
+            name: 'Interview',
+            source: { kind: 'url', url: 'https://example.com/interview.mp3' },
+          },
+          video: {
+            id: 'video',
+            kind: 'video',
+            name: 'Trailer',
+            source: { kind: 'url', url: 'https://example.com/trailer.mp4' },
+          },
+        },
+      },
+    },
+    statePaths: { theme: ['authoring', 'theme'] },
+    theme,
+  });
+
+  expect(mediaPoolChild(authored, 'ankh-media-explorer')).toMatchObject({
+    props: {
+      items: [
+        { id: 'audio', kind: 'audio', uri: 'https://example.com/interview.mp3' },
+        { id: 'video', kind: 'video', uri: 'https://example.com/trailer.mp4' },
+      ],
+    },
+  });
+  expect(mediaExplorerItems(authored).some((item) => 'thumbnailUri' in item)).toBe(false);
 });
 
 function expectMediaPoolPresentation(
@@ -127,4 +209,12 @@ function mediaManifest() {
 /*** Find one composed media-pool node by stable manifest identity. */
 function mediaPoolChild(authored: ReturnType<typeof createAnkhAuthoringConfiguration>, id: string) {
   return authored.screens.media?.children?.find((child) => child.id === id);
+}
+
+/*** Read the supplied explorer items without treating the inventory as an image-only view. */
+function mediaExplorerItems(authored: ReturnType<typeof createAnkhAuthoringConfiguration>) {
+  const props = mediaPoolChild(authored, 'ankh-media-explorer')?.props as unknown;
+  if (!isRecord(props) || !Array.isArray(props.items))
+    throw new Error('Media Explorer items are unavailable.');
+  return props.items as readonly Record<string, unknown>[];
 }

@@ -92,6 +92,11 @@ function ownerGaps(
   input: Parameters<typeof createAnkhAuthoringRoutes>[0],
 ): readonly AnkhAuthoringOwnerGap[] {
   return [
+    {
+      routeIds: ['media'],
+      summary:
+        'A published storage/import capability and host request context are required before media mutations can be rendered as actions.',
+    },
     ...(input.media
       ? []
       : [
