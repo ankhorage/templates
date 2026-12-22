@@ -74,7 +74,7 @@ test('SharkPrey compiles both theme modes and validates navigation on every targ
     expect(
       validateNavigatorManifest(manifest.navigator, {
         platform,
-        expoRouterVersion: '57.0.0',
+        expoRouterVersion: '58.1.0',
       }).filter(({ severity }) => severity === 'error'),
     ).toEqual([]);
   }
