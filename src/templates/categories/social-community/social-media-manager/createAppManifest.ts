@@ -805,15 +805,30 @@ function field(id: string, label: string, children: readonly UiNode[]): UiNode {
   return view(id, { gap: 'xs' }, [copy(`${id}-label`, label, 'label'), ...children]);
 }
 
-/*** Create the shared owner-rendered workspace header without adding an application-specific shell. */
+/*** Create the shared owner-rendered workspace header without adding application-specific navigation. */
 function workspaceAppBar(id: string, title = 'Social Media Manager', inverted = false): UiNode {
   return {
     id,
     type: 'AppBar',
     props: { divider: true, inverted, safeAreaTop: true, title },
-    slots: {
-      branding: [heading(`${id}-brand`, 'ankhorage/flow', 2)],
-    },
+    ...(inverted
+      ? {
+          slots: {
+            branding: [
+              {
+                id: `${id}-brand-mark`,
+                type: 'Image',
+                props: {
+                  alt: 'Ankhorage Flow',
+                  fit: 'contain',
+                  source: { mediaId: 'social-manager-flow-mark' },
+                },
+              },
+              heading(`${id}-brand`, 'ankhorage/flow', 2),
+            ],
+          },
+        }
+      : {}),
   };
 }
 
@@ -2927,6 +2942,14 @@ const manifest = {
         source: { kind: 'bundled', path: 'assets/images/svg/social-manager-flow-mark.svg' },
         metadata: { width: 32, height: 32 },
       },
+      'social-manager-sidebar-wave': {
+        id: 'social-manager-sidebar-wave',
+        name: 'Social Media Manager sidebar waves',
+        kind: 'image',
+        contentType: 'image/svg+xml',
+        source: { kind: 'bundled', path: 'assets/images/svg/social-manager-sidebar-wave.svg' },
+        metadata: { width: 320, height: 720 },
+      },
     },
   },
   splashScreen: { backgroundColor: '#F7F4FF', dark: { backgroundColor: '#241334' } },
@@ -2958,7 +2981,12 @@ const manifest = {
             background: { themeRole: 'navigation.background' },
             foreground: { themeRole: 'navigation.foreground' },
             divider: { themeRole: 'navigation.divider' },
-            branding: { logo: { mediaId: 'social-manager-flow-mark' }, label: 'ankhorage/flow' },
+            branding: {
+              inline: true,
+              logo: { mediaId: 'social-manager-flow-mark' },
+              label: 'ankhorage/flow',
+            },
+            sidebarBackground: { mediaId: 'social-manager-sidebar-wave' },
             interaction: {
               selected: { themeRole: 'navigation.selected' },
               hover: { themeRole: 'navigation.hover' },

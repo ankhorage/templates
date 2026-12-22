@@ -16,6 +16,7 @@
       "Issue #1389: Channels desktop and compact mobile references in assets/screens/channels-*-reference.png.",
       "Deterministic recognition baseline: ../../../../../artifacts/social-media-manager/recognition/approved-reference.json",
       "Issue #1392: one responsive Navigator-owned Flow shell with compact More selection and selected-item proxies.",
+      "Issue #1441: published Navigator 3.13.0 resolves the media-backed sidebar background and inline NavigationBranding; the shell uses the supplied decorative SVG asset rather than a screenshot.",
       "Deterministic recognition of assets/screens/social-media-manager-more-mobile-reference.png retained the supplied compact More structure as evidence; route semantics resolve the low-confidence visual matches."
     ],
     "evidence": [
@@ -131,7 +132,7 @@
     "provenance": [
       "@ankhorage/contracts@29.22.2",
       "@ankhorage/projects@0.11.0",
-      "@ankhorage/navigator@3.11.0",
+      "@ankhorage/navigator@3.13.0",
       "@ankhorage/runtime@6.5.15",
       "@ankhorage/zora@33.7.1",
       "@ankhorage/utility@0.5.5 recognition pipeline with sharp@0.35.6 and @techstark/opencv-js@5.0.0-release.1"
