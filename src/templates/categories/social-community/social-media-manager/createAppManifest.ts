@@ -806,26 +806,36 @@ function field(id: string, label: string, children: readonly UiNode[]): UiNode {
 }
 
 /*** Create the shared owner-rendered workspace header without adding application-specific navigation. */
-function workspaceAppBar(id: string, title = 'Social Media Manager', inverted = false): UiNode {
+function workspaceAppBar(
+  id: string,
+  title = 'Social Media Manager',
+  inverted = false,
+  actions: readonly UiNode[] = [],
+): UiNode {
   return {
     id,
     type: 'AppBar',
     props: { divider: true, inverted, safeAreaTop: true, title },
-    ...(inverted
+    ...(inverted || actions.length > 0
       ? {
           slots: {
-            branding: [
-              {
-                id: `${id}-brand-mark`,
-                type: 'Image',
-                props: {
-                  alt: 'Ankhorage Flow',
-                  fit: 'contain',
-                  source: { mediaId: 'social-manager-flow-mark' },
-                },
-              },
-              heading(`${id}-brand`, 'ankhorage/flow', 2),
-            ],
+            ...(inverted
+              ? {
+                  branding: [
+                    {
+                      id: `${id}-brand-mark`,
+                      type: 'Image',
+                      props: {
+                        alt: 'Ankhorage Flow',
+                        fit: 'contain',
+                        source: { mediaId: 'social-manager-flow-mark' },
+                      },
+                    },
+                    heading(`${id}-brand`, 'ankhorage/flow', 2),
+                  ],
+                }
+              : {}),
+            ...(actions.length > 0 ? { actions: [...actions] } : {}),
           },
         }
       : {}),
@@ -2508,7 +2518,9 @@ function calendarScreen(): ScreenSpec {
       type: 'Screen',
       props: { scroll: true, width: 'wide' },
       children: [
-        workspaceAppBar('calendar-workspace-header'),
+        workspaceAppBar('calendar-workspace-header', 'Social Media Manager', false, [
+          action('calendar-new-post', 'New post'),
+        ]),
         view(
           'calendar-dashboard',
           {

@@ -22,7 +22,7 @@ function expectWorkspaceHeaders(manifest: AppManifest): void {
       type: 'AppBar',
       props: { divider: true, safeAreaTop: true, title: 'Social Media Manager' },
     });
-    expect(screen.root.children?.[0]?.slots).toBeUndefined();
+    if (screen.id !== 'calendar') expect(screen.root.children?.[0]?.slots).toBeUndefined();
   }
 }
 
@@ -35,6 +35,25 @@ function expectMoreHeader(manifest: AppManifest): void {
     props: { source: { mediaId: 'social-manager-flow-mark' } },
   });
   expect(moreHeader.slots?.branding?.[1]).toMatchObject({ type: 'Heading' });
+}
+
+function expectCalendarNewPostAction(manifest: AppManifest): void {
+  const calendarHeader = manifest.screens.calendar?.root.children?.[0];
+  const action = calendarHeader?.slots?.actions?.find(
+    (candidate) => candidate.id === 'calendar-new-post',
+  );
+  if (action === undefined) throw new Error('Missing Calendar New post action.');
+
+  expect(action).toMatchObject({ type: 'Button', props: { children: 'New post' } });
+  const binding = manifest.dataBindings?.[action.id];
+  if (binding === undefined) throw new Error('Missing Calendar New post binding.');
+  expect(binding).toMatchObject({
+    componentId: action.id,
+    componentType: action.type,
+  });
+  expect(
+    binding.events?.press?.some(({ target }) => target.capability === 'navigator.navigate'),
+  ).toBe(true);
 }
 
 test('Social Media Manager uses Navigator’s approved responsive plum sidebar appearance', () => {
@@ -89,6 +108,7 @@ test('Social Media Manager uses one owner-backed workspace shell with valid Navi
   ]);
   expectWorkspaceHeaders(manifest);
   expectMoreHeader(manifest);
+  expectCalendarNewPostAction(manifest);
 });
 
 test('Social Media Manager keeps advanced automation explicitly blocked on the published Flow owner API', () => {
