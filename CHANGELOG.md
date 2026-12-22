@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.15.0
+
+### Minor Changes
+
+- bccc3c7: Project supplied ThemeConfig sections into canonical `/ankh/theme` authoring screens.
+
 ## 13.14.6
 
 ### Patch Changes

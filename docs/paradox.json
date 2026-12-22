@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.14.6",
+      "value": "v13.15.0",
       "color": "cb3837"
     },
     {
@@ -150,6 +150,9 @@
       "dependencies": [
         "src/authoring/createAnkhAuthoringOperationActions.ts",
         "src/authoring/createAnkhAuthoringRoutes.ts",
+        "src/authoring/createAnkhAuthoringScreens.ts",
+        "src/authoring/createThemeProjections.ts",
+        "src/authoring/projectAnkhAuthoringStructure.ts",
         "src/types/ankh-authoring.ts"
       ],
       "exports": [
@@ -179,6 +182,16 @@
       ]
     },
     {
+      "path": "src/authoring/createAnkhAuthoringScreens.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/types/ankh-authoring.ts"
+      ],
+      "exports": [
+        "createAnkhAuthoringScreens"
+      ]
+    },
+    {
       "path": "src/authoring/createMediaAssetId.ts",
       "isEntrypoint": false,
       "dependencies": [],
@@ -192,6 +205,15 @@
       "dependencies": [],
       "exports": [
         "createMediaAssetReference"
+      ]
+    },
+    {
+      "path": "src/authoring/createThemeProjections.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "createThemeProjections",
+        "ThemeProjections"
       ]
     },
     {
@@ -225,6 +247,7 @@
         "AnkhAuthoringRouteAvailability",
         "AnkhAuthoringRouteId",
         "AnkhAuthoringScreenRemoveAction",
+        "AnkhAuthoringScreens",
         "AnkhAuthoringScreenUpsertAction",
         "appendBindingEvent",
         "collectMediaAssetUsages",
@@ -273,6 +296,14 @@
       ],
       "exports": [
         "moveBindingEvent"
+      ]
+    },
+    {
+      "path": "src/authoring/projectAnkhAuthoringStructure.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "projectAnkhAuthoringStructure"
       ]
     },
     {
@@ -879,6 +910,7 @@
         "AnkhAuthoringRouteAvailability",
         "AnkhAuthoringRouteId",
         "AnkhAuthoringScreenRemoveAction",
+        "AnkhAuthoringScreens",
         "AnkhAuthoringScreenUpsertAction"
       ]
     },
@@ -4143,7 +4175,7 @@
       "description": "Compose the portable `/ankh` routes that Templates can truthfully project from supplied canonical state.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 73,
+        "line": 84,
         "column": 1
       }
     },
@@ -4152,16 +4184,16 @@
       "description": "Project every supplied Contracts root through the released ZORA projection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 101,
+        "line": 118,
         "column": 1
       }
     },
     {
-      "name": "screens",
-      "description": "Place owner-projected regions in the authoring screens that own their presentation.",
+      "name": "projectScreenContext",
+      "description": "Project selected-screen context only when the host supplied both independent owner values and paths.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 139,
+        "line": 158,
         "column": 1
       }
     },
@@ -4170,7 +4202,7 @@
       "description": "Expose only the operation-specific mutation authority the host explicitly supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 171,
+        "line": 180,
         "column": 1
       }
     },
@@ -4179,7 +4211,7 @@
       "description": "Project an optional owner value only when its Runtime state path is supplied with it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 188,
+        "line": 197,
         "column": 1
       }
     },
@@ -4188,34 +4220,16 @@
       "description": "Project one Contracts-owned structure through ZORA without introducing a second authoring model.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 201,
+        "line": 211,
         "column": 1
       }
     },
     {
-      "name": "toStructureValue",
-      "description": "Convert supplied Contracts values to the JSON-safe value shape accepted by the published Structure projection.",
+      "name": "projectThemeDescriptor",
+      "description": "Resolve the exact published descriptor for each ThemeConfig subsection before ZORA projects it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 244,
-        "column": 1
-      }
-    },
-    {
-      "name": "resolveContractReference",
-      "description": "Resolve references within the published Contracts descriptor document for ZORA's canonical projection.",
-      "sourceLocation": {
-        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 260,
-        "column": 1
-      }
-    },
-    {
-      "name": "screen",
-      "description": "Create a normal manifest UI root around one or more owner-projected regions.",
-      "sourceLocation": {
-        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 272,
+        "line": 235,
         "column": 1
       }
     },
@@ -4287,7 +4301,7 @@
       "description": "Keep routes unavailable until the host supplies both the owner value and its Runtime state path.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 67,
+        "line": 50,
         "column": 1
       }
     },
@@ -4296,7 +4310,61 @@
       "description": "Report only the owner values that remain unavailable to this portable configuration.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 97,
+        "line": 92,
+        "column": 1
+      }
+    },
+    {
+      "name": "themeSectionGaps",
+      "description": "Keep each absent optional ThemeConfig token section visible as its own owner gap.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "line": 127,
+        "column": 1
+      }
+    },
+    {
+      "name": "themeSectionGapInputs",
+      "description": "Associate each optional ThemeConfig token projection with its route identity.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "line": 140,
+        "column": 1
+      }
+    },
+    {
+      "name": "screenDetailRoute",
+      "description": "Make screen detail available only when the host supplies its actual selected-screen context.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "line": 154,
+        "column": 1
+      }
+    },
+    {
+      "name": "screenDetailReady",
+      "description": "Check the precise pair of owner projections that define selected-screen detail.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "line": 167,
+        "column": 1
+      }
+    },
+    {
+      "name": "missingScreenDetailGap",
+      "description": "Report the exact selected-screen context that remains absent from a screen-detail route.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "line": 172,
+        "column": 1
+      }
+    },
+    {
+      "name": "themeSectionRoute",
+      "description": "Make a theme section available only when its optional ThemeConfig value is actually supplied.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "line": 187,
         "column": 1
       }
     },
@@ -4305,7 +4373,7 @@
       "description": "Produce one owner gap only when the corresponding canonical owner value was not supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 138,
+        "line": 199,
         "column": 1
       }
     },
@@ -4314,7 +4382,79 @@
       "description": "Record one route that remains unavailable until its responsible owner publishes the missing boundary.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 147,
+        "line": 208,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhAuthoringScreens",
+      "description": "Place owner-projected regions in the authoring screens that own their presentation.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
+        "line": 25,
+        "column": 1
+      }
+    },
+    {
+      "name": "screenRegistry",
+      "description": "Render screen collection actions only beside the supplied screen registry.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
+        "line": 44,
+        "column": 1
+      }
+    },
+    {
+      "name": "screenDetail",
+      "description": "Require both selected-screen owner values before representing screen detail as available.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
+        "line": 54,
+        "column": 1
+      }
+    },
+    {
+      "name": "themeSection",
+      "description": "Render one supplied optional theme section without fabricating an absent token value.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
+        "line": 67,
+        "column": 1
+      }
+    },
+    {
+      "name": "properties",
+      "description": "Render property actions only with the selected node that owns their value path.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
+        "line": 81,
+        "column": 1
+      }
+    },
+    {
+      "name": "bindings",
+      "description": "Render binding actions only with the binding registry that owns their value paths.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
+        "line": 91,
+        "column": 1
+      }
+    },
+    {
+      "name": "node",
+      "description": "Select one projected node for normal screen composition.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
+        "line": 106,
+        "column": 1
+      }
+    },
+    {
+      "name": "screen",
+      "description": "Create a normal manifest UI root around one or more owner-projected regions.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
+        "line": 111,
         "column": 1
       }
     },
@@ -4342,6 +4482,33 @@
       "sourceLocation": {
         "filePath": "src/authoring/createMediaAssetReference.ts",
         "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "name": "createThemeProjections",
+      "description": "Project present ThemeConfig sections through the caller's published-descriptor projection boundary.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createThemeProjections.ts",
+        "line": 18,
+        "column": 1
+      }
+    },
+    {
+      "name": "project",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/authoring/createThemeProjections.ts",
+        "line": 29,
+        "column": 9
+      }
+    },
+    {
+      "name": "projectOptionalToken",
+      "description": "Keep absent optional ThemeConfig token sections unavailable instead of constructing a placeholder.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createThemeProjections.ts",
+        "line": 44,
         "column": 1
       }
     },
@@ -4387,6 +4554,51 @@
       "sourceLocation": {
         "filePath": "src/authoring/moveBindingEvent.ts",
         "line": 54,
+        "column": 1
+      }
+    },
+    {
+      "name": "projectAnkhAuthoringStructure",
+      "description": "Project one exact published Contracts descriptor through ZORA without a local descriptor interpreter.",
+      "sourceLocation": {
+        "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
+        "line": 14,
+        "column": 1
+      }
+    },
+    {
+      "name": "structure",
+      "description": "Resolve a descriptor document root or the published ThemeConfig token subsection it owns.",
+      "sourceLocation": {
+        "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
+        "line": 43,
+        "column": 1
+      }
+    },
+    {
+      "name": "themeTokenStructure",
+      "description": "Select the exact optional token field from the published ThemeGlobalTokenOverrides descriptor.",
+      "sourceLocation": {
+        "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
+        "line": 52,
+        "column": 1
+      }
+    },
+    {
+      "name": "toStructureValue",
+      "description": "Convert supplied Contracts values to the JSON-safe value shape accepted by the published Structure projection.",
+      "sourceLocation": {
+        "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
+        "line": 60,
+        "column": 1
+      }
+    },
+    {
+      "name": "resolveContractReference",
+      "description": "Resolve references within the published Contracts descriptor document for ZORA's canonical projection.",
+      "sourceLocation": {
+        "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
+        "line": 76,
         "column": 1
       }
     },
@@ -7588,6 +7800,21 @@
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
+        "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "toPath": "src/authoring/createAnkhAuthoringScreens.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "toPath": "src/authoring/createThemeProjections.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "toPath": "src/authoring/projectAnkhAuthoringStructure.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
         "fromPath": "src/authoring/createAnkhAuthoringOperationActions.ts",
         "toPath": "src/types/ankh-authoring.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringOperationActions.ts"
@@ -7596,6 +7823,11 @@
         "fromPath": "src/authoring/createAnkhAuthoringRoutes.ts",
         "toPath": "src/types/ankh-authoring.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringScreens.ts",
+        "toPath": "src/types/ankh-authoring.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
       },
       {
         "fromPath": "src/authoring/createUrlMediaAsset.ts",
@@ -8526,8 +8758,14 @@
       },
       {
         "fromSymbol": "createAnkhAuthoringConfiguration",
-        "toSymbol": "screens",
-        "callExpression": "screens",
+        "toSymbol": "createAnkhAuthoringScreens",
+        "callExpression": "createAnkhAuthoringScreens",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "createProjections",
+        "toSymbol": "projectScreenContext",
+        "callExpression": "projectScreenContext",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
@@ -8538,14 +8776,20 @@
       },
       {
         "fromSymbol": "createProjections",
+        "toSymbol": "createThemeProjections",
+        "callExpression": "createThemeProjections",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "createProjections",
         "toSymbol": "projectOptional",
         "callExpression": "projectOptional",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
-        "fromSymbol": "screens",
-        "toSymbol": "screen",
-        "callExpression": "screen",
+        "fromSymbol": "projectScreenContext",
+        "toSymbol": "projectOptional",
+        "callExpression": "projectOptional",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
@@ -8556,26 +8800,14 @@
       },
       {
         "fromSymbol": "project",
-        "toSymbol": "projectStructure",
-        "callExpression": "projectStructure",
+        "toSymbol": "projectAnkhAuthoringStructure",
+        "callExpression": "projectAnkhAuthoringStructure",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
-        "fromSymbol": "project",
-        "toSymbol": "toStructureValue",
-        "callExpression": "toStructureValue",
-        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
-      },
-      {
-        "fromSymbol": "toStructureValue",
-        "toSymbol": "isRecord",
-        "callExpression": "isRecord",
-        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
-      },
-      {
-        "fromSymbol": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "toSymbol": "toStructureValue",
-        "callExpression": "toStructureValue",
+        "fromSymbol": "projectThemeDescriptor",
+        "toSymbol": "projectAnkhAuthoringStructure",
+        "callExpression": "projectAnkhAuthoringStructure",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
@@ -8651,10 +8883,136 @@
         "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
       },
       {
+        "fromSymbol": "routes",
+        "toSymbol": "screenDetailRoute",
+        "callExpression": "screenDetailRoute",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromSymbol": "routes",
+        "toSymbol": "themeSectionRoute",
+        "callExpression": "themeSectionRoute",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromSymbol": "ownerGaps",
+        "toSymbol": "missingScreenDetailGap",
+        "callExpression": "missingScreenDetailGap",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromSymbol": "ownerGaps",
+        "toSymbol": "themeSectionGaps",
+        "callExpression": "themeSectionGaps",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
         "fromSymbol": "ownerGaps",
         "toSymbol": "missingGap",
         "callExpression": "missingGap",
         "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromSymbol": "themeSectionGaps",
+        "toSymbol": "themeSectionGapInputs",
+        "callExpression": "themeSectionGapInputs",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "toSymbol": "missingGap",
+        "callExpression": "missingGap",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromSymbol": "screenDetailRoute",
+        "toSymbol": "screenDetailReady",
+        "callExpression": "screenDetailReady",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromSymbol": "screenDetailRoute",
+        "toSymbol": "unavailable",
+        "callExpression": "unavailable",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromSymbol": "missingScreenDetailGap",
+        "toSymbol": "screenDetailReady",
+        "callExpression": "screenDetailReady",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromSymbol": "themeSectionRoute",
+        "toSymbol": "unavailable",
+        "callExpression": "unavailable",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringScreens",
+        "toSymbol": "screenRegistry",
+        "callExpression": "screenRegistry",
+        "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringScreens",
+        "toSymbol": "screenDetail",
+        "callExpression": "screenDetail",
+        "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringScreens",
+        "toSymbol": "screen",
+        "callExpression": "screen",
+        "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringScreens",
+        "toSymbol": "themeSection",
+        "callExpression": "themeSection",
+        "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringScreens",
+        "toSymbol": "properties",
+        "callExpression": "properties",
+        "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringScreens",
+        "toSymbol": "bindings",
+        "callExpression": "bindings",
+        "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
+      },
+      {
+        "fromSymbol": "screenRegistry",
+        "toSymbol": "screen",
+        "callExpression": "screen",
+        "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
+      },
+      {
+        "fromSymbol": "screenDetail",
+        "toSymbol": "screen",
+        "callExpression": "screen",
+        "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
+      },
+      {
+        "fromSymbol": "themeSection",
+        "toSymbol": "screen",
+        "callExpression": "screen",
+        "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
+      },
+      {
+        "fromSymbol": "properties",
+        "toSymbol": "screen",
+        "callExpression": "screen",
+        "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
+      },
+      {
+        "fromSymbol": "bindings",
+        "toSymbol": "screen",
+        "callExpression": "screen",
+        "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
       },
       {
         "fromSymbol": "createMediaAssetId",
@@ -8679,6 +9037,30 @@
         "toSymbol": "isFree",
         "callExpression": "isFree",
         "sourcePath": "src/authoring/createMediaAssetId.ts"
+      },
+      {
+        "fromSymbol": "project",
+        "toSymbol": "project",
+        "callExpression": "input.project",
+        "sourcePath": "src/authoring/createThemeProjections.ts"
+      },
+      {
+        "fromSymbol": "createThemeProjections",
+        "toSymbol": "project",
+        "callExpression": "project",
+        "sourcePath": "src/authoring/createThemeProjections.ts"
+      },
+      {
+        "fromSymbol": "createThemeProjections",
+        "toSymbol": "projectOptionalToken",
+        "callExpression": "projectOptionalToken",
+        "sourcePath": "src/authoring/createThemeProjections.ts"
+      },
+      {
+        "fromSymbol": "projectOptionalToken",
+        "toSymbol": "project",
+        "callExpression": "project",
+        "sourcePath": "src/authoring/createThemeProjections.ts"
       },
       {
         "fromSymbol": "createUrlMediaAsset",
@@ -8721,6 +9103,42 @@
         "toSymbol": "withOwnProperty",
         "callExpression": "withOwnProperty",
         "sourcePath": "src/authoring/moveBindingEvent.ts"
+      },
+      {
+        "fromSymbol": "projectAnkhAuthoringStructure",
+        "toSymbol": "projectStructure",
+        "callExpression": "projectStructure",
+        "sourcePath": "src/authoring/projectAnkhAuthoringStructure.ts"
+      },
+      {
+        "fromSymbol": "projectAnkhAuthoringStructure",
+        "toSymbol": "structure",
+        "callExpression": "structure",
+        "sourcePath": "src/authoring/projectAnkhAuthoringStructure.ts"
+      },
+      {
+        "fromSymbol": "projectAnkhAuthoringStructure",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/projectAnkhAuthoringStructure.ts"
+      },
+      {
+        "fromSymbol": "structure",
+        "toSymbol": "themeTokenStructure",
+        "callExpression": "themeTokenStructure",
+        "sourcePath": "src/authoring/projectAnkhAuthoringStructure.ts"
+      },
+      {
+        "fromSymbol": "toStructureValue",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/projectAnkhAuthoringStructure.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/projectAnkhAuthoringStructure.ts",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/projectAnkhAuthoringStructure.ts"
       },
       {
         "fromSymbol": "removeBindingEvent",
