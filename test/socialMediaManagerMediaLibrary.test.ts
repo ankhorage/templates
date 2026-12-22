@@ -18,9 +18,9 @@ function findNode(node: UiNode, id: string): UiNode | undefined {
 function expectLibraryBindings(manifest: AppManifest): void {
   expect(manifest.dataBindings?.['library-media-uploader']?.componentType).toBe('Uploader');
   expect(manifest.dataBindings?.['library-media-search']?.componentType).toBe('SearchInput');
-  expect(manifest.dataBindings?.['library-filter-images']?.componentType).toBe('Chip');
-  expect(manifest.dataBindings?.['library-filter-videos']?.componentType).toBe('Chip');
-  expect(manifest.dataBindings?.['library-detail-preview']?.componentType).toBe('Image');
+  expect(manifest.dataBindings?.['library-kind-filter']?.componentType).toBe('SegmentedControl');
+  expect(manifest.dataBindings?.['library-detail-selection']?.componentType).toBe('MediaExplorer');
+  expect(manifest.dataBindings?.['library-detail-metadata']?.componentType).toBe('DescriptionList');
   expect(manifest.dataBindings?.['library-use-in-post']?.componentType).toBe('Button');
   expect(manifest.dataBindings?.['library-delete-media']?.componentType).toBe('Button');
   expectUploaderWorkflow(manifest);
@@ -50,7 +50,7 @@ function expectUploaderWorkflow(manifest: AppManifest): void {
 
 /*** Assert that Uploader submits its native asset through the declared host upload operation. */
 function expectUploaderTransport(manifest: AppManifest): void {
-  const [upload, selectUploadedMedia, refresh] = requiredUploaderRequests(manifest);
+  const [upload, refresh] = requiredUploaderRequests(manifest);
 
   expect(upload).toMatchObject({
     target: {
@@ -58,31 +58,29 @@ function expectUploaderTransport(manifest: AppManifest): void {
       input: { body: { capability: 'uploader.uploadRequest', path: 'payload.asset' } },
     },
   });
-  expect(selectUploadedMedia).toMatchObject({ target: { capability: 'state.set' } });
   expect(refresh).toMatchObject({
     target: { capability: 'api.social-manager.projects.social.media.list' },
   });
   expectMediaRefreshEnrichment(refresh?.target);
 }
 
-/*** Require the three ordered upload event actions that own transport, selection, and refresh. */
+/*** Require the ordered upload event actions that own transport and refresh. */
 function requiredUploaderRequests(manifest: AppManifest) {
   const requests = manifest.dataBindings?.['library-media-uploader']?.events?.uploadRequest;
   if (requests === undefined) throw new Error('Missing media uploader requests.');
   return requests;
 }
 
-/*** Assert Runtime-owned Uploader feedback stays declarative. */
+/*** Assert Runtime-owned Uploader feedback stays declarative and scoped to this uploader. */
 function expectUploaderFeedback(manifest: AppManifest): void {
   const uploader = manifest.dataBindings?.['library-media-uploader'];
-  expect(uploader?.props).toMatchObject({
-    errorText: { value: { capability: 'runtime.eventOperation', path: 'errorMessage' } },
-    uploadState: {
-      value: {
-        kind: 'lookup',
-        source: { capability: 'runtime.eventOperation', path: 'status' },
-      },
-    },
+  expect(uploader?.props?.errorText?.value).toMatchObject({
+    kind: 'lookup',
+    source: { capability: 'runtime.eventOperation', path: 'nodeId' },
+  });
+  expect(uploader?.props?.uploadState?.value).toMatchObject({
+    kind: 'lookup',
+    source: { capability: 'runtime.eventOperation', path: 'nodeId' },
   });
 }
 
@@ -104,26 +102,29 @@ function expectMediaRefreshEnrichment(invocation: unknown): void {
 /*** Assert the approved responsive library structure and compact Uploader presentation. */
 function expectResponsiveLibraryPresentation(root: UiNode): void {
   const workspace = findNode(root, 'library-workspace');
-  const masterPane = workspace?.children?.find(({ id }) => id === 'library-master-pane');
-  const detailPane = workspace?.children?.find(({ id }) => id === 'library-detail-pane');
-  const compactSelection = masterPane?.children?.find(
-    ({ id }) => id === 'library-compact-selection',
-  );
-  const uploader = masterPane?.children
-    ?.find(({ id }) => id === 'library-heading')
-    ?.children?.find(({ id }) => id === 'library-media-uploader');
 
   expect(workspace).toMatchObject({
     type: 'View',
     props: { direction: { base: 'column', lg: 'row' } },
-    children: [
-      expect.objectContaining({ id: 'library-master-pane' }),
-      expect.objectContaining({ id: 'library-detail-pane' }),
-    ],
   });
-  expect(detailPane).toMatchObject({ props: { when: { base: false, lg: true } } });
-  expect(compactSelection).toMatchObject({ props: { when: { base: true, lg: false } } });
-  expect(uploader).toMatchObject({
+  expect(workspace?.children?.map(({ id }) => id)).toEqual([
+    'library-master-pane',
+    'library-detail-pane',
+  ]);
+  expect(findNode(root, 'library-detail-pane')).toMatchObject({
+    props: { when: { base: false, lg: true } },
+  });
+  expect(findNode(root, 'library-compact-selection')).toMatchObject({
+    props: { when: { base: true, lg: false } },
+  });
+  expect(findNode(root, 'library-filter-row')).toMatchObject({
+    props: { direction: { base: 'column', lg: 'row' } },
+  });
+  expect(findNode(root, 'library-filter-row')?.children?.map(({ id }) => id)).toEqual([
+    'library-kind-filter',
+    'library-search-field',
+  ]);
+  expect(findNode(root, 'library-media-uploader')).toMatchObject({
     props: { accept: 'image/*,video/*', actionLabel: 'Upload media', presentation: 'button' },
   });
 }
@@ -143,7 +144,7 @@ test('Social Media Manager owns the responsive media library through released ex
   expect(library.root.props).toMatchObject({ scroll: false, width: 'wide' });
   expect(findNode(library.root, 'library-media-search')).toMatchObject({
     type: 'SearchInput',
-    props: { clearable: true, placeholder: 'Search assets by exact name' },
+    props: { clearable: true, placeholder: 'Search by exact file name' },
   });
   expectResponsiveLibraryPresentation(library.root);
   expect(explorer).toMatchObject({

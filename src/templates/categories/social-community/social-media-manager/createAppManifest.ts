@@ -1485,8 +1485,26 @@ function mediaListInvocation(): BindingInvocation {
 }
 
 /*** Re-read and re-enrich the persisted media listing after an upload or delete completes. */
-function refreshMedia(): readonly EventBinding[] {
-  return [{ target: mediaListInvocation() }];
+function refreshMedia(when?: EventBinding['when']): readonly EventBinding[] {
+  return [{ target: mediaListInvocation(), ...(when === undefined ? {} : { when }) }];
+}
+
+/***
+ * Upload to the library without touching any draft. The refresh runs only after a stored result,
+ * so a failed upload stays the last reported operation.
+ */
+function libraryUploadRequests(): readonly EventBinding[] {
+  return [
+    invoke(
+      'projects.social.media.upload',
+      { body: { capability: 'uploader.uploadRequest', path: 'payload.asset' } },
+      { result: SLOTS.upload },
+    ),
+    ...refreshMedia({
+      source: slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId'),
+      operator: 'exists',
+    }),
+  ];
 }
 
 /*** Apply selected host media to an explicit draft or new-post editing session before opening the composer. */
@@ -1737,7 +1755,6 @@ function mediaExplorerItems(source: BindingExpression): BindingExpression {
     kind: 'project',
     source,
     fields: {
-      contentType: 'contentType',
       id: 'mediaId',
       kind: 'kind',
       name: 'name',
@@ -1747,26 +1764,27 @@ function mediaExplorerItems(source: BindingExpression): BindingExpression {
   };
 }
 
-/*** Select the requested host-backed media kind before presenting it through MediaExplorer. */
-function libraryMediaItems(): BindingExpression {
-  const media = {
-    kind: 'fallback' as const,
+/*** Read the persisted media listing, empty until the host has responded. */
+function libraryMedia(): BindingExpression {
+  return {
+    kind: 'fallback',
     value: slotValue('projects.social.media.list', SLOTS.media),
     fallback: literal([]),
   };
+}
+
+/*** Select the requested host-backed media kind before presenting it through MediaExplorer. */
+function libraryMediaItems(): BindingExpression {
+  const search = withFallback(stateValue('library.search'), '');
   const filtered = (kind?: 'image' | 'video'): BindingExpression => ({
     kind: 'filter',
-    source: media,
+    source: libraryMedia(),
     rules: [
       ...(kind === undefined ? [] : [{ path: 'kind', value: literal(kind) }]),
       {
         path: 'name',
-        value: stateValue('library.search'),
-        when: {
-          operator: 'neq',
-          source: stateValue('library.search'),
-          value: literal(''),
-        },
+        value: search,
+        when: { operator: 'neq', source: search, value: literal('') },
       },
     ],
   });
@@ -1779,6 +1797,164 @@ function libraryMediaItems(): BindingExpression {
     ],
     fallback: mediaExplorerItems(filtered()),
   };
+}
+
+/*** Resolve the selected asset from the listing, so a removed asset is no longer selected. */
+function librarySelectedMedia(): BindingExpression {
+  return {
+    kind: 'filter',
+    source: libraryMedia(),
+    rules: [{ path: 'mediaId', value: stateValue('library.selectedMediaId') }],
+  };
+}
+
+/*** Choose between the selected-asset presentation and the empty state. */
+function libraryHasSelection(selected: boolean): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: { kind: 'transform', value: librarySelectedMedia(), transforms: ['length'] },
+    cases: [{ key: 0, value: literal(!selected) }],
+    fallback: literal(selected),
+  };
+}
+
+/*** Label one kind filter, adding the host's count only once the listing has loaded. */
+function libraryFilterItem(value: string, label: string, kind?: 'image' | 'video') {
+  const listing = slotValue('projects.social.media.list', SLOTS.media);
+  const counted: BindingExpression =
+    kind === undefined
+      ? listing
+      : { kind: 'filter', source: listing, rules: [{ path: 'kind', value: literal(kind) }] };
+  const fields: Record<string, BindingExpression> = {
+    value: literal(value),
+    label: withFallback(
+      {
+        kind: 'string',
+        parts: [
+          literal(`${label} (`),
+          { kind: 'transform', value: counted, transforms: ['length'] },
+          literal(')'),
+        ],
+      },
+      label,
+    ),
+  };
+  return { kind: 'object' as const, fields };
+}
+
+/*** Name the stored content type in readable form, keeping unknown types verbatim. */
+function libraryContentType(): BindingExpression {
+  const contentType = slotValue('projects.social.media.read', SLOTS.mediaDetail, 'contentType');
+  return {
+    kind: 'lookup',
+    source: contentType,
+    cases: [
+      { key: 'image/jpeg', value: literal('Image (JPEG)') },
+      { key: 'image/png', value: literal('Image (PNG)') },
+      { key: 'image/gif', value: literal('Image (GIF)') },
+      { key: 'image/webp', value: literal('Image (WebP)') },
+      { key: 'video/mp4', value: literal('Video (MP4)') },
+      { key: 'video/quicktime', value: literal('Video (QuickTime)') },
+      { key: 'video/webm', value: literal('Video (WebM)') },
+    ],
+    fallback: withFallback(contentType, '—'),
+  };
+}
+
+/***
+ * Read one upload lifecycle value of the library uploader only; other operations on the screen
+ * leave it unresolved so the authored default applies.
+ */
+function libraryUploadState(
+  status: 'error' | 'loading' | 'success',
+  value: BindingExpression,
+  fallback: BindingExpression,
+): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: { capability: 'runtime.eventOperation', path: 'nodeId' },
+    cases: [
+      {
+        key: 'library-media-uploader',
+        value: {
+          kind: 'lookup',
+          source: { capability: 'runtime.eventOperation', path: 'status' },
+          cases: [{ key: status, value }],
+          fallback,
+        },
+      },
+    ],
+    fallback,
+  };
+}
+
+/*** Keep selection, detail reads and the authenticated preview in step with one media grid. */
+function libraryGridBinding(componentId: string): ComponentDataBindingRegistry[string] {
+  const activatedMediaId: BindingExpression = {
+    capability: 'explorer.activate' as Capability['id'],
+    path: 'payload.id',
+  };
+  return {
+    componentId,
+    componentType: 'MediaExplorer',
+    props: {
+      items: { value: libraryMediaItems() },
+      selectedIds: { value: withFallback(stateValue('library.selectedMediaIds'), []) },
+    },
+    events: {
+      selectionChange: [
+        setState('library.selectedMediaIds', {
+          capability: 'explorer.selectionChange' as Capability['id'],
+          path: 'payload.selectedIds',
+        }),
+        deleteState('library.selectedMediaId', {
+          source: {
+            capability: 'explorer.selectionChange' as Capability['id'],
+            path: 'payload.selectedIds.0',
+          },
+          operator: 'notExists',
+        }),
+      ],
+      activate: [
+        deleteState('library.previewUrl'),
+        setState('library.selectedMediaId', activatedMediaId),
+        invoke(
+          'projects.social.media.read',
+          { mediaId: activatedMediaId },
+          { result: SLOTS.mediaDetail },
+        ),
+        invoke(
+          'projects.social.media.content',
+          { mediaId: activatedMediaId },
+          { result: SLOTS.mediaContent },
+        ),
+        setState(
+          'library.previewUrl',
+          slotValue('projects.social.media.content', SLOTS.mediaContent, 'url'),
+        ),
+      ],
+    },
+  };
+}
+
+/*** Present the selected asset through the owner tile, which formats its stored size. */
+function librarySelectionBinding(componentId: string): ComponentDataBindingRegistry[string] {
+  return {
+    componentId,
+    componentType: 'MediaExplorer',
+    props: {
+      items: { value: mediaExplorerItems(librarySelectedMedia()) },
+      selectedIds: { value: withFallback(stateValue('library.selectedMediaIds'), []) },
+    },
+  };
+}
+
+/*** Show or hide one library region through a boolean Runtime binding. */
+function libraryVisibility(
+  componentId: string,
+  value: BindingExpression,
+): ComponentDataBindingRegistry[string] {
+  return { componentId, componentType: 'View', props: { when: { value } } };
 }
 
 /*** Give the Calendar the dominant wide column, preserve its host events, and place the queue beneath it. */
@@ -2365,69 +2541,26 @@ const bindings: ComponentDataBindingRegistry = {
     componentId: 'library-media-uploader',
     componentType: 'Uploader',
     props: {
-      errorText: { value: { capability: 'runtime.eventOperation', path: 'errorMessage' } },
+      errorText: {
+        value: libraryUploadState(
+          'error',
+          { capability: 'runtime.eventOperation', path: 'errorMessage' },
+          // Resolves as missing, which keeps the Uploader's own validation message visible.
+          { kind: 'transform', value: literal(null), transforms: ['string'] },
+        ),
+      },
       uploadState: {
-        value: {
-          kind: 'lookup',
-          source: { capability: 'runtime.eventOperation', path: 'status' },
-          cases: [{ key: 'loading', value: literal('uploading') }],
-          fallback: literal('idle'),
-        },
+        value: libraryUploadState('loading', literal('uploading'), literal('idle')),
       },
     },
-    events: {
-      uploadRequest: [
-        {
-          target: {
-            capability: apiCapability('projects.social.media.upload'),
-            input: { body: { capability: 'uploader.uploadRequest', path: 'payload.asset' } },
-            result: SLOTS.upload,
-          },
-        },
-        setState(
-          'draft.mediaId',
-          slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId'),
-        ),
-        ...refreshMedia(),
-      ],
-    },
+    events: { uploadRequest: [...libraryUploadRequests()] },
   },
-  'library-media-explorer': {
-    componentId: 'library-media-explorer',
-    componentType: 'MediaExplorer',
-    props: {
-      items: { value: libraryMediaItems() },
-      selectedIds: { value: withFallback(stateValue('library.selectedMediaIds'), []) },
-    },
-    events: {
-      selectionChange: [
-        setState('library.selectedMediaIds', {
-          capability: 'explorer.selectionChange' as Capability['id'],
-          path: 'payload.selectedIds',
-        }),
-      ],
-      activate: [
-        setState('library.selectedMediaId', {
-          capability: 'explorer.activate' as Capability['id'],
-          path: 'payload.id',
-        }),
-        invoke(
-          'projects.social.media.read',
-          { mediaId: { capability: 'explorer.activate' as Capability['id'], path: 'payload.id' } },
-          { result: SLOTS.mediaDetail },
-        ),
-        invoke(
-          'projects.social.media.content',
-          { mediaId: { capability: 'explorer.activate' as Capability['id'], path: 'payload.id' } },
-          { result: SLOTS.mediaContent },
-        ),
-        setState(
-          'library.previewUrl',
-          slotValue('projects.social.media.content', SLOTS.mediaContent, 'url'),
-        ),
-      ],
-    },
-  },
+  'library-upload-success': libraryVisibility(
+    'library-upload-success',
+    libraryUploadState('success', literal(true), literal(false)),
+  ),
+  'library-media-explorer': libraryGridBinding('library-media-explorer'),
+  'library-compact-media-explorer': libraryGridBinding('library-compact-media-explorer'),
   'library-media-search': {
     componentId: 'library-media-search',
     componentType: 'SearchInput',
@@ -2435,25 +2568,37 @@ const bindings: ComponentDataBindingRegistry = {
     events: {
       valueChange: [
         setState('library.search', {
-          kind: 'transform',
-          value: {
-            capability: 'searchInput.valueChange' as Capability['id'],
-            path: 'payload.value',
-          },
-          transforms: ['trim'],
+          capability: 'searchInput.valueChange' as Capability['id'],
+          path: 'payload.value',
         }),
       ],
     },
   },
-  'library-filter-all': pressBinding('library-filter-all', 'Chip', [
-    setState('library.kind', literal('all')),
-  ]),
-  'library-filter-images': pressBinding('library-filter-images', 'Chip', [
-    setState('library.kind', literal('image')),
-  ]),
-  'library-filter-videos': pressBinding('library-filter-videos', 'Chip', [
-    setState('library.kind', literal('video')),
-  ]),
+  'library-kind-filter': {
+    componentId: 'library-kind-filter',
+    componentType: 'SegmentedControl',
+    props: {
+      value: { value: withFallback(stateValue('library.kind'), 'all') },
+      items: {
+        value: {
+          kind: 'array',
+          items: [
+            libraryFilterItem('all', 'All'),
+            libraryFilterItem('image', 'Images', 'image'),
+            libraryFilterItem('video', 'Videos', 'video'),
+          ],
+        },
+      },
+    },
+    events: {
+      valueChange: [
+        setState('library.kind', {
+          capability: 'segmentedControl.valueChange' as Capability['id'],
+          path: 'payload.value',
+        }),
+      ],
+    },
+  },
   'library-use-in-post': pressBinding('library-use-in-post', 'Button', libraryUseInPost()),
   'library-delete-media': pressBinding('library-delete-media', 'Button', libraryDeleteMedia()),
   'library-compact-use-in-post': pressBinding(
@@ -2466,45 +2611,34 @@ const bindings: ComponentDataBindingRegistry = {
     'Button',
     libraryDeleteMedia(),
   ),
-  'library-detail-media-name': textBinding(
-    'library-detail-media-name',
-    withFallback(
-      slotValue('projects.social.media.read', SLOTS.mediaDetail, 'name'),
-      'Select an asset',
-    ),
+  'library-detail-empty': libraryVisibility('library-detail-empty', libraryHasSelection(false)),
+  'library-detail-content': libraryVisibility('library-detail-content', libraryHasSelection(true)),
+  'library-compact-content': libraryVisibility(
+    'library-compact-content',
+    libraryHasSelection(true),
   ),
-  'library-compact-media-name': textBinding(
-    'library-compact-media-name',
-    withFallback(
-      slotValue('projects.social.media.read', SLOTS.mediaDetail, 'name'),
-      'Select an asset',
-    ),
-  ),
-  'library-detail-content-type': textBinding(
-    'library-detail-content-type',
-    withFallback(slotValue('projects.social.media.read', SLOTS.mediaDetail, 'contentType'), '—'),
-  ),
-  'library-detail-byte-length': textBinding(
-    'library-detail-byte-length',
-    withFallback(slotValue('projects.social.media.read', SLOTS.mediaDetail, 'byteLength'), '—'),
-  ),
-  'library-compact-content-type': textBinding(
-    'library-compact-content-type',
-    withFallback(slotValue('projects.social.media.read', SLOTS.mediaDetail, 'contentType'), '—'),
-  ),
-  'library-compact-byte-length': textBinding(
-    'library-compact-byte-length',
-    withFallback(slotValue('projects.social.media.read', SLOTS.mediaDetail, 'byteLength'), '—'),
-  ),
-  'library-detail-preview': {
-    componentId: 'library-detail-preview',
-    componentType: 'Image',
-    props: { source: { value: stateValue('library.previewUrl') } },
-  },
-  'library-compact-preview': {
-    componentId: 'library-compact-preview',
-    componentType: 'Image',
-    props: { source: { value: stateValue('library.previewUrl') } },
+  'library-detail-selection': librarySelectionBinding('library-detail-selection'),
+  'library-compact-selected': librarySelectionBinding('library-compact-selected'),
+  'library-detail-metadata': {
+    componentId: 'library-detail-metadata',
+    componentType: 'DescriptionList',
+    props: {
+      items: {
+        value: {
+          kind: 'array',
+          items: [
+            {
+              kind: 'object',
+              fields: {
+                id: literal('content-type'),
+                label: literal('Content type'),
+                value: libraryContentType(),
+              },
+            },
+          ],
+        },
+      },
+    },
   },
   'composer-selected-media': {
     componentId: 'composer-selected-media',
@@ -3283,7 +3417,146 @@ function mediaListLoader(): NonNullable<ScreenSpec['dataLoaders']>[number] {
   return mediaListInvocation();
 }
 
-/*** Create the dedicated asset screen that reuses the dashboard's authenticated upload binding. */
+/*** Describe one media grid sized for its column count; host items arrive through bindings. */
+function libraryGrid(id: string, tileSize: number, height: number): UiNode {
+  return {
+    id,
+    type: 'MediaExplorer',
+    props: {
+      emptyText: 'No media to show.',
+      height,
+      selectionMode: 'single',
+      showMetadata: true,
+      thumbnailAspectRatio: 16 / 9,
+      tileSize,
+    },
+  };
+}
+
+/*** Describe the single tile that presents the selected asset at a fixed measured size. */
+function librarySelectionTile(id: string, size: number): UiNode {
+  return {
+    id,
+    type: 'MediaExplorer',
+    props: {
+      height: size,
+      width: size,
+      selectionMode: 'single',
+      showMetadata: true,
+      thumbnailAspectRatio: 16 / 9,
+      tileSize: size,
+    },
+  };
+}
+
+/*** Compose the library heading, upload action, filters, search and media grid. */
+function libraryMasterPane(): UiNode {
+  return view(
+    'library-master-pane',
+    { flex: 1, minWidth: 0, p: 'm', accessibilityLabel: 'Media library' },
+    [
+      {
+        ...card('library-master-card', [
+          view(
+            'library-heading',
+            { direction: 'row', align: 'flex-start', justify: 'space-between', gap: 'm' },
+            [
+              view('library-heading-copy', { gap: 'xs', flex: 1 }, [
+                heading('library-title', 'Media library', 1),
+                view('library-copy-wide', { when: { base: false, md: true } }, [
+                  copy('library-copy', 'Browse and manage your media assets for social posts.'),
+                ]),
+              ]),
+              {
+                id: 'library-media-uploader',
+                type: 'Uploader',
+                props: {
+                  accept: 'image/*,video/*',
+                  actionLabel: 'Upload media',
+                  presentation: 'button',
+                  type: 'file',
+                },
+              },
+            ],
+          ),
+          view('library-upload-success', { when: false }, [
+            copy('library-upload-success-copy', 'Upload complete.', 'bodySmall'),
+          ]),
+          view(
+            'library-filter-row',
+            { direction: { base: 'column', lg: 'row' }, justify: 'space-between', gap: 's' },
+            [
+              {
+                id: 'library-kind-filter',
+                type: 'SegmentedControl',
+                props: {
+                  value: 'all',
+                  items: [
+                    { value: 'all', label: 'All' },
+                    { value: 'image', label: 'Images' },
+                    { value: 'video', label: 'Videos' },
+                  ],
+                },
+              },
+              view('library-search-field', { flex: { base: 0, lg: 1 }, maxWidth: { lg: 384 } }, [
+                {
+                  id: 'library-media-search',
+                  type: 'SearchInput',
+                  props: { clearable: true, placeholder: 'Search by exact file name', value: '' },
+                },
+              ]),
+            ],
+          ),
+          view('library-grid-wide', { when: { base: false, lg: true } }, [
+            libraryGrid('library-media-explorer', 220, 460),
+          ]),
+          view('library-grid-compact', { when: { base: true, lg: false } }, [
+            libraryGrid('library-compact-media-explorer', 140, 300),
+          ]),
+        ]),
+        style: { borderRadius: 20, padding: 12, gap: 12 },
+      },
+      view('library-compact-selection', { pt: 's', when: { base: true, lg: false } }, [
+        view('library-compact-content', { when: false }, [
+          card('library-compact-card', [
+            view('library-compact-row', { direction: 'row', align: 'center', gap: 's' }, [
+              librarySelectionTile('library-compact-selected', 148),
+              view('library-compact-actions', { flex: 1, gap: 's' }, [
+                action('library-compact-use-in-post', 'Use in post'),
+                action('library-compact-delete-media', 'Delete', { variant: 'outline' }),
+              ]),
+            ]),
+          ]),
+        ]),
+      ]),
+    ],
+  );
+}
+
+/*** Compose the wide-layout detail panel; actions exist only while an asset is selected. */
+function libraryDetailPane(): UiNode {
+  return view(
+    'library-detail-pane',
+    { flex: 0.4, minWidth: 304, p: 'm', when: { base: false, lg: true } },
+    [
+      card('library-detail-card', [
+        view('library-detail-empty', { when: true }, [
+          copy('library-detail-empty-copy', 'Select an asset to see its details.'),
+        ]),
+        view('library-detail-content', { gap: 'm', when: false }, [
+          view('library-detail-preview', { align: 'center' }, [
+            librarySelectionTile('library-detail-selection', 256),
+          ]),
+          { id: 'library-detail-metadata', type: 'DescriptionList', props: { items: [] } },
+          action('library-use-in-post', 'Use in post'),
+          action('library-delete-media', 'Delete', { variant: 'outline' }),
+        ]),
+      ]),
+    ],
+  );
+}
+
+/*** Create the dedicated asset screen with its own draft-independent upload binding. */
 function libraryScreen(): ScreenSpec {
   return {
     id: 'library',
@@ -3298,102 +3571,8 @@ function libraryScreen(): ScreenSpec {
       children: [
         workspaceAppBar('library-workspace-header'),
         view('library-workspace', { direction: { base: 'column', lg: 'row' }, gap: 'm' }, [
-          view(
-            'library-master-pane',
-            { flex: 1, gap: 'm', p: 'm', accessibilityLabel: 'Media library' },
-            [
-              view(
-                'library-heading',
-                { direction: { base: 'column', md: 'row' }, justify: 'space-between', gap: 'm' },
-                [
-                  view('library-heading-copy', { gap: 'xs' }, [
-                    heading('library-title', 'Media library', 1),
-                    copy(
-                      'library-copy',
-                      'Browse and manage host-persisted media for social posts.',
-                    ),
-                  ]),
-                  {
-                    id: 'library-media-uploader',
-                    type: 'Uploader',
-                    props: {
-                      accept: 'image/*,video/*',
-                      actionLabel: 'Upload media',
-                      presentation: 'button',
-                      type: 'file',
-                    },
-                  },
-                ],
-              ),
-              view('library-filter-row', { direction: 'row', gap: 's', wrap: 'wrap' }, [
-                { id: 'library-filter-all', type: 'Chip', props: { children: 'All' } },
-                { id: 'library-filter-images', type: 'Chip', props: { children: 'Images' } },
-                { id: 'library-filter-videos', type: 'Chip', props: { children: 'Videos' } },
-              ]),
-              {
-                id: 'library-media-search',
-                type: 'SearchInput',
-                props: { clearable: true, placeholder: 'Search assets by exact name', value: '' },
-              },
-              {
-                id: 'library-media-explorer',
-                type: 'MediaExplorer',
-                props: {
-                  emptyText: 'No media uploaded yet.',
-                  selectionMode: 'single',
-                  showMetadata: true,
-                  thumbnailAspectRatio: 16 / 9,
-                  tileSize: 180,
-                },
-              },
-              view('library-compact-selection', { gap: 's', when: { base: true, lg: false } }, [
-                {
-                  id: 'library-compact-preview',
-                  type: 'Image',
-                  props: {
-                    alt: 'Selected media preview',
-                    aspectRatio: 1,
-                    fit: 'cover',
-                    radius: 'm',
-                  },
-                },
-                heading('library-compact-media-name', 'Select an asset', 2),
-                view('library-compact-metadata', { direction: 'row', gap: 's', wrap: 'wrap' }, [
-                  copy('library-compact-content-type', '—', 'bodySmall'),
-                  copy('library-compact-byte-length', '—', 'bodySmall'),
-                ]),
-                view('library-compact-actions', { direction: 'row', gap: 's', wrap: 'wrap' }, [
-                  action('library-compact-use-in-post', 'Use in post'),
-                  action('library-compact-delete-media', 'Delete', { variant: 'outline' }),
-                ]),
-              ]),
-            ],
-          ),
-          view(
-            'library-detail-pane',
-            { flex: 0.4, gap: 'm', p: 'm', when: { base: false, lg: true } },
-            [
-              {
-                id: 'library-detail-preview',
-                type: 'Image',
-                props: {
-                  alt: 'Selected media preview',
-                  aspectRatio: 16 / 9,
-                  fit: 'cover',
-                  radius: 'm',
-                },
-              },
-              heading('library-detail-media-name', 'Select an asset', 2),
-              view('library-detail-metadata', { gap: 's' }, [
-                copy('library-detail-content-type-label', 'Content type', 'label'),
-                copy('library-detail-content-type', '—', 'body'),
-                copy('library-detail-byte-length-label', 'Size (bytes)', 'label'),
-                copy('library-detail-byte-length', '—', 'body'),
-              ]),
-              action('library-use-in-post', 'Use in post'),
-              action('library-delete-media', 'Delete', { variant: 'outline' }),
-            ],
-          ),
+          libraryMasterPane(),
+          libraryDetailPane(),
         ]),
       ],
     },
