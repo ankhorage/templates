@@ -42,7 +42,8 @@ function resolveProp(
     operation?: Record<string, BindingValue>;
   } = {},
 ): unknown {
-  const expression = manifest().dataBindings?.[componentId]?.props?.[prop]?.value;
+  const props = new Map(Object.entries(manifest().dataBindings?.[componentId]?.props ?? {}));
+  const expression = props.get(prop)?.value;
   if (expression === undefined) throw new Error(`Missing binding ${componentId}.${prop}.`);
   return resolveRuntimeBindingExpressionSync(expression, {
     context: { runtime: { eventOperation: args.operation ?? { status: 'idle' } } },
