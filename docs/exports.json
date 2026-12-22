@@ -1,5 +1,25 @@
 [
   {
+    "name": "AnkhAuthoringThemeMutationRequest",
+    "description": "Resolved input of one Theme projection event: the flat Structure mutation whose `path` is relative\nto the projected descriptor, the canonical theme identity, and the ThemeConfig path of that\ndescriptor. Host-supplied context fields arrive beside these and stay host-owned.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 28,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "APP_CATEGORIES",
     "description": null,
     "isReadme": false,
@@ -8,7 +28,7 @@
     "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
     "sourceLocation": {
       "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-      "line": 52,
+      "line": 114,
       "column": 22
     },
     "exportPaths": [
@@ -28,7 +48,7 @@
     "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
     "sourceLocation": {
       "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-      "line": 53,
+      "line": 115,
       "column": 1
     },
     "exportPaths": [
@@ -178,7 +198,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 23,
+      "line": 33,
       "column": 1
     },
     "exportPaths": [
@@ -1498,7 +1518,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 45,
+      "line": 55,
       "column": 1
     },
     "exportPaths": [
@@ -1549,7 +1569,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 34,
+      "line": 44,
       "column": 1
     },
     "exportPaths": [
@@ -1657,7 +1677,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 101,
+      "line": 111,
       "column": 1
     },
     "exportPaths": [
@@ -1677,7 +1697,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 92,
+      "line": 102,
       "column": 1
     },
     "exportPaths": [
@@ -2176,7 +2196,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 52,
+      "line": 62,
       "column": 1
     },
     "exportPaths": [
@@ -2266,7 +2286,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 58,
+      "line": 68,
       "column": 1
     },
     "exportPaths": [
@@ -2364,7 +2384,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 88,
+      "line": 98,
       "column": 1
     },
     "exportPaths": [
@@ -2420,7 +2440,7 @@
     "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
     "sourceLocation": {
       "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-      "line": 136,
+      "line": 198,
       "column": 1
     },
     "exportPaths": [
@@ -2440,7 +2460,7 @@
     "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
     "sourceLocation": {
       "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-      "line": 141,
+      "line": 203,
       "column": 1
     },
     "exportPaths": [
@@ -2864,7 +2884,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 69,
+      "line": 79,
       "column": 1
     },
     "exportPaths": [
@@ -2913,7 +2933,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 76,
+      "line": 86,
       "column": 1
     },
     "exportPaths": [
@@ -3163,7 +3183,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 109,
+      "line": 119,
       "column": 1
     },
     "exportPaths": [

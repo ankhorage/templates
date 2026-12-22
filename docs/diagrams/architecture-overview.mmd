@@ -51,6 +51,9 @@ graph TD
   module_src_authoring_createAnkhMediaPoolProjection_ts --> module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts --> module_src_authoring_createMediaAssetReference_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts --> module_src_authoring_listMediaAssets_ts
+  module_src_authoring_createManifestThemeMutationInput_ts["src/authoring/createManifestThemeMutationInput.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createManifestThemeMutationInput_ts
+  module_src_authoring_createManifestThemeMutationInput_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_createMediaAssetId_ts["src/authoring/createMediaAssetId.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createMediaAssetId_ts
   module_src_authoring_createMediaAssetReference_ts["src/authoring/createMediaAssetReference.ts"]

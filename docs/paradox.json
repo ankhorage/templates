@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.17.2",
+      "value": "v13.18.0",
       "color": "cb3837"
     },
     {
@@ -216,6 +216,16 @@
       ]
     },
     {
+      "path": "src/authoring/createManifestThemeMutationInput.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/types/manifest-authoring.ts"
+      ],
+      "exports": [
+        "createManifestThemeMutationInput"
+      ]
+    },
+    {
       "path": "src/authoring/createMediaAssetId.ts",
       "isEntrypoint": false,
       "dependencies": [],
@@ -273,12 +283,14 @@
         "AnkhAuthoringScreenRemoveAction",
         "AnkhAuthoringScreens",
         "AnkhAuthoringScreenUpsertAction",
+        "AnkhAuthoringThemeMutationRequest",
         "appendBindingEvent",
         "applyManifestThemeMutation",
         "ApplyManifestThemeMutationInput",
         "ApplyManifestThemeMutationResult",
         "collectMediaAssetUsages",
         "createAnkhAuthoringConfiguration",
+        "createManifestThemeMutationInput",
         "createMediaAssetId",
         "createMediaAssetReference",
         "createUrlMediaAsset",
@@ -599,6 +611,7 @@
       "isEntrypoint": true,
       "dependencies": [],
       "exports": [
+        "AnkhAuthoringThemeMutationRequest",
         "APP_CATEGORIES",
         "AppCategory",
         "appendBindingEvent",
@@ -963,6 +976,7 @@
       "isEntrypoint": false,
       "dependencies": [],
       "exports": [
+        "AnkhAuthoringThemeMutationRequest",
         "ApplyManifestThemeMutationInput",
         "ApplyManifestThemeMutationResult",
         "ManifestThemeMutationDiagnostic",
@@ -982,6 +996,26 @@
   ],
   "exports": [
     {
+      "name": "AnkhAuthoringThemeMutationRequest",
+      "description": "Resolved input of one Theme projection event: the flat Structure mutation whose `path` is relative\nto the projected descriptor, the canonical theme identity, and the ThemeConfig path of that\ndescriptor. Host-supplied context fields arrive beside these and stay host-owned.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 28,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
       "name": "APP_CATEGORIES",
       "description": null,
       "isReadme": false,
@@ -990,7 +1024,7 @@
       "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
       "sourceLocation": {
         "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-        "line": 52,
+        "line": 114,
         "column": 22
       },
       "exportPaths": [
@@ -1010,7 +1044,7 @@
       "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
       "sourceLocation": {
         "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-        "line": 53,
+        "line": 115,
         "column": 1
       },
       "exportPaths": [
@@ -1160,7 +1194,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 23,
+        "line": 33,
         "column": 1
       },
       "exportPaths": [
@@ -2480,7 +2514,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 45,
+        "line": 55,
         "column": 1
       },
       "exportPaths": [
@@ -2531,7 +2565,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 34,
+        "line": 44,
         "column": 1
       },
       "exportPaths": [
@@ -2639,7 +2673,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 101,
+        "line": 111,
         "column": 1
       },
       "exportPaths": [
@@ -2659,7 +2693,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 92,
+        "line": 102,
         "column": 1
       },
       "exportPaths": [
@@ -3158,7 +3192,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 52,
+        "line": 62,
         "column": 1
       },
       "exportPaths": [
@@ -3248,7 +3282,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 58,
+        "line": 68,
         "column": 1
       },
       "exportPaths": [
@@ -3346,7 +3380,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 88,
+        "line": 98,
         "column": 1
       },
       "exportPaths": [
@@ -3402,7 +3436,7 @@
       "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
       "sourceLocation": {
         "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-        "line": 136,
+        "line": 198,
         "column": 1
       },
       "exportPaths": [
@@ -3422,7 +3456,7 @@
       "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
       "sourceLocation": {
         "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-        "line": 141,
+        "line": 203,
         "column": 1
       },
       "exportPaths": [
@@ -3846,7 +3880,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 69,
+        "line": 79,
         "column": 1
       },
       "exportPaths": [
@@ -3895,7 +3929,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 76,
+        "line": 86,
         "column": 1
       },
       "exportPaths": [
@@ -4145,7 +4179,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 109,
+        "line": 119,
         "column": 1
       },
       "exportPaths": [
@@ -4455,11 +4489,29 @@
       }
     },
     {
+      "name": "projectTheme",
+      "description": "Project the Theme root and sections, editable only with host capability and request context.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "line": 159,
+        "column": 1
+      }
+    },
+    {
       "name": "projectScreenContext",
       "description": "Project selected-screen context only when the host supplied both independent owner values and paths.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 167,
+        "line": 184,
+        "column": 1
+      }
+    },
+    {
+      "name": "themeMutationContext",
+      "description": "Attach canonical theme identity and the projection's ThemeConfig path to the host request context.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "line": 206,
         "column": 1
       }
     },
@@ -4468,7 +4520,7 @@
       "description": "Expose only the operation-specific mutation authority the host explicitly supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 189,
+        "line": 219,
         "column": 1
       }
     },
@@ -4477,7 +4529,7 @@
       "description": "Project an optional owner value only when its Runtime state path is supplied with it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 206,
+        "line": 236,
         "column": 1
       }
     },
@@ -4486,16 +4538,7 @@
       "description": "Project one Contracts-owned structure through ZORA without introducing a second authoring model.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 220,
-        "column": 1
-      }
-    },
-    {
-      "name": "projectThemeDescriptor",
-      "description": "Resolve the exact published descriptor for each ThemeConfig subsection before ZORA projects it.",
-      "sourceLocation": {
-        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 244,
+        "line": 250,
         "column": 1
       }
     },
@@ -4806,6 +4849,24 @@
       }
     },
     {
+      "name": "createManifestThemeMutationInput",
+      "description": "Rebase one Theme projection request onto ThemeConfig for `applyManifestThemeMutation`.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createManifestThemeMutationInput.ts",
+        "line": 9,
+        "column": 1
+      }
+    },
+    {
+      "name": "rebasedMutation",
+      "description": "Keep only canonical Structure fields so host context never becomes part of the mutation.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createManifestThemeMutationInput.ts",
+        "line": 16,
+        "column": 1
+      }
+    },
+    {
       "name": "createMediaAssetId",
       "description": "Create a slug-like media id from a name that is unique within the keyed registry.",
       "sourceLocation": {
@@ -4846,7 +4907,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/authoring/createThemeProjections.ts",
-        "line": 29,
+        "line": 30,
         "column": 9
       }
     },
@@ -4855,7 +4916,7 @@
       "description": "Keep absent optional ThemeConfig token sections unavailable instead of constructing a placeholder.",
       "sourceLocation": {
         "filePath": "src/authoring/createThemeProjections.ts",
-        "line": 44,
+        "line": 51,
         "column": 1
       }
     },
@@ -4918,7 +4979,7 @@
       "description": "Resolve a descriptor document root or the published ThemeConfig token subsection it owns.",
       "sourceLocation": {
         "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
-        "line": 44,
+        "line": 46,
         "column": 1
       }
     },
@@ -4927,7 +4988,7 @@
       "description": "Select the exact optional token field from the published ThemeGlobalTokenOverrides descriptor.",
       "sourceLocation": {
         "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
-        "line": 53,
+        "line": 55,
         "column": 1
       }
     },
@@ -4936,7 +4997,7 @@
       "description": "Resolve references within the published Contracts descriptor document for ZORA's canonical projection.",
       "sourceLocation": {
         "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
-        "line": 61,
+        "line": 63,
         "column": 1
       }
     },
@@ -8386,6 +8447,11 @@
         "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
       },
       {
+        "fromPath": "src/authoring/createManifestThemeMutationInput.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/createManifestThemeMutationInput.ts"
+      },
+      {
         "fromPath": "src/authoring/createUrlMediaAsset.ts",
         "toPath": "src/types/manifest-authoring.ts",
         "sourcePath": "src/authoring/createUrlMediaAsset.ts"
@@ -8418,6 +8484,11 @@
       {
         "fromPath": "src/authoring/index.ts",
         "toPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/createManifestThemeMutationInput.ts",
         "sourcePath": "src/authoring/index.ts"
       },
       {
@@ -9402,14 +9473,8 @@
       },
       {
         "fromSymbol": "createProjections",
-        "toSymbol": "project",
-        "callExpression": "project",
-        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
-      },
-      {
-        "fromSymbol": "createProjections",
-        "toSymbol": "createThemeProjections",
-        "callExpression": "createThemeProjections",
+        "toSymbol": "projectTheme",
+        "callExpression": "projectTheme",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
@@ -9425,15 +9490,21 @@
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
-        "fromSymbol": "projectScreenContext",
-        "toSymbol": "projectOptional",
-        "callExpression": "projectOptional",
+        "fromSymbol": "projectTheme",
+        "toSymbol": "project",
+        "callExpression": "project",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
-        "fromSymbol": "projectOptional",
-        "toSymbol": "project",
-        "callExpression": "project",
+        "fromSymbol": "projectTheme",
+        "toSymbol": "themeMutationContext",
+        "callExpression": "themeMutationContext",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "projectTheme",
+        "toSymbol": "createThemeProjections",
+        "callExpression": "createThemeProjections",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
@@ -9443,9 +9514,21 @@
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
-        "fromSymbol": "projectThemeDescriptor",
-        "toSymbol": "projectAnkhAuthoringStructure",
-        "callExpression": "projectAnkhAuthoringStructure",
+        "fromSymbol": "project",
+        "toSymbol": "themeMutationContext",
+        "callExpression": "themeMutationContext",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "projectScreenContext",
+        "toSymbol": "projectOptional",
+        "callExpression": "projectOptional",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "projectOptional",
+        "toSymbol": "project",
+        "callExpression": "project",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
@@ -9705,6 +9788,12 @@
         "toSymbol": "collectMediaAssetUsages",
         "callExpression": "collectMediaAssetUsages",
         "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
+      },
+      {
+        "fromSymbol": "createManifestThemeMutationInput",
+        "toSymbol": "rebasedMutation",
+        "callExpression": "rebasedMutation",
+        "sourcePath": "src/authoring/createManifestThemeMutationInput.ts"
       },
       {
         "fromSymbol": "createMediaAssetId",

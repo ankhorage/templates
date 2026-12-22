@@ -1,16 +1,26 @@
 # Public API
 
+## AnkhAuthoringThemeMutationRequest
+
+Kind: `unknown`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:28:1`
+
+Resolved input of one Theme projection event: the flat Structure mutation whose `path` is relative
+to the projected descriptor, the canonical theme identity, and the ThemeConfig path of that
+descriptor. Host-supplied context fields arrive beside these and stay host-owned.
+
 ## APP_CATEGORIES
 
 Kind: `value`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:52:22`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:114:22`
 
 ## AppCategory
 
 Kind: `unknown`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:53:1`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:115:1`
 
 ## appendBindingEvent
 
@@ -63,7 +73,7 @@ Resolved Structure mutation payload emitted by ZORA for one manifest ThemeConfig
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:23:1`
+Source: `src/types/manifest-authoring.ts:33:1`
 
 ## assertTemplateManifestReady
 
@@ -460,7 +470,7 @@ Source: `src/types/manifest-authoring.ts:4:1`
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:45:1`
+Source: `src/types/manifest-authoring.ts:55:1`
 
 ### Members
 
@@ -475,7 +485,7 @@ Source: `src/types/manifest-authoring.ts:45:1`
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:34:1`
+Source: `src/types/manifest-authoring.ts:44:1`
 
 ## materializeTemplateRevision
 
@@ -510,13 +520,13 @@ Source: `src/projectSeed.ts:46:1`
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:101:1`
+Source: `src/types/manifest-authoring.ts:111:1`
 
 ## MediaAssetUsage
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:92:1`
+Source: `src/types/manifest-authoring.ts:102:1`
 
 ## moveBindingEvent
 
@@ -671,7 +681,7 @@ Source: `src/presets/category-design.ts:43:1`
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:52:1`
+Source: `src/types/manifest-authoring.ts:62:1`
 
 ### Members
 
@@ -701,7 +711,7 @@ Resolve one unambiguous UI node, optionally within one explicit canonical manife
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:58:1`
+Source: `src/types/manifest-authoring.ts:68:1`
 
 ## resolveOAuthFixture
 
@@ -734,7 +744,7 @@ Resolve one standalone template by category and slug.
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:88:1`
+Source: `src/types/manifest-authoring.ts:98:1`
 
 ## searchTemplates
 
@@ -754,13 +764,13 @@ Search the canonical template catalog by published metadata.
 
 Kind: `unknown`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:136:1`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:198:1`
 
 ## SplashScreenSpec
 
 Kind: `type`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:141:1`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:203:1`
 
 ### Members
 
@@ -886,7 +896,7 @@ Immutably update one literal instance-authorable manifest property through ZORA 
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:69:1`
+Source: `src/types/manifest-authoring.ts:79:1`
 
 ### Members
 
@@ -901,7 +911,7 @@ Source: `src/types/manifest-authoring.ts:69:1`
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:76:1`
+Source: `src/types/manifest-authoring.ts:86:1`
 
 ## updateScreenMetadata
 
@@ -986,7 +996,7 @@ Immutably add or replace one screen registry entry using its Contracts-owned ide
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:109:1`
+Source: `src/types/manifest-authoring.ts:119:1`
 
 ## validateTemplateManifest
 
