@@ -115,7 +115,7 @@ const expectedWidths = {
     content: 'wide',
     library: 'wide',
     more: 'narrow',
-    approvals: 'default',
+    approvals: 'wide',
     analytics: 'wide',
     audit: 'default',
     automation: 'default',
@@ -141,7 +141,8 @@ test('every published screen declares its deliberate content width', () => {
       Object.fromEntries(
         Object.entries(template.createAppManifest().screens).map(([screenId, screen]) => [
           screenId,
-          screen.root.props?.width,
+          // A root View only frames an edge-to-edge header around the Screen that owns the width.
+          (screen.root.children?.find(({ type }) => type === 'Screen') ?? screen.root).props?.width,
         ]),
       ),
     ]),

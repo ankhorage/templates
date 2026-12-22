@@ -18,6 +18,11 @@ function workspaceScreens(manifest: AppManifest): readonly (ScreenSpec | undefin
 function expectWorkspaceHeaders(manifest: AppManifest): void {
   for (const screen of workspaceScreens(manifest)) {
     if (screen === undefined) throw new Error('Missing Social Media Manager workspace screen.');
+    expect(screen.root).toMatchObject({ type: 'View', style: { flex: 1, minHeight: 0 } });
+    expect(screen.root.children?.[1]).toMatchObject({
+      type: 'Screen',
+      props: { width: 'wide', safeArea: ['left', 'right', 'bottom'] },
+    });
     expect(screen.root.children?.[0]).toMatchObject({
       type: 'AppBar',
       props: { divider: true, safeAreaTop: true, title: 'Social Media Manager' },
@@ -34,7 +39,10 @@ function expectMoreHeader(manifest: AppManifest): void {
     type: 'Image',
     props: { source: { mediaId: 'social-manager-flow-mark' } },
   });
-  expect(moreHeader.slots?.branding?.[1]).toMatchObject({ type: 'Heading' });
+  expect(moreHeader.slots?.branding?.[1]).toMatchObject({
+    type: 'Heading',
+    props: { text: 'Social Media Manager' },
+  });
 }
 
 function expectCalendarNewPostAction(manifest: AppManifest): void {
@@ -76,7 +84,7 @@ test('Social Media Manager uses Navigator’s approved responsive plum sidebar a
       branding: {
         inline: true,
         logo: { mediaId: 'social-manager-flow-mark' },
-        label: 'ankhorage/flow',
+        label: 'Social Media Manager',
       },
       sidebarBackground: { mediaId: 'social-manager-sidebar-wave' },
     },
@@ -109,6 +117,7 @@ test('Social Media Manager uses one owner-backed workspace shell with valid Navi
   expectWorkspaceHeaders(manifest);
   expectMoreHeader(manifest);
   expectCalendarNewPostAction(manifest);
+  expect(JSON.stringify(manifest)).not.toContain('ankhorage/flow');
 });
 
 test('Social Media Manager keeps advanced automation explicitly blocked on the published Flow owner API', () => {
