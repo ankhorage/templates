@@ -158,6 +158,7 @@ export type AnkhAuthoringScreens = Readonly<
   Partial<
     Record<
       | 'bindings'
+      | 'media'
       | 'properties'
       | 'screen-detail'
       | 'screens'
