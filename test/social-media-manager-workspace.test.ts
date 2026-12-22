@@ -150,7 +150,14 @@ test('Social Media Manager adds the responsive Content Hub with host-owned draft
   expect(content.dataLoaders).toContainEqual({
     capability: 'api.social-manager.projects.social.content.list',
     result: 'social-manager.projects.social.content.list',
-    enrich: expect.any(Object),
+    enrich: {
+      path: '',
+      item: {
+        capability: 'api.social-manager.projects.social.media.content',
+        input: { mediaId: { capability: 'runtime.repeat.item', path: 'mediaIds.0' } },
+        result: 'media',
+      },
+    },
   });
   expect(findNode(content.root, 'content-master-detail')).toMatchObject({
     type: 'MasterDetail',

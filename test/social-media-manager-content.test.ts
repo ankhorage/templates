@@ -1,11 +1,22 @@
 import { expect, test } from 'bun:test';
 
+import type { UiNode } from '@ankhorage/contracts';
 import {
   createRuntimeMemoryStateAdapter,
   resolveRuntimeBindingExpressionSync,
 } from '@ankhorage/runtime';
 
 import { resolveTemplate } from '../src/index';
+
+/*** Find one authored node by its stable manifest identity. */
+function findNode(node: UiNode, id: string): UiNode | undefined {
+  if (node.id === id) return node;
+  for (const child of node.children ?? []) {
+    const match = findNode(child, id);
+    if (match !== undefined) return match;
+  }
+  return undefined;
+}
 
 /*** Resolve Content Hub rows against the authoritative projection and reactive exact-title search. */
 function resolveContentRows(search: string, status = 'all') {
@@ -106,4 +117,106 @@ test('Social Media Manager keeps table identity separate from selected draft ide
   expect(JSON.stringify(manifest.dataBindings?.['content-new-post'])).toContain(
     'content.selectedRow',
   );
+});
+
+test('Social Media Manager saves created drafts as editable drafts and keeps publications read-only', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const saveDraft = manifest.dataBindings?.['composer-save-draft']?.events?.press;
+
+  expect(
+    saveDraft?.find(
+      ({ target }) => target.capability === 'api.social-manager.projects.social.drafts.create',
+    ),
+  ).toMatchObject({
+    when: {
+      operator: 'eq',
+      value: { kind: 'literal', value: 'new' },
+    },
+  });
+  expect(saveDraft).toContainEqual({
+    target: {
+      capability: 'state.set',
+      input: {
+        path: { kind: 'literal', value: 'social-media-manager.content.editorMode' },
+        value: { kind: 'literal', value: 'draft' },
+      },
+    },
+    when: {
+      operator: 'eq',
+      source: {
+        kind: 'fallback',
+        value: { capability: 'state.social-media-manager', path: 'content.editorMode' },
+        fallback: { kind: 'literal', value: 'new' },
+      },
+      value: { kind: 'literal', value: 'new' },
+    },
+  });
+});
+
+test('Social Media Manager keeps publication details read-only', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const publicationDetails = manifest.dataBindings?.['content-publication-details'];
+  const composerPane = manifest.dataBindings?.['content-composer-pane'];
+  const publicationNode = JSON.stringify(
+    findNode(manifest.screens.content?.root ?? { id: '', type: '' }, 'content-publication-details'),
+  );
+
+  expect(composerPane?.props?.when?.value).toMatchObject({
+    kind: 'lookup',
+    cases: [
+      { key: 'draft', value: { kind: 'literal', value: true } },
+      { key: 'new', value: { kind: 'literal', value: true } },
+    ],
+  });
+  expect(publicationDetails?.props?.when?.value).toMatchObject({
+    kind: 'lookup',
+    cases: [{ key: 'publication', value: { kind: 'literal', value: true } }],
+  });
+  expect(publicationNode).not.toContain('composer-save-draft');
+  expect(publicationNode).not.toContain('composer-publish-now');
+  expect(publicationNode).toContain('content-publication-status-value');
+});
+
+test('Social Media Manager carries selected media into an explicit composer session from both library layouts', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const desktopUseInPost = manifest.dataBindings?.['library-use-in-post']?.events?.press;
+  const compactUseInPost = manifest.dataBindings?.['library-compact-use-in-post']?.events?.press;
+
+  expect(desktopUseInPost).toEqual(compactUseInPost);
+  expect(desktopUseInPost).toContainEqual({
+    target: {
+      capability: 'state.set',
+      input: {
+        path: { kind: 'literal', value: 'social-media-manager.draft.mediaId' },
+        value: { capability: 'state.social-media-manager', path: 'library.selectedMediaId' },
+      },
+    },
+  });
+  expect(desktopUseInPost).toContainEqual({
+    target: {
+      capability: 'state.set',
+      input: {
+        path: { kind: 'literal', value: 'social-media-manager.content.selected-media' },
+        value: { capability: 'state.social-media-manager', path: 'library.previewUrl' },
+      },
+    },
+  });
+  expect(desktopUseInPost).toContainEqual({
+    target: {
+      capability: 'state.set',
+      input: {
+        path: { kind: 'literal', value: 'social-media-manager.content.editorMode' },
+        value: { kind: 'literal', value: 'new' },
+      },
+    },
+    when: {
+      operator: 'neq',
+      source: {
+        kind: 'fallback',
+        value: { capability: 'state.social-media-manager', path: 'content.editorMode' },
+        fallback: { kind: 'literal', value: 'new' },
+      },
+      value: { kind: 'literal', value: 'draft' },
+    },
+  });
 });

@@ -433,20 +433,6 @@ function contentRows(): BindingExpression {
   };
 }
 
-/*** Enrich one owner media record with its authenticated URI before it reaches a media surface. */
-function mediaListEnrichment(): BindingCollectionItemEnrichment {
-  return {
-    path: '',
-    item: {
-      capability: apiCapability('projects.social.media.content'),
-      input: {
-        mediaId: { capability: 'runtime.repeat.item' as Capability['id'], path: 'mediaId' },
-      },
-      result: 'content',
-    },
-  };
-}
-
 /*** Enrich the first attached media item for each Content Hub row with its authenticated URI. */
 function contentListEnrichment(): BindingCollectionItemEnrichment {
   return {
@@ -1184,6 +1170,7 @@ function rememberCreatedDraft(): readonly EventBinding[] {
       slotValue('projects.social.drafts.create', SLOTS.draft, 'revision'),
       composerModeIs('new'),
     ),
+    setState('content.editorMode', literal('draft'), composerModeIs('new')),
   ];
 }
 
@@ -1494,10 +1481,23 @@ function refreshMedia(): readonly EventBinding[] {
   return [{ target: mediaListInvocation() }];
 }
 
-/*** Apply the selected host media to the existing post draft before opening the composer. */
+/*** Apply selected host media to an explicit draft or new-post editing session before opening the composer. */
 function libraryUseInPost(): readonly EventBinding[] {
+  const newPostSession = composerModeIsNot('draft');
   return [
+    deleteState('content.selectedRow', newPostSession),
+    deleteState('content.selectedRowId', newPostSession),
+    deleteState('draft.id', newPostSession),
+    deleteState('draft.revision', newPostSession),
+    setState('draft.title', literal(''), newPostSession),
+    setState('draft.text', literal(''), newPostSession),
+    deleteState('draft.connectionId', newPostSession),
+    deleteState('draft.targetId', newPostSession),
+    deleteState('schedule.date', newPostSession),
+    deleteState('schedule.time', newPostSession),
+    setState('content.editorMode', literal('new'), newPostSession),
     setState('draft.mediaId', stateValue('library.selectedMediaId')),
+    setState('content.selected-media', stateValue('library.previewUrl')),
     setState('content.activePane', literal('detail')),
     navigateTo('/content'),
   ];
@@ -1551,7 +1551,43 @@ function selectedContentRowIsDraft(): BindingCondition {
 
 /*** Restrict composer mutations to the session explicitly established by selection or New post. */
 function composerModeIs(mode: 'draft' | 'new'): BindingCondition {
-  return { source: stateValue('content.editorMode'), operator: 'eq', value: literal(mode) };
+  return {
+    source: sessionValue('content.editorMode', 'new'),
+    operator: 'eq',
+    value: literal(mode),
+  };
+}
+
+/*** Identify selections that must start a fresh editor session instead of mutating a saved draft. */
+function composerModeIsNot(mode: 'draft'): BindingCondition {
+  return {
+    source: sessionValue('content.editorMode', 'new'),
+    operator: 'neq',
+    value: literal(mode),
+  };
+}
+
+/*** Resolve whether the saved-draft composer is valid for the current Content Hub selection. */
+function composerVisibility(): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: sessionValue('content.editorMode', 'new'),
+    cases: [
+      { key: 'draft', value: literal(true) },
+      { key: 'new', value: literal(true) },
+    ],
+    fallback: literal(false),
+  };
+}
+
+/*** Resolve whether an authoritative publication is selected for read-only details. */
+function publicationDetailsVisibility(): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: sessionValue('content.editorMode', 'new'),
+    cases: [{ key: 'publication', value: literal(true) }],
+    fallback: literal(false),
+  };
 }
 
 /*** Read one selected current draft into the shared composer without dereferencing publication rows. */
@@ -1995,6 +2031,31 @@ function composerColumn(): UiNode {
   ]);
 }
 
+/*** Render the selected authoritative publication without exposing draft mutations. */
+function publicationDetailsColumn(): UiNode {
+  return view('content-publication-details', { gap: 'm' }, [
+    card('content-publication-details-card', [
+      heading('content-publication-title', 'Selected publication', 2),
+      copy('content-publication-title-value', '—', 'body'),
+      field('content-publication-channel', 'Channel', [
+        copy('content-publication-channel-value', '—', 'body'),
+      ]),
+      field('content-publication-planned-at', 'Planned date & time', [
+        copy('content-publication-planned-at-value', '—', 'body'),
+      ]),
+      field('content-publication-status', 'Status', [
+        copy('content-publication-status-value', '—', 'body'),
+      ]),
+      field('content-publication-draft', 'Draft', [
+        copy('content-publication-draft-value', '—', 'bodySmall'),
+      ]),
+      field('content-publication-revision', 'Revision', [
+        copy('content-publication-revision-value', '—', 'bodySmall'),
+      ]),
+    ]),
+  ]);
+}
+
 /*** Serialize independently selected UTC calendar fields into the host's required timestamp contract. */
 function schedulePublishAt(): BindingExpression {
   return {
@@ -2141,6 +2202,40 @@ const bindings: ComponentDataBindingRegistry = {
     },
     events: { rowActivate: selectContentDraft() },
   },
+  'content-composer-pane': {
+    componentId: 'content-composer-pane',
+    componentType: 'View',
+    props: { when: { value: composerVisibility() } },
+  },
+  'content-publication-details': {
+    componentId: 'content-publication-details',
+    componentType: 'View',
+    props: { when: { value: publicationDetailsVisibility() } },
+  },
+  'content-publication-title-value': textBinding(
+    'content-publication-title-value',
+    stateValue('content.selectedRow.0.title'),
+  ),
+  'content-publication-channel-value': textBinding(
+    'content-publication-channel-value',
+    stateValue('content.selectedRow.0.channel'),
+  ),
+  'content-publication-planned-at-value': textBinding(
+    'content-publication-planned-at-value',
+    stateValue('content.selectedRow.0.plannedAt'),
+  ),
+  'content-publication-status-value': textBinding(
+    'content-publication-status-value',
+    stateValue('content.selectedRow.0.status'),
+  ),
+  'content-publication-draft-value': textBinding(
+    'content-publication-draft-value',
+    stateValue('content.selectedRow.0.draftId'),
+  ),
+  'content-publication-revision-value': textBinding(
+    'content-publication-revision-value',
+    stateValue('content.selectedRow.0.revision'),
+  ),
   'content-new-post': pressBinding('content-new-post', 'Button', [
     deleteState('content.selectedRow'),
     deleteState('content.selectedRowId'),
@@ -3063,7 +3158,8 @@ function contentScreen(): ScreenSpec {
               view('content-back-to-list-compact', { when: { base: true, xl: false } }, [
                 action('content-back-to-list', 'Back to content', { variant: 'ghost' }),
               ]),
-              composerColumn(),
+              view('content-composer-pane', { gap: 'm' }, [composerColumn()]),
+              publicationDetailsColumn(),
             ]),
           ],
         },
