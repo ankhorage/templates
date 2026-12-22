@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.15.1
+
+### Patch Changes
+
+- c14547e: Update dependencies: `@ankhorage/doctor`, `@ankhorage/navigator`, `@ankhorage/runtime`.
+
 ## 13.15.0
 
 ### Minor Changes
