@@ -2,6 +2,7 @@ import type {
   AppManifest,
   BindingExpression,
   BindingInputMap,
+  BindingInvocation,
   BindingValue,
   ComponentDataBindingRegistry,
   EventBinding,
@@ -1331,9 +1332,53 @@ function channelsScreen(): ScreenSpec {
   };
 }
 
-/*** Re-read the persisted media listing after an upload returns. */
+/*** Enrich every host media record with its authenticated content URL without replacing host metadata. */
+function mediaListEnrichment(): NonNullable<BindingInvocation['enrich']> {
+  return {
+    path: '',
+    item: {
+      capability: apiCapability('projects.social.media.content'),
+      input: {
+        mediaId: { capability: 'runtime.repeat.item' as Capability['id'], path: 'mediaId' },
+      },
+      result: 'content',
+    },
+  };
+}
+
+/*** Read the host media collection with its authenticated thumbnail content attached to each record. */
+function mediaListInvocation(): BindingInvocation {
+  return {
+    capability: apiCapability('projects.social.media.list'),
+    enrich: mediaListEnrichment(),
+    result: SLOTS.media,
+  };
+}
+
+/*** Re-read and re-enrich the persisted media listing after an upload or delete completes. */
 function refreshMedia(): readonly EventBinding[] {
-  return [invoke('projects.social.media.list', {}, { result: SLOTS.media })];
+  return [{ target: mediaListInvocation() }];
+}
+
+/*** Apply the selected host media to the existing post draft before opening the composer. */
+function libraryUseInPost(): readonly EventBinding[] {
+  return [
+    setState('draft.mediaId', stateValue('library.selectedMediaId')),
+    setState('content.activePane', literal('detail')),
+    navigateTo('/content'),
+  ];
+}
+
+/*** Remove the selected host media and clear only dependent local selection state. */
+function libraryDeleteMedia(): readonly EventBinding[] {
+  return [
+    invoke('projects.social.media.remove', { mediaId: stateValue('library.selectedMediaId') }),
+    deleteState('library.previewUrl'),
+    deleteState('library.selectedMediaId'),
+    setState('library.selectedMediaIds', literal([])),
+    setState('library.activePane', literal('master')),
+    ...refreshMedia(),
+  ];
 }
 
 /*** Read one selected immutable draft into the shared composer session before opening its compact detail pane. */
@@ -1380,7 +1425,7 @@ function selectContentDraft(): readonly EventBinding[] {
   ];
 }
 
-/*** Project the host media list into the released MediaExplorer item contract without inventing media URLs. */
+/*** Project host metadata and Runtime-enriched authenticated URLs into released MediaExplorer items. */
 function mediaExplorerItems(source: BindingExpression): BindingExpression {
   return {
     kind: 'project',
@@ -1391,6 +1436,7 @@ function mediaExplorerItems(source: BindingExpression): BindingExpression {
       kind: 'kind',
       name: 'name',
       sizeBytes: 'byteLength',
+      thumbnailUri: 'content.url',
     },
   };
 }
@@ -1923,7 +1969,6 @@ const bindings: ComponentDataBindingRegistry = {
           capability: 'explorer.activate' as Capability['id'],
           path: 'payload.id',
         }),
-        setState('library.activePane', literal('detail')),
         invoke(
           'projects.social.media.read',
           { mediaId: { capability: 'explorer.activate' as Capability['id'], path: 'payload.id' } },
@@ -1958,11 +2003,6 @@ const bindings: ComponentDataBindingRegistry = {
       ],
     },
   },
-  'library-master-detail': {
-    componentId: 'library-master-detail',
-    componentType: 'MasterDetail',
-    props: { activePane: { value: withFallback(stateValue('library.activePane'), 'master') } },
-  },
   'library-filter-all': pressBinding('library-filter-all', 'Chip', [
     setState('library.kind', literal('all')),
   ]),
@@ -1972,26 +2012,29 @@ const bindings: ComponentDataBindingRegistry = {
   'library-filter-videos': pressBinding('library-filter-videos', 'Chip', [
     setState('library.kind', literal('video')),
   ]),
-  'library-back-to-media': pressBinding('library-back-to-media', 'Button', [
-    setState('library.activePane', literal('master')),
-  ]),
-  'library-use-in-post': pressBinding('library-use-in-post', 'Button', [
-    setState('draft.mediaId', stateValue('library.selectedMediaId')),
-    setState('content.activePane', literal('detail')),
-    navigateTo('/content'),
-  ]),
-  'library-delete-media': pressBinding('library-delete-media', 'Button', [
-    invoke('projects.social.media.remove', { mediaId: stateValue('library.selectedMediaId') }),
-    deleteState('library.previewUrl'),
-    deleteState('library.selectedMediaId'),
-    setState('library.selectedMediaIds', literal([])),
-    setState('library.activePane', literal('master')),
-    ...refreshMedia(),
-  ]),
-  'library-detail-media-id': textBinding(
-    'library-detail-media-id',
+  'library-use-in-post': pressBinding('library-use-in-post', 'Button', libraryUseInPost()),
+  'library-delete-media': pressBinding('library-delete-media', 'Button', libraryDeleteMedia()),
+  'library-compact-use-in-post': pressBinding(
+    'library-compact-use-in-post',
+    'Button',
+    libraryUseInPost(),
+  ),
+  'library-compact-delete-media': pressBinding(
+    'library-compact-delete-media',
+    'Button',
+    libraryDeleteMedia(),
+  ),
+  'library-detail-media-name': textBinding(
+    'library-detail-media-name',
     withFallback(
-      slotValue('projects.social.media.read', SLOTS.mediaDetail, 'mediaId'),
+      slotValue('projects.social.media.read', SLOTS.mediaDetail, 'name'),
+      'Select an asset',
+    ),
+  ),
+  'library-compact-media-name': textBinding(
+    'library-compact-media-name',
+    withFallback(
+      slotValue('projects.social.media.read', SLOTS.mediaDetail, 'name'),
       'Select an asset',
     ),
   ),
@@ -2003,8 +2046,21 @@ const bindings: ComponentDataBindingRegistry = {
     'library-detail-byte-length',
     withFallback(slotValue('projects.social.media.read', SLOTS.mediaDetail, 'byteLength'), '—'),
   ),
+  'library-compact-content-type': textBinding(
+    'library-compact-content-type',
+    withFallback(slotValue('projects.social.media.read', SLOTS.mediaDetail, 'contentType'), '—'),
+  ),
+  'library-compact-byte-length': textBinding(
+    'library-compact-byte-length',
+    withFallback(slotValue('projects.social.media.read', SLOTS.mediaDetail, 'byteLength'), '—'),
+  ),
   'library-detail-preview': {
     componentId: 'library-detail-preview',
+    componentType: 'Image',
+    props: { source: { value: stateValue('library.previewUrl') } },
+  },
+  'library-compact-preview': {
+    componentId: 'library-compact-preview',
     componentType: 'Image',
     props: { source: { value: stateValue('library.previewUrl') } },
   },
@@ -2682,12 +2738,9 @@ function moreScreen(): ScreenSpec {
   };
 }
 
-/*** Load the persisted media listing; uploads re-read it through the event chain. */
+/*** Load the persisted media listing with the same thumbnail enrichment used by refresh actions. */
 function mediaListLoader(): NonNullable<ScreenSpec['dataLoaders']>[number] {
-  return {
-    capability: apiCapability('projects.social.media.list'),
-    result: SLOTS.media,
-  };
+  return mediaListInvocation();
 }
 
 /*** Create the dedicated asset screen that reuses the dashboard's authenticated upload binding. */
@@ -2704,12 +2757,11 @@ function libraryScreen(): ScreenSpec {
       props: { scroll: false, width: 'wide' },
       children: [
         workspaceAppBar('library-workspace-header'),
-        {
-          id: 'library-master-detail',
-          type: 'MasterDetail',
-          props: { activePane: 'master', desktopMode: 'split', masterWidth: 60 },
-          children: [
-            view('library-master-pane', { gap: 'm', p: 'm', accessibilityLabel: 'Media library' }, [
+        view('library-workspace', { direction: { base: 'column', lg: 'row' }, gap: 'm' }, [
+          view(
+            'library-master-pane',
+            { flex: 1, gap: 'm', p: 'm', accessibilityLabel: 'Media library' },
+            [
               view(
                 'library-heading',
                 { direction: { base: 'column', md: 'row' }, justify: 'space-between', gap: 'm' },
@@ -2724,7 +2776,12 @@ function libraryScreen(): ScreenSpec {
                   {
                     id: 'library-media-uploader',
                     type: 'Uploader',
-                    props: { accept: 'image/*,video/*', label: 'Upload media', type: 'file' },
+                    props: {
+                      accept: 'image/*,video/*',
+                      actionLabel: 'Upload media',
+                      presentation: 'button',
+                      type: 'file',
+                    },
                   },
                 ],
               ),
@@ -2749,35 +2806,55 @@ function libraryScreen(): ScreenSpec {
                   tileSize: 180,
                 },
               },
-            ]),
-            view(
-              'library-detail-pane',
-              { gap: 'm', p: 'm', accessibilityLabel: 'Selected media detail' },
-              [
-                action('library-back-to-media', 'Back to media', { variant: 'ghost' }),
+              view('library-compact-selection', { gap: 's', when: { base: true, lg: false } }, [
                 {
-                  id: 'library-detail-preview',
+                  id: 'library-compact-preview',
                   type: 'Image',
                   props: {
                     alt: 'Selected media preview',
-                    aspectRatio: 16 / 9,
+                    aspectRatio: 1,
                     fit: 'cover',
                     radius: 'm',
                   },
                 },
-                heading('library-detail-media-id', 'Select an asset', 2),
-                view('library-detail-metadata', { gap: 's' }, [
-                  copy('library-detail-content-type-label', 'Content type', 'label'),
-                  copy('library-detail-content-type', '—', 'body'),
-                  copy('library-detail-byte-length-label', 'Size (bytes)', 'label'),
-                  copy('library-detail-byte-length', '—', 'body'),
+                heading('library-compact-media-name', 'Select an asset', 2),
+                view('library-compact-metadata', { direction: 'row', gap: 's', wrap: 'wrap' }, [
+                  copy('library-compact-content-type', '—', 'bodySmall'),
+                  copy('library-compact-byte-length', '—', 'bodySmall'),
                 ]),
-                action('library-use-in-post', 'Use in post'),
-                action('library-delete-media', 'Delete', { variant: 'outline' }),
-              ],
-            ),
-          ],
-        },
+                view('library-compact-actions', { direction: 'row', gap: 's', wrap: 'wrap' }, [
+                  action('library-compact-use-in-post', 'Use in post'),
+                  action('library-compact-delete-media', 'Delete', { variant: 'outline' }),
+                ]),
+              ]),
+            ],
+          ),
+          view(
+            'library-detail-pane',
+            { flex: 0.4, gap: 'm', p: 'm', when: { base: false, lg: true } },
+            [
+              {
+                id: 'library-detail-preview',
+                type: 'Image',
+                props: {
+                  alt: 'Selected media preview',
+                  aspectRatio: 16 / 9,
+                  fit: 'cover',
+                  radius: 'm',
+                },
+              },
+              heading('library-detail-media-name', 'Select an asset', 2),
+              view('library-detail-metadata', { gap: 's' }, [
+                copy('library-detail-content-type-label', 'Content type', 'label'),
+                copy('library-detail-content-type', '—', 'body'),
+                copy('library-detail-byte-length-label', 'Size (bytes)', 'label'),
+                copy('library-detail-byte-length', '—', 'body'),
+              ]),
+              action('library-use-in-post', 'Use in post'),
+              action('library-delete-media', 'Delete', { variant: 'outline' }),
+            ],
+          ),
+        ]),
       ],
     },
   };
