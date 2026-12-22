@@ -18,6 +18,7 @@ export function projectAnkhAuthoringStructure(input: {
   readonly statePath: readonly string[];
   readonly value: unknown;
   readonly idPrefix?: string;
+  readonly mutationContext?: StructureProjectionInput['mutationContext'];
   readonly presentation?: StructureProjectionInput['presentation'];
 }): Projection {
   const projection = projectStructure({
@@ -26,6 +27,7 @@ export function projectAnkhAuthoringStructure(input: {
     ...(input.mutationCapability === undefined
       ? {}
       : { mutationCapability: input.mutationCapability }),
+    ...(input.mutationContext === undefined ? {} : { mutationContext: input.mutationContext }),
     resolveReference: resolveContractReference,
     statePath: input.statePath,
     ...(input.presentation === undefined ? {} : { presentation: input.presentation }),

@@ -20,6 +20,16 @@ export interface ApplyManifestThemeMutationInput {
   readonly themeId: string;
 }
 
+/***
+ * Resolved input of one Theme projection event: the flat Structure mutation whose `path` is relative
+ * to the projected descriptor, the canonical theme identity, and the ThemeConfig path of that
+ * descriptor. Host-supplied context fields arrive beside these and stay host-owned.
+ */
+export type AnkhAuthoringThemeMutationRequest = StructureMutation & {
+  readonly pathPrefix: readonly string[];
+  readonly themeId: string;
+};
+
 export type ApplyManifestThemeMutationResult =
   | {
       readonly diagnostics: readonly [];

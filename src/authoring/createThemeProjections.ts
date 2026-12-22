@@ -24,14 +24,21 @@ export function createThemeProjections(input: {
     value: unknown,
     statePath: readonly string[],
     mutationCapability: Capability['id'] | undefined,
+    pathPrefix: readonly string[],
   ) => Projection;
 }): ThemeProjections {
-  const project = (descriptorId: string, value: unknown, path: readonly string[]) =>
-    input.project(descriptorId, value, path, input.mutationCapability);
+  const project = (descriptorId: string, value: unknown, pathPrefix: readonly string[]) =>
+    input.project(
+      descriptorId,
+      value,
+      [...input.statePath, ...pathPrefix],
+      input.mutationCapability,
+      pathPrefix,
+    );
   return {
     colors: [
-      project('ThemeModeConfig', input.theme.light, [...input.statePath, 'light']),
-      project('ThemeModeConfig', input.theme.dark, [...input.statePath, 'dark']),
+      project('ThemeModeConfig', input.theme.light, ['light']),
+      project('ThemeModeConfig', input.theme.dark, ['dark']),
     ],
     radii: projectOptionalToken('radii', input.theme.tokens?.radii, input, project),
     shadows: projectOptionalToken('shadows', input.theme.tokens?.shadows, input, project),
@@ -45,13 +52,9 @@ function projectOptionalToken(
   section: 'radii' | 'shadows' | 'spacing' | 'typography',
   value: unknown,
   input: Parameters<typeof createThemeProjections>[0],
-  project: (descriptorId: string, value: unknown, path: readonly string[]) => Projection,
+  project: (descriptorId: string, value: unknown, pathPrefix: readonly string[]) => Projection,
 ): Projection | undefined {
   return value === undefined
     ? undefined
-    : project(`ThemeGlobalTokenOverrides.${section}`, value, [
-        ...input.statePath,
-        'tokens',
-        section,
-      ]);
+    : project(`ThemeGlobalTokenOverrides.${section}`, value, ['tokens', section]);
 }
