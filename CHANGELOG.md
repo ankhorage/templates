@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.15.9
+
+### Patch Changes
+
+- de84270: Render Social Media Manager asset thumbnails from authenticated host content and align the responsive media library with the approved upload and selection composition.
+
 ## 13.15.8
 
 ### Patch Changes
