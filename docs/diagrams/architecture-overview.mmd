@@ -7,14 +7,26 @@ graph TD
   module_src_authoring_appendBindingEvent_ts["src/authoring/appendBindingEvent.ts"]
   package__ankhorage_templates -.-> module_src_authoring_appendBindingEvent_ts
   module_src_authoring_appendBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
+  module_src_authoring_applyAnkhAuthoringDraftMutation_ts["src/authoring/applyAnkhAuthoringDraftMutation.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_applyAnkhAuthoringDraftMutation_ts
+  module_src_authoring_applyAnkhAuthoringDraftMutation_ts --> module_src_authoring_createAnkhAuthoringDraftDescriptor_ts
+  module_src_authoring_applyAnkhAuthoringDraftMutation_ts --> module_src_authoring_isStructureMutation_ts
+  module_src_authoring_applyAnkhAuthoringDraftMutation_ts --> module_src_authoring_toStructureMutation_ts
+  module_src_authoring_applyAnkhAuthoringDraftMutation_ts --> module_src_authoring_toStructureValue_ts
+  module_src_authoring_applyAnkhAuthoringDraftMutation_ts --> module_src_constants_ankhAuthoringDraft_ts
+  module_src_authoring_applyAnkhAuthoringDraftMutation_ts --> module_src_types_ankh_authoring_inputs_ts
   module_src_authoring_applyManifestThemeMutation_ts["src/authoring/applyManifestThemeMutation.ts"]
   package__ankhorage_templates -.-> module_src_authoring_applyManifestThemeMutation_ts
+  module_src_authoring_applyManifestThemeMutation_ts --> module_src_authoring_isStructureMutation_ts
   module_src_authoring_applyManifestThemeMutation_ts --> module_src_authoring_toStructureValue_ts
   module_src_authoring_applyManifestThemeMutation_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_collectMediaAssetUsages_ts["src/authoring/collectMediaAssetUsages.ts"]
   package__ankhorage_templates -.-> module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_collectMediaAssetUsages_ts --> module_src_authoring_component_validation_ts
   module_src_authoring_collectMediaAssetUsages_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_combineAnkhAuthoringInputs_ts["src/authoring/combineAnkhAuthoringInputs.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_combineAnkhAuthoringInputs_ts
+  module_src_authoring_combineAnkhAuthoringInputs_ts --> module_src_types_ankh_authoring_inputs_ts
   module_src_authoring_component_validation_ts["src/authoring/component-validation.ts"]
   package__ankhorage_templates -.-> module_src_authoring_component_validation_ts
   module_src_authoring_component_validation_ts --> module_src_authoring_compose_category_manifest_ts
@@ -30,22 +42,70 @@ graph TD
   module_src_authoring_create_manifest_shell_ts --> module_src_internal_defaults_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts["src/authoring/createAnkhAuthoringConfiguration.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringConfiguration_ts
+  module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhAuthoringInputs_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhAuthoringOperationActions_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhAuthoringRoutes_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhAuthoringScreens_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhMediaPoolProjection_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createThemeProjections_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_projectAnkhAuthoringStructure_ts
+  module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_types_ankh_authoring_inputs_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_types_ankh_authoring_ts
+  module_src_authoring_createAnkhAuthoringDraftDescriptor_ts["src/authoring/createAnkhAuthoringDraftDescriptor.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringDraftDescriptor_ts
+  module_src_authoring_createAnkhAuthoringDraftDescriptor_ts --> module_src_authoring_createAnkhEventBindingDescriptor_ts
+  module_src_authoring_createAnkhAuthoringDraftDescriptor_ts --> module_src_authoring_resolveContractReference_ts
+  module_src_authoring_createAnkhAuthoringDraftDescriptor_ts --> module_src_types_ankh_authoring_inputs_ts
+  module_src_authoring_createAnkhAuthoringDraftInput_ts["src/authoring/createAnkhAuthoringDraftInput.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringDraftInput_ts
+  module_src_authoring_createAnkhAuthoringDraftInput_ts --> module_src_authoring_createAnkhAuthoringDraftDescriptor_ts
+  module_src_authoring_createAnkhAuthoringDraftInput_ts --> module_src_authoring_createAnkhAuthoringRequestInput_ts
+  module_src_authoring_createAnkhAuthoringDraftInput_ts --> module_src_authoring_toStructureValue_ts
+  module_src_authoring_createAnkhAuthoringDraftInput_ts --> module_src_constants_ankhAuthoringDraft_ts
+  module_src_authoring_createAnkhAuthoringDraftInput_ts --> module_src_types_ankh_authoring_inputs_ts
+  module_src_authoring_createAnkhAuthoringDraftInput_ts --> module_src_types_ankh_authoring_ts
+  module_src_authoring_createAnkhAuthoringEventInputs_ts["src/authoring/createAnkhAuthoringEventInputs.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringEventInputs_ts
+  module_src_authoring_createAnkhAuthoringEventInputs_ts --> module_src_authoring_combineAnkhAuthoringInputs_ts
+  module_src_authoring_createAnkhAuthoringEventInputs_ts --> module_src_authoring_createAnkhAuthoringDraftInput_ts
+  module_src_authoring_createAnkhAuthoringEventInputs_ts --> module_src_authoring_createAnkhAuthoringRequestInput_ts
+  module_src_authoring_createAnkhAuthoringEventInputs_ts --> module_src_types_ankh_authoring_inputs_ts
+  module_src_authoring_createAnkhAuthoringInputs_ts["src/authoring/createAnkhAuthoringInputs.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringInputs_ts
+  module_src_authoring_createAnkhAuthoringInputs_ts --> module_src_authoring_createAnkhAuthoringConfiguration_ts
+  module_src_authoring_createAnkhAuthoringInputs_ts --> module_src_authoring_createAnkhAuthoringEventInputs_ts
+  module_src_authoring_createAnkhAuthoringInputs_ts --> module_src_authoring_createAnkhAuthoringPropBindingInputs_ts
+  module_src_authoring_createAnkhAuthoringInputs_ts --> module_src_authoring_createAnkhAuthoringPropertyInputs_ts
+  module_src_authoring_createAnkhAuthoringInputs_ts --> module_src_types_ankh_authoring_inputs_ts
   module_src_authoring_createAnkhAuthoringOperationActions_ts["src/authoring/createAnkhAuthoringOperationActions.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringOperationActions_ts
   module_src_authoring_createAnkhAuthoringOperationActions_ts --> module_src_types_ankh_authoring_ts
+  module_src_authoring_createAnkhAuthoringPropBindingInputs_ts["src/authoring/createAnkhAuthoringPropBindingInputs.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringPropBindingInputs_ts
+  module_src_authoring_createAnkhAuthoringPropBindingInputs_ts --> module_src_authoring_combineAnkhAuthoringInputs_ts
+  module_src_authoring_createAnkhAuthoringPropBindingInputs_ts --> module_src_authoring_createAnkhAuthoringDraftInput_ts
+  module_src_authoring_createAnkhAuthoringPropBindingInputs_ts --> module_src_authoring_createAnkhAuthoringRequestInput_ts
+  module_src_authoring_createAnkhAuthoringPropBindingInputs_ts --> module_src_types_ankh_authoring_inputs_ts
+  module_src_authoring_createAnkhAuthoringPropertyInputs_ts["src/authoring/createAnkhAuthoringPropertyInputs.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringPropertyInputs_ts
+  module_src_authoring_createAnkhAuthoringPropertyInputs_ts --> module_src_authoring_combineAnkhAuthoringInputs_ts
+  module_src_authoring_createAnkhAuthoringPropertyInputs_ts --> module_src_authoring_createAnkhAuthoringDraftInput_ts
+  module_src_authoring_createAnkhAuthoringPropertyInputs_ts --> module_src_types_ankh_authoring_inputs_ts
+  module_src_authoring_createAnkhAuthoringRequestInput_ts["src/authoring/createAnkhAuthoringRequestInput.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringRequestInput_ts
+  module_src_authoring_createAnkhAuthoringRequestInput_ts --> module_src_authoring_createAnkhAuthoringOperationActions_ts
+  module_src_authoring_createAnkhAuthoringRequestInput_ts --> module_src_types_ankh_authoring_inputs_ts
+  module_src_authoring_createAnkhAuthoringRequestInput_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhAuthoringRoutes_ts["src/authoring/createAnkhAuthoringRoutes.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringRoutes_ts
   module_src_authoring_createAnkhAuthoringRoutes_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhAuthoringScreens_ts["src/authoring/createAnkhAuthoringScreens.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringScreens_ts
   module_src_authoring_createAnkhAuthoringScreens_ts --> module_src_types_ankh_authoring_ts
+  module_src_authoring_createAnkhEventBindingDescriptor_ts["src/authoring/createAnkhEventBindingDescriptor.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createAnkhEventBindingDescriptor_ts
+  module_src_authoring_createAnkhEventBindingDescriptor_ts --> module_src_authoring_resolveContractReference_ts
+  module_src_authoring_createAnkhEventBindingDescriptor_ts --> module_src_types_ankh_authoring_inputs_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts["src/authoring/createAnkhMediaPoolProjection.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhMediaPoolProjection_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts --> module_src_authoring_collectMediaAssetUsages_ts
@@ -53,6 +113,7 @@ graph TD
   module_src_authoring_createAnkhMediaPoolProjection_ts --> module_src_authoring_listMediaAssets_ts
   module_src_authoring_createManifestThemeMutationInput_ts["src/authoring/createManifestThemeMutationInput.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createManifestThemeMutationInput_ts
+  module_src_authoring_createManifestThemeMutationInput_ts --> module_src_authoring_toStructureMutation_ts
   module_src_authoring_createManifestThemeMutationInput_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_createMediaAssetId_ts["src/authoring/createMediaAssetId.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createMediaAssetId_ts
@@ -65,6 +126,8 @@ graph TD
   module_src_authoring_createUrlMediaAsset_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_index_ts["src/authoring/index.ts"]
   package__ankhorage_templates -.-> module_src_authoring_index_ts
+  module_src_authoring_isStructureMutation_ts["src/authoring/isStructureMutation.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_isStructureMutation_ts
   module_src_authoring_listMediaAssets_ts["src/authoring/listMediaAssets.ts"]
   package__ankhorage_templates -.-> module_src_authoring_listMediaAssets_ts
   module_src_authoring_moveBindingEvent_ts["src/authoring/moveBindingEvent.ts"]
@@ -72,6 +135,7 @@ graph TD
   module_src_authoring_moveBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_projectAnkhAuthoringStructure_ts["src/authoring/projectAnkhAuthoringStructure.ts"]
   package__ankhorage_templates -.-> module_src_authoring_projectAnkhAuthoringStructure_ts
+  module_src_authoring_projectAnkhAuthoringStructure_ts --> module_src_authoring_resolveContractReference_ts
   module_src_authoring_projectAnkhAuthoringStructure_ts --> module_src_authoring_toStructureValue_ts
   module_src_authoring_removeBindingEvent_ts["src/authoring/removeBindingEvent.ts"]
   package__ankhorage_templates -.-> module_src_authoring_removeBindingEvent_ts
@@ -90,8 +154,12 @@ graph TD
   package__ankhorage_templates -.-> module_src_authoring_resolve_manifest_ui_node_ts
   module_src_authoring_resolve_manifest_ui_node_ts --> module_src_authoring_component_validation_ts
   module_src_authoring_resolve_manifest_ui_node_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_resolveContractReference_ts["src/authoring/resolveContractReference.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_resolveContractReference_ts
   module_src_authoring_splash_screen_ts["src/authoring/splash-screen.ts"]
   package__ankhorage_templates -.-> module_src_authoring_splash_screen_ts
+  module_src_authoring_toStructureMutation_ts["src/authoring/toStructureMutation.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_toStructureMutation_ts
   module_src_authoring_toStructureValue_ts["src/authoring/toStructureValue.ts"]
   package__ankhorage_templates -.-> module_src_authoring_toStructureValue_ts
   module_src_authoring_update_manifest_ui_node_property_ts["src/authoring/update-manifest-ui-node-property.ts"]
@@ -138,6 +206,8 @@ graph TD
   module_src_commands_ts --> module_src_packageMetadata_ts
   module_src_commands_ts --> module_src_projectSeed_ts
   module_src_commands_ts --> module_src_templateSelector_ts
+  module_src_constants_ankhAuthoringDraft_ts["src/constants/ankhAuthoringDraft.ts"]
+  package__ankhorage_templates -.-> module_src_constants_ankhAuthoringDraft_ts
   module_src_design_category_source_ts["src/design/category-source.ts"]
   package__ankhorage_templates -.-> module_src_design_category_source_ts
   module_src_design_category_source_ts --> module_src_design_category_types_ts
@@ -223,6 +293,9 @@ graph TD
   package__ankhorage_templates -.-> module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts
   module_src_templateSelector_ts["src/templateSelector.ts"]
   package__ankhorage_templates -.-> module_src_templateSelector_ts
+  module_src_types_ankh_authoring_inputs_ts["src/types/ankh-authoring-inputs.ts"]
+  package__ankhorage_templates -.-> module_src_types_ankh_authoring_inputs_ts
+  module_src_types_ankh_authoring_inputs_ts --> module_src_types_ankh_authoring_ts
   module_src_types_ankh_authoring_ts["src/types/ankh-authoring.ts"]
   package__ankhorage_templates -.-> module_src_types_ankh_authoring_ts
   module_src_types_manifest_authoring_ts["src/types/manifest-authoring.ts"]

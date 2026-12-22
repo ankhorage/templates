@@ -1,5 +1,53 @@
 # Public API
 
+## AnkhAuthoringDraftContext
+
+Kind: `type`
+Module: `src/types/ankh-authoring-inputs.ts`
+Source: `src/types/ankh-authoring-inputs.ts:24:1`
+
+Host-owned draft state edited before an operation request is submitted.
+
+The host capability receives ZORA's Structure mutations together with `draftPath`, `nodeId`,
+`screenId` and the edited identity, applies them with `applyAnkhAuthoringDraftMutation`, stores
+the returned value at `draftPath`, and supplies the drafts again. Templates never stores a draft.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| capability | property | ``${string}.${string}`` | yes |  |
+| eventBindings | property | `Readonly<Record<string, EventBinding>>` | no |  |
+| propBindings | property | `Readonly<Record<string, PropBinding>>` | no |  |
+| properties | property | `Readonly<Record<string, unknown>>` | no |  |
+| statePath | property | `readonly string[]` | yes | Runtime state path exposing `properties`, `propBindings` and `eventBindings` drafts. |
+
+## AnkhAuthoringDraftMutationRequest
+
+Kind: `unknown`
+Module: `src/types/ankh-authoring-inputs.ts`
+Source: `src/types/ankh-authoring-inputs.ts:52:1`
+
+Resolved input of one draft event: the flat Structure mutation whose `path` is relative to the
+drafted value, and the canonical identity of that value. Exactly the name matching the draft
+section is read; host-supplied context fields arrive beside these and stay host-owned.
+
+## AnkhAuthoringInputContext
+
+Kind: `type`
+Module: `src/types/ankh-authoring-inputs.ts`
+Source: `src/types/ankh-authoring-inputs.ts:34:1`
+
+Canonical target and host inputs required to compose property and binding controls for `uiNode`.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| bindingCapabilities | property | `{ readonly apis: ApiDefinitionRegistry; readonly capabilities: readonly Capability[]; }` | no | Owner catalogs from which Runtime binding metadata derives selectable event targets. |
+| draft | property | `AnkhAuthoringDraftContext` | no |  |
+| screenId | property | `string` | yes |  |
+
 ## AnkhAuthoringThemeMutationRequest
 
 Kind: `unknown`
@@ -39,11 +87,51 @@ Immutably append an event binding without replacing independently authored actio
   - registry: `ComponentDataBindingRegistry`
   - returns: `ComponentDataBindingRegistry`
 
+## applyAnkhAuthoringDraftMutation
+
+Kind: `function`
+Module: `src/authoring/applyAnkhAuthoringDraftMutation.ts`
+Source: `src/authoring/applyAnkhAuthoringDraftMutation.ts:20:1`
+
+Apply one ZORA-emitted draft mutation with the descriptor its control was projected from. The host
+keeps the draft: nothing is stored here, and manifest submission stays with the operation requests.
+
+### Signatures
+
+- `(input: ApplyAnkhAuthoringDraftMutationInput) => ApplyAnkhAuthoringDraftMutationResult`
+  - input: `ApplyAnkhAuthoringDraftMutationInput`
+  - returns: `ApplyAnkhAuthoringDraftMutationResult`
+
+## ApplyAnkhAuthoringDraftMutationInput
+
+Kind: `type`
+Module: `src/types/ankh-authoring-inputs.ts`
+Source: `src/types/ankh-authoring-inputs.ts:62:1`
+
+One emitted draft mutation with the same owner values the controls were composed from.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| authoringInputs | property | `AnkhAuthoringInputContext` | yes |  |
+| componentDataBindingRegistry | property | `ComponentDataBindingRegistry` | yes |  |
+| request | property | `AnkhAuthoringDraftMutationRequest` | yes |  |
+| uiNode | property | `UiNode` | yes |  |
+
+## ApplyAnkhAuthoringDraftMutationResult
+
+Kind: `unknown`
+Module: `src/types/ankh-authoring-inputs.ts`
+Source: `src/types/ankh-authoring-inputs.ts:70:1`
+
+The next value for the host to store at the request's `draftPath`, or why nothing changed.
+
 ## applyManifestThemeMutation
 
 Kind: `function`
 Module: `src/authoring/applyManifestThemeMutation.ts`
-Source: `src/authoring/applyManifestThemeMutation.ts:26:1`
+Source: `src/authoring/applyManifestThemeMutation.ts:27:1`
 
 Apply one ZORA-emitted Structure mutation to a single manifest theme without changing registry identity.
 
@@ -881,7 +969,7 @@ Source: `src/templates/catalog.ts:17:1`
 
 Kind: `function`
 Module: `src/authoring/update-manifest-ui-node-property.ts`
-Source: `src/authoring/update-manifest-ui-node-property.ts:14:1`
+Source: `src/authoring/update-manifest-ui-node-property.ts:15:1`
 
 Immutably update one literal instance-authorable manifest property through ZORA metadata.
 

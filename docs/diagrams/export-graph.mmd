@@ -1,15 +1,25 @@
 graph LR
   module_package_json["package.json"]
   module_src_authoring_appendBindingEvent_ts["src/authoring/appendBindingEvent.ts"]
+  module_src_authoring_applyAnkhAuthoringDraftMutation_ts["src/authoring/applyAnkhAuthoringDraftMutation.ts"]
   module_src_authoring_applyManifestThemeMutation_ts["src/authoring/applyManifestThemeMutation.ts"]
   module_src_authoring_collectMediaAssetUsages_ts["src/authoring/collectMediaAssetUsages.ts"]
+  module_src_authoring_combineAnkhAuthoringInputs_ts["src/authoring/combineAnkhAuthoringInputs.ts"]
   module_src_authoring_component_validation_ts["src/authoring/component-validation.ts"]
   module_src_authoring_compose_category_manifest_ts["src/authoring/compose-category-manifest.ts"]
   module_src_authoring_create_manifest_shell_ts["src/authoring/create-manifest-shell.ts"]
   module_src_authoring_createAnkhAuthoringConfiguration_ts["src/authoring/createAnkhAuthoringConfiguration.ts"]
+  module_src_authoring_createAnkhAuthoringDraftDescriptor_ts["src/authoring/createAnkhAuthoringDraftDescriptor.ts"]
+  module_src_authoring_createAnkhAuthoringDraftInput_ts["src/authoring/createAnkhAuthoringDraftInput.ts"]
+  module_src_authoring_createAnkhAuthoringEventInputs_ts["src/authoring/createAnkhAuthoringEventInputs.ts"]
+  module_src_authoring_createAnkhAuthoringInputs_ts["src/authoring/createAnkhAuthoringInputs.ts"]
   module_src_authoring_createAnkhAuthoringOperationActions_ts["src/authoring/createAnkhAuthoringOperationActions.ts"]
+  module_src_authoring_createAnkhAuthoringPropBindingInputs_ts["src/authoring/createAnkhAuthoringPropBindingInputs.ts"]
+  module_src_authoring_createAnkhAuthoringPropertyInputs_ts["src/authoring/createAnkhAuthoringPropertyInputs.ts"]
+  module_src_authoring_createAnkhAuthoringRequestInput_ts["src/authoring/createAnkhAuthoringRequestInput.ts"]
   module_src_authoring_createAnkhAuthoringRoutes_ts["src/authoring/createAnkhAuthoringRoutes.ts"]
   module_src_authoring_createAnkhAuthoringScreens_ts["src/authoring/createAnkhAuthoringScreens.ts"]
+  module_src_authoring_createAnkhEventBindingDescriptor_ts["src/authoring/createAnkhEventBindingDescriptor.ts"]
   module_src_authoring_createAnkhMediaPoolProjection_ts["src/authoring/createAnkhMediaPoolProjection.ts"]
   module_src_authoring_createManifestThemeMutationInput_ts["src/authoring/createManifestThemeMutationInput.ts"]
   module_src_authoring_createMediaAssetId_ts["src/authoring/createMediaAssetId.ts"]
@@ -17,6 +27,7 @@ graph LR
   module_src_authoring_createThemeProjections_ts["src/authoring/createThemeProjections.ts"]
   module_src_authoring_createUrlMediaAsset_ts["src/authoring/createUrlMediaAsset.ts"]
   module_src_authoring_index_ts["src/authoring/index.ts"]
+  module_src_authoring_isStructureMutation_ts["src/authoring/isStructureMutation.ts"]
   module_src_authoring_listMediaAssets_ts["src/authoring/listMediaAssets.ts"]
   module_src_authoring_moveBindingEvent_ts["src/authoring/moveBindingEvent.ts"]
   module_src_authoring_projectAnkhAuthoringStructure_ts["src/authoring/projectAnkhAuthoringStructure.ts"]
@@ -25,7 +36,9 @@ graph LR
   module_src_authoring_removeMediaAsset_ts["src/authoring/removeMediaAsset.ts"]
   module_src_authoring_removeScreen_ts["src/authoring/removeScreen.ts"]
   module_src_authoring_resolve_manifest_ui_node_ts["src/authoring/resolve-manifest-ui-node.ts"]
+  module_src_authoring_resolveContractReference_ts["src/authoring/resolveContractReference.ts"]
   module_src_authoring_splash_screen_ts["src/authoring/splash-screen.ts"]
+  module_src_authoring_toStructureMutation_ts["src/authoring/toStructureMutation.ts"]
   module_src_authoring_toStructureValue_ts["src/authoring/toStructureValue.ts"]
   module_src_authoring_update_manifest_ui_node_property_ts["src/authoring/update-manifest-ui-node-property.ts"]
   module_src_authoring_updateScreenMetadata_ts["src/authoring/updateScreenMetadata.ts"]
@@ -40,6 +53,7 @@ graph LR
   module_src_cli_standalone_ts["src/cli/standalone.ts"]
   module_src_commandContext_ts["src/commandContext.ts"]
   module_src_commands_ts["src/commands.ts"]
+  module_src_constants_ankhAuthoringDraft_ts["src/constants/ankhAuthoringDraft.ts"]
   module_src_design_category_source_ts["src/design/category-source.ts"]
   module_src_design_category_types_ts["src/design/category-types.ts"]
   module_src_fixtures_oauth_ts["src/fixtures/oauth.ts"]
@@ -65,8 +79,16 @@ graph LR
   module_src_templates_categories_social_community_social_media_manager_createAppManifest_ts["src/templates/categories/social-community/social-media-manager/createAppManifest.ts"]
   module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts["src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts"]
   module_src_templateSelector_ts["src/templateSelector.ts"]
+  module_src_types_ankh_authoring_inputs_ts["src/types/ankh-authoring-inputs.ts"]
   module_src_types_ankh_authoring_ts["src/types/ankh-authoring.ts"]
   module_src_types_manifest_authoring_ts["src/types/manifest-authoring.ts"]
+  export_AnkhAuthoringDraftContext["AnkhAuthoringDraftContext"]
+  module_src_types_ankh_authoring_inputs_ts --> export_AnkhAuthoringDraftContext
+  export_AnkhAuthoringDraftMutationRequest["AnkhAuthoringDraftMutationRequest"]
+  module_src_types_ankh_authoring_inputs_ts --> export_AnkhAuthoringDraftMutationRequest
+  export_AnkhAuthoringInputContext["AnkhAuthoringInputContext"]
+  module_src_types_ankh_authoring_inputs_ts --> export_AnkhAuthoringInputContext
+  export_AnkhAuthoringInputContext -.-> export_AnkhAuthoringDraftContext
   export_AnkhAuthoringThemeMutationRequest["AnkhAuthoringThemeMutationRequest"]
   module_src_types_manifest_authoring_ts --> export_AnkhAuthoringThemeMutationRequest
   export_APP_CATEGORIES["APP_CATEGORIES"]
@@ -75,6 +97,16 @@ graph LR
   module_node_modules__ankhorage_contracts_dist_types_d_ts --> export_AppCategory
   export_appendBindingEvent["appendBindingEvent"]
   module_src_authoring_appendBindingEvent_ts --> export_appendBindingEvent
+  export_applyAnkhAuthoringDraftMutation["applyAnkhAuthoringDraftMutation"]
+  module_src_authoring_applyAnkhAuthoringDraftMutation_ts --> export_applyAnkhAuthoringDraftMutation
+  export_applyAnkhAuthoringDraftMutation -.-> export_ApplyAnkhAuthoringDraftMutationInput
+  export_applyAnkhAuthoringDraftMutation -.-> export_ApplyAnkhAuthoringDraftMutationResult
+  export_ApplyAnkhAuthoringDraftMutationInput["ApplyAnkhAuthoringDraftMutationInput"]
+  module_src_types_ankh_authoring_inputs_ts --> export_ApplyAnkhAuthoringDraftMutationInput
+  export_ApplyAnkhAuthoringDraftMutationInput -.-> export_AnkhAuthoringDraftMutationRequest
+  export_ApplyAnkhAuthoringDraftMutationInput -.-> export_AnkhAuthoringInputContext
+  export_ApplyAnkhAuthoringDraftMutationResult["ApplyAnkhAuthoringDraftMutationResult"]
+  module_src_types_ankh_authoring_inputs_ts --> export_ApplyAnkhAuthoringDraftMutationResult
   export_applyManifestThemeMutation["applyManifestThemeMutation"]
   module_src_authoring_applyManifestThemeMutation_ts --> export_applyManifestThemeMutation
   export_applyManifestThemeMutation -.-> export_ApplyManifestThemeMutationInput

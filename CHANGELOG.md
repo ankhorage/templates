@@ -1,5 +1,16 @@
 # @ankhorage/templates
 
+## 13.19.0
+
+### Minor Changes
+
+- ee3eb38: `updateManifestUiNodeProperty` now updates instance-authorable enum properties, accepting only the exact members declared by ZORA component metadata and preserving their literal type.
+- 058081a: Compose `/ankh` property and binding controls for the selected node from published ZORA component metadata, Contracts descriptors and Runtime binding metadata. Hosts supply `authoringInputs` (screen identity, draft state and capability catalogs); drafts are submitted through the existing operation-specific mutation requests. Hosts apply the emitted draft mutations with `applyAnkhAuthoringDraftMutation`, which uses the same descriptors as the controls. The configuration now reports each control in `authoringInputs`.
+
+### Patch Changes
+
+- d4b422e: Update dependencies: `@ankhorage/runtime`.
+
 ## 13.18.1
 
 ### Patch Changes

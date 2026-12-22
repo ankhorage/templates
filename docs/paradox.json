@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.18.1",
+      "value": "v13.19.0",
       "color": "cb3837"
     },
     {
@@ -90,9 +90,25 @@
       ]
     },
     {
+      "path": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+        "src/authoring/isStructureMutation.ts",
+        "src/authoring/toStructureMutation.ts",
+        "src/authoring/toStructureValue.ts",
+        "src/constants/ankhAuthoringDraft.ts",
+        "src/types/ankh-authoring-inputs.ts"
+      ],
+      "exports": [
+        "applyAnkhAuthoringDraftMutation"
+      ]
+    },
+    {
       "path": "src/authoring/applyManifestThemeMutation.ts",
       "isEntrypoint": false,
       "dependencies": [
+        "src/authoring/isStructureMutation.ts",
         "src/authoring/toStructureValue.ts",
         "src/types/manifest-authoring.ts"
       ],
@@ -109,6 +125,16 @@
       ],
       "exports": [
         "collectMediaAssetUsages"
+      ]
+    },
+    {
+      "path": "src/authoring/combineAnkhAuthoringInputs.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/types/ankh-authoring-inputs.ts"
+      ],
+      "exports": [
+        "combineAnkhAuthoringInputs"
       ]
     },
     {
@@ -159,18 +185,74 @@
       "path": "src/authoring/createAnkhAuthoringConfiguration.ts",
       "isEntrypoint": false,
       "dependencies": [
+        "src/authoring/createAnkhAuthoringInputs.ts",
         "src/authoring/createAnkhAuthoringOperationActions.ts",
         "src/authoring/createAnkhAuthoringRoutes.ts",
         "src/authoring/createAnkhAuthoringScreens.ts",
         "src/authoring/createAnkhMediaPoolProjection.ts",
         "src/authoring/createThemeProjections.ts",
         "src/authoring/projectAnkhAuthoringStructure.ts",
+        "src/types/ankh-authoring-inputs.ts",
         "src/types/ankh-authoring.ts"
       ],
       "exports": [
         "AnkhAuthoringConfiguration",
         "createAnkhAuthoringConfiguration",
         "CreateAnkhAuthoringConfigurationInput"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/createAnkhEventBindingDescriptor.ts",
+        "src/authoring/resolveContractReference.ts",
+        "src/types/ankh-authoring-inputs.ts"
+      ],
+      "exports": [
+        "createAnkhAuthoringDraftDescriptor"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhAuthoringDraftInput.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+        "src/authoring/createAnkhAuthoringRequestInput.ts",
+        "src/authoring/toStructureValue.ts",
+        "src/constants/ankhAuthoringDraft.ts",
+        "src/types/ankh-authoring-inputs.ts",
+        "src/types/ankh-authoring.ts"
+      ],
+      "exports": [
+        "createAnkhAuthoringDraftInput"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhAuthoringEventInputs.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/combineAnkhAuthoringInputs.ts",
+        "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "src/authoring/createAnkhAuthoringRequestInput.ts",
+        "src/types/ankh-authoring-inputs.ts"
+      ],
+      "exports": [
+        "createAnkhAuthoringEventInputs"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhAuthoringInputs.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "src/authoring/createAnkhAuthoringEventInputs.ts",
+        "src/authoring/createAnkhAuthoringPropBindingInputs.ts",
+        "src/authoring/createAnkhAuthoringPropertyInputs.ts",
+        "src/types/ankh-authoring-inputs.ts"
+      ],
+      "exports": [
+        "createAnkhAuthoringInputs"
       ]
     },
     {
@@ -181,6 +263,43 @@
       ],
       "exports": [
         "createAnkhAuthoringOperationActions"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhAuthoringPropBindingInputs.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/combineAnkhAuthoringInputs.ts",
+        "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "src/authoring/createAnkhAuthoringRequestInput.ts",
+        "src/types/ankh-authoring-inputs.ts"
+      ],
+      "exports": [
+        "createAnkhAuthoringPropBindingInputs"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/combineAnkhAuthoringInputs.ts",
+        "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "src/types/ankh-authoring-inputs.ts"
+      ],
+      "exports": [
+        "createAnkhAuthoringPropertyInputs"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhAuthoringRequestInput.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/createAnkhAuthoringOperationActions.ts",
+        "src/types/ankh-authoring-inputs.ts",
+        "src/types/ankh-authoring.ts"
+      ],
+      "exports": [
+        "createAnkhAuthoringRequestInput"
       ]
     },
     {
@@ -204,6 +323,17 @@
       ]
     },
     {
+      "path": "src/authoring/createAnkhEventBindingDescriptor.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/resolveContractReference.ts",
+        "src/types/ankh-authoring-inputs.ts"
+      ],
+      "exports": [
+        "createAnkhEventBindingDescriptor"
+      ]
+    },
+    {
       "path": "src/authoring/createAnkhMediaPoolProjection.ts",
       "isEntrypoint": false,
       "dependencies": [
@@ -219,6 +349,7 @@
       "path": "src/authoring/createManifestThemeMutationInput.ts",
       "isEntrypoint": false,
       "dependencies": [
+        "src/authoring/toStructureMutation.ts",
         "src/types/manifest-authoring.ts"
       ],
       "exports": [
@@ -270,6 +401,10 @@
         "AnkhAuthoringBindingEventRemoveAction",
         "AnkhAuthoringBindingPropRemoveAction",
         "AnkhAuthoringBindingPropUpsertAction",
+        "AnkhAuthoringDraftContext",
+        "AnkhAuthoringDraftMutationRequest",
+        "AnkhAuthoringInputConfiguration",
+        "AnkhAuthoringInputContext",
         "AnkhAuthoringInstancePropertyUpdateAction",
         "AnkhAuthoringManifestMutationOperation",
         "AnkhAuthoringMutationActions",
@@ -285,6 +420,9 @@
         "AnkhAuthoringScreenUpsertAction",
         "AnkhAuthoringThemeMutationRequest",
         "appendBindingEvent",
+        "applyAnkhAuthoringDraftMutation",
+        "ApplyAnkhAuthoringDraftMutationInput",
+        "ApplyAnkhAuthoringDraftMutationResult",
         "applyManifestThemeMutation",
         "ApplyManifestThemeMutationInput",
         "ApplyManifestThemeMutationResult",
@@ -322,6 +460,14 @@
       ]
     },
     {
+      "path": "src/authoring/isStructureMutation.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "isStructureMutation"
+      ]
+    },
+    {
       "path": "src/authoring/listMediaAssets.ts",
       "isEntrypoint": false,
       "dependencies": [],
@@ -343,6 +489,7 @@
       "path": "src/authoring/projectAnkhAuthoringStructure.ts",
       "isEntrypoint": false,
       "dependencies": [
+        "src/authoring/resolveContractReference.ts",
         "src/authoring/toStructureValue.ts"
       ],
       "exports": [
@@ -402,12 +549,28 @@
       ]
     },
     {
+      "path": "src/authoring/resolveContractReference.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "resolveContractReference"
+      ]
+    },
+    {
       "path": "src/authoring/splash-screen.ts",
       "isEntrypoint": false,
       "dependencies": [],
       "exports": [
         "AppManifestWithSplashScreen",
         "createSplashScreen"
+      ]
+    },
+    {
+      "path": "src/authoring/toStructureMutation.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "toStructureMutation"
       ]
     },
     {
@@ -568,6 +731,14 @@
       ]
     },
     {
+      "path": "src/constants/ankhAuthoringDraft.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "ANKH_AUTHORING_DRAFT_NAME_KEYS"
+      ]
+    },
+    {
       "path": "src/design/category-source.ts",
       "isEntrypoint": false,
       "dependencies": [
@@ -611,10 +782,16 @@
       "isEntrypoint": true,
       "dependencies": [],
       "exports": [
+        "AnkhAuthoringDraftContext",
+        "AnkhAuthoringDraftMutationRequest",
+        "AnkhAuthoringInputContext",
         "AnkhAuthoringThemeMutationRequest",
         "APP_CATEGORIES",
         "AppCategory",
         "appendBindingEvent",
+        "applyAnkhAuthoringDraftMutation",
+        "ApplyAnkhAuthoringDraftMutationInput",
+        "ApplyAnkhAuthoringDraftMutationResult",
         "applyManifestThemeMutation",
         "ApplyManifestThemeMutationInput",
         "ApplyManifestThemeMutationResult",
@@ -947,6 +1124,24 @@
       ]
     },
     {
+      "path": "src/types/ankh-authoring-inputs.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/types/ankh-authoring.ts"
+      ],
+      "exports": [
+        "AnkhAuthoringDraftContext",
+        "AnkhAuthoringDraftMutationRequest",
+        "AnkhAuthoringDraftSection",
+        "AnkhAuthoringInputConfiguration",
+        "AnkhAuthoringInputContext",
+        "AnkhAuthoringInputFragment",
+        "AnkhAuthoringInputTarget",
+        "ApplyAnkhAuthoringDraftMutationInput",
+        "ApplyAnkhAuthoringDraftMutationResult"
+      ]
+    },
+    {
       "path": "src/types/ankh-authoring.ts",
       "isEntrypoint": false,
       "dependencies": [],
@@ -995,6 +1190,126 @@
     }
   ],
   "exports": [
+    {
+      "name": "AnkhAuthoringDraftContext",
+      "description": "Host-owned draft state edited before an operation request is submitted.\n\nThe host capability receives ZORA's Structure mutations together with `draftPath`, `nodeId`,\n`screenId` and the edited identity, applies them with `applyAnkhAuthoringDraftMutation`, stores\nthe returned value at `draftPath`, and supplies the drafts again. Templates never stores a draft.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/ankh-authoring-inputs.ts",
+      "sourceLocation": {
+        "filePath": "src/types/ankh-authoring-inputs.ts",
+        "line": 24,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [
+        {
+          "name": "capability",
+          "kind": "property",
+          "type": "`${string}.${string}`",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "eventBindings",
+          "kind": "property",
+          "type": "Readonly<Record<string, EventBinding>>",
+          "required": false,
+          "description": null
+        },
+        {
+          "name": "propBindings",
+          "kind": "property",
+          "type": "Readonly<Record<string, PropBinding>>",
+          "required": false,
+          "description": null
+        },
+        {
+          "name": "properties",
+          "kind": "property",
+          "type": "Readonly<Record<string, unknown>>",
+          "required": false,
+          "description": null
+        },
+        {
+          "name": "statePath",
+          "kind": "property",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "Runtime state path exposing `properties`, `propBindings` and `eventBindings` drafts."
+        }
+      ],
+      "structuredRows": []
+    },
+    {
+      "name": "AnkhAuthoringDraftMutationRequest",
+      "description": "Resolved input of one draft event: the flat Structure mutation whose `path` is relative to the\ndrafted value, and the canonical identity of that value. Exactly the name matching the draft\nsection is read; host-supplied context fields arrive beside these and stay host-owned.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/ankh-authoring-inputs.ts",
+      "sourceLocation": {
+        "filePath": "src/types/ankh-authoring-inputs.ts",
+        "line": 52,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "AnkhAuthoringInputContext",
+      "description": "Canonical target and host inputs required to compose property and binding controls for `uiNode`.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/ankh-authoring-inputs.ts",
+      "sourceLocation": {
+        "filePath": "src/types/ankh-authoring-inputs.ts",
+        "line": 34,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "AnkhAuthoringDraftContext"
+      ],
+      "signatures": [],
+      "members": [
+        {
+          "name": "bindingCapabilities",
+          "kind": "property",
+          "type": "{ readonly apis: ApiDefinitionRegistry; readonly capabilities: readonly Capability[]; }",
+          "required": false,
+          "description": "Owner catalogs from which Runtime binding metadata derives selectable event targets."
+        },
+        {
+          "name": "draft",
+          "kind": "property",
+          "type": "AnkhAuthoringDraftContext",
+          "required": false,
+          "description": null
+        },
+        {
+          "name": "screenId",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        }
+      ],
+      "structuredRows": []
+    },
     {
       "name": "AnkhAuthoringThemeMutationRequest",
       "description": "Resolved input of one Theme projection event: the flat Structure mutation whose `path` is relative\nto the projected descriptor, the canonical theme identity, and the ThemeConfig path of that\ndescriptor. Host-supplied context fields arrive beside these and stay host-owned.",
@@ -1108,6 +1423,115 @@
       "structuredRows": []
     },
     {
+      "name": "applyAnkhAuthoringDraftMutation",
+      "description": "Apply one ZORA-emitted draft mutation with the descriptor its control was projected from. The host\nkeeps the draft: nothing is stored here, and manifest submission stays with the operation requests.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+        "line": 20,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "ApplyAnkhAuthoringDraftMutationInput",
+        "ApplyAnkhAuthoringDraftMutationResult"
+      ],
+      "signatures": [
+        {
+          "label": "(input: ApplyAnkhAuthoringDraftMutationInput) => ApplyAnkhAuthoringDraftMutationResult",
+          "parameters": [
+            {
+              "name": "input",
+              "type": "ApplyAnkhAuthoringDraftMutationInput",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "ApplyAnkhAuthoringDraftMutationResult",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "ApplyAnkhAuthoringDraftMutationInput",
+      "description": "One emitted draft mutation with the same owner values the controls were composed from.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/ankh-authoring-inputs.ts",
+      "sourceLocation": {
+        "filePath": "src/types/ankh-authoring-inputs.ts",
+        "line": 62,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "AnkhAuthoringDraftMutationRequest",
+        "AnkhAuthoringInputContext"
+      ],
+      "signatures": [],
+      "members": [
+        {
+          "name": "authoringInputs",
+          "kind": "property",
+          "type": "AnkhAuthoringInputContext",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "componentDataBindingRegistry",
+          "kind": "property",
+          "type": "ComponentDataBindingRegistry",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "request",
+          "kind": "property",
+          "type": "AnkhAuthoringDraftMutationRequest",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "uiNode",
+          "kind": "property",
+          "type": "UiNode",
+          "required": true,
+          "description": null
+        }
+      ],
+      "structuredRows": []
+    },
+    {
+      "name": "ApplyAnkhAuthoringDraftMutationResult",
+      "description": "The next value for the host to store at the request's `draftPath`, or why nothing changed.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/ankh-authoring-inputs.ts",
+      "sourceLocation": {
+        "filePath": "src/types/ankh-authoring-inputs.ts",
+        "line": 70,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
       "name": "applyManifestThemeMutation",
       "description": "Apply one ZORA-emitted Structure mutation to a single manifest theme without changing registry identity.",
       "isReadme": false,
@@ -1116,7 +1540,7 @@
       "modulePath": "src/authoring/applyManifestThemeMutation.ts",
       "sourceLocation": {
         "filePath": "src/authoring/applyManifestThemeMutation.ts",
-        "line": 26,
+        "line": 27,
         "column": 1
       },
       "exportPaths": [
@@ -3837,7 +4261,7 @@
       "modulePath": "src/authoring/update-manifest-ui-node-property.ts",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 14,
+        "line": 15,
         "column": 1
       },
       "exportPaths": [
@@ -4246,11 +4670,38 @@
       }
     },
     {
+      "name": "applyAnkhAuthoringDraftMutation",
+      "description": "Apply one ZORA-emitted draft mutation with the descriptor its control was projected from. The host\nkeeps the draft: nothing is stored here, and manifest submission stays with the operation requests.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+        "line": 20,
+        "column": 1
+      }
+    },
+    {
+      "name": "draftSection",
+      "description": "Recognize the draft collections a control can address.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+        "line": 64,
+        "column": 1
+      }
+    },
+    {
+      "name": "rejected",
+      "description": "Report a mutation that leaves the host draft unchanged.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+        "line": 71,
+        "column": 1
+      }
+    },
+    {
       "name": "applyManifestThemeMutation",
       "description": "Apply one ZORA-emitted Structure mutation to a single manifest theme without changing registry identity.",
       "sourceLocation": {
         "filePath": "src/authoring/applyManifestThemeMutation.ts",
-        "line": 26,
+        "line": 27,
         "column": 1
       }
     },
@@ -4259,7 +4710,7 @@
       "description": "Retain only ThemeConfig fields that the published descriptor can resolve without recipe-owner metadata.",
       "sourceLocation": {
         "filePath": "src/authoring/applyManifestThemeMutation.ts",
-        "line": 55,
+        "line": 56,
         "column": 1
       }
     },
@@ -4268,7 +4719,7 @@
       "description": "Restore recipe values unchanged because their component and pattern schema remains outside this boundary.",
       "sourceLocation": {
         "filePath": "src/authoring/applyManifestThemeMutation.ts",
-        "line": 61,
+        "line": 62,
         "column": 1
       }
     },
@@ -4277,25 +4728,7 @@
       "description": "Reject malformed ZORA payloads and paths that exceed the manifest theme mutation boundary.",
       "sourceLocation": {
         "filePath": "src/authoring/applyManifestThemeMutation.ts",
-        "line": 67,
-        "column": 1
-      }
-    },
-    {
-      "name": "isStructureMutation",
-      "description": "Verify the resolved event payload shape before Structure evaluates its path or operation fields.",
-      "sourceLocation": {
-        "filePath": "src/authoring/applyManifestThemeMutation.ts",
-        "line": 92,
-        "column": 1
-      }
-    },
-    {
-      "name": "isPathSegment",
-      "description": "Accept only string paths because Structure mutation paths are serialized ZORA event values.",
-      "sourceLocation": {
-        "filePath": "src/authoring/applyManifestThemeMutation.ts",
-        "line": 108,
+        "line": 68,
         "column": 1
       }
     },
@@ -4304,7 +4737,7 @@
       "description": "Return one immutable rejection with the original manifest intentionally omitted.",
       "sourceLocation": {
         "filePath": "src/authoring/applyManifestThemeMutation.ts",
-        "line": 113,
+        "line": 93,
         "column": 1
       }
     },
@@ -4323,6 +4756,15 @@
       "sourceLocation": {
         "filePath": "src/authoring/collectMediaAssetUsages.ts",
         "line": 33,
+        "column": 1
+      }
+    },
+    {
+      "name": "combineAnkhAuthoringInputs",
+      "description": "Merge sibling input fragments while preserving their order.",
+      "sourceLocation": {
+        "filePath": "src/authoring/combineAnkhAuthoringInputs.ts",
+        "line": 4,
         "column": 1
       }
     },
@@ -4475,7 +4917,7 @@
       "description": "Compose the portable `/ankh` routes that Templates can truthfully project from supplied canonical state.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 89,
+        "line": 97,
         "column": 1
       }
     },
@@ -4484,7 +4926,7 @@
       "description": "Project every supplied Contracts root through the released ZORA projection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 123,
+        "line": 141,
         "column": 1
       }
     },
@@ -4493,7 +4935,7 @@
       "description": "Project the Theme root and sections, editable only with host capability and request context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 159,
+        "line": 177,
         "column": 1
       }
     },
@@ -4502,7 +4944,7 @@
       "description": "Project selected-screen context only when the host supplied both independent owner values and paths.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 184,
+        "line": 202,
         "column": 1
       }
     },
@@ -4511,7 +4953,7 @@
       "description": "Attach canonical theme identity and the projection's ThemeConfig path to the host request context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 206,
+        "line": 224,
         "column": 1
       }
     },
@@ -4520,7 +4962,7 @@
       "description": "Expose only the operation-specific mutation authority the host explicitly supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 219,
+        "line": 237,
         "column": 1
       }
     },
@@ -4529,7 +4971,7 @@
       "description": "Project an optional owner value only when its Runtime state path is supplied with it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 236,
+        "line": 254,
         "column": 1
       }
     },
@@ -4538,7 +4980,142 @@
       "description": "Project one Contracts-owned structure through ZORA without introducing a second authoring model.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 250,
+        "line": 268,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhAuthoringDraftDescriptor",
+      "description": "Derive the one descriptor that both projects a draft and validates the mutations it emits.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+        "line": 27,
+        "column": 1
+      }
+    },
+    {
+      "name": "propertyDescriptor",
+      "description": "Gate one property on the same metadata and binding rules the update operation enforces.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+        "line": 43,
+        "column": 1
+      }
+    },
+    {
+      "name": "propertyStructure",
+      "description": "Describe only the scalar literal types accepted by the instance property update operation.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+        "line": 63,
+        "column": 1
+      }
+    },
+    {
+      "name": "propBindingDescriptor",
+      "description": "Describe a PropBinding draft only for a published bindable prop.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+        "line": 75,
+        "column": 1
+      }
+    },
+    {
+      "name": "eventBindingDescriptor",
+      "description": "Describe an EventBinding draft only for a published event with a Runtime-offered target.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+        "line": 87,
+        "column": 1
+      }
+    },
+    {
+      "name": "rejected",
+      "description": "Explain why no draft of this identity can be edited.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+        "line": 99,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhAuthoringDraftInput",
+      "description": "Project one host draft through ZORA and submit it with the matching operation request.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "line": 30,
+        "column": 1
+      }
+    },
+    {
+      "name": "projectDraft",
+      "description": "Route ZORA's Structure mutations to the host draft owner, never to a manifest operation.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "line": 72,
+        "column": 1
+      }
+    },
+    {
+      "name": "unavailable",
+      "description": "Keep a control that lacks an owner input explicit rather than rendering it.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "line": 102,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhAuthoringEventInputs",
+      "description": "Compose append inputs for published events and ordered controls for existing event actions.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringEventInputs.ts",
+        "line": 15,
+        "column": 1
+      }
+    },
+    {
+      "name": "appendInput",
+      "description": "Edit one Contracts EventBinding draft whose target is limited to Runtime binding options.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringEventInputs.ts",
+        "line": 31,
+        "column": 1
+      }
+    },
+    {
+      "name": "actionInputs",
+      "description": "Compose removal and adjacent moves for one existing action without reordering the registry.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringEventInputs.ts",
+        "line": 51,
+        "column": 1
+      }
+    },
+    {
+      "name": "literal",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringEventInputs.ts",
+        "line": 57,
+        "column": 9
+      }
+    },
+    {
+      "name": "createAnkhAuthoringInputs",
+      "description": "Compose property and binding controls once the selected node and both owner surfaces exist.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringInputs.ts",
+        "line": 22,
+        "column": 1
+      }
+    },
+    {
+      "name": "empty",
+      "description": "Render no controls while retaining any explicit unavailable states.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringInputs.ts",
+        "line": 64,
         "column": 1
       }
     },
@@ -4593,6 +5170,78 @@
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringOperationActions.ts",
         "line": 194,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhAuthoringPropBindingInputs",
+      "description": "Compose upsert inputs for bindable props and removal controls for existing prop bindings.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts",
+        "line": 15,
+        "column": 1
+      }
+    },
+    {
+      "name": "upsertInput",
+      "description": "Edit one complete Contracts PropBinding draft for a published bindable prop.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts",
+        "line": 27,
+        "column": 1
+      }
+    },
+    {
+      "name": "removeInput",
+      "description": "Remove one existing prop binding by its canonical identity.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts",
+        "line": 47,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhAuthoringPropertyInputs",
+      "description": "Compose one instance-property input for every property the selected component publishes.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
+        "line": 13,
+        "column": 1
+      }
+    },
+    {
+      "name": "propertyInput",
+      "description": "Compose one property control; the draft descriptor decides whether it is editable.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
+        "line": 26,
+        "column": 1
+      }
+    },
+    {
+      "name": "literal",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
+        "line": 31,
+        "column": 9
+      }
+    },
+    {
+      "name": "unavailable",
+      "description": "Report one property control that must not be rendered.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
+        "line": 51,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhAuthoringRequestInput",
+      "description": "Turn one operation-specific request into a control through the canonical action gate.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringRequestInput.ts",
+        "line": 11,
         "column": 1
       }
     },
@@ -4777,6 +5426,15 @@
       }
     },
     {
+      "name": "createAnkhEventBindingDescriptor",
+      "description": "Narrow the published invocation target to the capabilities Runtime metadata offers.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhEventBindingDescriptor.ts",
+        "line": 10,
+        "column": 1
+      }
+    },
+    {
       "name": "createAnkhMediaPoolProjection",
       "description": "Project a supplied manifest's canonical media registry into the supported ZORA media-pool surfaces.",
       "sourceLocation": {
@@ -4858,15 +5516,6 @@
       }
     },
     {
-      "name": "rebasedMutation",
-      "description": "Keep only canonical Structure fields so host context never becomes part of the mutation.",
-      "sourceLocation": {
-        "filePath": "src/authoring/createManifestThemeMutationInput.ts",
-        "line": 16,
-        "column": 1
-      }
-    },
-    {
       "name": "createMediaAssetId",
       "description": "Create a slug-like media id from a name that is unique within the keyed registry.",
       "sourceLocation": {
@@ -4930,6 +5579,24 @@
       }
     },
     {
+      "name": "isStructureMutation",
+      "description": "Verify a resolved event payload shape before Structure evaluates its path or operation fields.",
+      "sourceLocation": {
+        "filePath": "src/authoring/isStructureMutation.ts",
+        "line": 5,
+        "column": 1
+      }
+    },
+    {
+      "name": "isPathSegment",
+      "description": "Accept only string paths because Structure mutation paths are serialized ZORA event values.",
+      "sourceLocation": {
+        "filePath": "src/authoring/isStructureMutation.ts",
+        "line": 21,
+        "column": 1
+      }
+    },
+    {
       "name": "listMediaAssets",
       "description": "List manifest media assets, optionally filtered by kind, sorted by name.",
       "sourceLocation": {
@@ -4970,7 +5637,7 @@
       "description": "Project one exact published Contracts descriptor through ZORA without a local descriptor interpreter.",
       "sourceLocation": {
         "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
-        "line": 15,
+        "line": 16,
         "column": 1
       }
     },
@@ -4979,7 +5646,7 @@
       "description": "Resolve a descriptor document root or the published ThemeConfig token subsection it owns.",
       "sourceLocation": {
         "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
-        "line": 46,
+        "line": 47,
         "column": 1
       }
     },
@@ -4988,16 +5655,7 @@
       "description": "Select the exact optional token field from the published ThemeGlobalTokenOverrides descriptor.",
       "sourceLocation": {
         "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
-        "line": 55,
-        "column": 1
-      }
-    },
-    {
-      "name": "resolveContractReference",
-      "description": "Resolve references within the published Contracts descriptor document for ZORA's canonical projection.",
-      "sourceLocation": {
-        "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
-        "line": 63,
+        "line": 56,
         "column": 1
       }
     },
@@ -5083,11 +5741,29 @@
       }
     },
     {
+      "name": "resolveContractReference",
+      "description": "Resolve references within the published Contracts descriptor document for ZORA's canonical projection.",
+      "sourceLocation": {
+        "filePath": "src/authoring/resolveContractReference.ts",
+        "line": 5,
+        "column": 1
+      }
+    },
+    {
       "name": "createSplashScreen",
       "description": "Create default native splash branding without inventing an asset that the manifest does not own.",
       "sourceLocation": {
         "filePath": "src/authoring/splash-screen.ts",
         "line": 8,
+        "column": 1
+      }
+    },
+    {
+      "name": "toStructureMutation",
+      "description": "Keep only canonical Structure fields so host context never becomes part of the mutation.",
+      "sourceLocation": {
+        "filePath": "src/authoring/toStructureMutation.ts",
+        "line": 4,
         "column": 1
       }
     },
@@ -5105,7 +5781,7 @@
       "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 14,
+        "line": 15,
         "column": 1
       }
     },
@@ -5114,16 +5790,16 @@
       "description": "Reject a mutation that is not authorized by the selected component's published metadata.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 36,
+        "line": 37,
         "column": 1
       }
     },
     {
       "name": "isSupportedLiteralValue",
-      "description": "Accept only the scalar literal values that published component metadata declares for the property.",
+      "description": "Accept only the scalar literals and exact enum members that published component metadata declares.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 81,
+        "line": 82,
         "column": 1
       }
     },
@@ -5132,7 +5808,7 @@
       "description": "Copy the selected screen root after the unique node has been resolved.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 90,
+        "line": 93,
         "column": 1
       }
     },
@@ -5141,7 +5817,7 @@
       "description": "Copy only the selected node's branch while retaining every unrelated manifest value.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 110,
+        "line": 113,
         "column": 1
       }
     },
@@ -5150,7 +5826,7 @@
       "description": "Identify a literal property that has a retained manifest binding.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 140,
+        "line": 143,
         "column": 1
       }
     },
@@ -5159,7 +5835,7 @@
       "description": "Build a consistent diagnostic for one rejected authoring request.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 147,
+        "line": 150,
         "column": 1
       }
     },
@@ -5168,7 +5844,7 @@
       "description": "Create the explicit rejected result returned by manifest-node authoring operations.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 157,
+        "line": 160,
         "column": 1
       }
     },
@@ -7955,6 +8631,14 @@
     },
     {
       "kind": "export",
+      "name": "applyAnkhAuthoringDraftMutation",
+      "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+      "symbolName": "applyAnkhAuthoringDraftMutation",
+      "description": "Apply one ZORA-emitted draft mutation with the descriptor its control was projected from. The host\nkeeps the draft: nothing is stored here, and manifest submission stays with the operation requests.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
       "name": "applyManifestThemeMutation",
       "sourcePath": "src/authoring/applyManifestThemeMutation.ts",
       "symbolName": "applyManifestThemeMutation",
@@ -8327,8 +9011,43 @@
         "sourcePath": "src/authoring/appendBindingEvent.ts"
       },
       {
+        "fromPath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+        "toPath": "src/constants/ankhAuthoringDraft.ts",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+        "toPath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+        "toPath": "src/authoring/isStructureMutation.ts",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+        "toPath": "src/authoring/toStructureMutation.ts",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+        "toPath": "src/authoring/toStructureValue.ts",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
         "fromPath": "src/authoring/applyManifestThemeMutation.ts",
         "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyManifestThemeMutation.ts",
+        "toPath": "src/authoring/isStructureMutation.ts",
         "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
       },
       {
@@ -8345,6 +9064,11 @@
         "fromPath": "src/authoring/collectMediaAssetUsages.ts",
         "toPath": "src/authoring/component-validation.ts",
         "sourcePath": "src/authoring/collectMediaAssetUsages.ts"
+      },
+      {
+        "fromPath": "src/authoring/combineAnkhAuthoringInputs.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/combineAnkhAuthoringInputs.ts"
       },
       {
         "fromPath": "src/authoring/component-validation.ts",
@@ -8383,7 +9107,17 @@
       },
       {
         "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
         "toPath": "src/types/ankh-authoring.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "toPath": "src/authoring/createAnkhAuthoringInputs.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
@@ -8417,9 +9151,149 @@
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
+        "fromPath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+        "toPath": "src/authoring/createAnkhEventBindingDescriptor.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+        "toPath": "src/authoring/resolveContractReference.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "toPath": "src/constants/ankhAuthoringDraft.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "toPath": "src/types/ankh-authoring.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "toPath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "toPath": "src/authoring/createAnkhAuthoringRequestInput.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "toPath": "src/authoring/toStructureValue.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringEventInputs.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringEventInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringEventInputs.ts",
+        "toPath": "src/authoring/combineAnkhAuthoringInputs.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringEventInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringEventInputs.ts",
+        "toPath": "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringEventInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringEventInputs.ts",
+        "toPath": "src/authoring/createAnkhAuthoringRequestInput.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringEventInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringInputs.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringInputs.ts",
+        "toPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringInputs.ts",
+        "toPath": "src/authoring/createAnkhAuthoringEventInputs.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringInputs.ts",
+        "toPath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringInputs.ts",
+        "toPath": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringInputs.ts"
+      },
+      {
         "fromPath": "src/authoring/createAnkhAuthoringOperationActions.ts",
         "toPath": "src/types/ankh-authoring.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringOperationActions.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts",
+        "toPath": "src/authoring/combineAnkhAuthoringInputs.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts",
+        "toPath": "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts",
+        "toPath": "src/authoring/createAnkhAuthoringRequestInput.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
+        "toPath": "src/authoring/combineAnkhAuthoringInputs.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
+        "toPath": "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringRequestInput.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringRequestInput.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringRequestInput.ts",
+        "toPath": "src/types/ankh-authoring.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringRequestInput.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringRequestInput.ts",
+        "toPath": "src/authoring/createAnkhAuthoringOperationActions.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringRequestInput.ts"
       },
       {
         "fromPath": "src/authoring/createAnkhAuthoringRoutes.ts",
@@ -8430,6 +9304,16 @@
         "fromPath": "src/authoring/createAnkhAuthoringScreens.ts",
         "toPath": "src/types/ankh-authoring.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhEventBindingDescriptor.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhEventBindingDescriptor.ts",
+        "toPath": "src/authoring/resolveContractReference.ts",
+        "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
       },
       {
         "fromPath": "src/authoring/createAnkhMediaPoolProjection.ts",
@@ -8452,9 +9336,19 @@
         "sourcePath": "src/authoring/createManifestThemeMutationInput.ts"
       },
       {
+        "fromPath": "src/authoring/createManifestThemeMutationInput.ts",
+        "toPath": "src/authoring/toStructureMutation.ts",
+        "sourcePath": "src/authoring/createManifestThemeMutationInput.ts"
+      },
+      {
         "fromPath": "src/authoring/createUrlMediaAsset.ts",
         "toPath": "src/types/manifest-authoring.ts",
         "sourcePath": "src/authoring/createUrlMediaAsset.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/index.ts"
       },
       {
         "fromPath": "src/authoring/index.ts",
@@ -8469,6 +9363,11 @@
       {
         "fromPath": "src/authoring/index.ts",
         "toPath": "src/authoring/appendBindingEvent.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
         "sourcePath": "src/authoring/index.ts"
       },
       {
@@ -8575,6 +9474,11 @@
         "fromPath": "src/authoring/moveBindingEvent.ts",
         "toPath": "src/authoring/writeComponentDataBinding.ts",
         "sourcePath": "src/authoring/moveBindingEvent.ts"
+      },
+      {
+        "fromPath": "src/authoring/projectAnkhAuthoringStructure.ts",
+        "toPath": "src/authoring/resolveContractReference.ts",
+        "sourcePath": "src/authoring/projectAnkhAuthoringStructure.ts"
       },
       {
         "fromPath": "src/authoring/projectAnkhAuthoringStructure.ts",
@@ -8750,6 +9654,11 @@
         "fromPath": "src/templates/catalog.ts",
         "toPath": "src/templates/catalog.generated.ts",
         "sourcePath": "src/templates/catalog.ts"
+      },
+      {
+        "fromPath": "src/types/ankh-authoring-inputs.ts",
+        "toPath": "src/types/ankh-authoring.ts",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
       },
       {
         "fromPath": "src/templates/categories/books-reading/reader/createAppManifest.ts",
@@ -9190,6 +10099,60 @@
         "sourcePath": "src/authoring/appendBindingEvent.ts"
       },
       {
+        "fromSymbol": "applyAnkhAuthoringDraftMutation",
+        "toSymbol": "rejected",
+        "callExpression": "rejected",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "applyAnkhAuthoringDraftMutation",
+        "toSymbol": "isStructureMutation",
+        "callExpression": "isStructureMutation",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "applyAnkhAuthoringDraftMutation",
+        "toSymbol": "draftSection",
+        "callExpression": "draftSection",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "applyAnkhAuthoringDraftMutation",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "applyAnkhAuthoringDraftMutation",
+        "toSymbol": "isDeepEqual",
+        "callExpression": "isDeepEqual",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "applyAnkhAuthoringDraftMutation",
+        "toSymbol": "createAnkhAuthoringDraftDescriptor",
+        "callExpression": "createAnkhAuthoringDraftDescriptor",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "applyAnkhAuthoringDraftMutation",
+        "toSymbol": "applyMutation",
+        "callExpression": "applyMutation",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "applyAnkhAuthoringDraftMutation",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "applyAnkhAuthoringDraftMutation",
+        "toSymbol": "toStructureMutation",
+        "callExpression": "toStructureMutation",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
         "fromSymbol": "src/authoring/applyManifestThemeMutation.ts",
         "toSymbol": "createStructureReferenceResolver",
         "callExpression": "createStructureReferenceResolver",
@@ -9247,12 +10210,6 @@
         "fromSymbol": "mutationScopeDiagnostic",
         "toSymbol": "isStructureMutation",
         "callExpression": "isStructureMutation",
-        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
-      },
-      {
-        "fromSymbol": "isStructureMutation",
-        "toSymbol": "isRecord",
-        "callExpression": "isRecord",
         "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
       },
       {
@@ -9455,6 +10412,12 @@
       },
       {
         "fromSymbol": "createAnkhAuthoringConfiguration",
+        "toSymbol": "createAnkhAuthoringInputs",
+        "callExpression": "createAnkhAuthoringInputs",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringConfiguration",
         "toSymbol": "manifestMutationCapabilities",
         "callExpression": "manifestMutationCapabilities",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
@@ -9532,6 +10495,186 @@
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
+        "fromSymbol": "createAnkhAuthoringDraftDescriptor",
+        "toSymbol": "propertyDescriptor",
+        "callExpression": "propertyDescriptor",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringDraftDescriptor",
+        "toSymbol": "propBindingDescriptor",
+        "callExpression": "propBindingDescriptor",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringDraftDescriptor",
+        "toSymbol": "eventBindingDescriptor",
+        "callExpression": "eventBindingDescriptor",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromSymbol": "propertyDescriptor",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromSymbol": "propertyDescriptor",
+        "toSymbol": "rejected",
+        "callExpression": "rejected",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromSymbol": "propertyDescriptor",
+        "toSymbol": "propertyStructure",
+        "callExpression": "propertyStructure",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromSymbol": "propBindingDescriptor",
+        "toSymbol": "rejected",
+        "callExpression": "rejected",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromSymbol": "eventBindingDescriptor",
+        "toSymbol": "rejected",
+        "callExpression": "rejected",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromSymbol": "eventBindingDescriptor",
+        "toSymbol": "createAnkhEventBindingDescriptor",
+        "callExpression": "createAnkhEventBindingDescriptor",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringDraftInput",
+        "toSymbol": "createAnkhAuthoringDraftDescriptor",
+        "callExpression": "createAnkhAuthoringDraftDescriptor",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringDraftInput",
+        "toSymbol": "unavailable",
+        "callExpression": "unavailable",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringDraftInput",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringDraftInput",
+        "toSymbol": "createAnkhAuthoringRequestInput",
+        "callExpression": "createAnkhAuthoringRequestInput",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringDraftInput",
+        "toSymbol": "request",
+        "callExpression": "input.request",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringDraftInput",
+        "toSymbol": "projectDraft",
+        "callExpression": "projectDraft",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
+      },
+      {
+        "fromSymbol": "projectDraft",
+        "toSymbol": "projectStructure",
+        "callExpression": "projectStructure",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
+      },
+      {
+        "fromSymbol": "projectDraft",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringEventInputs",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createAnkhAuthoringEventInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringEventInputs",
+        "toSymbol": "combineAnkhAuthoringInputs",
+        "callExpression": "combineAnkhAuthoringInputs",
+        "sourcePath": "src/authoring/createAnkhAuthoringEventInputs.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringEventInputs.ts",
+        "toSymbol": "appendInput",
+        "callExpression": "appendInput",
+        "sourcePath": "src/authoring/createAnkhAuthoringEventInputs.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringEventInputs.ts",
+        "toSymbol": "actionInputs",
+        "callExpression": "actionInputs",
+        "sourcePath": "src/authoring/createAnkhAuthoringEventInputs.ts"
+      },
+      {
+        "fromSymbol": "appendInput",
+        "toSymbol": "createAnkhAuthoringDraftInput",
+        "callExpression": "createAnkhAuthoringDraftInput",
+        "sourcePath": "src/authoring/createAnkhAuthoringEventInputs.ts"
+      },
+      {
+        "fromSymbol": "actionInputs",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/authoring/createAnkhAuthoringEventInputs.ts"
+      },
+      {
+        "fromSymbol": "actionInputs",
+        "toSymbol": "createAnkhAuthoringRequestInput",
+        "callExpression": "createAnkhAuthoringRequestInput",
+        "sourcePath": "src/authoring/createAnkhAuthoringEventInputs.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringEventInputs.ts",
+        "toSymbol": "createAnkhAuthoringRequestInput",
+        "callExpression": "createAnkhAuthoringRequestInput",
+        "sourcePath": "src/authoring/createAnkhAuthoringEventInputs.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringEventInputs.ts",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/authoring/createAnkhAuthoringEventInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringInputs",
+        "toSymbol": "empty",
+        "callExpression": "empty",
+        "sourcePath": "src/authoring/createAnkhAuthoringInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringInputs",
+        "toSymbol": "createAnkhAuthoringPropertyInputs",
+        "callExpression": "createAnkhAuthoringPropertyInputs",
+        "sourcePath": "src/authoring/createAnkhAuthoringInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringInputs",
+        "toSymbol": "createAnkhAuthoringPropBindingInputs",
+        "callExpression": "createAnkhAuthoringPropBindingInputs",
+        "sourcePath": "src/authoring/createAnkhAuthoringInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringInputs",
+        "toSymbol": "createAnkhAuthoringEventInputs",
+        "callExpression": "createAnkhAuthoringEventInputs",
+        "sourcePath": "src/authoring/createAnkhAuthoringInputs.ts"
+      },
+      {
         "fromSymbol": "src/authoring/createAnkhAuthoringOperationActions.ts",
         "toSymbol": "createOperationAction",
         "callExpression": "createOperationAction",
@@ -9578,6 +10721,78 @@
         "toSymbol": "actionsForSurface",
         "callExpression": "actionsForSurface",
         "sourcePath": "src/authoring/createAnkhAuthoringOperationActions.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringPropBindingInputs",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringPropBindingInputs",
+        "toSymbol": "combineAnkhAuthoringInputs",
+        "callExpression": "combineAnkhAuthoringInputs",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringPropBindingInputs.ts",
+        "toSymbol": "upsertInput",
+        "callExpression": "upsertInput",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringPropBindingInputs.ts",
+        "toSymbol": "removeInput",
+        "callExpression": "removeInput",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts"
+      },
+      {
+        "fromSymbol": "upsertInput",
+        "toSymbol": "createAnkhAuthoringDraftInput",
+        "callExpression": "createAnkhAuthoringDraftInput",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts"
+      },
+      {
+        "fromSymbol": "removeInput",
+        "toSymbol": "createAnkhAuthoringRequestInput",
+        "callExpression": "createAnkhAuthoringRequestInput",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropBindingInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringPropertyInputs",
+        "toSymbol": "unavailable",
+        "callExpression": "unavailable",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringPropertyInputs",
+        "toSymbol": "combineAnkhAuthoringInputs",
+        "callExpression": "combineAnkhAuthoringInputs",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
+        "toSymbol": "propertyInput",
+        "callExpression": "propertyInput",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts"
+      },
+      {
+        "fromSymbol": "propertyInput",
+        "toSymbol": "createAnkhAuthoringDraftInput",
+        "callExpression": "createAnkhAuthoringDraftInput",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts"
+      },
+      {
+        "fromSymbol": "request",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringRequestInput",
+        "toSymbol": "createAnkhAuthoringOperationActions",
+        "callExpression": "createAnkhAuthoringOperationActions",
+        "sourcePath": "src/authoring/createAnkhAuthoringRequestInput.ts"
       },
       {
         "fromSymbol": "createAnkhAuthoringRoutes",
@@ -9742,6 +10957,18 @@
         "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
       },
       {
+        "fromSymbol": "createAnkhEventBindingDescriptor",
+        "toSymbol": "collectBindingCapabilityOptions",
+        "callExpression": "collectBindingCapabilityOptions",
+        "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "resolveReference",
+        "toSymbol": "resolveContractReference",
+        "callExpression": "resolveContractReference",
+        "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
         "fromSymbol": "createAnkhMediaPoolProjection",
         "toSymbol": "listMediaAssets",
         "callExpression": "listMediaAssets",
@@ -9791,8 +11018,8 @@
       },
       {
         "fromSymbol": "createManifestThemeMutationInput",
-        "toSymbol": "rebasedMutation",
-        "callExpression": "rebasedMutation",
+        "toSymbol": "toStructureMutation",
+        "callExpression": "toStructureMutation",
         "sourcePath": "src/authoring/createManifestThemeMutationInput.ts"
       },
       {
@@ -9848,6 +11075,12 @@
         "toSymbol": "normalizeCredentialFreeHttpUrl",
         "callExpression": "normalizeCredentialFreeHttpUrl",
         "sourcePath": "src/authoring/createUrlMediaAsset.ts"
+      },
+      {
+        "fromSymbol": "isStructureMutation",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/isStructureMutation.ts"
       },
       {
         "fromSymbol": "listMediaAssets",
@@ -13588,6 +14821,56 @@
         "sourcePath": "src/authoring/compose-category-manifest.ts"
       },
       {
+        "fromSymbol": "AnkhAuthoringDraftContext",
+        "toType": "EventBinding",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
+      },
+      {
+        "fromSymbol": "AnkhAuthoringDraftContext",
+        "toType": "PropBinding",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
+      },
+      {
+        "fromSymbol": "AnkhAuthoringDraftContext",
+        "toType": "Readonly",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
+      },
+      {
+        "fromSymbol": "AnkhAuthoringInputContext",
+        "toType": "AnkhAuthoringDraftContext",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
+      },
+      {
+        "fromSymbol": "AnkhAuthoringInputContext",
+        "toType": "ApiDefinitionRegistry",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
+      },
+      {
+        "fromSymbol": "AnkhAuthoringInputContext",
+        "toType": "Capability",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
+      },
+      {
+        "fromSymbol": "ApplyAnkhAuthoringDraftMutationInput",
+        "toType": "AnkhAuthoringDraftMutationRequest",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
+      },
+      {
+        "fromSymbol": "ApplyAnkhAuthoringDraftMutationInput",
+        "toType": "AnkhAuthoringInputContext",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
+      },
+      {
+        "fromSymbol": "ApplyAnkhAuthoringDraftMutationInput",
+        "toType": "ComponentDataBindingRegistry",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
+      },
+      {
+        "fromSymbol": "ApplyAnkhAuthoringDraftMutationInput",
+        "toType": "UiNode",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
+      },
+      {
         "fromSymbol": "ApplyManifestThemeMutationInput",
         "toType": "StructureMutation",
         "sourcePath": "src/types/manifest-authoring.ts"
@@ -13611,6 +14894,16 @@
         "fromSymbol": "appendBindingEvent",
         "toType": "UiNode",
         "sourcePath": "src/authoring/appendBindingEvent.ts"
+      },
+      {
+        "fromSymbol": "applyAnkhAuthoringDraftMutation",
+        "toType": "ApplyAnkhAuthoringDraftMutationInput",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "applyAnkhAuthoringDraftMutation",
+        "toType": "ApplyAnkhAuthoringDraftMutationResult",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
       },
       {
         "fromSymbol": "applyManifestThemeMutation",

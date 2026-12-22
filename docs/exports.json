@@ -1,5 +1,125 @@
 [
   {
+    "name": "AnkhAuthoringDraftContext",
+    "description": "Host-owned draft state edited before an operation request is submitted.\n\nThe host capability receives ZORA's Structure mutations together with `draftPath`, `nodeId`,\n`screenId` and the edited identity, applies them with `applyAnkhAuthoringDraftMutation`, stores\nthe returned value at `draftPath`, and supplies the drafts again. Templates never stores a draft.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/ankh-authoring-inputs.ts",
+    "sourceLocation": {
+      "filePath": "src/types/ankh-authoring-inputs.ts",
+      "line": 24,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "capability",
+        "kind": "property",
+        "type": "`${string}.${string}`",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "eventBindings",
+        "kind": "property",
+        "type": "Readonly<Record<string, EventBinding>>",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "propBindings",
+        "kind": "property",
+        "type": "Readonly<Record<string, PropBinding>>",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "properties",
+        "kind": "property",
+        "type": "Readonly<Record<string, unknown>>",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "statePath",
+        "kind": "property",
+        "type": "readonly string[]",
+        "required": true,
+        "description": "Runtime state path exposing `properties`, `propBindings` and `eventBindings` drafts."
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "AnkhAuthoringDraftMutationRequest",
+    "description": "Resolved input of one draft event: the flat Structure mutation whose `path` is relative to the\ndrafted value, and the canonical identity of that value. Exactly the name matching the draft\nsection is read; host-supplied context fields arrive beside these and stay host-owned.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/ankh-authoring-inputs.ts",
+    "sourceLocation": {
+      "filePath": "src/types/ankh-authoring-inputs.ts",
+      "line": 52,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "AnkhAuthoringInputContext",
+    "description": "Canonical target and host inputs required to compose property and binding controls for `uiNode`.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/ankh-authoring-inputs.ts",
+    "sourceLocation": {
+      "filePath": "src/types/ankh-authoring-inputs.ts",
+      "line": 34,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "AnkhAuthoringDraftContext"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "bindingCapabilities",
+        "kind": "property",
+        "type": "{ readonly apis: ApiDefinitionRegistry; readonly capabilities: readonly Capability[]; }",
+        "required": false,
+        "description": "Owner catalogs from which Runtime binding metadata derives selectable event targets."
+      },
+      {
+        "name": "draft",
+        "kind": "property",
+        "type": "AnkhAuthoringDraftContext",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "screenId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
     "name": "AnkhAuthoringThemeMutationRequest",
     "description": "Resolved input of one Theme projection event: the flat Structure mutation whose `path` is relative\nto the projected descriptor, the canonical theme identity, and the ThemeConfig path of that\ndescriptor. Host-supplied context fields arrive beside these and stay host-owned.",
     "isReadme": false,
@@ -112,6 +232,115 @@
     "structuredRows": []
   },
   {
+    "name": "applyAnkhAuthoringDraftMutation",
+    "description": "Apply one ZORA-emitted draft mutation with the descriptor its control was projected from. The host\nkeeps the draft: nothing is stored here, and manifest submission stays with the operation requests.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+      "line": 20,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ApplyAnkhAuthoringDraftMutationInput",
+      "ApplyAnkhAuthoringDraftMutationResult"
+    ],
+    "signatures": [
+      {
+        "label": "(input: ApplyAnkhAuthoringDraftMutationInput) => ApplyAnkhAuthoringDraftMutationResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "ApplyAnkhAuthoringDraftMutationInput",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ApplyAnkhAuthoringDraftMutationResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "ApplyAnkhAuthoringDraftMutationInput",
+    "description": "One emitted draft mutation with the same owner values the controls were composed from.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/ankh-authoring-inputs.ts",
+    "sourceLocation": {
+      "filePath": "src/types/ankh-authoring-inputs.ts",
+      "line": 62,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "AnkhAuthoringDraftMutationRequest",
+      "AnkhAuthoringInputContext"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "authoringInputs",
+        "kind": "property",
+        "type": "AnkhAuthoringInputContext",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "componentDataBindingRegistry",
+        "kind": "property",
+        "type": "ComponentDataBindingRegistry",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "request",
+        "kind": "property",
+        "type": "AnkhAuthoringDraftMutationRequest",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "uiNode",
+        "kind": "property",
+        "type": "UiNode",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "ApplyAnkhAuthoringDraftMutationResult",
+    "description": "The next value for the host to store at the request's `draftPath`, or why nothing changed.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/ankh-authoring-inputs.ts",
+    "sourceLocation": {
+      "filePath": "src/types/ankh-authoring-inputs.ts",
+      "line": 70,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "applyManifestThemeMutation",
     "description": "Apply one ZORA-emitted Structure mutation to a single manifest theme without changing registry identity.",
     "isReadme": false,
@@ -120,7 +349,7 @@
     "modulePath": "src/authoring/applyManifestThemeMutation.ts",
     "sourceLocation": {
       "filePath": "src/authoring/applyManifestThemeMutation.ts",
-      "line": 26,
+      "line": 27,
       "column": 1
     },
     "exportPaths": [
@@ -2841,7 +3070,7 @@
     "modulePath": "src/authoring/update-manifest-ui-node-property.ts",
     "sourceLocation": {
       "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-      "line": 14,
+      "line": 15,
       "column": 1
     },
     "exportPaths": [
