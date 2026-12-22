@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.15.4
+
+### Patch Changes
+
+- 9bbc455: Update dependencies: `@ankhorage/navigator`.
+
 ## 13.15.3
 
 ### Patch Changes
