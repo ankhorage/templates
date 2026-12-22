@@ -8,8 +8,6 @@ import {
   type UiNode,
 } from '@ankhorage/contracts';
 import type { Capability } from '@ankhorage/contracts/capability';
-import { isRecord } from '@ankhorage/utility/object';
-import { projectStructure } from '@ankhorage/zora/structure-projection';
 import type { StructureProjectionInput } from '@ankhorage/zora/structure-projection';
 
 import type {
@@ -19,20 +17,22 @@ import type {
   AnkhAuthoringOperationActionConfiguration,
   AnkhAuthoringOwnerGap,
   AnkhAuthoringRoute,
+  AnkhAuthoringScreens,
 } from '../types/ankh-authoring.js';
 
 import { createAnkhAuthoringOperationActions } from './createAnkhAuthoringOperationActions.js';
 import { createAnkhAuthoringRoutes } from './createAnkhAuthoringRoutes.js';
+import { createAnkhAuthoringScreens } from './createAnkhAuthoringScreens.js';
+import { createThemeProjections } from './createThemeProjections.js';
+import { projectAnkhAuthoringStructure } from './projectAnkhAuthoringStructure.js';
 
 export interface CreateAnkhAuthoringConfigurationInput {
-  readonly screenMetadata: ScreenMetadataSpec;
-  readonly screenRequirements: ScreenRequirements;
   readonly statePaths: {
-    readonly screenMetadata: readonly string[];
-    readonly screenRequirements: readonly string[];
     readonly theme: readonly string[];
     readonly componentDataBindingRegistry?: readonly string[];
+    readonly screenMetadata?: readonly string[];
     readonly screenRegistry?: readonly string[];
+    readonly screenRequirements?: readonly string[];
     readonly uiNode?: readonly string[];
   };
   readonly theme: ThemeConfig;
@@ -40,7 +40,9 @@ export interface CreateAnkhAuthoringConfigurationInput {
   readonly mutationActions?: AnkhAuthoringMutationActions;
   readonly mutationCapabilities?: AnkhAuthoringMutationCapabilities;
   readonly mutationContext?: AnkhAuthoringMutationContext;
+  readonly screenMetadata?: ScreenMetadataSpec;
   readonly screenRegistry?: ScreenRegistry;
+  readonly screenRequirements?: ScreenRequirements;
   readonly uiNode?: UiNode;
 }
 
@@ -50,22 +52,31 @@ export interface AnkhAuthoringConfiguration {
   readonly operationActions: readonly AnkhAuthoringOperationActionConfiguration[];
   readonly ownerGaps: readonly AnkhAuthoringOwnerGap[];
   readonly routes: readonly AnkhAuthoringRoute[];
-  readonly screens: Readonly<
-    Partial<Record<'bindings' | 'properties' | 'screens', UiNode>> &
-      Record<'screen-detail' | 'theme', UiNode>
-  >;
+  readonly screens: AnkhAuthoringScreens;
 }
 
 interface Projection {
   readonly bindings: ComponentDataBindingRegistry;
   readonly node: UiNode;
 }
+type ProjectableValue =
+  | ComponentDataBindingRegistry
+  | ScreenMetadataSpec
+  | ScreenRegistry
+  | ScreenRequirements
+  | ThemeConfig
+  | UiNode;
 interface Projections {
   readonly componentDataBindingRegistry: Projection | undefined;
-  readonly metadata: Projection;
-  readonly requirements: Projection;
+  readonly metadata: Projection | undefined;
+  readonly requirements: Projection | undefined;
   readonly screenRegistry: Projection | undefined;
   readonly theme: Projection;
+  readonly themeColors: readonly [Projection, Projection];
+  readonly themeRadii: Projection | undefined;
+  readonly themeShadows: Projection | undefined;
+  readonly themeSpacing: Projection | undefined;
+  readonly themeTypography: Projection | undefined;
   readonly uiNode: Projection | undefined;
 }
 
@@ -82,9 +93,15 @@ export function createAnkhAuthoringConfiguration(
   });
   return {
     dataBindings: {
-      ...projections.metadata.bindings,
-      ...projections.requirements.bindings,
+      ...projections.metadata?.bindings,
+      ...projections.requirements?.bindings,
       ...projections.theme.bindings,
+      ...projections.themeColors[0].bindings,
+      ...projections.themeColors[1].bindings,
+      ...projections.themeTypography?.bindings,
+      ...projections.themeSpacing?.bindings,
+      ...projections.themeRadii?.bindings,
+      ...projections.themeShadows?.bindings,
       ...projections.screenRegistry?.bindings,
       ...projections.uiNode?.bindings,
       ...projections.componentDataBindingRegistry?.bindings,
@@ -93,30 +110,21 @@ export function createAnkhAuthoringConfiguration(
     manifestMutationCapabilities: manifestMutationCapabilities(input.mutationCapabilities),
     operationActions: actionConfiguration.operations,
     ...routeConfiguration,
-    screens: screens(projections, actionConfiguration.nodes),
+    screens: createAnkhAuthoringScreens(projections, actionConfiguration.nodes),
   };
 }
 
 /*** Project every supplied Contracts root through the released ZORA projection. */
 function createProjections(input: CreateAnkhAuthoringConfigurationInput): Projections {
-  const metadata = project(
-    'screen-metadata',
-    input.screenMetadata,
-    input.statePaths.screenMetadata,
-    {
-      mutationCapability: input.mutationCapabilities?.screenMetadata,
-    },
-  );
-  const requirements = project(
-    'screen-requirements',
-    input.screenRequirements,
-    input.statePaths.screenRequirements,
-    {
-      mutationCapability: input.mutationCapabilities?.screenRequirements,
-    },
-  );
+  const screenContext = projectScreenContext(input);
   const theme = project('theme-config', input.theme, input.statePaths.theme, {
     mutationCapability: input.mutationCapabilities?.theme,
+  });
+  const themeSections = createThemeProjections({
+    mutationCapability: input.mutationCapabilities?.theme,
+    project: projectThemeDescriptor,
+    statePath: input.statePaths.theme,
+    theme: input.theme,
   });
   const screenRegistry = projectOptional(
     'screen-registry',
@@ -132,38 +140,39 @@ function createProjections(input: CreateAnkhAuthoringConfigurationInput): Projec
     input.statePaths.componentDataBindingRegistry,
   );
 
-  return { componentDataBindingRegistry, metadata, requirements, screenRegistry, theme, uiNode };
+  return {
+    componentDataBindingRegistry,
+    ...screenContext,
+    screenRegistry,
+    theme,
+    themeColors: themeSections.colors,
+    themeRadii: themeSections.radii,
+    themeShadows: themeSections.shadows,
+    themeSpacing: themeSections.spacing,
+    themeTypography: themeSections.typography,
+    uiNode,
+  };
 }
 
-/*** Place owner-projected regions in the authoring screens that own their presentation. */
-function screens(
-  projections: Projections,
-  actions: Readonly<Record<'bindings' | 'properties' | 'screens', readonly UiNode[]>>,
-): AnkhAuthoringConfiguration['screens'] {
-  const { componentDataBindingRegistry, metadata, requirements, screenRegistry, theme, uiNode } =
-    projections;
+/*** Project selected-screen context only when the host supplied both independent owner values and paths. */
+function projectScreenContext(
+  input: CreateAnkhAuthoringConfigurationInput,
+): Pick<Projections, 'metadata' | 'requirements'> {
   return {
-    ...(screenRegistry
-      ? { screens: screen('ankh-screens', 'Screens', [screenRegistry.node, ...actions.screens]) }
-      : {}),
-    'screen-detail': screen('ankh-screen-detail', 'Screen details', [
-      metadata.node,
-      requirements.node,
-    ]),
-    theme: screen('ankh-theme', 'Theme', [theme.node]),
-    ...(uiNode
-      ? {
-          properties: screen('ankh-properties', 'Properties', [uiNode.node, ...actions.properties]),
-        }
-      : {}),
-    ...(componentDataBindingRegistry
-      ? {
-          bindings: screen('ankh-bindings', 'Bindings', [
-            componentDataBindingRegistry.node,
-            ...actions.bindings,
-          ]),
-        }
-      : {}),
+    metadata: projectOptional(
+      'screen-metadata',
+      input.screenMetadata,
+      input.statePaths.screenMetadata,
+      {
+        mutationCapability: input.mutationCapabilities?.screenMetadata,
+      },
+    ),
+    requirements: projectOptional(
+      'screen-requirements',
+      input.screenRequirements,
+      input.statePaths.screenRequirements,
+      { mutationCapability: input.mutationCapabilities?.screenRequirements },
+    ),
   };
 }
 
@@ -187,9 +196,10 @@ function manifestMutationCapabilities(
 /*** Project an optional owner value only when its Runtime state path is supplied with it. */
 function projectOptional(
   root: keyof typeof STRUCTURE_DESCRIPTOR.roots,
-  value: ComponentDataBindingRegistry | ScreenRegistry | UiNode | undefined,
+  value: ProjectableValue | undefined,
   statePath: readonly string[] | undefined,
   options: {
+    readonly mutationCapability?: Capability['id'] | undefined;
     readonly presentation?: StructureProjectionInput['presentation'];
   } = {},
 ): undefined | { readonly bindings: ComponentDataBindingRegistry; readonly node: UiNode } {
@@ -200,13 +210,7 @@ function projectOptional(
 /*** Project one Contracts-owned structure through ZORA without introducing a second authoring model. */
 function project(
   root: keyof typeof STRUCTURE_DESCRIPTOR.roots,
-  value:
-    | ComponentDataBindingRegistry
-    | ScreenMetadataSpec
-    | ScreenRegistry
-    | ScreenRequirements
-    | ThemeConfig
-    | UiNode,
+  value: ProjectableValue,
   statePath: readonly string[],
   options: {
     readonly mutationCapability?: Capability['id'] | undefined;
@@ -216,63 +220,23 @@ function project(
   const descriptorId = Object.entries(STRUCTURE_DESCRIPTOR.roots).find(
     ([name]) => name === root,
   )?.[1];
-  const definition = Object.values(STRUCTURE_DESCRIPTOR.descriptors).find(
-    (candidate) => candidate.id === descriptorId,
-  );
-  if (!definition) throw new Error(`Contracts does not publish the structure root "${root}".`);
-  const projection = projectStructure({
+  if (!descriptorId) throw new Error(`Contracts does not publish the structure root "${root}".`);
+  return projectAnkhAuthoringStructure({
+    descriptorId,
     idPrefix: `ankh-${root}`,
-    mode: options.mutationCapability === undefined ? 'read' : 'edit',
-    ...(options.mutationCapability === undefined
-      ? {}
-      : { mutationCapability: options.mutationCapability }),
-    resolveReference: resolveContractReference,
+    mutationCapability: options.mutationCapability,
+    presentation: options.presentation,
     statePath,
-    ...(options.presentation === undefined ? {} : { presentation: options.presentation }),
-    structure: definition.descriptor,
-    value: toStructureValue(value),
+    value,
   });
-  if (!projection.ok) {
-    throw new Error(
-      `ZORA cannot project the "${root}" structure: ${projection.diagnostics.map(({ message }) => message).join(' ')}`,
-    );
-  }
-  return projection;
 }
 
-/*** Convert supplied Contracts values to the JSON-safe value shape accepted by the published Structure projection. */
-function toStructureValue(value: unknown): StructureProjectionInput['value'] {
-  if (value === null || typeof value === 'boolean' || typeof value === 'string') return value;
-  if (typeof value === 'number') {
-    if (Number.isFinite(value)) return value;
-    throw new Error('Structure projection accepts only finite numbers.');
-  }
-  if (Array.isArray(value)) return value.map(toStructureValue);
-  if (isRecord(value)) {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, entry]) => [key, toStructureValue(entry)]),
-    );
-  }
-  throw new Error('Structure projection accepts only serializable Contracts values.');
-}
-
-/*** Resolve references within the published Contracts descriptor document for ZORA's canonical projection. */
-function resolveContractReference(
-  reference: Parameters<NonNullable<StructureProjectionInput['resolveReference']>>[0],
-) {
-  if (reference.packageName !== undefined && reference.packageName !== '@ankhorage/contracts') {
-    return undefined;
-  }
-  return Object.values(STRUCTURE_DESCRIPTOR.descriptors).find(
-    (definition) => definition.id === reference.id,
-  )?.descriptor;
-}
-
-/*** Create a normal manifest UI root around one or more owner-projected regions. */
-function screen(id: string, title: string, children: readonly UiNode[]): UiNode {
-  return {
-    id,
-    type: 'Screen',
-    children: [{ id: `${id}-title`, type: 'Heading', props: { text: title } }, ...children],
-  };
+/*** Resolve the exact published descriptor for each ThemeConfig subsection before ZORA projects it. */
+function projectThemeDescriptor(
+  descriptorId: string,
+  value: unknown,
+  statePath: readonly string[],
+  mutationCapability: Capability['id'] | undefined,
+): Projection {
+  return projectAnkhAuthoringStructure({ descriptorId, mutationCapability, statePath, value });
 }

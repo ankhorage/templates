@@ -9,7 +9,13 @@ import type {
 /*** Create the portable route catalogue and owner gaps from the values the host supplied. */
 export function createAnkhAuthoringRoutes(input: {
   readonly componentDataBindingRegistry: undefined | { readonly node: UiNode };
+  readonly metadata: undefined | { readonly node: UiNode };
+  readonly requirements: undefined | { readonly node: UiNode };
   readonly screenRegistry: undefined | { readonly node: UiNode };
+  readonly themeRadii: undefined | { readonly node: UiNode };
+  readonly themeShadows: undefined | { readonly node: UiNode };
+  readonly themeSpacing: undefined | { readonly node: UiNode };
+  readonly themeTypography: undefined | { readonly node: UiNode };
   readonly uiNode: undefined | { readonly node: UiNode };
 }): {
   readonly ownerGaps: readonly AnkhAuthoringOwnerGap[];
@@ -19,38 +25,15 @@ export function createAnkhAuthoringRoutes(input: {
 }
 
 const CORE_ROUTES: readonly AnkhAuthoringRoute[] = [
-  { availability: 'manifest-ready', id: 'screen-detail', pathname: '/ankh/screens/:screenId' },
   unavailable(
     'media',
     '/ankh/media',
     'Templates has no media storage or import capability binding.',
   ),
   { availability: 'manifest-ready', id: 'theme', pathname: '/ankh/theme' },
-  unavailable(
-    'theme-colors',
-    '/ankh/theme/colors',
-    'Templates has no route-state selector for a theme section.',
-  ),
-  unavailable(
-    'theme-typography',
-    '/ankh/theme/typography',
-    'Templates has no route-state selector for a theme section.',
-  ),
-  unavailable(
-    'theme-spacing',
-    '/ankh/theme/spacing',
-    'Templates has no route-state selector for a theme section.',
-  ),
-  unavailable(
-    'theme-radii',
-    '/ankh/theme/radii',
-    'Templates has no route-state selector for a theme section.',
-  ),
-  unavailable(
-    'theme-shadows',
-    '/ankh/theme/shadows',
-    'Templates has no route-state selector for a theme section.',
-  ),
+];
+
+const RECIPE_ROUTES: readonly AnkhAuthoringRoute[] = [
   unavailable(
     'theme-component',
     '/ankh/theme/components/:recipeName',
@@ -75,7 +58,19 @@ function routes(
           '/ankh/screens',
           'The owner has not supplied a screen registry value and Runtime state path.',
         ),
+    screenDetailRoute(input),
     ...CORE_ROUTES,
+    { availability: 'manifest-ready', id: 'theme-colors', pathname: '/ankh/theme/colors' },
+    themeSectionRoute(
+      input.themeTypography,
+      'theme-typography',
+      '/ankh/theme/typography',
+      'typography',
+    ),
+    themeSectionRoute(input.themeSpacing, 'theme-spacing', '/ankh/theme/spacing', 'spacing'),
+    themeSectionRoute(input.themeRadii, 'theme-radii', '/ankh/theme/radii', 'radii'),
+    themeSectionRoute(input.themeShadows, 'theme-shadows', '/ankh/theme/shadows', 'shadows'),
+    ...RECIPE_ROUTES,
     input.uiNode
       ? { availability: 'manifest-ready', id: 'properties', pathname: '/ankh/properties/:nodeId' }
       : unavailable(
@@ -103,18 +98,12 @@ function ownerGaps(
       summary:
         'A published storage/import capability is required before media mutations can be rendered as actions.',
     },
+    ...missingScreenDetailGap(input),
+    ...themeSectionGaps(input),
     {
-      routeIds: [
-        'theme-colors',
-        'theme-typography',
-        'theme-spacing',
-        'theme-radii',
-        'theme-shadows',
-        'theme-component',
-        'theme-pattern',
-      ],
+      routeIds: ['theme-component', 'theme-pattern'],
       summary:
-        'Navigator route parameters and owner-backed theme-section values are required for section-specific screens.',
+        'Published recipe descriptors and owner route inputs are required for recipe-specific screens.',
     },
     ...missingGap(
       input.screenRegistry,
@@ -132,6 +121,78 @@ function ownerGaps(
       'An owner-supplied ComponentDataBindingRegistry value and Runtime state path are required.',
     ),
   ];
+}
+
+/*** Keep each absent optional ThemeConfig token section visible as its own owner gap. */
+function themeSectionGaps(
+  input: Parameters<typeof createAnkhAuthoringRoutes>[0],
+): readonly AnkhAuthoringOwnerGap[] {
+  return themeSectionGapInputs(input).flatMap(({ projection, routeId, section }) =>
+    missingGap(
+      projection,
+      [routeId],
+      `The supplied ThemeConfig has no ${section} token overrides.`,
+    ),
+  );
+}
+
+/*** Associate each optional ThemeConfig token projection with its route identity. */
+function themeSectionGapInputs(input: Parameters<typeof createAnkhAuthoringRoutes>[0]): readonly {
+  projection: undefined | { readonly node: UiNode };
+  routeId: AnkhAuthoringRouteId;
+  section: string;
+}[] {
+  return [
+    { projection: input.themeTypography, routeId: 'theme-typography', section: 'typography' },
+    { projection: input.themeSpacing, routeId: 'theme-spacing', section: 'spacing' },
+    { projection: input.themeRadii, routeId: 'theme-radii', section: 'radii' },
+    { projection: input.themeShadows, routeId: 'theme-shadows', section: 'shadows' },
+  ];
+}
+
+/*** Make screen detail available only when the host supplies its actual selected-screen context. */
+function screenDetailRoute(
+  input: Parameters<typeof createAnkhAuthoringRoutes>[0],
+): AnkhAuthoringRoute {
+  return screenDetailReady(input)
+    ? { availability: 'manifest-ready', id: 'screen-detail', pathname: '/ankh/screens/:screenId' }
+    : unavailable(
+        'screen-detail',
+        '/ankh/screens/:screenId',
+        'The owner has not supplied selected screen metadata and screen requirements with Runtime state paths.',
+      );
+}
+
+/*** Check the precise pair of owner projections that define selected-screen detail. */
+function screenDetailReady(input: Parameters<typeof createAnkhAuthoringRoutes>[0]): boolean {
+  return input.metadata !== undefined && input.requirements !== undefined;
+}
+
+/*** Report the exact selected-screen context that remains absent from a screen-detail route. */
+function missingScreenDetailGap(
+  input: Parameters<typeof createAnkhAuthoringRoutes>[0],
+): readonly AnkhAuthoringOwnerGap[] {
+  return screenDetailReady(input)
+    ? []
+    : [
+        {
+          routeIds: ['screen-detail'],
+          summary:
+            'An owner-supplied selected screen metadata and screen requirements value with Runtime state paths are required.',
+        },
+      ];
+}
+
+/*** Make a theme section available only when its optional ThemeConfig value is actually supplied. */
+function themeSectionRoute(
+  projection: undefined | { readonly node: UiNode },
+  id: Extract<AnkhAuthoringRouteId, `theme-${string}`>,
+  pathname: string,
+  section: string,
+): AnkhAuthoringRoute {
+  return projection
+    ? { availability: 'manifest-ready', id, pathname }
+    : unavailable(id, pathname, `The supplied ThemeConfig has no ${section} token overrides.`);
 }
 
 /*** Produce one owner gap only when the corresponding canonical owner value was not supplied. */

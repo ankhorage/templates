@@ -1,4 +1,5 @@
 import type { BindingExpression, BindingInputMap } from '@ankhorage/contracts';
+import type { UiNode } from '@ankhorage/contracts';
 import type { Capability } from '@ankhorage/contracts/capability';
 
 export type AnkhAuthoringRouteId =
@@ -151,3 +152,21 @@ export interface AnkhAuthoringOwnerGap {
   readonly routeIds: readonly AnkhAuthoringRouteId[];
   readonly summary: string;
 }
+
+/*** Screens that can be truthfully composed from independently supplied authoring owner values. */
+export type AnkhAuthoringScreens = Readonly<
+  Partial<
+    Record<
+      | 'bindings'
+      | 'properties'
+      | 'screen-detail'
+      | 'screens'
+      | 'theme-radii'
+      | 'theme-shadows'
+      | 'theme-spacing'
+      | 'theme-typography',
+      UiNode
+    >
+  > &
+    Record<'theme' | 'theme-colors', UiNode>
+>;
