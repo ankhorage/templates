@@ -242,15 +242,15 @@
     "@ankhorage/color-theory": "^0.4.0",
     "@ankhorage/contracts": "^29.24.0",
     "@ankhorage/data-sources": "^2.6.10",
-    "@ankhorage/navigator": "^3.11.1",
-    "@ankhorage/runtime": "^6.5.17",
+    "@ankhorage/navigator": "^3.12.1",
+    "@ankhorage/runtime": "^6.6.0",
     "@ankhorage/utility": "^1.14.0",
     "@ankhorage/zora": "^33.7.4"
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.8",
     "@ankhorage/devtools": "^2.17.1",
-    "@ankhorage/doctor": "^0.16.40",
+    "@ankhorage/doctor": "^0.16.41",
     "@ankhorage/paradox": "^0.7.8",
     "@techstark/opencv-js": "^5.0.0-release.1",
     "@types/bun": "^1.4.5",
