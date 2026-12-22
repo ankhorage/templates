@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.17.2
+
+### Patch Changes
+
+- 56702a3: Compose the Social Media Manager Content Hub editor with labelled fields, host-backed image upload and selection, UTC date and time pickers, and provider media preview.
+
 ## 13.17.1
 
 ### Patch Changes
