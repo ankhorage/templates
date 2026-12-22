@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.16.0",
+      "value": "v13.17.0",
       "color": "cb3837"
     },
     {
@@ -162,6 +162,7 @@
         "src/authoring/createAnkhAuthoringOperationActions.ts",
         "src/authoring/createAnkhAuthoringRoutes.ts",
         "src/authoring/createAnkhAuthoringScreens.ts",
+        "src/authoring/createAnkhMediaPoolProjection.ts",
         "src/authoring/createThemeProjections.ts",
         "src/authoring/projectAnkhAuthoringStructure.ts",
         "src/types/ankh-authoring.ts"
@@ -200,6 +201,18 @@
       ],
       "exports": [
         "createAnkhAuthoringScreens"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhMediaPoolProjection.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/collectMediaAssetUsages.ts",
+        "src/authoring/createMediaAssetReference.ts",
+        "src/authoring/listMediaAssets.ts"
+      ],
+      "exports": [
+        "createAnkhMediaPoolProjection"
       ]
     },
     {
@@ -4428,7 +4441,7 @@
       "description": "Compose the portable `/ankh` routes that Templates can truthfully project from supplied canonical state.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 84,
+        "line": 89,
         "column": 1
       }
     },
@@ -4437,7 +4450,7 @@
       "description": "Project every supplied Contracts root through the released ZORA projection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 118,
+        "line": 123,
         "column": 1
       }
     },
@@ -4446,7 +4459,7 @@
       "description": "Project selected-screen context only when the host supplied both independent owner values and paths.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 158,
+        "line": 167,
         "column": 1
       }
     },
@@ -4455,7 +4468,7 @@
       "description": "Expose only the operation-specific mutation authority the host explicitly supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 180,
+        "line": 189,
         "column": 1
       }
     },
@@ -4464,7 +4477,7 @@
       "description": "Project an optional owner value only when its Runtime state path is supplied with it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 197,
+        "line": 206,
         "column": 1
       }
     },
@@ -4473,7 +4486,7 @@
       "description": "Project one Contracts-owned structure through ZORA without introducing a second authoring model.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 211,
+        "line": 220,
         "column": 1
       }
     },
@@ -4482,7 +4495,7 @@
       "description": "Resolve the exact published descriptor for each ThemeConfig subsection before ZORA projects it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 235,
+        "line": 244,
         "column": 1
       }
     },
@@ -4554,7 +4567,7 @@
       "description": "Keep routes unavailable until the host supplies both the owner value and its Runtime state path.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 50,
+        "line": 42,
         "column": 1
       }
     },
@@ -4563,7 +4576,7 @@
       "description": "Report only the owner values that remain unavailable to this portable configuration.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 92,
+        "line": 91,
         "column": 1
       }
     },
@@ -4572,7 +4585,7 @@
       "description": "Keep each absent optional ThemeConfig token section visible as its own owner gap.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 127,
+        "line": 135,
         "column": 1
       }
     },
@@ -4581,7 +4594,7 @@
       "description": "Associate each optional ThemeConfig token projection with its route identity.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 140,
+        "line": 148,
         "column": 1
       }
     },
@@ -4590,7 +4603,7 @@
       "description": "Make screen detail available only when the host supplies its actual selected-screen context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 154,
+        "line": 162,
         "column": 1
       }
     },
@@ -4599,7 +4612,7 @@
       "description": "Check the precise pair of owner projections that define selected-screen detail.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 167,
+        "line": 175,
         "column": 1
       }
     },
@@ -4608,7 +4621,7 @@
       "description": "Report the exact selected-screen context that remains absent from a screen-detail route.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 172,
+        "line": 180,
         "column": 1
       }
     },
@@ -4617,7 +4630,7 @@
       "description": "Make a theme section available only when its optional ThemeConfig value is actually supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 187,
+        "line": 195,
         "column": 1
       }
     },
@@ -4626,7 +4639,7 @@
       "description": "Produce one owner gap only when the corresponding canonical owner value was not supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 199,
+        "line": 207,
         "column": 1
       }
     },
@@ -4635,7 +4648,7 @@
       "description": "Record one route that remains unavailable until its responsible owner publishes the missing boundary.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 208,
+        "line": 216,
         "column": 1
       }
     },
@@ -4644,7 +4657,16 @@
       "description": "Place owner-projected regions in the authoring screens that own their presentation.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 25,
+        "line": 26,
+        "column": 1
+      }
+    },
+    {
+      "name": "media",
+      "description": "Render the media pool whenever the host supplied the manifest authority that owns its inventory.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
+        "line": 46,
         "column": 1
       }
     },
@@ -4653,7 +4675,7 @@
       "description": "Render screen collection actions only beside the supplied screen registry.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 44,
+        "line": 51,
         "column": 1
       }
     },
@@ -4662,7 +4684,7 @@
       "description": "Require both selected-screen owner values before representing screen detail as available.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 54,
+        "line": 61,
         "column": 1
       }
     },
@@ -4671,7 +4693,7 @@
       "description": "Render one supplied optional theme section without fabricating an absent token value.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 67,
+        "line": 74,
         "column": 1
       }
     },
@@ -4680,7 +4702,7 @@
       "description": "Render property actions only with the selected node that owns their value path.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 81,
+        "line": 88,
         "column": 1
       }
     },
@@ -4689,7 +4711,7 @@
       "description": "Render binding actions only with the binding registry that owns their value paths.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 91,
+        "line": 98,
         "column": 1
       }
     },
@@ -4698,7 +4720,7 @@
       "description": "Select one projected node for normal screen composition.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 106,
+        "line": 113,
         "column": 1
       }
     },
@@ -4707,7 +4729,79 @@
       "description": "Create a normal manifest UI root around one or more owner-projected regions.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 111,
+        "line": 118,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhMediaPoolProjection",
+      "description": "Project a supplied manifest's canonical media registry into the supported ZORA media-pool surfaces.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhMediaPoolProjection.ts",
+        "line": 30,
+        "column": 1
+      }
+    },
+    {
+      "name": "toExplorerItem",
+      "description": "Map one canonical media asset to ZORA's portable explorer shape without resolving a storage source.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhMediaPoolProjection.ts",
+        "line": 72,
+        "column": 1
+      }
+    },
+    {
+      "name": "isMediaExplorerAsset",
+      "description": "Keep the ZORA media-only explorer contract explicit while retaining all canonical assets in the inventory.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhMediaPoolProjection.ts",
+        "line": 91,
+        "column": 1
+      }
+    },
+    {
+      "name": "mediaExplorerEmptyText",
+      "description": "Distinguish an empty registry from a non-empty registry with no media-explorer-compatible assets.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhMediaPoolProjection.ts",
+        "line": 96,
+        "column": 1
+      }
+    },
+    {
+      "name": "explorerKind",
+      "description": "Preserve every Templates media kind through the closest supported Explorer item kind.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhMediaPoolProjection.ts",
+        "line": 107,
+        "column": 1
+      }
+    },
+    {
+      "name": "toMediaPoolRow",
+      "description": "Render all owner-authored identity, source, reference, and manifest-usage facts for one media row.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhMediaPoolProjection.ts",
+        "line": 112,
+        "column": 1
+      }
+    },
+    {
+      "name": "sourceLabel",
+      "description": "Describe the declared source without fabricating a resolvable URL for bundled or storage media.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhMediaPoolProjection.ts",
+        "line": 125,
+        "column": 1
+      }
+    },
+    {
+      "name": "usageLabel",
+      "description": "Keep every canonical media-usage location visible in the inventory instead of collapsing it into a guessed status.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhMediaPoolProjection.ts",
+        "line": 137,
         "column": 1
       }
     },
@@ -8122,6 +8216,11 @@
       },
       {
         "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "toPath": "src/authoring/createAnkhMediaPoolProjection.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
         "toPath": "src/authoring/createThemeProjections.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
@@ -8144,6 +8243,21 @@
         "fromPath": "src/authoring/createAnkhAuthoringScreens.ts",
         "toPath": "src/types/ankh-authoring.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhMediaPoolProjection.ts",
+        "toPath": "src/authoring/collectMediaAssetUsages.ts",
+        "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhMediaPoolProjection.ts",
+        "toPath": "src/authoring/createMediaAssetReference.ts",
+        "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhMediaPoolProjection.ts",
+        "toPath": "src/authoring/listMediaAssets.ts",
+        "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
       },
       {
         "fromPath": "src/authoring/createUrlMediaAsset.ts",
@@ -9179,6 +9293,12 @@
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
+        "fromSymbol": "createProjections",
+        "toSymbol": "createAnkhMediaPoolProjection",
+        "callExpression": "createAnkhMediaPoolProjection",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
         "fromSymbol": "projectScreenContext",
         "toSymbol": "projectOptional",
         "callExpression": "projectOptional",
@@ -9342,6 +9462,12 @@
       },
       {
         "fromSymbol": "createAnkhAuthoringScreens",
+        "toSymbol": "media",
+        "callExpression": "media",
+        "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringScreens",
         "toSymbol": "screenRegistry",
         "callExpression": "screenRegistry",
         "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
@@ -9405,6 +9531,54 @@
         "toSymbol": "screen",
         "callExpression": "screen",
         "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
+      },
+      {
+        "fromSymbol": "createAnkhMediaPoolProjection",
+        "toSymbol": "listMediaAssets",
+        "callExpression": "listMediaAssets",
+        "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
+      },
+      {
+        "fromSymbol": "createAnkhMediaPoolProjection",
+        "toSymbol": "mediaExplorerEmptyText",
+        "callExpression": "mediaExplorerEmptyText",
+        "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhMediaPoolProjection.ts",
+        "toSymbol": "toMediaPoolRow",
+        "callExpression": "toMediaPoolRow",
+        "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
+      },
+      {
+        "fromSymbol": "toExplorerItem",
+        "toSymbol": "explorerKind",
+        "callExpression": "explorerKind",
+        "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
+      },
+      {
+        "fromSymbol": "toMediaPoolRow",
+        "toSymbol": "createMediaAssetReference",
+        "callExpression": "createMediaAssetReference",
+        "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
+      },
+      {
+        "fromSymbol": "toMediaPoolRow",
+        "toSymbol": "sourceLabel",
+        "callExpression": "sourceLabel",
+        "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
+      },
+      {
+        "fromSymbol": "toMediaPoolRow",
+        "toSymbol": "usageLabel",
+        "callExpression": "usageLabel",
+        "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
+      },
+      {
+        "fromSymbol": "toMediaPoolRow",
+        "toSymbol": "collectMediaAssetUsages",
+        "callExpression": "collectMediaAssetUsages",
+        "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
       },
       {
         "fromSymbol": "createMediaAssetId",
