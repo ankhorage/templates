@@ -42,7 +42,10 @@ function resolveProp(
     operation?: Record<string, BindingValue>;
   } = {},
 ): unknown {
-  const props = new Map(Object.entries(manifest().dataBindings?.[componentId]?.props ?? {}));
+  const binding = Object.values(manifest().dataBindings ?? {}).find(
+    (entry) => entry.componentId === componentId,
+  );
+  const props = new Map(Object.entries(binding?.props ?? {}));
   const expression = props.get(prop)?.value;
   if (expression === undefined) throw new Error(`Missing binding ${componentId}.${prop}.`);
   return resolveRuntimeBindingExpressionSync(expression, {
