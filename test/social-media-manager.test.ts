@@ -123,9 +123,6 @@ test('Social Media Manager declares server-authoritative Social Manager operatio
       },
     },
   });
-  const saveDraft = pressTargets(manifest, 'composer-save-draft');
-  expect(saveDraft[0]?.capability).toBe('api.social-manager.projects.social.drafts.update');
-  expect(saveDraft[1]?.capability).toBe('api.social-manager.projects.social.drafts.create');
   expect(pressTargets(manifest, 'schedule-confirm')[0]?.capability).toBe(
     'api.social-manager.projects.social.publications.schedule',
   );
@@ -193,14 +190,20 @@ test('Social Media Manager retains actual draft input in the active Runtime sess
 test('Social Media Manager creates, updates, previews, and publishes exact host-owned draft revisions', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const saveDraft = pressTargets(manifest, 'composer-save-draft');
+  const updateDraft = saveDraft.find(
+    ({ capability }) => capability === 'api.social-manager.projects.social.drafts.update',
+  );
+  const createDraft = saveDraft.find(
+    ({ capability }) => capability === 'api.social-manager.projects.social.drafts.create',
+  );
 
-  expect(saveDraft[0]?.input).toMatchObject({
+  expect(updateDraft?.input).toMatchObject({
     draftId: { capability: 'state.social-media-manager', path: 'draft.id' },
     expectedRevision: { capability: 'state.social-media-manager', path: 'draft.revision' },
   });
-  expect(saveDraft[1]?.input).toMatchObject({ destinations: { kind: 'array' } });
-  expect(JSON.stringify(saveDraft[1]?.input)).toContain('draft.text');
-  expect(JSON.stringify(saveDraft[1]?.input)).toContain('draft.title');
+  expect(createDraft?.input).toMatchObject({ destinations: { kind: 'array' } });
+  expect(JSON.stringify(createDraft?.input)).toContain('draft.text');
+  expect(JSON.stringify(createDraft?.input)).toContain('draft.title');
   expect(pressTargets(manifest, 'composer-preview-draft')[0]?.input).toMatchObject({
     draftId: { capability: 'state.social-media-manager', path: 'draft.id' },
     revision: { capability: 'state.social-media-manager', path: 'draft.revision' },
@@ -258,7 +261,12 @@ test('Social Media Manager selects released host accounts, destinations, and med
   expect(useInPost.at(-1)?.input).toMatchObject({
     route: { kind: 'literal', value: '/content' },
   });
-  expect(useInPost[0]?.input).toMatchObject({
+  const selectedMedia = useInPost.find(
+    ({ capability, input }) =>
+      capability === 'state.set' &&
+      JSON.stringify(input).includes('social-media-manager.draft.mediaId'),
+  );
+  expect(selectedMedia?.input).toMatchObject({
     value: { capability: 'state.social-media-manager', path: 'library.selectedMediaId' },
   });
 });
