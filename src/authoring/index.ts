@@ -19,6 +19,10 @@ export type {
   AnkhAuthoringScreenUpsertAction,
 } from '../types/ankh-authoring.js';
 export type {
+  ApplyManifestThemeMutationInput,
+  ApplyManifestThemeMutationResult,
+  ManifestThemeMutationDiagnostic,
+  ManifestThemeMutationDiagnosticCode,
   ManifestUiNodeAuthoringDiagnostic,
   ManifestUiNodeAuthoringDiagnosticCode,
   MediaAssetRemovalResult,
@@ -31,6 +35,7 @@ export type {
   UrlMediaAssetResult,
 } from '../types/manifest-authoring.js';
 export { appendBindingEvent } from './appendBindingEvent.js';
+export { applyManifestThemeMutation } from './applyManifestThemeMutation.js';
 export { collectMediaAssetUsages } from './collectMediaAssetUsages.js';
 export { createAnkhAuthoringConfiguration } from './createAnkhAuthoringConfiguration.js';
 export { createMediaAssetId } from './createMediaAssetId.js';

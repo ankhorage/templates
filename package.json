@@ -244,6 +244,7 @@
     "@ankhorage/data-sources": "^2.6.10",
     "@ankhorage/navigator": "^3.13.0",
     "@ankhorage/runtime": "^6.6.1",
+    "@ankhorage/structure": "^0.4.3",
     "@ankhorage/utility": "^1.14.0",
     "@ankhorage/zora": "^33.9.1"
   },

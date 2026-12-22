@@ -1,9 +1,10 @@
 import { STRUCTURE_DESCRIPTOR } from '@ankhorage/contracts';
 import type { ComponentDataBindingRegistry, UiNode } from '@ankhorage/contracts';
 import type { Capability } from '@ankhorage/contracts/capability';
-import { isRecord } from '@ankhorage/utility/object';
 import { projectStructure } from '@ankhorage/zora/structure-projection';
 import type { StructureProjectionInput } from '@ankhorage/zora/structure-projection';
+
+import { toStructureValue } from './toStructureValue.js';
 
 interface Projection {
   readonly bindings: ComponentDataBindingRegistry;
@@ -54,22 +55,6 @@ function themeTokenStructure(descriptorId: string): StructureProjectionInput['st
   const { fields } = STRUCTURE_DESCRIPTOR.descriptors.ThemeGlobalTokenOverrides.descriptor;
   if (section in fields) return fields[section as keyof typeof fields].value;
   throw new Error(`Contracts does not publish the structure descriptor "${descriptorId}".`);
-}
-
-/*** Convert supplied Contracts values to the JSON-safe value shape accepted by the published Structure projection. */
-function toStructureValue(value: unknown): StructureProjectionInput['value'] {
-  if (value === null || typeof value === 'boolean' || typeof value === 'string') return value;
-  if (typeof value === 'number') {
-    if (Number.isFinite(value)) return value;
-    throw new Error('Structure projection accepts only finite numbers.');
-  }
-  if (Array.isArray(value)) return value.map(toStructureValue);
-  if (isRecord(value)) {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, entry]) => [key, toStructureValue(entry)]),
-    );
-  }
-  throw new Error('Structure projection accepts only serializable Contracts values.');
 }
 
 /*** Resolve references within the published Contracts descriptor document for ZORA's canonical projection. */

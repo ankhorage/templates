@@ -10,6 +10,10 @@ export {
   validateTemplateManifest,
 } from './authoring/compose-category-manifest.js';
 export type {
+  ApplyManifestThemeMutationInput,
+  ApplyManifestThemeMutationResult,
+  ManifestThemeMutationDiagnostic,
+  ManifestThemeMutationDiagnosticCode,
   MediaAssetRemovalResult,
   MediaAssetUsage,
   ScreenAuthoringResult,
@@ -17,6 +21,7 @@ export type {
 } from './authoring/index.js';
 export {
   appendBindingEvent,
+  applyManifestThemeMutation,
   collectMediaAssetUsages,
   createMediaAssetId,
   createMediaAssetReference,

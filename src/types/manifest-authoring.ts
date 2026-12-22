@@ -1,4 +1,35 @@
 import type { AppManifest, MediaAsset, UiNode } from '@ankhorage/contracts';
+import type { StructureMutation } from '@ankhorage/structure';
+
+export type ManifestThemeMutationDiagnosticCode =
+  | 'identity-changing-mutation'
+  | 'invalid-manifest'
+  | 'invalid-mutation'
+  | 'missing-theme'
+  | 'out-of-scope-mutation'
+  | 'structure-mutation-rejected';
+
+export interface ManifestThemeMutationDiagnostic {
+  readonly code: ManifestThemeMutationDiagnosticCode;
+  readonly message: string;
+}
+
+/*** Resolved Structure mutation payload emitted by ZORA for one manifest ThemeConfig projection. */
+export interface ApplyManifestThemeMutationInput {
+  readonly mutation: StructureMutation;
+  readonly themeId: string;
+}
+
+export type ApplyManifestThemeMutationResult =
+  | {
+      readonly diagnostics: readonly [];
+      readonly manifest: AppManifest;
+      readonly status: 'updated';
+    }
+  | {
+      readonly diagnostics: readonly ManifestThemeMutationDiagnostic[];
+      readonly status: 'rejected';
+    };
 
 export type ManifestUiNodeAuthoringDiagnosticCode =
   | 'ambiguous-node'
