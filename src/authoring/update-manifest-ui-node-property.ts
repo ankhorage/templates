@@ -1,5 +1,5 @@
 import { type AppManifest, type UiNode } from '@ankhorage/contracts';
-import type { UiComponentProp } from '@ankhorage/contracts/ui';
+import type { UiComponentPropSchema } from '@ankhorage/contracts/ui';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
 import type {
@@ -79,7 +79,7 @@ function getUpdateDiagnostic(
 }
 
 /*** Accept only the scalar literals and exact enum members that published component metadata declares. */
-function isSupportedLiteralValue(property: UiComponentProp, value: unknown): boolean {
+function isSupportedLiteralValue(property: UiComponentPropSchema, value: unknown): boolean {
   const { type: propertyType } = property;
   return (
     (propertyType === 'enum' && property.enum?.some((member) => member === value) === true) ||
