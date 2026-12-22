@@ -1,4 +1,5 @@
 import { type AppManifest, type UiNode } from '@ankhorage/contracts';
+import type { UiComponentProp } from '@ankhorage/contracts/ui';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
 import type {
@@ -68,7 +69,7 @@ function getUpdateDiagnostic(
       input.nodeId,
       resolved.path,
     );
-  if (isSupportedLiteralValue(property.type, input.value)) return undefined;
+  if (isSupportedLiteralValue(property, input.value)) return undefined;
   return diagnostic(
     'invalid-property-value',
     `Only literal scalar values declared by ${component.name}.${input.property} are supported.`,
@@ -77,9 +78,11 @@ function getUpdateDiagnostic(
   );
 }
 
-/*** Accept only the scalar literal values that published component metadata declares for the property. */
-function isSupportedLiteralValue(propertyType: string, value: unknown): boolean {
+/*** Accept only the scalar literals and exact enum members that published component metadata declares. */
+function isSupportedLiteralValue(property: UiComponentProp, value: unknown): boolean {
+  const { type: propertyType } = property;
   return (
+    (propertyType === 'enum' && property.enum?.some((member) => member === value) === true) ||
     (propertyType === 'string' && typeof value === 'string') ||
     (propertyType === 'boolean' && typeof value === 'boolean') ||
     (propertyType === 'number' && typeof value === 'number' && Number.isFinite(value))
