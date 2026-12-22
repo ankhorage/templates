@@ -173,7 +173,9 @@ test('Social Media Manager keeps Calendar focused on calendar, queue, history, a
   });
   expectDashboardLoaders(manifest);
   expectPublishingQueue(manifest, calendar.root);
-  expect(JSON.stringify(manifest.navigator)).toContain('calendar-month');
+  expect(manifest.navigator.routes[1]?.navigator?.routes[0]).toMatchObject({
+    icon: { name: 'calendar-outline', provider: 'Ionicons' },
+  });
 });
 
 test('Social Media Manager owns the responsive media library through released explorer and host bindings', () => {

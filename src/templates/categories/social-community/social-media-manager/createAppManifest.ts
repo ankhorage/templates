@@ -741,6 +741,8 @@ function action(
     variant?: 'solid' | 'outline' | 'ghost' | 'soft';
     size?: 's' | 'm' | 'l';
     disabled?: boolean;
+    leadingIcon?: Record<string, string>;
+    trailingIcon?: Record<string, string>;
   } = {},
 ): UiNode {
   return {
@@ -751,6 +753,8 @@ function action(
       variant: options.variant ?? 'solid',
       size: options.size ?? 'm',
       disabled: options.disabled ?? false,
+      ...(options.leadingIcon === undefined ? {} : { leadingIcon: options.leadingIcon }),
+      ...(options.trailingIcon === undefined ? {} : { trailingIcon: options.trailingIcon }),
     },
     style: { minHeight: 44 },
   };
@@ -799,6 +803,43 @@ function sectionHeader(id: string, title: string, trailing: readonly UiNode[] = 
 /*** Create one labelled group inside the composer. */
 function field(id: string, label: string, children: readonly UiNode[]): UiNode {
   return view(id, { gap: 'xs' }, [copy(`${id}-label`, label, 'label'), ...children]);
+}
+
+/*** Create the shared owner-rendered workspace header without adding application-specific navigation. */
+function workspaceAppBar(
+  id: string,
+  title = 'Social Media Manager',
+  inverted = false,
+  actions: readonly UiNode[] = [],
+): UiNode {
+  return {
+    id,
+    type: 'AppBar',
+    props: { divider: true, inverted, safeAreaTop: true, title },
+    ...(inverted || actions.length > 0
+      ? {
+          slots: {
+            ...(inverted
+              ? {
+                  branding: [
+                    {
+                      id: `${id}-brand-mark`,
+                      type: 'Image',
+                      props: {
+                        alt: 'Ankhorage Flow',
+                        fit: 'contain',
+                        source: { mediaId: 'social-manager-flow-mark' },
+                      },
+                    },
+                    heading(`${id}-brand`, 'ankhorage/flow', 2),
+                  ],
+                }
+              : {}),
+            ...(actions.length > 0 ? { actions: [...actions] } : {}),
+          },
+        }
+      : {}),
+  };
 }
 
 /*** Create the released Navigator invocation for one canonical workspace path. */
@@ -1118,6 +1159,7 @@ function channelsScreen(): ScreenSpec {
       type: 'Screen',
       props: { width: 'wide' },
       children: [
+        workspaceAppBar('channels-workspace-header'),
         {
           id: 'channels-master-detail',
           type: 'MasterDetail',
@@ -2304,6 +2346,7 @@ function analyticsScreen(): ScreenSpec {
       type: 'Screen',
       props: { scroll: true, width: 'wide' },
       children: [
+        workspaceAppBar('analytics-workspace-header'),
         view(
           'analytics-header',
           { direction: { base: 'column', md: 'row' }, justify: 'space-between', gap: 'm' },
@@ -2475,32 +2518,9 @@ function calendarScreen(): ScreenSpec {
       type: 'Screen',
       props: { scroll: true, width: 'wide' },
       children: [
-        view(
-          'workspace-header',
-          {
-            direction: { base: 'column', md: 'row' },
-            justify: 'space-between',
-            align: { base: 'flex-start', md: 'center' },
-            gap: 'm',
-          },
-          [
-            view(
-              'workspace-heading',
-              { direction: 'row', align: 'center', gap: 'm', flex: 1, minWidth: 0 },
-              [
-                view('workspace-heading-text', { gap: 'xs', flex: 1, minWidth: 0 }, [
-                  heading('calendar-title', 'Social Media Manager', 1),
-                  copy(
-                    'calendar-subtitle',
-                    'Plan, create and publish content across all your channels — powered by Ankhorage Flow.',
-                    'body',
-                  ),
-                ]),
-              ],
-            ),
-            action('calendar-new-post', 'New post'),
-          ],
-        ),
+        workspaceAppBar('calendar-workspace-header', 'Social Media Manager', false, [
+          action('calendar-new-post', 'New post'),
+        ]),
         view(
           'calendar-dashboard',
           {
@@ -2539,6 +2559,7 @@ function contentScreen(): ScreenSpec {
       type: 'Screen',
       props: { scroll: false, width: 'wide' },
       children: [
+        workspaceAppBar('content-workspace-header'),
         {
           id: 'content-master-detail',
           type: 'MasterDetail',
@@ -2629,18 +2650,30 @@ function moreScreen(): ScreenSpec {
       type: 'Screen',
       props: { scroll: true, width: 'narrow' },
       children: [
-        heading('more-title', 'More', 1),
+        workspaceAppBar('more-workspace-header', 'More', true),
         card('more-destinations', [
           view('more-channels-row', { gap: 'xs' }, [
-            action('more-channels', 'Channels', { variant: 'ghost' }),
+            action('more-channels', 'Channels', {
+              variant: 'ghost',
+              leadingIcon: { name: 'share-social-outline', provider: 'Ionicons' },
+              trailingIcon: { name: 'chevron-forward-outline', provider: 'Ionicons' },
+            }),
             copy('more-channels-description', 'Manage connected accounts.', 'body'),
           ]),
           view('more-assets-row', { gap: 'xs' }, [
-            action('more-assets', 'Assets', { variant: 'ghost' }),
+            action('more-assets', 'Assets', {
+              variant: 'ghost',
+              leadingIcon: { name: 'image-outline', provider: 'Ionicons' },
+              trailingIcon: { name: 'chevron-forward-outline', provider: 'Ionicons' },
+            }),
             copy('more-assets-description', 'Browse the media library.', 'body'),
           ]),
           view('more-analytics-row', { gap: 'xs' }, [
-            action('more-analytics', 'Analytics', { variant: 'ghost' }),
+            action('more-analytics', 'Analytics', {
+              variant: 'ghost',
+              leadingIcon: { name: 'bar-chart-outline', provider: 'Ionicons' },
+              trailingIcon: { name: 'chevron-forward-outline', provider: 'Ionicons' },
+            }),
             copy('more-analytics-description', 'View post performance.', 'body'),
           ]),
         ]),
@@ -2670,6 +2703,7 @@ function libraryScreen(): ScreenSpec {
       type: 'Screen',
       props: { scroll: false, width: 'wide' },
       children: [
+        workspaceAppBar('library-workspace-header'),
         {
           id: 'library-master-detail',
           type: 'MasterDetail',
@@ -2767,6 +2801,7 @@ function approvalsScreen(): ScreenSpec {
       type: 'Screen',
       props: { scroll: false, width: 'default' },
       children: [
+        workspaceAppBar('approvals-workspace-header'),
         {
           id: 'approvals-master-detail',
           type: 'MasterDetail',
@@ -2919,6 +2954,14 @@ const manifest = {
         source: { kind: 'bundled', path: 'assets/images/svg/social-manager-flow-mark.svg' },
         metadata: { width: 32, height: 32 },
       },
+      'social-manager-sidebar-wave': {
+        id: 'social-manager-sidebar-wave',
+        name: 'Social Media Manager sidebar waves',
+        kind: 'image',
+        contentType: 'image/svg+xml',
+        source: { kind: 'bundled', path: 'assets/images/svg/social-manager-sidebar-wave.svg' },
+        metadata: { width: 320, height: 720 },
+      },
     },
   },
   splashScreen: { backgroundColor: '#F7F4FF', dark: { backgroundColor: '#241334' } },
@@ -2950,7 +2993,12 @@ const manifest = {
             background: { themeRole: 'navigation.background' },
             foreground: { themeRole: 'navigation.foreground' },
             divider: { themeRole: 'navigation.divider' },
-            branding: { logo: { mediaId: 'social-manager-flow-mark' }, label: 'ankhorage/flow' },
+            branding: {
+              inline: true,
+              logo: { mediaId: 'social-manager-flow-mark' },
+              label: 'ankhorage/flow',
+            },
+            sidebarBackground: { mediaId: 'social-manager-sidebar-wave' },
             interaction: {
               selected: { themeRole: 'navigation.selected' },
               hover: { themeRole: 'navigation.hover' },
@@ -2965,28 +3013,28 @@ const manifest = {
               name: 'calendar',
               path: '/calendar',
               label: 'Calendar',
-              icon: { name: 'calendar-month' },
+              icon: { name: 'calendar-outline', provider: 'Ionicons' },
               screenId: 'calendar',
             },
             {
               name: 'content',
               path: '/content',
               label: 'Content',
-              icon: { name: 'layers' },
+              icon: { name: 'layers-outline', provider: 'Ionicons' },
               screenId: 'content',
             },
             {
               name: 'approvals',
               path: '/approvals',
               label: 'Approvals',
-              icon: { name: 'groups' },
+              icon: { name: 'shield-checkmark-outline', provider: 'Ionicons' },
               screenId: 'approvals',
             },
             {
               name: 'channels',
               path: '/channels',
               label: 'Channels',
-              icon: { name: 'layers' },
+              icon: { name: 'share-social-outline', provider: 'Ionicons' },
               screenId: 'channels',
               primaryNavigation: {
                 activeRouteName: 'more',
@@ -2997,7 +3045,7 @@ const manifest = {
               name: 'library',
               path: '/library',
               label: 'Assets',
-              icon: { name: 'image' },
+              icon: { name: 'image-outline', provider: 'Ionicons' },
               screenId: 'library',
               primaryNavigation: {
                 activeRouteName: 'more',
@@ -3008,7 +3056,7 @@ const manifest = {
               name: 'insights',
               path: '/insights',
               label: 'Analytics',
-              icon: { name: 'bar-chart' },
+              icon: { name: 'bar-chart-outline', provider: 'Ionicons' },
               screenId: 'analytics',
               primaryNavigation: {
                 activeRouteName: 'more',
@@ -3019,7 +3067,7 @@ const manifest = {
               name: 'more',
               path: '/more',
               label: 'More',
-              icon: { name: 'apps' },
+              icon: { name: 'grid-outline', provider: 'Ionicons' },
               screenId: 'more',
               primaryNavigation: { visibility: { expanded: false } },
             },

@@ -1,6 +1,60 @@
 import { expect, test } from 'bun:test';
 
+import type { AppManifest, ScreenSpec } from '@ankhorage/contracts';
+
 import { resolveTemplate } from '../src/index';
+
+function workspaceScreens(manifest: AppManifest): readonly (ScreenSpec | undefined)[] {
+  return [
+    manifest.screens.calendar,
+    manifest.screens.content,
+    manifest.screens.approvals,
+    manifest.screens.channels,
+    manifest.screens.library,
+    manifest.screens.analytics,
+  ];
+}
+
+function expectWorkspaceHeaders(manifest: AppManifest): void {
+  for (const screen of workspaceScreens(manifest)) {
+    if (screen === undefined) throw new Error('Missing Social Media Manager workspace screen.');
+    expect(screen.root.children?.[0]).toMatchObject({
+      type: 'AppBar',
+      props: { divider: true, safeAreaTop: true, title: 'Social Media Manager' },
+    });
+    if (screen.id !== 'calendar') expect(screen.root.children?.[0]?.slots).toBeUndefined();
+  }
+}
+
+function expectMoreHeader(manifest: AppManifest): void {
+  const moreHeader = manifest.screens.more?.root.children?.[0];
+  if (moreHeader === undefined) throw new Error('Missing Social Media Manager More header.');
+  expect(moreHeader).toMatchObject({ type: 'AppBar', props: { inverted: true, title: 'More' } });
+  expect(moreHeader.slots?.branding?.[0]).toMatchObject({
+    type: 'Image',
+    props: { source: { mediaId: 'social-manager-flow-mark' } },
+  });
+  expect(moreHeader.slots?.branding?.[1]).toMatchObject({ type: 'Heading' });
+}
+
+function expectCalendarNewPostAction(manifest: AppManifest): void {
+  const calendarHeader = manifest.screens.calendar?.root.children?.[0];
+  const action = calendarHeader?.slots?.actions?.find(
+    (candidate) => candidate.id === 'calendar-new-post',
+  );
+  if (action === undefined) throw new Error('Missing Calendar New post action.');
+
+  expect(action).toMatchObject({ type: 'Button', props: { children: 'New post' } });
+  const binding = manifest.dataBindings?.[action.id];
+  if (binding === undefined) throw new Error('Missing Calendar New post binding.');
+  expect(binding).toMatchObject({
+    componentId: action.id,
+    componentType: action.type,
+  });
+  expect(
+    binding.events?.press?.some(({ target }) => target.capability === 'navigator.navigate'),
+  ).toBe(true);
+}
 
 test('Social Media Manager uses Navigator’s approved responsive plum sidebar appearance', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
@@ -19,13 +73,42 @@ test('Social Media Manager uses Navigator’s approved responsive plum sidebar a
         disabled: { themeRole: 'navigation.disabled' },
         focus: { themeRole: 'navigation.focus' },
       },
-      branding: { logo: { mediaId: 'social-manager-flow-mark' }, label: 'ankhorage/flow' },
+      branding: {
+        inline: true,
+        logo: { mediaId: 'social-manager-flow-mark' },
+        label: 'ankhorage/flow',
+      },
+      sidebarBackground: { mediaId: 'social-manager-sidebar-wave' },
     },
   });
   expect(manifest.media?.assets['social-manager-flow-mark']).toMatchObject({
     contentType: 'image/svg+xml',
     source: { kind: 'bundled', path: 'assets/images/svg/social-manager-flow-mark.svg' },
   });
+  const sidebarWave = manifest.media?.assets['social-manager-sidebar-wave'];
+  if (sidebarWave === undefined) throw new Error('Missing Social Media Manager sidebar artwork.');
+  expect(sidebarWave).toMatchObject({
+    contentType: 'image/svg+xml',
+    source: { kind: 'bundled', path: 'assets/images/svg/social-manager-sidebar-wave.svg' },
+  });
+});
+
+test('Social Media Manager uses one owner-backed workspace shell with valid Navigator icons', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const routes = manifest.navigator.routes[1]?.navigator?.routes ?? [];
+
+  expect(routes.map(({ icon, name }) => ({ icon, name }))).toEqual([
+    { icon: { name: 'calendar-outline', provider: 'Ionicons' }, name: 'calendar' },
+    { icon: { name: 'layers-outline', provider: 'Ionicons' }, name: 'content' },
+    { icon: { name: 'shield-checkmark-outline', provider: 'Ionicons' }, name: 'approvals' },
+    { icon: { name: 'share-social-outline', provider: 'Ionicons' }, name: 'channels' },
+    { icon: { name: 'image-outline', provider: 'Ionicons' }, name: 'library' },
+    { icon: { name: 'bar-chart-outline', provider: 'Ionicons' }, name: 'insights' },
+    { icon: { name: 'grid-outline', provider: 'Ionicons' }, name: 'more' },
+  ]);
+  expectWorkspaceHeaders(manifest);
+  expectMoreHeader(manifest);
+  expectCalendarNewPostAction(manifest);
 });
 
 test('Social Media Manager keeps advanced automation explicitly blocked on the published Flow owner API', () => {
