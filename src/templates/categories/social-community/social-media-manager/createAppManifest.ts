@@ -59,7 +59,11 @@ const SOCIAL_MANAGER_OPERATIONS = {
       schema: {
         type: 'object',
         required: ['contentType', 'base64'],
-        properties: { contentType: { type: 'string' }, base64: { type: 'string' } },
+        properties: {
+          contentType: { type: 'string' },
+          name: { type: 'string' },
+          base64: { type: 'string' },
+        },
       },
     },
     response: { status: 201, contentType: 'application/json', schema: mediaSchema() },
@@ -297,9 +301,10 @@ function pathParameter(name: string) {
 function mediaSchema() {
   return {
     type: 'object' as const,
-    required: ['mediaId', 'kind', 'contentType', 'byteLength', 'createdAt'],
+    required: ['mediaId', 'name', 'kind', 'contentType', 'byteLength', 'createdAt'],
     properties: {
       mediaId: { type: 'string' as const },
+      name: { type: 'string' as const },
       kind: { type: 'string' as const, enum: ['image', 'video'] },
       contentType: { type: 'string' as const },
       byteLength: { type: 'integer' as const },
@@ -1333,9 +1338,7 @@ function selectContentDraft(): readonly EventBinding[] {
   ];
 }
 
-const THUMBNAIL_COUNT = 4;
-
-/*** Project the host media list into the released MediaExplorer item contract without inventing absent metadata. */
+/*** Project the host media list into the released MediaExplorer item contract without inventing media URLs. */
 function mediaExplorerItems(source: BindingExpression): BindingExpression {
   return {
     kind: 'project',
@@ -1344,7 +1347,7 @@ function mediaExplorerItems(source: BindingExpression): BindingExpression {
       contentType: 'contentType',
       id: 'mediaId',
       kind: 'kind',
-      name: 'mediaId',
+      name: 'name',
       sizeBytes: 'byteLength',
     },
   };
@@ -1357,12 +1360,13 @@ function libraryMediaItems(): BindingExpression {
     value: slotValue('projects.social.media.list', SLOTS.media),
     fallback: literal([]),
   };
-  const searchedMedia: BindingExpression = {
+  const filtered = (kind?: 'image' | 'video'): BindingExpression => ({
     kind: 'filter',
     source: media,
     rules: [
+      ...(kind === undefined ? [] : [{ path: 'kind', value: literal(kind) }]),
       {
-        path: 'mediaId',
+        path: 'name',
         value: stateValue('library.search'),
         when: {
           operator: 'neq',
@@ -1371,11 +1375,6 @@ function libraryMediaItems(): BindingExpression {
         },
       },
     ],
-  };
-  const filtered = (kind: 'image' | 'video'): BindingExpression => ({
-    kind: 'filter',
-    source: searchedMedia,
-    rules: [{ path: 'kind', value: literal(kind) }],
   });
   return {
     kind: 'lookup',
@@ -1384,7 +1383,7 @@ function libraryMediaItems(): BindingExpression {
       { key: 'image', value: mediaExplorerItems(filtered('image')) },
       { key: 'video', value: mediaExplorerItems(filtered('video')) },
     ],
-    fallback: mediaExplorerItems(searchedMedia),
+    fallback: mediaExplorerItems(filtered()),
   };
 }
 
@@ -1835,6 +1834,17 @@ const bindings: ComponentDataBindingRegistry = {
   'library-media-uploader': {
     componentId: 'library-media-uploader',
     componentType: 'Uploader',
+    props: {
+      errorText: { value: { capability: 'runtime.eventOperation', path: 'errorMessage' } },
+      uploadState: {
+        value: {
+          kind: 'lookup',
+          source: { capability: 'runtime.eventOperation', path: 'status' },
+          cases: [{ key: 'loading', value: literal('uploading') }],
+          fallback: literal('idle'),
+        },
+      },
+    },
     events: {
       uploadRequest: [
         {
@@ -1889,15 +1899,23 @@ const bindings: ComponentDataBindingRegistry = {
       ],
     },
   },
-  'library-search': setSessionValue(
-    'library-search',
-    'SearchInput',
-    'valueChange',
-    'searchInput.valueChange',
-    'payload.value',
-    'library.search',
-    '',
-  ),
+  'library-media-search': {
+    componentId: 'library-media-search',
+    componentType: 'SearchInput',
+    props: { value: { value: withFallback(stateValue('library.search'), '') } },
+    events: {
+      valueChange: [
+        setState('library.search', {
+          kind: 'transform',
+          value: {
+            capability: 'searchInput.valueChange' as Capability['id'],
+            path: 'payload.value',
+          },
+          transforms: ['trim'],
+        }),
+      ],
+    },
+  },
   'library-master-detail': {
     componentId: 'library-master-detail',
     componentType: 'MasterDetail',
@@ -2515,7 +2533,6 @@ function contentScreen(): ScreenSpec {
         result: SLOTS.connections,
       },
       mediaListLoader(),
-      ...thumbnailLoaders(),
     ],
     root: {
       id: 'content-root',
@@ -2640,36 +2657,14 @@ function mediaListLoader(): NonNullable<ScreenSpec['dataLoaders']>[number] {
   };
 }
 
-/*** Fetch the first persisted images through the authenticated binary route and keep their object URLs by identity. */
-function thumbnailLoaders(): NonNullable<ScreenSpec['dataLoaders']> {
-  return Array.from({ length: THUMBNAIL_COUNT }, (_, index) => {
-    const mediaId = slotValue('projects.social.media.list', SLOTS.media, `${index}.mediaId`);
-    const slot = `social-manager.thumbnail.${index}`;
-    return [
-      {
-        capability: apiCapability('projects.social.media.content'),
-        input: { mediaId },
-        result: slot,
-      },
-      {
-        capability: 'state.set' as Capability['id'],
-        input: {
-          path: thumbnailPath(mediaId),
-          value: slotValue('projects.social.media.content', slot, 'url'),
-        },
-      },
-    ];
-  }).flat();
-}
-
-/*** Create the dedicated asset screen that reuses the dashboard's authenticated upload and thumbnail bindings. */
+/*** Create the dedicated asset screen that reuses the dashboard's authenticated upload binding. */
 function libraryScreen(): ScreenSpec {
   return {
     id: 'library',
     name: 'Media library',
     title: 'Media library',
     description: 'Upload, select, preview, and use persisted media through the trusted host.',
-    dataLoaders: [mediaListLoader(), ...thumbnailLoaders()],
+    dataLoaders: [mediaListLoader()],
     root: {
       id: 'library-root',
       type: 'Screen',
@@ -2705,9 +2700,9 @@ function libraryScreen(): ScreenSpec {
                 { id: 'library-filter-videos', type: 'Chip', props: { children: 'Videos' } },
               ]),
               {
-                id: 'library-search',
+                id: 'library-media-search',
                 type: 'SearchInput',
-                props: { clearable: true, placeholder: 'Search by exact media ID' },
+                props: { clearable: true, placeholder: 'Search assets by exact name', value: '' },
               },
               {
                 id: 'library-media-explorer',
