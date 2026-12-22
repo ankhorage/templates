@@ -148,8 +148,16 @@ test('Social Media Manager adds the responsive Content Hub with host-owned draft
     'more',
   ]);
   expect(content.dataLoaders).toContainEqual({
-    capability: 'api.social-manager.projects.social.drafts.list',
-    result: 'social-manager.projects.social.drafts.list',
+    capability: 'api.social-manager.projects.social.content.list',
+    result: 'social-manager.projects.social.content.list',
+    enrich: {
+      path: '',
+      item: {
+        capability: 'api.social-manager.projects.social.media.content',
+        input: { mediaId: { capability: 'runtime.repeat.item', path: 'mediaIds.0' } },
+        result: 'media',
+      },
+    },
   });
   expect(findNode(content.root, 'content-master-detail')).toMatchObject({
     type: 'MasterDetail',
@@ -169,6 +177,88 @@ test('Social Media Manager adds the responsive Content Hub with host-owned draft
   expect(JSON.stringify(manifest.dataBindings?.['content-draft-table'])).toContain(
     'content.activePane',
   );
+});
+
+test('Social Media Manager owns the responsive media library through released explorer and host bindings', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const { library } = manifest.screens;
+  if (library === undefined) throw new Error('Missing Social Media Manager media library screen.');
+
+  const masterDetail = findNode(library.root, 'library-workspace');
+  const explorer = findNode(library.root, 'library-media-explorer');
+
+  expect(library.root.props).toMatchObject({ scroll: false, width: 'wide' });
+  expect(findNode(library.root, 'library-media-search')).toMatchObject({
+    type: 'SearchInput',
+    props: { clearable: true, placeholder: 'Search assets by exact name' },
+  });
+  expect(masterDetail).toMatchObject({
+    type: 'View',
+    props: { direction: { base: 'column', lg: 'row' } },
+  });
+  expect(findNode(library.root, 'library-master-pane')).toBeDefined();
+  expect(findNode(library.root, 'library-detail-pane')).toBeDefined();
+  expect(explorer).toMatchObject({
+    type: 'MediaExplorer',
+    props: { selectionMode: 'single', showMetadata: true, thumbnailAspectRatio: 16 / 9 },
+  });
+  const mediaListSchema = JSON.stringify(
+    manifest.infra.apis?.['social-manager']?.endpoints.social?.operations[
+      'projects.social.media.list'
+    ]?.response?.schema,
+  );
+  expect(mediaListSchema).toContain('"required":["mediaId","name"');
+  expect(mediaListSchema).toContain('"name":{"type":"string"}');
+  const bindings = JSON.stringify(manifest.dataBindings);
+  expect(bindings).toContain('library-compact-use-in-post');
+  expect(bindings).toContain('library-use-in-post');
+  expect(bindings).toContain('projects.social.media.list');
+  expect(bindings).toContain('draft.mediaId');
+});
+
+/*** Assert the editor uses released controls for compact field, media, and temporal composition. */
+function expectContentEditorControls(root: UiNode): void {
+  expect(findNode(root, 'content-master-detail')?.props).toMatchObject({
+    desktopMode: 'split',
+    masterWidth: 60,
+  });
+  expect(findNode(root, 'composer-title-field')).toBeDefined();
+  expect(findNode(root, 'composer-caption-field')).toBeDefined();
+  expect(findNode(root, 'composer-media-uploader')).toMatchObject({
+    type: 'Uploader',
+    props: { type: 'image' },
+  });
+  expect(findNode(root, 'composer-remove-media')).toBeDefined();
+  expect(findNode(root, 'schedule-date')).toMatchObject({ type: 'DatePicker' });
+  expect(findNode(root, 'schedule-time')).toMatchObject({
+    type: 'TimePicker',
+    props: { stepMinutes: 30 },
+  });
+  expect(findNode(root, 'schedule-run-at')).toBeUndefined();
+  expect(JSON.stringify(findNode(root, 'composer-preview')?.slots)).toContain(
+    'composer-preview-image',
+  );
+}
+
+/*** Assert media actions and temporal serialization remain bound to released host and Runtime APIs. */
+function expectContentEditorBindings(manifest: AppManifest): void {
+  const bindings = JSON.stringify(manifest.dataBindings);
+  expect(bindings).toContain('api.social-manager.projects.social.media.upload');
+  expect(bindings).toContain('composer-media-uploader');
+  expect(manifest.dataBindings?.['schedule-date']?.componentType).toBe('DatePicker');
+  expect(manifest.dataBindings?.['schedule-time']?.componentType).toBe('TimePicker');
+  expect(bindings).toContain('schedule.date');
+  expect(bindings).toContain('schedule.time');
+  expect(bindings).toContain(':00.000Z');
+}
+
+test('Social Media Manager composes the Content editor from released labelled, media, and temporal controls', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const { content } = manifest.screens;
+  if (content === undefined) throw new Error('Missing Social Media Manager content screen.');
+
+  expectContentEditorControls(content.root);
+  expectContentEditorBindings(manifest);
 });
 
 test('Social Media Manager uses released primary-navigation visibility and More proxies', () => {
