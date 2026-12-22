@@ -171,6 +171,41 @@ test('Social Media Manager adds the responsive Content Hub with host-owned draft
   );
 });
 
+test('Social Media Manager owns the responsive media library through released explorer and host bindings', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const { library } = manifest.screens;
+  if (library === undefined) throw new Error('Missing Social Media Manager media library screen.');
+
+  const masterDetail = findNode(library.root, 'library-master-detail');
+  const explorer = findNode(library.root, 'library-media-explorer');
+
+  expect(library.root.props).toMatchObject({ scroll: false, width: 'wide' });
+  expect(findNode(library.root, 'library-media-search')).toMatchObject({
+    type: 'SearchInput',
+    props: { clearable: true, placeholder: 'Search assets by exact name' },
+  });
+  expect(masterDetail).toMatchObject({
+    type: 'MasterDetail',
+    props: { activePane: 'master', desktopMode: 'split', masterWidth: 60 },
+    children: [
+      expect.objectContaining({ id: 'library-master-pane' }),
+      expect.objectContaining({ id: 'library-detail-pane' }),
+    ],
+  });
+  expect(explorer).toMatchObject({
+    type: 'MediaExplorer',
+    props: { selectionMode: 'single', showMetadata: true, thumbnailAspectRatio: 16 / 9 },
+  });
+  const mediaListSchema = JSON.stringify(
+    manifest.infra.apis?.['social-manager']?.endpoints.social?.operations[
+      'projects.social.media.list'
+    ]?.response?.schema,
+  );
+  expect(mediaListSchema).toContain('"required":["mediaId","name"');
+  expect(mediaListSchema).toContain('"name":{"type":"string"}');
+  expectLibraryBindings(manifest);
+});
+
 /*** Assert the editor uses released controls for compact field, media, and temporal composition. */
 function expectContentEditorControls(root: UiNode): void {
   expect(findNode(root, 'content-master-detail')?.props).toMatchObject({

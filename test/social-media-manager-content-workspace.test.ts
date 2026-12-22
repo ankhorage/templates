@@ -1,0 +1,54 @@
+import { expect, test } from 'bun:test';
+
+import type { UiNode } from '@ankhorage/contracts';
+
+import { resolveTemplate } from '../src/index';
+
+/*** Find a Content Hub node by its stable manifest identity. */
+function findNode(node: UiNode, id: string): UiNode | undefined {
+  if (node.id === id) return node;
+  for (const child of node.children ?? []) {
+    const match = findNode(child, id);
+    if (match !== undefined) return match;
+  }
+  return undefined;
+}
+
+test('Social Media Manager composes the Content Hub from the authoritative owner projection', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const { content } = manifest.screens;
+  if (content === undefined) throw new Error('Missing Social Media Manager content screen.');
+
+  expect(content.dataLoaders).toContainEqual({
+    capability: 'api.social-manager.projects.social.content.list',
+    result: 'social-manager.projects.social.content.list',
+    enrich: {
+      path: '',
+      item: {
+        capability: 'api.social-manager.projects.social.media.content',
+        input: { mediaId: { capability: 'runtime.repeat.item', path: 'mediaIds.0' } },
+        result: 'media',
+      },
+    },
+  });
+  expect(findNode(content.root, 'content-master-detail')).toMatchObject({
+    type: 'MasterDetail',
+    props: { masterWidth: 60 },
+  });
+  expect(findNode(content.root, 'content-draft-table')).toMatchObject({
+    type: 'DataTable',
+    props: { rowKey: 'id' },
+  });
+  const table = JSON.stringify(findNode(content.root, 'content-draft-table'));
+  expect(table).toContain('"kind":"image"');
+  expect(table).toContain('"header":"Channel"');
+  expect(table).toContain('"header":"Planned date & time"');
+  expect(findNode(content.root, 'content-back-to-list-compact')?.props).toEqual({
+    when: { base: true, xl: false },
+  });
+  expect(findNode(content.root, 'composer-preview')?.type).toBe('PostCard');
+  const bindings = JSON.stringify(manifest.dataBindings?.['content-draft-table']);
+  expect(bindings).toContain('projects.social.drafts.read');
+  expect(bindings).toContain('draft.revision');
+  expect(bindings).toContain('content.activePane');
+});

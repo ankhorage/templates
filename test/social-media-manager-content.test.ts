@@ -7,50 +7,64 @@ import {
 
 import { resolveTemplate } from '../src/index';
 
-/*** Resolve Content Hub rows against host-owned drafts and the reactive exact-title search state. */
-function resolveContentDraftRows(search: string) {
+/*** Resolve Content Hub rows against the authoritative projection and reactive exact-title search. */
+function resolveContentRows(search: string, status = 'all') {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const rows = manifest.dataBindings?.['content-draft-table']?.props?.rows?.value;
   if (rows === undefined) throw new Error('Content Hub must bind draft rows.');
   return resolveRuntimeBindingExpressionSync(rows, {
     resultSlots: {
-      'social-manager.projects.social.drafts.list': [
+      'social-manager.projects.social.content.list': [
         {
-          content: { title: 'Product tip' },
-          id: 'draft-product-tip',
+          draftId: 'draft-product-tip',
+          id: 'draft:draft-product-tip',
+          kind: 'draft',
+          media: { url: 'https://media.example.test/product-tip' },
+          mediaIds: ['media-product-tip'],
           revision: 1,
+          title: 'Product tip',
           updatedAt: '2026-12-22T12:00:00.000Z',
         },
         {
-          content: { title: 'Industry insight' },
-          id: 'draft-industry-insight',
+          channel: 'LinkedIn',
+          draftId: 'draft-industry-insight',
+          id: 'publication:run-industry-insight',
+          kind: 'publication',
+          media: { url: 'https://media.example.test/industry-insight' },
+          mediaIds: ['media-industry-insight'],
+          plannedAt: '2026-12-23T13:00:00.000Z',
           revision: 2,
-          updatedAt: '2026-12-22T13:00:00.000Z',
+          status: 'scheduled',
+          title: 'Industry insight',
         },
       ],
     },
     stateAdapter: createRuntimeMemoryStateAdapter({
-      initialState: { 'social-media-manager': { content: { search } } },
+      initialState: { 'social-media-manager': { content: { search, status } } },
     }),
   });
 }
 
-test('Social Media Manager filters Content Hub rows by the available exact draft title only', () => {
+test('Social Media Manager projects authoritative Content Hub rows with actual status filters', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const { content } = manifest.screens;
   if (content === undefined) throw new Error('Missing Social Media Manager content screen.');
 
   const statusTabs = content.root.children?.find(({ id }) => id === 'content-master-detail');
-  expect(JSON.stringify(statusTabs)).toContain('"items":[{"value":"drafts","label":"Drafts"}]');
-  expect(manifest.dataBindings?.['content-status-tabs']).toBeUndefined();
-  expect(resolveContentDraftRows('')).toHaveLength(2);
-  expect(resolveContentDraftRows('Product tip')).toEqual([
-    {
-      id: 'draft-product-tip',
-      revision: 1,
-      title: 'Product tip',
-      updatedAt: '2026-12-22T12:00:00.000Z',
-    },
-  ]);
-  expect(resolveContentDraftRows('Scheduled')).toEqual([]);
+  expect(JSON.stringify(statusTabs)).toContain('"value":"all","label":"All"');
+  expect(JSON.stringify(statusTabs)).toContain('"value":"scheduled","label":"Scheduled"');
+  expect(
+    manifest.dataBindings?.['content-status-tabs']?.events?.valueChange?.[0]?.target,
+  ).toMatchObject({
+    capability: 'state.set',
+  });
+  expect(resolveContentRows('')).toHaveLength(2);
+  expect(JSON.stringify(resolveContentRows('Product tip'))).toBe(
+    '[{"draftId":"draft-product-tip","id":"draft:draft-product-tip","kind":"draft","revision":1,"thumbnail":"https://media.example.test/product-tip","title":"Product tip"}]',
+  );
+  expect(resolveContentRows('', 'drafts')).toHaveLength(1);
+  expect(JSON.stringify(resolveContentRows('', 'scheduled'))).toBe(
+    '[{"channel":"LinkedIn","draftId":"draft-industry-insight","id":"publication:run-industry-insight","kind":"publication","plannedAt":"2026-12-23T13:00:00.000Z","revision":2,"status":"scheduled","thumbnail":"https://media.example.test/industry-insight","title":"Industry insight"}]',
+  );
+  expect(resolveContentRows('', 'published')).toEqual([]);
 });

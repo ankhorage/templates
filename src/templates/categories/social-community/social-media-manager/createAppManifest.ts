@@ -1,5 +1,6 @@
 import type {
   AppManifest,
+  BindingCollectionItemEnrichment,
   BindingExpression,
   BindingInputMap,
   BindingInvocation,
@@ -33,6 +34,12 @@ const SOCIAL_MANAGER_OPERATIONS = {
     method: 'GET',
     path: '/drafts',
     response: { status: 200, contentType: 'application/json', schema: draftListSchema() },
+  },
+  'projects.social.content.list': {
+    intent: 'read',
+    method: 'GET',
+    path: '/content',
+    response: { status: 200, contentType: 'application/json', schema: contentListSchema() },
   },
   'projects.social.drafts.read': {
     intent: 'read',
@@ -319,6 +326,29 @@ function mediaListSchema() {
   return { type: 'array' as const, items: mediaSchema() };
 }
 
+/*** Declare the owner-owned flat Content Hub projection without inventing publication fields. */
+function contentListSchema() {
+  return {
+    type: 'array' as const,
+    items: {
+      type: 'object' as const,
+      required: ['id', 'kind', 'draftId', 'revision', 'title', 'mediaIds'],
+      properties: {
+        channel: { type: 'string' as const },
+        draftId: { type: 'string' as const },
+        id: { type: 'string' as const },
+        kind: { type: 'string' as const, enum: ['draft', 'publication'] },
+        mediaIds: { type: 'array' as const, items: { type: 'string' as const } },
+        plannedAt: { type: 'string' as const, format: 'date-time' },
+        revision: { type: 'integer' as const },
+        status: { type: 'string' as const },
+        title: { type: 'string' as const },
+        updatedAt: { type: 'string' as const, format: 'date-time' },
+      },
+    },
+  };
+}
+
 /*** Project the Calendar's host-owned publication events into the reactive queue table. */
 function scheduledPublicationRows(): BindingExpression {
   return {
@@ -342,39 +372,90 @@ function scheduledPublicationRows(): BindingExpression {
   };
 }
 
-/*** Project immutable host drafts into the compact row shape owned by the Content Hub. */
-function contentDraftRows(): BindingExpression {
+/*** Project the authoritative flat Content Hub rows into the rendered table shape. */
+function contentRows(): BindingExpression {
   const search = {
     kind: 'fallback' as const,
     value: stateValue('content.search'),
     fallback: literal(''),
   };
-  return {
-    kind: 'fallback',
-    value: {
-      kind: 'filter',
-      source: {
-        kind: 'project',
-        source: {
-          capability: apiCapability('projects.social.drafts.list'),
-          result: SLOTS.drafts,
-        },
-        fields: {
-          id: 'id',
-          revision: 'revision',
-          title: 'content.title',
-          updatedAt: 'updatedAt',
-        },
-      },
-      rules: [
-        {
-          path: 'title',
-          value: search,
-          when: { source: search, operator: 'neq', value: literal('') },
-        },
-      ],
+  const status = sessionValue('content.status', 'all');
+  const rows = {
+    kind: 'project' as const,
+    source: slotValue('projects.social.content.list', SLOTS.content),
+    fields: {
+      channel: 'channel',
+      draftId: 'draftId',
+      id: 'id',
+      kind: 'kind',
+      plannedAt: 'plannedAt',
+      revision: 'revision',
+      status: 'status',
+      thumbnail: 'media.url',
+      title: 'title',
     },
-    fallback: literal([]),
+  };
+  const by = (rules: readonly { path: string; value: BindingExpression }[]): BindingExpression => ({
+    kind: 'filter',
+    source: rows,
+    rules: [
+      ...rules,
+      {
+        path: 'title',
+        value: search,
+        when: { source: search, operator: 'neq', value: literal('') },
+      },
+    ],
+  });
+  return {
+    kind: 'lookup',
+    source: status,
+    cases: [
+      { key: 'drafts', value: by([{ path: 'kind', value: literal('draft') }]) },
+      {
+        key: 'scheduled',
+        value: by([
+          { path: 'kind', value: literal('publication') },
+          { path: 'status', value: literal('scheduled') },
+        ]),
+      },
+      {
+        key: 'published',
+        value: by([
+          { path: 'kind', value: literal('publication') },
+          { path: 'status', value: literal('published') },
+        ]),
+      },
+    ],
+    fallback: by([]),
+  };
+}
+
+/*** Enrich one owner media record with its authenticated URI before it reaches a media surface. */
+function mediaListEnrichment(): BindingCollectionItemEnrichment {
+  return {
+    path: '',
+    item: {
+      capability: apiCapability('projects.social.media.content'),
+      input: {
+        mediaId: { capability: 'runtime.repeat.item' as Capability['id'], path: 'mediaId' },
+      },
+      result: 'content',
+    },
+  };
+}
+
+/*** Enrich the first attached media item for each Content Hub row with its authenticated URI. */
+function contentListEnrichment(): BindingCollectionItemEnrichment {
+  return {
+    path: '',
+    item: {
+      capability: apiCapability('projects.social.media.content'),
+      input: {
+        mediaId: { capability: 'runtime.repeat.item' as Capability['id'], path: 'mediaIds.0' },
+      },
+      result: 'media',
+    },
   };
 }
 
@@ -631,6 +712,7 @@ const SLOTS = {
   calendar: 'social-manager.projects.social.publications.calendar.list',
   cancellation: 'social-manager.publication.cancellation',
   complete: 'social-manager.projects.social.connections.complete',
+  content: 'social-manager.projects.social.content.list',
   connect: 'social-manager.projects.social.connections.connect',
   connections: 'social-manager.projects.social.connections.list',
   destinations: 'social-manager.projects.social.connections.destinations.list',
@@ -904,12 +986,17 @@ function deleteState(path: string): EventBinding {
 function invoke(
   operationId: SocialOperationId,
   input: Record<string, BindingExpression | BindingValue>,
-  options: { result?: string; when?: EventBinding['when'] } = {},
+  options: {
+    enrich?: BindingCollectionItemEnrichment;
+    result?: string;
+    when?: EventBinding['when'];
+  } = {},
 ): EventBinding {
   return {
     target: {
       capability: apiCapability(operationId),
       input: literalInput(input),
+      ...(options.enrich === undefined ? {} : { enrich: options.enrich }),
       result: options.result ?? `social-manager.${operationId}`,
     },
     ...(options.when === undefined ? {} : { when: options.when }),
@@ -1393,6 +1480,17 @@ function libraryDeleteMedia(): readonly EventBinding[] {
     setState('library.selectedMediaIds', literal([])),
     setState('library.activePane', literal('master')),
     ...refreshMedia(),
+  ];
+}
+
+/*** Refresh the Content Hub after a host action can change its authoritative projection. */
+function refreshContent(): readonly EventBinding[] {
+  return [
+    invoke(
+      'projects.social.content.list',
+      {},
+      { result: SLOTS.content, enrich: contentListEnrichment() },
+    ),
   ];
 }
 
@@ -1929,11 +2027,20 @@ const bindings: ComponentDataBindingRegistry = {
     'content.search',
     '',
   ),
+  'content-status-tabs': setSessionValue(
+    'content-status-tabs',
+    'SegmentedControl',
+    'valueChange',
+    'segmentedControl.valueChange',
+    'payload.value',
+    'content.status',
+    'all',
+  ),
   'content-draft-table': {
     componentId: 'content-draft-table',
     componentType: 'DataTable',
     props: {
-      rows: { value: contentDraftRows() },
+      rows: { value: contentRows() },
       activeRowId: { value: sessionValue('draft.id', '') },
     },
     events: { rowActivate: selectContentDraft() },
@@ -2473,6 +2580,7 @@ const bindings: ComponentDataBindingRegistry = {
       when: { source: stateValue('draft.id'), operator: 'notExists' },
     }),
     ...rememberDraft(),
+    ...refreshContent(),
   ]),
   'composer-preview-draft': pressBinding('composer-preview-draft', 'Button', [
     invoke('projects.social.preview.prepare', savedDraftSelection(), { result: SLOTS.preview }),
@@ -2494,6 +2602,7 @@ const bindings: ComponentDataBindingRegistry = {
     }),
     ...refreshPublications(),
     ...refreshPublications(),
+    ...refreshContent(),
   ]),
   'schedule-confirm': pressBinding('schedule-confirm', 'Button', [
     invoke(
@@ -2503,6 +2612,7 @@ const bindings: ComponentDataBindingRegistry = {
     ),
     ...refreshPublications(),
     ...refreshPublications(),
+    ...refreshContent(),
   ]),
   'composer-publication-status': textBinding(
     'composer-publication-status',
@@ -2732,8 +2842,9 @@ function contentScreen(): ScreenSpec {
     description: 'Review host-owned drafts and edit their exact immutable revisions.',
     dataLoaders: [
       {
-        capability: apiCapability('projects.social.drafts.list'),
-        result: SLOTS.drafts,
+        capability: apiCapability('projects.social.content.list'),
+        result: SLOTS.content,
+        enrich: contentListEnrichment(),
       },
       {
         capability: apiCapability('projects.social.connections.list'),
@@ -2777,8 +2888,13 @@ function contentScreen(): ScreenSpec {
                 id: 'content-status-tabs',
                 type: 'SegmentedControl',
                 props: {
-                  value: 'drafts',
-                  items: [{ value: 'drafts', label: 'Drafts' }],
+                  value: 'all',
+                  items: [
+                    { value: 'all', label: 'All' },
+                    { value: 'drafts', label: 'Drafts' },
+                    { value: 'scheduled', label: 'Scheduled' },
+                    { value: 'published', label: 'Published' },
+                  ],
                   presentation: 'text',
                 },
               },
@@ -2798,19 +2914,49 @@ function contentScreen(): ScreenSpec {
                   emptyDescription: 'Create a post to save its first host-owned draft revision.',
                   columns: [
                     {
-                      id: 'title',
+                      id: 'content',
                       header: 'Content',
-                      minWidth: 240,
-                      cell: { kind: 'text', value: 'title', weight: 'semiBold' },
+                      minWidth: 260,
+                      cell: {
+                        kind: 'stack',
+                        direction: 'row',
+                        align: 'center',
+                        gap: 's',
+                        children: [
+                          { kind: 'image', source: 'thumbnail', alt: 'title' },
+                          {
+                            kind: 'stack',
+                            direction: 'column',
+                            gap: 'xxs',
+                            children: [
+                              { kind: 'text', value: 'title', weight: 'semiBold' },
+                              { kind: 'text', value: 'kind', variant: 'caption' },
+                            ],
+                          },
+                        ],
+                      },
                     },
-                    { id: 'updatedAt', header: 'Updated', accessor: 'updatedAt', minWidth: 180 },
-                    { id: 'revision', header: 'Revision', accessor: 'revision', minWidth: 96 },
+                    { id: 'channel', header: 'Channel', accessor: 'channel', minWidth: 140 },
+                    {
+                      id: 'plannedAt',
+                      header: 'Planned date & time',
+                      accessor: 'plannedAt',
+                      minWidth: 180,
+                    },
+                    {
+                      id: 'status',
+                      header: 'Status',
+                      cell: { kind: 'badge', label: 'status', variant: 'soft' },
+                      minWidth: 120,
+                    },
                   ],
                 },
               },
             ]),
             view('content-detail-pane', { flex: 1, gap: 'm', p: 'm' }, [
-              action('content-back-to-list', 'Back to content', { variant: 'ghost' }),
+              view('content-back-to-list-compact', { when: { base: true, xl: false } }, [
+                action('content-back-to-list', 'Back to content', { variant: 'ghost' }),
+              ]),
               composerColumn(),
             ]),
           ],
