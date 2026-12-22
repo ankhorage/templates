@@ -116,7 +116,8 @@ function expectLibraryBindings(manifest: AppManifest): void {
   expect(bindings).toContain('mediaId');
   expect(bindings).toContain('library.search');
   expect(bindings).toContain('"path":"name"');
-  expect(bindings).not.toContain('thumbnailUri');
+  expect(bindings).toContain('thumbnailUri');
+  expect(bindings).toContain('content.url');
   expect(bindings).not.toContain('0.mediaId');
   expect(bindings).not.toContain('library-detail-dimensions');
   expect(bindings).not.toContain('library-detail-duration');
@@ -124,15 +125,36 @@ function expectLibraryBindings(manifest: AppManifest): void {
 
 /*** Assert uploader transport, reloading, and Runtime-owned feedback remain declarative. */
 function expectUploaderWorkflow(manifest: AppManifest): void {
-  const uploader = manifest.dataBindings?.['library-media-uploader'];
-  expect(uploader?.events?.uploadRequest?.[0]?.target).toMatchObject({
-    capability: 'api.social-manager.projects.social.media.upload',
-    input: { body: { capability: 'uploader.uploadRequest', path: 'payload.asset' } },
+  expectUploaderTransport(manifest);
+  expectUploaderFeedback(manifest);
+}
+
+/*** Assert that Uploader submits its native asset through the declared host upload operation. */
+function expectUploaderTransport(manifest: AppManifest): void {
+  const [upload, selectUploadedMedia, refresh] = requiredUploaderRequests(manifest);
+
+  expect(upload).toMatchObject({
+    target: {
+      capability: 'api.social-manager.projects.social.media.upload',
+      input: { body: { capability: 'uploader.uploadRequest', path: 'payload.asset' } },
+    },
   });
-  expect(uploader?.events?.uploadRequest?.[1]?.target.capability).toBe('state.set');
-  expect(uploader?.events?.uploadRequest?.[2]?.target.capability).toBe(
-    'api.social-manager.projects.social.media.list',
-  );
+  expect(selectUploadedMedia).toMatchObject({ target: { capability: 'state.set' } });
+  expect(refresh).toMatchObject({
+    target: { capability: 'api.social-manager.projects.social.media.list' },
+  });
+  expectMediaRefreshEnrichment(refresh?.target);
+}
+
+/*** Require the three ordered upload event actions that own transport, selection, and refresh. */
+function requiredUploaderRequests(manifest: AppManifest) {
+  const requests = manifest.dataBindings?.['library-media-uploader']?.events?.uploadRequest;
+  if (requests === undefined) throw new Error('Missing media uploader requests.');
+  return requests;
+}
+
+function expectUploaderFeedback(manifest: AppManifest): void {
+  const uploader = manifest.dataBindings?.['library-media-uploader'];
   expect(uploader?.props).toMatchObject({
     errorText: { value: { capability: 'runtime.eventOperation', path: 'errorMessage' } },
     uploadState: {
@@ -142,6 +164,53 @@ function expectUploaderWorkflow(manifest: AppManifest): void {
       },
     },
   });
+}
+
+/*** Assert that every media list refresh also resolves authenticated thumbnail content. */
+function expectMediaRefreshEnrichment(invocation: unknown): void {
+  expect(invocation).toMatchObject({
+    capability: 'api.social-manager.projects.social.media.list',
+    enrich: {
+      path: '',
+      item: {
+        capability: 'api.social-manager.projects.social.media.content',
+        input: { mediaId: { capability: 'runtime.repeat.item', path: 'mediaId' } },
+        result: 'content',
+      },
+    },
+  });
+}
+
+/*** Assert the approved responsive library structure and compact Uploader presentation. */
+function expectResponsiveLibraryPresentation(root: UiNode): void {
+  const workspace = findNode(root, 'library-workspace');
+  const masterPane = workspace?.children?.find(({ id }) => id === 'library-master-pane');
+  const detailPane = workspace?.children?.find(({ id }) => id === 'library-detail-pane');
+  const compactSelection = masterPane?.children?.find(
+    ({ id }) => id === 'library-compact-selection',
+  );
+  const uploader = masterPane?.children
+    ?.find(({ id }) => id === 'library-heading')
+    ?.children?.find(({ id }) => id === 'library-media-uploader');
+
+  expect(workspace).toMatchObject({
+    type: 'View',
+    props: { direction: { base: 'column', lg: 'row' } },
+    children: [
+      expect.objectContaining({ id: 'library-master-pane' }),
+      expect.objectContaining({ id: 'library-detail-pane' }),
+    ],
+  });
+  expect(detailPane).toMatchObject({ props: { when: { base: false, lg: true } } });
+  expect(compactSelection).toMatchObject({ props: { when: { base: true, lg: false } } });
+  expect(uploader).toMatchObject({
+    props: { accept: 'image/*,video/*', actionLabel: 'Upload media', presentation: 'button' },
+  });
+}
+
+/*** Assert the initial host loader uses the same authenticated thumbnail enrichment as refreshes. */
+function expectLibraryMediaLoader(manifest: AppManifest): void {
+  expectMediaRefreshEnrichment(manifest.screens.library?.dataLoaders?.[0]);
 }
 
 test('Social Media Manager keeps Calendar focused on calendar, queue, history, and receipts', () => {
@@ -181,7 +250,6 @@ test('Social Media Manager owns the responsive media library through released ex
   const { library } = manifest.screens;
   if (library === undefined) throw new Error('Missing Social Media Manager media library screen.');
 
-  const masterDetail = findNode(library.root, 'library-master-detail');
   const explorer = findNode(library.root, 'library-media-explorer');
 
   expect(library.root.props).toMatchObject({ scroll: false, width: 'wide' });
@@ -189,14 +257,7 @@ test('Social Media Manager owns the responsive media library through released ex
     type: 'SearchInput',
     props: { clearable: true, placeholder: 'Search assets by exact name' },
   });
-  expect(masterDetail).toMatchObject({
-    type: 'MasterDetail',
-    props: { activePane: 'master', desktopMode: 'split', masterWidth: 60 },
-    children: [
-      expect.objectContaining({ id: 'library-master-pane' }),
-      expect.objectContaining({ id: 'library-detail-pane' }),
-    ],
-  });
+  expectResponsiveLibraryPresentation(library.root);
   expect(explorer).toMatchObject({
     type: 'MediaExplorer',
     props: { selectionMode: 'single', showMetadata: true, thumbnailAspectRatio: 16 / 9 },
@@ -208,6 +269,7 @@ test('Social Media Manager owns the responsive media library through released ex
   );
   expect(mediaListSchema).toContain('"required":["mediaId","name"');
   expect(mediaListSchema).toContain('"name":{"type":"string"}');
+  expectLibraryMediaLoader(manifest);
   expectLibraryBindings(manifest);
 });
 
