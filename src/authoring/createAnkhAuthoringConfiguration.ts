@@ -122,15 +122,7 @@ export function createAnkhAuthoringConfiguration(
 /*** Project every supplied Contracts root through the released ZORA projection. */
 function createProjections(input: CreateAnkhAuthoringConfigurationInput): Projections {
   const screenContext = projectScreenContext(input);
-  const theme = project('theme-config', input.theme, input.statePaths.theme, {
-    mutationCapability: input.mutationCapabilities?.theme,
-  });
-  const themeSections = createThemeProjections({
-    mutationCapability: input.mutationCapabilities?.theme,
-    project: projectThemeDescriptor,
-    statePath: input.statePaths.theme,
-    theme: input.theme,
-  });
+  const { theme, themeSections } = projectTheme(input);
   const screenRegistry = projectOptional(
     'screen-registry',
     input.screenRegistry,
@@ -163,6 +155,31 @@ function createProjections(input: CreateAnkhAuthoringConfigurationInput): Projec
   };
 }
 
+/*** Project the Theme root and sections, editable only with host capability and request context. */
+function projectTheme(input: CreateAnkhAuthoringConfigurationInput) {
+  const mutationCapability =
+    input.mutationContext === undefined ? undefined : input.mutationCapabilities?.theme;
+  const theme = project('theme-config', input.theme, input.statePaths.theme, {
+    mutationCapability,
+    mutationContext: themeMutationContext(input, []),
+    presentation: { id: { readOnly: true }, recipes: { readOnly: true } },
+  });
+  const themeSections = createThemeProjections({
+    mutationCapability,
+    project: (descriptorId, value, statePath, sectionCapability, pathPrefix) =>
+      projectAnkhAuthoringStructure({
+        descriptorId,
+        mutationCapability: sectionCapability,
+        mutationContext: themeMutationContext(input, pathPrefix),
+        statePath,
+        value,
+      }),
+    statePath: input.statePaths.theme,
+    theme: input.theme,
+  });
+  return { theme, themeSections };
+}
+
 /*** Project selected-screen context only when the host supplied both independent owner values and paths. */
 function projectScreenContext(
   input: CreateAnkhAuthoringConfigurationInput,
@@ -182,6 +199,19 @@ function projectScreenContext(
       input.statePaths.screenRequirements,
       { mutationCapability: input.mutationCapabilities?.screenRequirements },
     ),
+  };
+}
+
+/*** Attach canonical theme identity and the projection's ThemeConfig path to the host request context. */
+function themeMutationContext(
+  input: CreateAnkhAuthoringConfigurationInput,
+  pathPrefix: readonly string[],
+): StructureProjectionInput['mutationContext'] {
+  if (input.mutationContext === undefined) return undefined;
+  return {
+    ...input.mutationContext.input,
+    pathPrefix: { kind: 'literal', value: pathPrefix },
+    themeId: { kind: 'literal', value: input.theme.id },
   };
 }
 
@@ -223,6 +253,7 @@ function project(
   statePath: readonly string[],
   options: {
     readonly mutationCapability?: Capability['id'] | undefined;
+    readonly mutationContext?: StructureProjectionInput['mutationContext'];
     readonly presentation?: StructureProjectionInput['presentation'];
   } = {},
 ): { readonly bindings: ComponentDataBindingRegistry; readonly node: UiNode } {
@@ -234,18 +265,9 @@ function project(
     descriptorId,
     idPrefix: `ankh-${root}`,
     mutationCapability: options.mutationCapability,
+    ...(options.mutationContext === undefined ? {} : { mutationContext: options.mutationContext }),
     presentation: options.presentation,
     statePath,
     value,
   });
-}
-
-/*** Resolve the exact published descriptor for each ThemeConfig subsection before ZORA projects it. */
-function projectThemeDescriptor(
-  descriptorId: string,
-  value: unknown,
-  statePath: readonly string[],
-  mutationCapability: Capability['id'] | undefined,
-): Projection {
-  return projectAnkhAuthoringStructure({ descriptorId, mutationCapability, statePath, value });
 }

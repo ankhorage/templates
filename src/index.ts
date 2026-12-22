@@ -10,6 +10,7 @@ export {
   validateTemplateManifest,
 } from './authoring/compose-category-manifest.js';
 export type {
+  AnkhAuthoringThemeMutationRequest,
   ApplyManifestThemeMutationInput,
   ApplyManifestThemeMutationResult,
   ManifestThemeMutationDiagnostic,
