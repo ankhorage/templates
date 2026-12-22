@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.14.5
+
+### Patch Changes
+
+- 7b8f315: Restore the Social Media Manager asset uploader's published Runtime transport workflow, project Projects-owned media names into the approved MediaExplorer, and report its operation state without inventing thumbnail URLs.
+
 ## 13.14.4
 
 ### Patch Changes
