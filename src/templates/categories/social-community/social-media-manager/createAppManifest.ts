@@ -1,5 +1,6 @@
 import type {
   AppManifest,
+  BindingCondition,
   BindingCollectionItemEnrichment,
   BindingExpression,
   BindingInputMap,
@@ -388,6 +389,7 @@ function contentRows(): BindingExpression {
       draftId: 'draftId',
       id: 'id',
       kind: 'kind',
+      mediaIds: 'mediaIds',
       plannedAt: 'plannedAt',
       revision: 'revision',
       status: 'status',
@@ -416,14 +418,14 @@ function contentRows(): BindingExpression {
         key: 'scheduled',
         value: by([
           { path: 'kind', value: literal('publication') },
-          { path: 'status', value: literal('scheduled') },
+          { path: 'status', value: literal('pending') },
         ]),
       },
       {
         key: 'published',
         value: by([
           { path: 'kind', value: literal('publication') },
-          { path: 'status', value: literal('published') },
+          { path: 'status', value: literal('succeeded') },
         ]),
       },
     ],
@@ -1494,20 +1496,57 @@ function refreshContent(): readonly EventBinding[] {
   ];
 }
 
-/*** Read one selected immutable draft into the shared composer session before opening its compact detail pane. */
-function selectContentDraft(): readonly EventBinding[] {
-  const selectedDraftId: BindingExpression = {
-    capability: 'dataTable.rowActivate' as Capability['id'],
-    path: 'payload.rowId',
+/*** Resolve one activated table identity against the authoritative Content Hub projection. */
+function selectedContentRow(): BindingExpression {
+  return {
+    kind: 'filter',
+    source: slotValue('projects.social.content.list', SLOTS.content),
+    rules: [
+      {
+        path: 'id',
+        value: { capability: 'dataTable.rowActivate' as Capability['id'], path: 'payload.rowId' },
+      },
+    ],
   };
+}
+
+/*** Determine whether the selected authoritative content row remains editable as a current draft. */
+function selectedContentRowIsDraft(): BindingCondition {
+  return {
+    source: stateValue('content.selectedRow.0.kind'),
+    operator: 'neq',
+    value: literal('publication'),
+  };
+}
+
+/*** Read one selected current draft into the shared composer without dereferencing publication rows. */
+function selectContentDraft(): readonly EventBinding[] {
+  const selectedDraftId = stateValue('content.selectedRow.0.draftId');
   const selectedMediaId = slotValue(
     'projects.social.drafts.read',
     SLOTS.draft,
     'content.mediaIds.0',
   );
   return [
-    setState('draft.id', selectedDraftId),
-    invoke('projects.social.drafts.read', { draftId: selectedDraftId }, { result: SLOTS.draft }),
+    setState('content.selectedRow', selectedContentRow()),
+    setState('content.selectedRowId', {
+      capability: 'dataTable.rowActivate' as Capability['id'],
+      path: 'payload.rowId',
+    }),
+    deleteState('draft.id'),
+    deleteState('draft.revision'),
+    deleteState('draft.title'),
+    deleteState('draft.text'),
+    deleteState('draft.mediaId'),
+    deleteState('content.selected-media'),
+    invoke(
+      'projects.social.drafts.read',
+      { draftId: selectedDraftId },
+      {
+        result: SLOTS.draft,
+        when: selectedContentRowIsDraft(),
+      },
+    ),
     setState('draft.revision', slotValue('projects.social.drafts.read', SLOTS.draft, 'revision')),
     setState('draft.title', slotValue('projects.social.drafts.read', SLOTS.draft, 'content.title')),
     setState('draft.text', slotValue('projects.social.drafts.read', SLOTS.draft, 'content.text')),
@@ -1523,7 +1562,7 @@ function selectContentDraft(): readonly EventBinding[] {
     invoke(
       'projects.social.media.content',
       { mediaId: selectedMediaId },
-      { result: SLOTS.selectedMediaContent },
+      { result: SLOTS.selectedMediaContent, when: selectedContentRowIsDraft() },
     ),
     setState(
       'content.selected-media',
@@ -2041,7 +2080,7 @@ const bindings: ComponentDataBindingRegistry = {
     componentType: 'DataTable',
     props: {
       rows: { value: contentRows() },
-      activeRowId: { value: sessionValue('draft.id', '') },
+      activeRowId: { value: sessionValue('content.selectedRowId', '') },
     },
     events: { rowActivate: selectContentDraft() },
   },

@@ -34,7 +34,7 @@ function resolveContentRows(search: string, status = 'all') {
           mediaIds: ['media-industry-insight'],
           plannedAt: '2026-12-23T13:00:00.000Z',
           revision: 2,
-          status: 'scheduled',
+          status: 'pending',
           title: 'Industry insight',
         },
       ],
@@ -60,11 +60,40 @@ test('Social Media Manager projects authoritative Content Hub rows with actual s
   });
   expect(resolveContentRows('')).toHaveLength(2);
   expect(JSON.stringify(resolveContentRows('Product tip'))).toBe(
-    '[{"draftId":"draft-product-tip","id":"draft:draft-product-tip","kind":"draft","revision":1,"thumbnail":"https://media.example.test/product-tip","title":"Product tip"}]',
+    '[{"draftId":"draft-product-tip","id":"draft:draft-product-tip","kind":"draft","mediaIds":["media-product-tip"],"revision":1,"thumbnail":"https://media.example.test/product-tip","title":"Product tip"}]',
   );
   expect(resolveContentRows('', 'drafts')).toHaveLength(1);
   expect(JSON.stringify(resolveContentRows('', 'scheduled'))).toBe(
-    '[{"channel":"LinkedIn","draftId":"draft-industry-insight","id":"publication:run-industry-insight","kind":"publication","plannedAt":"2026-12-23T13:00:00.000Z","revision":2,"status":"scheduled","thumbnail":"https://media.example.test/industry-insight","title":"Industry insight"}]',
+    '[{"channel":"LinkedIn","draftId":"draft-industry-insight","id":"publication:run-industry-insight","kind":"publication","mediaIds":["media-industry-insight"],"plannedAt":"2026-12-23T13:00:00.000Z","revision":2,"status":"pending","thumbnail":"https://media.example.test/industry-insight","title":"Industry insight"}]',
   );
   expect(resolveContentRows('', 'published')).toEqual([]);
+});
+
+test('Social Media Manager keeps table identity separate from selected draft identity', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const activation = manifest.dataBindings?.['content-draft-table']?.events?.rowActivate;
+
+  expect(manifest.dataBindings?.['content-draft-table']?.props?.activeRowId?.value).toMatchObject({
+    value: { capability: 'state.social-media-manager', path: 'content.selectedRowId' },
+  });
+  expect(activation?.[0]?.target.input).toMatchObject({
+    path: { kind: 'literal', value: 'social-media-manager.content.selectedRow' },
+    value: {
+      kind: 'filter',
+      rules: [
+        { path: 'id', value: { capability: 'dataTable.rowActivate', path: 'payload.rowId' } },
+      ],
+    },
+  });
+  expect(
+    activation?.find(
+      ({ target }) => target.capability === 'api.social-manager.projects.social.drafts.read',
+    ),
+  ).toMatchObject({
+    when: {
+      operator: 'neq',
+      source: { capability: 'state.social-media-manager', path: 'content.selectedRow.0.kind' },
+      value: { kind: 'literal', value: 'publication' },
+    },
+  });
 });
