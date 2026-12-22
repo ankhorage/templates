@@ -12,6 +12,10 @@ import type { Capability } from '@ankhorage/contracts/capability';
 import type { StructureProjectionInput } from '@ankhorage/zora/structure-projection';
 
 import type {
+  AnkhAuthoringInputConfiguration,
+  AnkhAuthoringInputContext,
+} from '../types/ankh-authoring-inputs.js';
+import type {
   AnkhAuthoringMutationActions,
   AnkhAuthoringMutationCapabilities,
   AnkhAuthoringMutationContext,
@@ -21,6 +25,7 @@ import type {
   AnkhAuthoringScreens,
 } from '../types/ankh-authoring.js';
 
+import { createAnkhAuthoringInputs } from './createAnkhAuthoringInputs.js';
 import { createAnkhAuthoringOperationActions } from './createAnkhAuthoringOperationActions.js';
 import { createAnkhAuthoringRoutes } from './createAnkhAuthoringRoutes.js';
 import { createAnkhAuthoringScreens } from './createAnkhAuthoringScreens.js';
@@ -38,6 +43,8 @@ export interface CreateAnkhAuthoringConfigurationInput {
     readonly uiNode?: readonly string[];
   };
   readonly theme: ThemeConfig;
+  /*** Canonical target and host draft inputs for the property and binding controls of `uiNode`. */
+  readonly authoringInputs?: AnkhAuthoringInputContext;
   readonly componentDataBindingRegistry?: ComponentDataBindingRegistry;
   /*** Actual owner-supplied manifest used to derive the media registry, references, and usage context. */
   readonly mediaManifest?: AppManifest;
@@ -51,6 +58,7 @@ export interface CreateAnkhAuthoringConfigurationInput {
 }
 
 export interface AnkhAuthoringConfiguration {
+  readonly authoringInputs: readonly AnkhAuthoringInputConfiguration[];
   readonly dataBindings: ComponentDataBindingRegistry;
   readonly manifestMutationCapabilities: readonly Capability['id'][];
   readonly operationActions: readonly AnkhAuthoringOperationActionConfiguration[];
@@ -96,7 +104,12 @@ export function createAnkhAuthoringConfiguration(
     properties: projections.uiNode !== undefined,
     screens: projections.screenRegistry !== undefined,
   });
+  const inputs = createAnkhAuthoringInputs(input, {
+    bindings: projections.componentDataBindingRegistry !== undefined,
+    properties: projections.uiNode !== undefined,
+  });
   return {
+    authoringInputs: inputs.inputs,
     dataBindings: {
       ...projections.metadata?.bindings,
       ...projections.requirements?.bindings,
@@ -111,11 +124,16 @@ export function createAnkhAuthoringConfiguration(
       ...projections.uiNode?.bindings,
       ...projections.componentDataBindingRegistry?.bindings,
       ...actionConfiguration.bindings,
+      ...inputs.bindings,
     },
     manifestMutationCapabilities: manifestMutationCapabilities(input.mutationCapabilities),
     operationActions: actionConfiguration.operations,
     ...routeConfiguration,
-    screens: createAnkhAuthoringScreens(projections, actionConfiguration.nodes),
+    screens: createAnkhAuthoringScreens(projections, {
+      bindings: [...inputs.bindingNodes, ...actionConfiguration.nodes.bindings],
+      properties: [...inputs.propertyNodes, ...actionConfiguration.nodes.properties],
+      screens: actionConfiguration.nodes.screens,
+    }),
   };
 }
 

@@ -4,6 +4,7 @@ import type { Capability } from '@ankhorage/contracts/capability';
 import { projectStructure } from '@ankhorage/zora/structure-projection';
 import type { StructureProjectionInput } from '@ankhorage/zora/structure-projection';
 
+import { resolveContractReference } from './resolveContractReference.js';
 import { toStructureValue } from './toStructureValue.js';
 
 interface Projection {
@@ -57,16 +58,4 @@ function themeTokenStructure(descriptorId: string): StructureProjectionInput['st
   const { fields } = STRUCTURE_DESCRIPTOR.descriptors.ThemeGlobalTokenOverrides.descriptor;
   if (section in fields) return fields[section as keyof typeof fields].value;
   throw new Error(`Contracts does not publish the structure descriptor "${descriptorId}".`);
-}
-
-/*** Resolve references within the published Contracts descriptor document for ZORA's canonical projection. */
-function resolveContractReference(
-  reference: Parameters<NonNullable<StructureProjectionInput['resolveReference']>>[0],
-) {
-  if (reference.packageName !== undefined && reference.packageName !== '@ankhorage/contracts') {
-    return undefined;
-  }
-  return Object.values(STRUCTURE_DESCRIPTOR.descriptors).find(
-    (definition) => definition.id === reference.id,
-  )?.descriptor;
 }

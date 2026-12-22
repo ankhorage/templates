@@ -1,4 +1,9 @@
 export type {
+  AnkhAuthoringDraftContext,
+  AnkhAuthoringInputConfiguration,
+  AnkhAuthoringInputContext,
+} from '../types/ankh-authoring-inputs.js';
+export type {
   AnkhAuthoringBindingEventAppendAction,
   AnkhAuthoringBindingEventMoveAction,
   AnkhAuthoringBindingEventRemoveAction,
