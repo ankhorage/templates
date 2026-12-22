@@ -396,6 +396,7 @@ function contentRows(): BindingExpression {
       thumbnail: 'media.url',
       title: 'title',
     },
+    fallbacks: { status: ['kind'] },
   };
   const by = (rules: readonly { path: string; value: BindingExpression }[]): BindingExpression => ({
     kind: 'filter',
@@ -1141,20 +1142,255 @@ function draftContentInput(): Record<string, BindingExpression | BindingValue> {
     text: sessionValue('draft.text', ''),
     mediaIds,
     destinations: {
-      kind: 'array',
-      items: [
-        {
-          kind: 'object',
-          fields: {
-            connectionId: stateValue('draft.connectionId'),
-            targetId: stateValue('draft.targetId'),
-            text: sessionValue('draft.text', ''),
-            mediaIds,
+      kind: 'filter',
+      source: {
+        kind: 'array',
+        items: [
+          {
+            kind: 'object',
+            fields: {
+              connectionId: stateValue('draft.connectionId'),
+              targetId: stateValue('draft.targetId'),
+              text: sessionValue('draft.text', ''),
+              mediaIds,
+            },
           },
-        },
+        ],
+      },
+      rules: [],
+      existence: [
+        { operator: 'exists', path: 'connectionId' },
+        { operator: 'exists', path: 'targetId' },
       ],
     },
   };
+}
+
+/*** Keep one record only while every named value exists and every expected value matches exactly. */
+function matchingRecords(
+  values: Record<string, BindingExpression>,
+  expected: Record<string, BindingExpression> = {},
+): BindingExpression {
+  return {
+    kind: 'transform',
+    value: {
+      kind: 'filter',
+      source: { kind: 'array', items: [{ kind: 'object', fields: values }] },
+      rules: Object.entries(expected).map(([path, value]) => ({ path, value })),
+      existence: Object.keys(values).map((path) => ({ operator: 'exists' as const, path })),
+    },
+    transforms: ['length'],
+  };
+}
+
+/*** Require all named values and expected matches before an invocation runs. */
+function whenAll(
+  values: Record<string, BindingExpression>,
+  expected: Record<string, BindingExpression> = {},
+): BindingCondition {
+  return { source: matchingRecords(values, expected), operator: 'neq', value: literal(0) };
+}
+
+/*** Choose between two presentations from the same requirements that guard an invocation. */
+function matched(
+  records: BindingExpression,
+  yes: BindingExpression,
+  no: BindingExpression,
+): BindingExpression {
+  return { kind: 'lookup', source: records, cases: [{ key: 1, value: yes }], fallback: no };
+}
+
+/*** Report whether a session value currently holds a non-empty string. */
+function hasValue(path: string): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: {
+      kind: 'transform',
+      value: withFallback(stateValue(path), ''),
+      transforms: ['length'],
+    },
+    cases: [{ key: 0, value: literal(false) }],
+    fallback: literal(true),
+  };
+}
+
+/*** Serialize the editable composer content so unsaved changes are detected from any screen. */
+function composerSignature(): BindingExpression {
+  const paths = [
+    'draft.title',
+    'draft.text',
+    'draft.mediaId',
+    'draft.connectionId',
+    'draft.targetId',
+  ];
+  return {
+    kind: 'string',
+    parts: paths.flatMap((path) => [withFallback(stateValue(path), ''), literal('\u001f')]),
+  };
+}
+
+/*** Identify the saved revision a host preview or publication response belongs to. */
+function revisionKey(): BindingExpression {
+  return {
+    kind: 'string',
+    parts: [stateValue('draft.id'), literal('@'), stateValue('draft.revision')],
+  };
+}
+
+/*** Name the values proving that the composer equals its last authoritative saved revision. */
+function savedRequirements(): {
+  values: Record<string, BindingExpression>;
+  expected: Record<string, BindingExpression>;
+} {
+  return {
+    values: {
+      draftId: stateValue('draft.id'),
+      revision: stateValue('draft.revision'),
+      signature: composerSignature(),
+    },
+    expected: { signature: stateValue('draft.savedSignature') },
+  };
+}
+
+/*** Name everything required before preview, immediate publication, or scheduling may be requested. */
+function requestRequirements(mode?: 'later' | 'now'): {
+  values: Record<string, BindingExpression>;
+  expected: Record<string, BindingExpression>;
+} {
+  const saved = savedRequirements();
+  return {
+    values: {
+      ...saved.values,
+      connectionId: stateValue('draft.connectionId'),
+      targetId: stateValue('draft.targetId'),
+      ...(mode === undefined ? {} : { mode: sessionValue('publish.mode', 'later') }),
+      ...(mode === 'later' ? { runAt: schedulePublishAt() } : {}),
+    },
+    expected: { ...saved.expected, ...(mode === undefined ? {} : { mode: literal(mode) }) },
+  };
+}
+
+/*** Show a retained host response only while it still describes the unchanged saved revision. */
+function currentResponse(
+  keyPath: string,
+  yes: BindingExpression,
+  no: BindingExpression,
+): BindingExpression {
+  const saved = savedRequirements();
+  return matched(
+    matchingRecords(
+      { ...saved.values, key: revisionKey() },
+      { ...saved.expected, key: stateValue(keyPath) },
+    ),
+    yes,
+    no,
+  );
+}
+
+/*** Explain the first missing requirement of the selected composer action. */
+function composerRequirementHint(): BindingExpression {
+  const destination = matchingRecords({
+    connectionId: stateValue('draft.connectionId'),
+    targetId: stateValue('draft.targetId'),
+  });
+  const saved = savedRequirements();
+  const schedule: BindingExpression = {
+    kind: 'lookup',
+    source: sessionValue('publish.mode', 'later'),
+    cases: [
+      {
+        key: 'later',
+        value: matched(
+          matchingRecords({ runAt: schedulePublishAt() }),
+          literal(''),
+          literal('Choose a date and time to schedule.'),
+        ),
+      },
+    ],
+    fallback: literal(''),
+  };
+  return matched(
+    destination,
+    matched(
+      matchingRecords(saved.values, saved.expected),
+      schedule,
+      literal('Save the draft to preview or publish your latest changes.'),
+    ),
+    literal('Choose a channel and destination to preview or publish.'),
+  );
+}
+
+/*** Describe pending, failed, and accepted requests without claiming an unconfirmed publication. */
+function composerFeedback(): BindingExpression {
+  const status: BindingExpression = {
+    kind: 'lookup',
+    source: stateValue('publication.status'),
+    cases: [
+      {
+        key: 'waiting_for_approval',
+        value: literal('Waiting for approval. Not published yet.'),
+      },
+      { key: 'succeeded', value: literal('Published.') },
+      { key: 'failed', value: literal('Publication failed. Nothing was published.') },
+      { key: 'cancelled', value: literal('Publication cancelled.') },
+    ],
+    fallback: literal('Request accepted. Not published yet.'),
+  };
+  return {
+    kind: 'lookup',
+    source: eventOperationValue('status'),
+    cases: [
+      { key: 'loading', value: literal('Working…') },
+      { key: 'error', value: eventOperationValue('errorMessage') },
+    ],
+    fallback: currentResponse('publication.key', status, literal('')),
+  };
+}
+
+/*** Read the released Runtime lifecycle of the latest component-triggered operation. */
+function eventOperationValue(path: 'errorMessage' | 'nodeId' | 'status'): BindingExpression {
+  return withFallback({ capability: 'runtime.eventOperation' as Capability['id'], path }, '');
+}
+
+/*** Clear every editor value so only a deliberate new post starts from a blank composer. */
+function resetComposer(): readonly EventBinding[] {
+  return [
+    deleteState('content.selectedRow'),
+    deleteState('content.selectedRowId'),
+    setState('content.editorMode', literal('new')),
+    deleteState('draft.id'),
+    deleteState('draft.revision'),
+    deleteState('draft.savedSignature'),
+    setState('draft.title', literal('')),
+    setState('draft.text', literal('')),
+    deleteState('draft.mediaId'),
+    deleteState('draft.connectionId'),
+    deleteState('draft.targetId'),
+    deleteState('draft.destinations'),
+    deleteState('content.selected-media'),
+    deleteState('schedule.date'),
+    deleteState('schedule.time'),
+    deleteState('publish.mode'),
+    deleteState('preview.key'),
+    deleteState('publication.key'),
+  ];
+}
+
+/*** Load the publishing destinations of one channel into session state that survives navigation. */
+function loadDestinations(
+  connectionId: BindingExpression,
+  when?: BindingCondition,
+): readonly EventBinding[] {
+  const loaded = slotValue('projects.social.connections.destinations.list', SLOTS.destinations);
+  return [
+    deleteState('draft.destinations', when),
+    invoke(
+      'projects.social.connections.destinations.list',
+      { connectionId, operation: 'publish' },
+      { result: SLOTS.destinations, ...(when === undefined ? {} : { when }) },
+    ),
+    setState('draft.destinations', loaded, whenAll({ loaded })),
+  ];
 }
 
 /*** Retain the exact durable identity returned after creating a new draft. */
@@ -1174,6 +1410,7 @@ function rememberCreatedDraft(): readonly EventBinding[] {
       slotValue('projects.social.drafts.create', SLOTS.draft, 'revision'),
       createdDraft,
     ),
+    setState('draft.savedSignature', stateValue('draft.pendingSignature'), createdDraft),
     setState('content.editorMode', literal('draft'), createdDraft),
   ];
 }
@@ -1195,6 +1432,7 @@ function rememberUpdatedDraft(): readonly EventBinding[] {
       slotValue('projects.social.drafts.update', SLOTS.draft, 'revision'),
       updatedDraft,
     ),
+    setState('draft.savedSignature', stateValue('draft.pendingSignature'), updatedDraft),
   ];
 }
 
@@ -1208,12 +1446,17 @@ function savedDraftSelection(): Record<string, BindingExpression | BindingValue>
 }
 
 /*** Re-read the publication projections after a host mutation so every bound region shows durable truth. */
-function refreshPublications(): readonly EventBinding[] {
+function refreshPublications(when?: BindingCondition): readonly EventBinding[] {
+  const guard = when === undefined ? {} : { when };
   return [
-    invoke('projects.social.publications.calendar.list', {}, { result: SLOTS.calendar }),
-    invoke('projects.social.publications.scheduled.list', {}, { result: SLOTS.scheduled }),
-    invoke('projects.social.publications.history.list', {}, { result: SLOTS.history }),
-    invoke('projects.social.publications.receipts.list', {}, { result: SLOTS.receipts }),
+    invoke('projects.social.publications.calendar.list', {}, { result: SLOTS.calendar, ...guard }),
+    invoke(
+      'projects.social.publications.scheduled.list',
+      {},
+      { result: SLOTS.scheduled, ...guard },
+    ),
+    invoke('projects.social.publications.history.list', {}, { result: SLOTS.history, ...guard }),
+    invoke('projects.social.publications.receipts.list', {}, { result: SLOTS.receipts, ...guard }),
   ];
 }
 
@@ -1489,21 +1732,15 @@ function refreshMedia(): readonly EventBinding[] {
   return [{ target: mediaListInvocation() }];
 }
 
-/*** Apply selected host media to an explicit draft or new-post editing session before opening the composer. */
+/*** Attach selected host media to the in-progress draft, leaving its editor values untouched. */
 function libraryUseInPost(): readonly EventBinding[] {
-  const newPostSession = composerModeIsNot('draft');
+  const fromPublication = composerModeIs('publication');
+  const hasSelection = whenAll({ mediaId: stateValue('library.selectedMediaId') });
   return [
-    deleteState('content.selectedRow', newPostSession),
-    deleteState('content.selectedRowId', newPostSession),
-    deleteState('draft.id', newPostSession),
-    deleteState('draft.revision', newPostSession),
-    setState('draft.title', literal(''), newPostSession),
-    setState('draft.text', literal(''), newPostSession),
-    deleteState('draft.connectionId', newPostSession),
-    deleteState('draft.targetId', newPostSession),
-    deleteState('schedule.date', newPostSession),
-    deleteState('schedule.time', newPostSession),
-    setState('content.editorMode', literal('new'), newPostSession),
+    deleteState('content.selectedRow', fromPublication),
+    deleteState('content.selectedRowId', fromPublication),
+    setState('content.editorMode', literal('new'), fromPublication),
+    deleteState('content.selected-media', hasSelection),
     setState('draft.mediaId', stateValue('library.selectedMediaId')),
     setState('content.selected-media', stateValue('library.previewUrl')),
     setState('content.activePane', literal('detail')),
@@ -1524,12 +1761,16 @@ function libraryDeleteMedia(): readonly EventBinding[] {
 }
 
 /*** Refresh the Content Hub after a host action can change its authoritative projection. */
-function refreshContent(): readonly EventBinding[] {
+function refreshContent(when?: BindingCondition): readonly EventBinding[] {
   return [
     invoke(
       'projects.social.content.list',
       {},
-      { result: SLOTS.content, enrich: contentListEnrichment() },
+      {
+        result: SLOTS.content,
+        enrich: contentListEnrichment(),
+        ...(when === undefined ? {} : { when }),
+      },
     ),
   ];
 }
@@ -1605,20 +1846,11 @@ function successfulDraftOperation(
 
 /*** Restrict composer mutations to the session explicitly established by selection or New post. */
 function composerModeIs(
-  mode: 'draft' | 'new',
+  mode: 'draft' | 'new' | 'publication',
 ): BindingCondition & { readonly value: BindingExpression } {
   return {
     source: sessionValue('content.editorMode', 'new'),
     operator: 'eq',
-    value: literal(mode),
-  };
-}
-
-/*** Identify selections that must start a fresh editor session instead of mutating a saved draft. */
-function composerModeIsNot(mode: 'draft'): BindingCondition {
-  return {
-    source: sessionValue('content.editorMode', 'new'),
-    operator: 'neq',
     value: literal(mode),
   };
 }
@@ -1649,11 +1881,6 @@ function publicationDetailsVisibility(): BindingExpression {
 /*** Read one selected current draft into the shared composer without dereferencing publication rows. */
 function selectContentDraft(): readonly EventBinding[] {
   const selectedDraftId = stateValue('content.pendingRow.0.draftId');
-  const selectedMediaId = slotValue(
-    'projects.social.drafts.read',
-    SLOTS.draft,
-    'content.mediaIds.0',
-  );
   const selectedPublication = pendingContentRowIsPublication();
   const selectedDraft = pendingContentRowIsDraft();
   const readDraft = successfulDraftOperation('projects.social.drafts.read', selectedDraft);
@@ -1673,12 +1900,8 @@ function selectContentDraft(): readonly EventBinding[] {
       selectedPublication,
     ),
     setState('content.editorMode', literal('publication'), selectedPublication),
-    deleteState('draft.id', selectedPublication),
-    deleteState('draft.revision', selectedPublication),
-    deleteState('draft.title', selectedPublication),
-    deleteState('draft.text', selectedPublication),
-    deleteState('draft.mediaId', selectedPublication),
-    deleteState('content.selected-media', selectedPublication),
+    ...clearDraftValues(selectedPublication),
+    setState('content.activePane', literal('detail'), selectedPublication),
     invoke(
       'projects.social.drafts.read',
       { draftId: selectedDraftId },
@@ -1687,47 +1910,66 @@ function selectContentDraft(): readonly EventBinding[] {
         when: selectedDraft,
       },
     ),
+    ...restoreDraft(readDraft),
+  ];
+}
+
+/*** Remove every value owned by the previously opened draft. */
+function clearDraftValues(when: BindingCondition): readonly EventBinding[] {
+  return [
+    'draft.id',
+    'draft.revision',
+    'draft.savedSignature',
+    'draft.title',
+    'draft.text',
+    'draft.mediaId',
+    'draft.connectionId',
+    'draft.targetId',
+    'draft.destinations',
+    'content.selected-media',
+    'schedule.date',
+    'schedule.time',
+    'publish.mode',
+  ].map((path) => deleteState(path, when));
+}
+
+/*** Restore the fields, media, and destination of one successfully read draft revision. */
+function restoreDraft(readDraft: BindingCondition): readonly EventBinding[] {
+  const read = (path: string): BindingExpression =>
+    slotValue('projects.social.drafts.read', SLOTS.draft, path);
+  const id = read('id');
+  const restore = (statePath: string, path: string): EventBinding =>
+    setState(statePath, read(path), whenAll({ id, value: read(path) }));
+  const hasMedia = whenAll({ id, mediaId: read('content.mediaIds.0') });
+  const mediaUrl = slotValue('projects.social.media.content', SLOTS.selectedMediaContent, 'url');
+  return [
+    ...clearDraftValues(readDraft),
     setState('content.selectedRow', stateValue('content.pendingRow'), readDraft),
     setState('content.selectedRowId', stateValue('content.pendingRowId'), readDraft),
-    setState('draft.id', slotValue('projects.social.drafts.read', SLOTS.draft, 'id'), readDraft),
+    restore('draft.id', 'id'),
     setState('content.editorMode', literal('draft'), readDraft),
-    setState(
-      'draft.revision',
-      slotValue('projects.social.drafts.read', SLOTS.draft, 'revision'),
-      readDraft,
-    ),
-    setState(
-      'draft.title',
-      slotValue('projects.social.drafts.read', SLOTS.draft, 'content.title'),
-      readDraft,
-    ),
-    setState(
-      'draft.text',
-      slotValue('projects.social.drafts.read', SLOTS.draft, 'content.text'),
-      readDraft,
-    ),
-    setState('draft.mediaId', selectedMediaId, readDraft),
-    setState(
-      'draft.connectionId',
-      slotValue('projects.social.drafts.read', SLOTS.draft, 'content.destinations.0.connectionId'),
-      readDraft,
-    ),
-    setState(
-      'draft.targetId',
-      slotValue('projects.social.drafts.read', SLOTS.draft, 'content.destinations.0.targetId'),
-      readDraft,
+    restore('draft.revision', 'revision'),
+    restore('draft.title', 'content.title'),
+    restore('draft.text', 'content.text'),
+    restore('draft.mediaId', 'content.mediaIds.0'),
+    restore('draft.connectionId', 'content.destinations.0.connectionId'),
+    restore('draft.targetId', 'content.destinations.0.targetId'),
+    setState('draft.savedSignature', composerSignature(), readDraft),
+    setState('content.activePane', literal('detail'), readDraft),
+    ...loadDestinations(
+      read('content.destinations.0.connectionId'),
+      whenAll({ id, connectionId: read('content.destinations.0.connectionId') }),
     ),
     invoke(
       'projects.social.media.content',
-      { mediaId: selectedMediaId },
-      { result: SLOTS.selectedMediaContent, when: readDraft },
+      { mediaId: read('content.mediaIds.0') },
+      { result: SLOTS.selectedMediaContent, when: hasMedia },
     ),
     setState(
       'content.selected-media',
-      slotValue('projects.social.media.content', SLOTS.selectedMediaContent, 'url'),
-      readDraft,
+      mediaUrl,
+      whenAll({ mediaId: stateValue('draft.mediaId'), url: mediaUrl }),
     ),
-    setState('content.activePane', literal('detail')),
   ];
 }
 
@@ -1970,9 +2212,9 @@ function composerColumn(): UiNode {
           },
           repeat: {
             source: {
-              kind: 'fallback',
-              value: slotValue('projects.social.connections.destinations.list', SLOTS.destinations),
-              fallback: literal([]),
+              kind: 'filter',
+              source: withFallback(stateValue('draft.destinations'), []),
+              rules: [{ path: 'target.connectionId', value: stateValue('draft.connectionId') }],
             },
             itemAlias: 'item',
             keyPath: 'target.targetId',
@@ -1982,48 +2224,55 @@ function composerColumn(): UiNode {
           ],
         },
       ]),
-      field('composer-media-field', 'Media', [
-        {
-          id: 'composer-selected-media',
-          type: 'Image',
-          props: { alt: 'Selected media', height: 120, width: 120, fit: 'cover', radius: 'm' },
-        },
-        {
-          id: 'composer-media-uploader',
-          type: 'Uploader',
-          props: {
-            label: 'Upload or replace image',
-            description: 'The trusted host stores the selected image with this draft.',
-            type: 'image',
+      field('composer-media-field', 'Image', [
+        view('composer-media-preview', {}, [
+          {
+            id: 'composer-selected-media',
+            type: 'Image',
+            props: {
+              alt: 'Selected media',
+              aspectRatio: 16 / 9,
+              fit: 'contain',
+              radius: 'm',
+              width: '100%',
+            },
           },
-        },
-        view('composer-media-actions', { direction: 'row', gap: 's', wrap: 'wrap' }, [
-          action('composer-choose-media', 'Choose from assets', { variant: 'outline', size: 's' }),
-          action('composer-remove-media', 'Remove image', { variant: 'ghost', size: 's' }),
         ]),
-        copy(
-          'composer-media-upload-status',
-          'Upload an image or choose one from your existing assets.',
-          'bodySmall',
-        ),
+        view('composer-media-actions', { direction: 'row', gap: 's', wrap: 'wrap' }, [
+          {
+            id: 'composer-media-uploader',
+            type: 'Uploader',
+            props: { actionLabel: 'Upload image', presentation: 'button', type: 'image' },
+          },
+          action('composer-choose-media', 'Choose from assets', { variant: 'outline' }),
+          view('composer-media-remove', {}, [
+            action('composer-remove-media', 'Remove', { variant: 'ghost' }),
+          ]),
+        ]),
       ]),
+      {
+        id: 'composer-publish-mode',
+        type: 'SegmentedControl',
+        props: {
+          value: 'later',
+          items: [
+            { value: 'now', label: 'Publish now' },
+            { value: 'later', label: 'Schedule for later' },
+          ],
+          presentation: 'text',
+        },
+      },
       field('composer-schedule-field', 'Date & time (UTC)', [
         view('composer-schedule-pickers', { direction: { base: 'column', sm: 'row' }, gap: 's' }, [
           {
             id: 'schedule-date',
             type: 'DatePicker',
-            props: {
-              description: 'UTC calendar date',
-              label: 'Date',
-              placeholder: 'Choose date',
-              value: null,
-            },
+            props: { label: 'Date', placeholder: 'Choose date', value: null },
           },
           {
             id: 'schedule-time',
             type: 'TimePicker',
             props: {
-              description: 'UTC time',
               label: 'Time',
               placeholder: 'Choose time',
               stepMinutes: 30,
@@ -2031,68 +2280,49 @@ function composerColumn(): UiNode {
             },
           },
         ]),
+      ]),
+      view('composer-preview-panel', {}, [
         {
-          id: 'schedule-utc-notice',
-          type: 'Text',
-          props: { text: 'The selected date and time are serialized as a UTC instant.' },
+          id: 'composer-preview',
+          type: 'PostCard',
+          props: {
+            author: { name: 'Channel' },
+            contentOrder: 'mediaFirst',
+            tone: 'subtle',
+          },
+          children: [copy('composer-preview-text', '', 'body')],
+          slots: {
+            media: [
+              {
+                id: 'composer-preview-image',
+                type: 'Image',
+                props: {
+                  alt: 'Post media preview',
+                  aspectRatio: 16 / 9,
+                  fit: 'contain',
+                  width: '100%',
+                },
+              },
+            ],
+          },
         },
       ]),
+      copy('composer-requirements', '', 'bodySmall'),
+      copy('composer-publication-status', '', 'bodySmall'),
       view(
         'composer-draft-actions',
-        { direction: 'row', gap: 's', justify: 'space-between', wrap: 'wrap' },
+        { direction: 'row', gap: 's', justify: 'flex-end', wrap: 'wrap' },
         [
-          action('composer-new-draft', 'New draft', { variant: 'ghost' }),
-          view('composer-draft-actions-primary', { direction: 'row', gap: 's', wrap: 'wrap' }, [
-            action('composer-save-draft', 'Save draft', { variant: 'outline' }),
-            action('composer-preview-draft', 'Preview', { variant: 'outline' }),
+          action('composer-save-draft', 'Save draft', { variant: 'outline' }),
+          action('composer-preview-draft', 'Preview', { variant: 'outline', disabled: true }),
+          view('composer-publish-now-action', {}, [
+            action('composer-publish-now', 'Publish now', { disabled: true }),
+          ]),
+          view('composer-schedule-action', {}, [
+            action('schedule-confirm', 'Schedule post', { disabled: true }),
           ]),
         ],
       ),
-      view(
-        'composer-publish-actions',
-        { direction: 'row', gap: 's', justify: 'flex-end', wrap: 'wrap' },
-        [
-          action('composer-publish-now', 'Publish now', { variant: 'soft' }),
-          action('schedule-confirm', 'Schedule post'),
-        ],
-      ),
-      copy('composer-publication-status', 'No publication has been requested yet.', 'bodySmall'),
-      {
-        id: 'composer-preview',
-        type: 'PostCard',
-        props: {
-          author: {
-            name: 'Channel preview',
-            subtitle: 'Prepared by the connected host channel',
-            avatar: { initials: 'P', color: 'primary' },
-          },
-          contentOrder: 'mediaFirst',
-          tone: 'subtle',
-        },
-        children: [
-          copy('composer-preview-title', 'Channel preview', 'label'),
-          copy(
-            'composer-preview-provider',
-            'Save a draft, then prepare its provider preview.',
-            'bodySmall',
-          ),
-          copy('composer-preview-text', '', 'body'),
-        ],
-        slots: {
-          media: [
-            {
-              id: 'composer-preview-image',
-              type: 'Image',
-              props: {
-                alt: 'Post media preview',
-                aspectRatio: 16 / 9,
-                fit: 'cover',
-                width: '100%',
-              },
-            },
-          ],
-        },
-      },
     ]),
   ]);
 }
@@ -2132,6 +2362,104 @@ function schedulePublishAt(): BindingExpression {
       stateValue('schedule.time'),
       literal(':00.000Z'),
     ],
+  };
+}
+
+/*** Upload one image and attach it to the current draft only after the host accepted it. */
+function composerUpload(): readonly EventBinding[] {
+  const mediaId = slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId');
+  const url = slotValue('projects.social.media.content', SLOTS.selectedMediaContent, 'url');
+  const uploaded = whenAll({ mediaId });
+  return [
+    invoke(
+      'projects.social.media.upload',
+      { body: { capability: 'uploader.uploadRequest', path: 'payload.asset' } },
+      { result: SLOTS.upload },
+    ),
+    setState('draft.mediaId', mediaId, uploaded),
+    deleteState('content.selected-media', uploaded),
+    ...refreshMedia().map((event) => ({ ...event, when: uploaded })),
+    invoke(
+      'projects.social.media.content',
+      { mediaId },
+      { result: SLOTS.selectedMediaContent, when: uploaded },
+    ),
+    setState('content.selected-media', url, whenAll({ mediaId, url })),
+  ];
+}
+
+/*** Prepare a host preview of the saved revision and retain it under that revision. */
+function previewRequest(): readonly EventBinding[] {
+  const requirements = requestRequirements();
+  const provider = slotValue('projects.social.preview.prepare', SLOTS.preview, 'target.provider');
+  const text = slotValue('projects.social.preview.prepare', SLOTS.preview, 'text');
+  const prepared = whenAll({ requested: stateValue('preview.requested'), provider });
+  return [
+    deleteState('preview.requested'),
+    deleteState('preview.key'),
+    setState(
+      'preview.requested',
+      revisionKey(),
+      whenAll(requirements.values, requirements.expected),
+    ),
+    invoke('projects.social.preview.prepare', savedDraftSelection(), {
+      result: SLOTS.preview,
+      when: whenAll(requirements.values, requirements.expected),
+    }),
+    setState('preview.provider', provider, prepared),
+    setState('preview.text', withFallback(text, ''), prepared),
+    setState('preview.key', stateValue('preview.requested'), prepared),
+  ];
+}
+
+/*** Request publication of the saved revision and refresh projections once after acceptance. */
+function publicationRequestEvents(
+  operationId: 'projects.social.publications.publish' | 'projects.social.publications.schedule',
+  mode: 'later' | 'now',
+): readonly EventBinding[] {
+  const requirements = requestRequirements(mode);
+  const ready = whenAll(requirements.values, requirements.expected);
+  const runId = slotValue(operationId, SLOTS.publication, 'run.id');
+  const accepted = whenAll({ requested: stateValue('publication.requested'), runId });
+  return [
+    deleteState('publication.requested'),
+    deleteState('publication.key'),
+    setState('publication.requested', revisionKey(), ready),
+    invoke(
+      operationId,
+      { ...savedDraftSelection(), ...(mode === 'later' ? { runAt: schedulePublishAt() } : {}) },
+      { result: SLOTS.publication, when: ready },
+    ),
+    setState(
+      'publication.status',
+      withFallback(slotValue(operationId, SLOTS.publication, 'run.status'), ''),
+      accepted,
+    ),
+    setState('publication.key', stateValue('publication.requested'), accepted),
+    ...refreshPublications(accepted),
+    ...refreshContent(accepted),
+  ];
+}
+
+/*** Disable an action until all of its requirements hold. */
+function unavailable(requirements: {
+  values: Record<string, BindingExpression>;
+  expected: Record<string, BindingExpression>;
+}): BindingExpression {
+  return matched(
+    matchingRecords(requirements.values, requirements.expected),
+    literal(false),
+    literal(true),
+  );
+}
+
+/*** Show one publishing choice's controls only while it is selected. */
+function publishModeIs(mode: 'later' | 'now'): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: sessionValue('publish.mode', 'later'),
+    cases: [{ key: mode, value: literal(true) }],
+    fallback: literal(false),
   };
 }
 
@@ -2303,34 +2631,20 @@ const bindings: ComponentDataBindingRegistry = {
     stateValue('content.selectedRow.0.revision'),
   ),
   'content-new-post': pressBinding('content-new-post', 'Button', [
-    deleteState('content.selectedRow'),
-    deleteState('content.selectedRowId'),
-    setState('content.editorMode', literal('new')),
-    deleteState('draft.id'),
-    deleteState('draft.revision'),
-    setState('draft.title', literal('')),
-    setState('draft.text', literal('')),
-    deleteState('draft.mediaId'),
-    deleteState('content.selected-media'),
-    deleteState('schedule.date'),
-    deleteState('schedule.time'),
+    ...resetComposer(),
     setState('content.activePane', literal('detail')),
   ]),
   'calendar-new-post': pressBinding('calendar-new-post', 'Button', [
-    deleteState('content.selectedRow'),
-    deleteState('content.selectedRowId'),
-    setState('content.editorMode', literal('new')),
-    deleteState('draft.id'),
-    deleteState('draft.revision'),
-    setState('draft.title', literal('')),
-    setState('draft.text', literal('')),
-    deleteState('draft.mediaId'),
-    deleteState('content.selected-media'),
-    deleteState('schedule.date'),
-    deleteState('schedule.time'),
+    ...resetComposer(),
     setState('content.activePane', literal('detail')),
     navigateTo('/content'),
   ]),
+  'content-list-feedback': textBinding('content-list-feedback', {
+    kind: 'lookup',
+    source: eventOperationValue('status'),
+    cases: [{ key: 'error', value: eventOperationValue('errorMessage') }],
+    fallback: literal(''),
+  }),
   'content-back-to-list': pressBinding('content-back-to-list', 'Button', [
     setState('content.activePane', literal('master')),
   ]),
@@ -2583,7 +2897,6 @@ const bindings: ComponentDataBindingRegistry = {
       { result: SLOTS.approval },
     ),
     ...refreshPublications(),
-    ...refreshPublications(),
   ]),
   'approval-reject': pressBinding('approval-reject', 'Button', [
     invoke(
@@ -2591,7 +2904,6 @@ const bindings: ComponentDataBindingRegistry = {
       { runId: itemValue('id'), approved: false },
       { result: SLOTS.approval },
     ),
-    ...refreshPublications(),
     ...refreshPublications(),
   ]),
   'approvals-refresh': pressBinding('approvals-refresh', 'Button', [...refreshPublications()]),
@@ -2739,11 +3051,7 @@ const bindings: ComponentDataBindingRegistry = {
       press: [
         setState('draft.connectionId', itemValue('connectionId')),
         deleteState('draft.targetId'),
-        invoke(
-          'projects.social.connections.destinations.list',
-          { connectionId: itemValue('connectionId'), operation: 'publish' },
-          { result: SLOTS.destinations },
-        ),
+        ...loadDestinations(itemValue('connectionId')),
         setState(
           'draft.targetId',
           slotValue(
@@ -2751,6 +3059,13 @@ const bindings: ComponentDataBindingRegistry = {
             SLOTS.destinations,
             '0.target.targetId',
           ),
+          whenAll({
+            targetId: slotValue(
+              'projects.social.connections.destinations.list',
+              SLOTS.destinations,
+              '0.target.targetId',
+            ),
+          }),
         ),
       ],
     },
@@ -2768,70 +3083,97 @@ const bindings: ComponentDataBindingRegistry = {
     'composer-draft-status',
     {
       kind: 'lookup',
-      source: {
-        kind: 'transform',
-        value: withFallback(stateValue('draft.id'), ''),
-        transforms: ['length'],
-      },
-      cases: [{ key: 0, value: literal('New draft') }],
-      fallback: literal('Draft saved'),
+      source: sessionValue('content.editorMode', 'new'),
+      cases: [
+        {
+          key: 'draft',
+          value: matched(
+            matchingRecords(savedRequirements().values, savedRequirements().expected),
+            literal('Draft'),
+            literal('Draft · unsaved changes'),
+          ),
+        },
+      ],
+      fallback: literal('New draft'),
     },
     'Badge',
     'children',
   ),
-  'composer-new-draft': pressBinding('composer-new-draft', 'Button', [
-    deleteState('content.selectedRow'),
-    deleteState('content.selectedRowId'),
-    setState('content.editorMode', literal('new')),
-    deleteState('draft.id'),
-    deleteState('draft.revision'),
-    setState('draft.title', literal('')),
-    setState('draft.text', literal('')),
-    deleteState('draft.mediaId'),
-    deleteState('content.selected-media'),
-    deleteState('schedule.date'),
-    deleteState('schedule.time'),
-  ]),
+  'composer-media-preview': {
+    componentId: 'composer-media-preview',
+    componentType: 'View',
+    props: { when: { value: hasValue('draft.mediaId') } },
+  },
+  'composer-media-remove': {
+    componentId: 'composer-media-remove',
+    componentType: 'View',
+    props: { when: { value: hasValue('draft.mediaId') } },
+  },
   'composer-media-uploader': {
     componentId: 'composer-media-uploader',
     componentType: 'Uploader',
-    events: {
-      uploadRequest: [
-        invoke(
-          'projects.social.media.upload',
-          { body: { capability: 'uploader.uploadRequest', path: 'payload.asset' } },
-          { result: SLOTS.upload },
-        ),
-        setState(
-          'draft.mediaId',
-          slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId'),
-        ),
-        invoke(
-          'projects.social.media.content',
-          { mediaId: slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId') },
-          { result: SLOTS.selectedMediaContent },
-        ),
-        setState(
-          'content.selected-media',
-          slotValue('projects.social.media.content', SLOTS.selectedMediaContent, 'url'),
-        ),
-        ...refreshMedia(),
-      ],
+    props: {
+      actionLabel: {
+        value: {
+          kind: 'lookup',
+          source: hasValue('draft.mediaId'),
+          cases: [{ key: true, value: literal('Replace image') }],
+          fallback: literal('Upload image'),
+        },
+      },
+      uploadState: {
+        value: {
+          kind: 'lookup',
+          source: eventOperationValue('nodeId'),
+          cases: [
+            {
+              key: 'composer-media-uploader',
+              value: {
+                kind: 'lookup',
+                source: eventOperationValue('status'),
+                cases: [{ key: 'loading', value: literal('uploading') }],
+                fallback: literal('idle'),
+              },
+            },
+          ],
+          fallback: literal('idle'),
+        },
+      },
     },
+    events: { uploadRequest: [...composerUpload()] },
   },
   'composer-choose-media': navigate('composer-choose-media', 'Button', '/library'),
   'composer-remove-media': pressBinding('composer-remove-media', 'Button', [
     deleteState('draft.mediaId'),
     deleteState('content.selected-media'),
   ]),
-  'composer-media-upload-status': textBinding(
-    'composer-media-upload-status',
-    withFallback(
-      slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId'),
-      'Upload an image or choose one from your existing assets.',
-    ),
+  'composer-publish-mode': setSessionValue(
+    'composer-publish-mode',
+    'SegmentedControl',
+    'valueChange',
+    'segmentedControl.valueChange',
+    'payload.value',
+    'publish.mode',
+    'later',
   ),
+  'composer-schedule-field': {
+    componentId: 'composer-schedule-field',
+    componentType: 'View',
+    props: { when: { value: publishModeIs('later') } },
+  },
+  'composer-publish-now-action': {
+    componentId: 'composer-publish-now-action',
+    componentType: 'View',
+    props: { when: { value: publishModeIs('now') } },
+  },
+  'composer-schedule-action': {
+    componentId: 'composer-schedule-action',
+    componentType: 'View',
+    props: { when: { value: publishModeIs('later') } },
+  },
+  'composer-requirements': textBinding('composer-requirements', composerRequirementHint()),
   'composer-save-draft': pressBinding('composer-save-draft', 'Button', [
+    setState('draft.pendingSignature', composerSignature()),
     invoke(
       'projects.social.drafts.update',
       {
@@ -2847,47 +3189,51 @@ const bindings: ComponentDataBindingRegistry = {
       when: composerModeIs('new'),
     }),
     ...rememberCreatedDraft(),
-    ...refreshContent(),
-  ]),
-  'composer-preview-draft': pressBinding('composer-preview-draft', 'Button', [
-    invoke('projects.social.preview.prepare', savedDraftSelection(), { result: SLOTS.preview }),
-  ]),
-  'composer-preview-provider': textBinding(
-    'composer-preview-provider',
-    providerLabel(
-      slotValue('projects.social.preview.prepare', SLOTS.preview, 'target.provider'),
-      'Save a draft, then prepare its provider preview.',
+    ...refreshContent(
+      whenAll({ id: slotValue('projects.social.drafts.create', SLOTS.draft, 'id') }),
     ),
-  ),
+  ]),
+  'composer-preview-draft': {
+    ...pressBinding('composer-preview-draft', 'Button', previewRequest()),
+    props: { disabled: { value: unavailable(requestRequirements()) } },
+  },
+  'composer-preview-panel': {
+    componentId: 'composer-preview-panel',
+    componentType: 'View',
+    props: {
+      when: { value: currentResponse('preview.key', literal(true), literal(false)) },
+    },
+  },
+  'composer-preview': {
+    componentId: 'composer-preview',
+    componentType: 'PostCard',
+    props: {
+      author: {
+        value: { kind: 'object', fields: { name: providerLabel(stateValue('preview.provider')) } },
+      },
+    },
+  },
   'composer-preview-text': textBinding(
     'composer-preview-text',
-    withFallback(slotValue('projects.social.preview.prepare', SLOTS.preview, 'text'), ''),
+    withFallback(stateValue('preview.text'), ''),
   ),
-  'composer-publish-now': pressBinding('composer-publish-now', 'Button', [
-    invoke('projects.social.publications.publish', savedDraftSelection(), {
-      result: SLOTS.publication,
-    }),
-    ...refreshPublications(),
-    ...refreshPublications(),
-    ...refreshContent(),
-  ]),
-  'schedule-confirm': pressBinding('schedule-confirm', 'Button', [
-    invoke(
-      'projects.social.publications.schedule',
-      { ...savedDraftSelection(), runAt: schedulePublishAt() },
-      { result: SLOTS.publication, when: { source: schedulePublishAt(), operator: 'exists' } },
+  'composer-publish-now': {
+    ...pressBinding(
+      'composer-publish-now',
+      'Button',
+      publicationRequestEvents('projects.social.publications.publish', 'now'),
     ),
-    ...refreshPublications(),
-    ...refreshPublications(),
-    ...refreshContent(),
-  ]),
-  'composer-publication-status': textBinding(
-    'composer-publication-status',
-    withFallback(
-      slotValue('projects.social.publications.publish', SLOTS.publication, 'run.status'),
-      'No publication has been requested yet.',
+    props: { disabled: { value: unavailable(requestRequirements('now')) } },
+  },
+  'schedule-confirm': {
+    ...pressBinding(
+      'schedule-confirm',
+      'Button',
+      publicationRequestEvents('projects.social.publications.schedule', 'later'),
     ),
-  ),
+    props: { disabled: { value: unavailable(requestRequirements('later')) } },
+  },
+  'composer-publication-status': textBinding('composer-publication-status', composerFeedback()),
   'library-compose': navigate('library-compose', 'Button', '/calendar'),
   'analytics-open-audit': navigate('analytics-open-audit', 'Button', '/audit'),
 };
@@ -3151,6 +3497,7 @@ function contentScreen(): ScreenSpec {
                   action('content-new-post', 'New post'),
                 ],
               ),
+              copy('content-list-feedback', '', 'bodySmall'),
               {
                 id: 'content-status-tabs',
                 type: 'SegmentedControl',

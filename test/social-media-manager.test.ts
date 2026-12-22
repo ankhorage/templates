@@ -123,12 +123,12 @@ test('Social Media Manager declares server-authoritative Social Manager operatio
       },
     },
   });
-  expect(pressTargets(manifest, 'schedule-confirm')[0]?.capability).toBe(
+  expect(pressTargets(manifest, 'schedule-confirm').map(({ capability }) => capability)).toContain(
     'api.social-manager.projects.social.publications.schedule',
   );
-  expect(pressTargets(manifest, 'composer-publish-now')[0]?.capability).toBe(
-    'api.social-manager.projects.social.publications.publish',
-  );
+  expect(
+    pressTargets(manifest, 'composer-publish-now').map(({ capability }) => capability),
+  ).toContain('api.social-manager.projects.social.publications.publish');
   expect(JSON.stringify(manifest)).not.toContain('published successfully');
 });
 
@@ -170,21 +170,20 @@ test('Social Media Manager creates, updates, previews, and publishes exact host-
     draftId: { capability: 'state.social-media-manager', path: 'draft.id' },
     expectedRevision: { capability: 'state.social-media-manager', path: 'draft.revision' },
   });
-  expect(createDraft?.input).toMatchObject({ destinations: { kind: 'array' } });
+  expect(createDraft?.input).toMatchObject({ destinations: { kind: 'filter' } });
   expect(JSON.stringify(createDraft?.input)).toContain('draft.text');
   expect(JSON.stringify(createDraft?.input)).toContain('draft.title');
-  expect(pressTargets(manifest, 'composer-preview-draft')[0]?.input).toMatchObject({
+  const requestInput = (componentId: string, operation: string) =>
+    pressTargets(manifest, componentId).find(({ capability }) => capability.endsWith(operation))
+      ?.input;
+  expect(requestInput('composer-preview-draft', 'preview.prepare')).toMatchObject({
     draftId: { capability: 'state.social-media-manager', path: 'draft.id' },
     revision: { capability: 'state.social-media-manager', path: 'draft.revision' },
   });
   expect(manifest.dataBindings?.['composer-preview-text']?.props?.text?.value).toMatchObject({
-    kind: 'fallback',
-    value: {
-      capability: 'api.social-manager.projects.social.preview.prepare',
-      path: 'text',
-    },
+    value: { capability: 'state.social-media-manager', path: 'preview.text' },
   });
-  expect(pressTargets(manifest, 'composer-publish-now')[0]?.input).toMatchObject({
+  expect(requestInput('composer-publish-now', 'publications.publish')).toMatchObject({
     draftId: { capability: 'state.social-media-manager', path: 'draft.id' },
     revision: { capability: 'state.social-media-manager', path: 'draft.revision' },
   });
