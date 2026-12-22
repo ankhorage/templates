@@ -59,12 +59,15 @@ function propertyDescriptor(target: DraftTarget, name: string): DraftDescriptor 
     : rejected(`The instance property update contract does not accept "${schema.type}" values.`);
 }
 
-/*** Describe only the scalar literal types accepted by the instance property update operation. */
+/*** Describe only the literal types accepted by the instance property update operation. */
 function propertyStructure(
   schema: ZoraComponentPropSchema,
 ): StructureProjectionInput['structure'] | undefined {
   if (schema.type === 'boolean' || schema.type === 'number') {
     return { kind: 'scalar', type: schema.type };
+  }
+  if (schema.type === 'enum') {
+    return schema.enum ? { kind: 'enum', values: schema.enum } : undefined;
   }
   if (schema.type !== 'string') return undefined;
   const values = schema.enum?.filter((value) => typeof value === 'string');
