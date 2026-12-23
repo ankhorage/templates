@@ -35,6 +35,7 @@ export type {
   AnkhAuthoringRouteId,
   AnkhAuthoringScreenRemoveAction,
   AnkhAuthoringScreens,
+  AnkhAuthoringScreenSelection,
   AnkhAuthoringScreenUpsertAction,
 } from '../types/ankh-authoring.js';
 export type {

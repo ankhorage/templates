@@ -63,6 +63,15 @@ export interface AnkhAuthoringMutationContext {
   readonly input: BindingInputMap;
 }
 
+/***
+ * Host capability that opens one screen of the browser. The request carries the card's canonical
+ * `screenId` beside the optional host context, and needs no mutation authority.
+ */
+export interface AnkhAuthoringScreenSelection {
+  readonly capability: Capability['id'];
+  readonly context?: AnkhAuthoringMutationContext;
+}
+
 /*** Exact published inputs for one screen upsert request. */
 export interface AnkhAuthoringScreenUpsertAction extends AnkhAuthoringMutationAction {
   readonly input: Readonly<{ readonly screen: BindingExpression }>;
