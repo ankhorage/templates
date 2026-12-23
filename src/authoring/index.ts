@@ -30,6 +30,7 @@ export type {
   AnkhAuthoringScreens,
   AnkhAuthoringScreenUpsertAction,
 } from '../types/ankh-authoring.js';
+export type { ComponentRecipeDescriptor } from '../types/component-recipe-authoring.js';
 export type {
   AnkhAuthoringScreenMutationRequest,
   AnkhAuthoringThemeMutationRequest,
@@ -65,6 +66,7 @@ export { createManifestThemeMutationInput } from './createManifestThemeMutationI
 export { createMediaAssetId } from './createMediaAssetId.js';
 export { createMediaAssetReference } from './createMediaAssetReference.js';
 export { createUrlMediaAsset } from './createUrlMediaAsset.js';
+export { listComponentRecipeDescriptors } from './listComponentRecipeDescriptors.js';
 export { listMediaAssets } from './listMediaAssets.js';
 export { moveBindingEvent } from './moveBindingEvent.js';
 export { registerUrlMediaAsset } from './registerUrlMediaAsset.js';
