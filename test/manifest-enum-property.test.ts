@@ -13,6 +13,7 @@ const enumScreen: ScreenSpec = {
     children: [
       { id: 'heading', type: 'Heading', props: { level: 2, text: 'Title' } },
       { id: 'link', type: 'Link', props: {} },
+      { id: 'select', type: 'Select', props: {} },
       { id: 'text', type: 'Text', props: { text: 'Body' } },
       { id: 'view', type: 'View', props: {} },
     ],
@@ -85,4 +86,55 @@ test('rejects bound, theme-authorable, and authority-free enum properties', () =
       diagnostics: [{ code }],
     });
   }
+});
+
+test('restricts a string property to the enum list its metadata declares', () => {
+  const authored = manifest();
+  const update = (value: unknown) =>
+    updateManifestUiNodeProperty(authored, {
+      nodeId: 'select',
+      property: 'labelWeight',
+      value,
+    });
+
+  for (const value of ['semiBold', 'bold']) {
+    expect(update(value)).toMatchObject({
+      status: 'updated',
+      resolved: { node: { props: { labelWeight: value } } },
+    });
+  }
+  for (const value of ['regular', 'Bold', 'bold ', '', 700, null]) {
+    expect(update(value)).toMatchObject({
+      status: 'rejected',
+      diagnostics: [{ code: 'invalid-property-value' }],
+    });
+  }
+});
+
+test('leaves a string property without an enum list unrestricted', () => {
+  expect(
+    updateManifestUiNodeProperty(manifest(), {
+      nodeId: 'text',
+      property: 'text',
+      value: 'Any text at all',
+    }),
+  ).toMatchObject({ status: 'updated' });
+});
+
+test('rejects a declared string enum member for a bound property', () => {
+  const bound: ComponentDataBindingRegistry = {
+    select: {
+      componentId: 'select',
+      componentType: 'Select',
+      props: { labelWeight: { value: { kind: 'literal', value: 'bold' } } },
+    },
+  };
+
+  expect(
+    updateManifestUiNodeProperty(manifest(bound), {
+      nodeId: 'select',
+      property: 'labelWeight',
+      value: 'semiBold',
+    }),
+  ).toMatchObject({ status: 'rejected', diagnostics: [{ code: 'bound-property' }] });
 });
