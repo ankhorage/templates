@@ -9,10 +9,13 @@ export type {
   AnkhAuthoringInputContext,
   AnkhAuthoringMediaDraft,
   AnkhAuthoringMediaDraftContext,
+  AnkhAuthoringScreenDraftContext,
   ApplyAnkhAuthoringDraftMutationInput,
   ApplyAnkhAuthoringDraftMutationResult,
   ApplyAnkhMediaDraftMutationInput,
   ApplyAnkhMediaDraftMutationResult,
+  ApplyAnkhScreenDraftMutationInput,
+  ApplyAnkhScreenDraftMutationResult,
 } from '../types/ankh-authoring-inputs.js';
 export type {
   AnkhAuthoringBindingEventAppendAction,
@@ -73,6 +76,7 @@ export type {
 export { appendBindingEvent } from './appendBindingEvent.js';
 export { applyAnkhAuthoringDraftMutation } from './applyAnkhAuthoringDraftMutation.js';
 export { applyAnkhMediaDraftMutation } from './applyAnkhMediaDraftMutation.js';
+export { applyAnkhScreenDraftMutation } from './applyAnkhScreenDraftMutation.js';
 export { applyManifestScreenMutation } from './applyManifestScreenMutation.js';
 export { applyManifestThemeMutation } from './applyManifestThemeMutation.js';
 export { collectMediaAssetUsages } from './collectMediaAssetUsages.js';

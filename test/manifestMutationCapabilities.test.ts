@@ -5,6 +5,7 @@ import { composeRuntimeCapabilityExecutor } from '@ankhorage/runtime';
 import { CAPABILITIES } from '../src/capabilities/index.js';
 
 const MUTATION_CAPABILITY_IDS = [
+  'templates.manifest.screen.create',
   'templates.manifest.screen.upsert',
   'templates.manifest.screen.remove',
   'templates.manifest.instance-property.update',
