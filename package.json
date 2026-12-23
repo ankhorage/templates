@@ -1,6 +1,6 @@
 {
   "name": "@ankhorage/templates",
-  "version": "13.29.0",
+  "version": "13.29.1",
   "description": "Portable Ankhorage app templates, presets, and manifest authoring helpers.",
   "keywords": [
     "ankhorage",
