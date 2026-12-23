@@ -1,0 +1,25 @@
+sequenceDiagram
+  participant participant_applyAnkhScreenDraftMutation as applyAnkhScreenDraftMutation
+  participant participant_applyAnkhValueDraftMutation as applyAnkhValueDraftMutation
+  participant participant_applyMutation as applyMutation
+  participant participant_isDeepEqual as isDeepEqual
+  participant participant_isRecord as isRecord
+  participant participant_isStructureMutation as isStructureMutation
+  participant participant_toStructureMutation as toStructureMutation
+  participant participant_toStructureValue as toStructureValue
+  participant_applyAnkhScreenDraftMutation->>participant_applyAnkhValueDraftMutation: applyAnkhValueDraftMutation()
+  participant_applyAnkhValueDraftMutation->>participant_isStructureMutation: isStructureMutation()
+  participant_isStructureMutation->>participant_isRecord: isRecord()
+  participant_isRecord-->>participant_isStructureMutation: return
+  participant_isStructureMutation-->>participant_applyAnkhValueDraftMutation: return
+  participant_applyAnkhValueDraftMutation->>participant_isDeepEqual: isDeepEqual()
+  participant_isDeepEqual-->>participant_applyAnkhValueDraftMutation: return
+  participant_applyAnkhValueDraftMutation->>participant_applyMutation: applyMutation()
+  participant_applyMutation-->>participant_applyAnkhValueDraftMutation: return
+  participant_applyAnkhValueDraftMutation->>participant_toStructureValue: toStructureValue()
+  participant_toStructureValue->>participant_isRecord: isRecord()
+  participant_isRecord-->>participant_toStructureValue: return
+  participant_toStructureValue-->>participant_applyAnkhValueDraftMutation: return
+  participant_applyAnkhValueDraftMutation->>participant_toStructureMutation: toStructureMutation()
+  participant_toStructureMutation-->>participant_applyAnkhValueDraftMutation: return
+  participant_applyAnkhValueDraftMutation-->>participant_applyAnkhScreenDraftMutation: return

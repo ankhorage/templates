@@ -1,5 +1,18 @@
 # @ankhorage/templates
 
+## 13.27.0
+
+### Minor Changes
+
+- 7d7f9af: Create blank screens from the `/ankh/screens` authoring configuration. A host that supplies
+  `screenDraft`, the `screenCreate` mutation capability and a mutation context gets generic ZORA
+  controls for screen ID, name and root node ID. Draft edits are applied with
+  `applyAnkhScreenDraftMutation`, and the separate submission carries the exact
+  `CreateBlankScreenInput` request for the host to apply with `createScreen`. Publishes the
+  `templates.manifest.screen.create` capability.
+- 9bfcebf: Add `createAnkhComponentPicker`, a manifest-driven searchable component picker that submits
+  `InsertManifestUiNodeInput` through a host-supplied capability.
+
 ## 13.26.0
 
 ### Minor Changes

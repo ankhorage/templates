@@ -3,6 +3,8 @@ graph LR
   module_src_authoring_appendBindingEvent_ts["src/authoring/appendBindingEvent.ts"]
   module_src_authoring_applyAnkhAuthoringDraftMutation_ts["src/authoring/applyAnkhAuthoringDraftMutation.ts"]
   module_src_authoring_applyAnkhMediaDraftMutation_ts["src/authoring/applyAnkhMediaDraftMutation.ts"]
+  module_src_authoring_applyAnkhScreenDraftMutation_ts["src/authoring/applyAnkhScreenDraftMutation.ts"]
+  module_src_authoring_applyAnkhValueDraftMutation_ts["src/authoring/applyAnkhValueDraftMutation.ts"]
   module_src_authoring_applyComponentRecipeMutation_ts["src/authoring/applyComponentRecipeMutation.ts"]
   module_src_authoring_applyManifestScreenMutation_ts["src/authoring/applyManifestScreenMutation.ts"]
   module_src_authoring_applyManifestThemeMutation_ts["src/authoring/applyManifestThemeMutation.ts"]
@@ -24,10 +26,12 @@ graph LR
   module_src_authoring_createAnkhAuthoringRequestInput_ts["src/authoring/createAnkhAuthoringRequestInput.ts"]
   module_src_authoring_createAnkhAuthoringRoutes_ts["src/authoring/createAnkhAuthoringRoutes.ts"]
   module_src_authoring_createAnkhAuthoringScreens_ts["src/authoring/createAnkhAuthoringScreens.ts"]
+  module_src_authoring_createAnkhComponentPicker_ts["src/authoring/createAnkhComponentPicker.ts"]
   module_src_authoring_createAnkhEventBindingDescriptor_ts["src/authoring/createAnkhEventBindingDescriptor.ts"]
   module_src_authoring_createAnkhEventInputDescriptor_ts["src/authoring/createAnkhEventInputDescriptor.ts"]
   module_src_authoring_createAnkhMediaPoolInputs_ts["src/authoring/createAnkhMediaPoolInputs.ts"]
   module_src_authoring_createAnkhMediaPoolProjection_ts["src/authoring/createAnkhMediaPoolProjection.ts"]
+  module_src_authoring_createAnkhScreenCreationInputs_ts["src/authoring/createAnkhScreenCreationInputs.ts"]
   module_src_authoring_createComponentRecipeProjection_ts["src/authoring/createComponentRecipeProjection.ts"]
   module_src_authoring_createManifestScreenMutationInput_ts["src/authoring/createManifestScreenMutationInput.ts"]
   module_src_authoring_createManifestThemeMutationInput_ts["src/authoring/createManifestThemeMutationInput.ts"]
@@ -107,6 +111,7 @@ graph LR
   module_src_types_ankh_authoring_inputs_ts["src/types/ankh-authoring-inputs.ts"]
   module_src_types_ankh_authoring_ts["src/types/ankh-authoring.ts"]
   module_src_types_component_authoring_ts["src/types/component-authoring.ts"]
+  module_src_types_component_picker_ts["src/types/component-picker.ts"]
   module_src_types_component_recipe_authoring_ts["src/types/component-recipe-authoring.ts"]
   module_src_types_manifest_authoring_ts["src/types/manifest-authoring.ts"]
   module_src_utils_isValidManifestIdentity_ts["src/utils/isValidManifestIdentity.ts"]
@@ -122,10 +127,19 @@ graph LR
   export_AnkhAuthoringMediaDraftContext["AnkhAuthoringMediaDraftContext"]
   module_src_types_ankh_authoring_inputs_ts --> export_AnkhAuthoringMediaDraftContext
   export_AnkhAuthoringMediaDraftContext -.-> export_AnkhAuthoringMediaDraft
+  export_AnkhAuthoringScreenDraftContext["AnkhAuthoringScreenDraftContext"]
+  module_src_types_ankh_authoring_inputs_ts --> export_AnkhAuthoringScreenDraftContext
+  export_AnkhAuthoringScreenDraftContext -.-> export_CreateBlankScreenInput
   export_AnkhAuthoringScreenMutationRequest["AnkhAuthoringScreenMutationRequest"]
   module_src_types_manifest_authoring_ts --> export_AnkhAuthoringScreenMutationRequest
   export_AnkhAuthoringThemeMutationRequest["AnkhAuthoringThemeMutationRequest"]
   module_src_types_manifest_authoring_ts --> export_AnkhAuthoringThemeMutationRequest
+  export_AnkhComponentPicker["AnkhComponentPicker"]
+  module_src_types_component_picker_ts --> export_AnkhComponentPicker
+  export_AnkhComponentPickerPlacement["AnkhComponentPickerPlacement"]
+  module_src_types_component_picker_ts --> export_AnkhComponentPickerPlacement
+  export_AnkhComponentPickerRequest["AnkhComponentPickerRequest"]
+  module_src_types_component_picker_ts --> export_AnkhComponentPickerRequest
   export_APP_CATEGORIES["APP_CATEGORIES"]
   module_node_modules__ankhorage_contracts_dist_types_d_ts --> export_APP_CATEGORIES
   export_AppCategory["AppCategory"]
@@ -151,6 +165,15 @@ graph LR
   export_ApplyAnkhMediaDraftMutationInput -.-> export_AnkhAuthoringMediaDraftContext
   export_ApplyAnkhMediaDraftMutationResult["ApplyAnkhMediaDraftMutationResult"]
   module_src_types_ankh_authoring_inputs_ts --> export_ApplyAnkhMediaDraftMutationResult
+  export_applyAnkhScreenDraftMutation["applyAnkhScreenDraftMutation"]
+  module_src_authoring_applyAnkhScreenDraftMutation_ts --> export_applyAnkhScreenDraftMutation
+  export_applyAnkhScreenDraftMutation -.-> export_ApplyAnkhScreenDraftMutationInput
+  export_applyAnkhScreenDraftMutation -.-> export_ApplyAnkhScreenDraftMutationResult
+  export_ApplyAnkhScreenDraftMutationInput["ApplyAnkhScreenDraftMutationInput"]
+  module_src_types_ankh_authoring_inputs_ts --> export_ApplyAnkhScreenDraftMutationInput
+  export_ApplyAnkhScreenDraftMutationInput -.-> export_AnkhAuthoringScreenDraftContext
+  export_ApplyAnkhScreenDraftMutationResult["ApplyAnkhScreenDraftMutationResult"]
+  module_src_types_ankh_authoring_inputs_ts --> export_ApplyAnkhScreenDraftMutationResult
   export_applyManifestScreenMutation["applyManifestScreenMutation"]
   module_src_authoring_applyManifestScreenMutation_ts --> export_applyManifestScreenMutation
   export_applyManifestScreenMutation -.-> export_ApplyManifestScreenMutationInput
@@ -221,6 +244,14 @@ graph LR
   module_src_authoring_compose_category_manifest_ts --> export_ComposeCategoryAppManifestInput
   export_ComposeCategoryAppManifestInput -.-> export_CategoryDesignOverrides
   export_ComposeCategoryAppManifestInput -.-> export_TemplateAuthoringState
+  export_createAnkhComponentPicker["createAnkhComponentPicker"]
+  module_src_authoring_createAnkhComponentPicker_ts --> export_createAnkhComponentPicker
+  export_createAnkhComponentPicker -.-> export_AnkhComponentPicker
+  export_createAnkhComponentPicker -.-> export_CreateAnkhComponentPickerInput
+  export_CreateAnkhComponentPickerInput["CreateAnkhComponentPickerInput"]
+  module_src_types_component_picker_ts --> export_CreateAnkhComponentPickerInput
+  export_CreateAnkhComponentPickerInput -.-> export_AnkhComponentPickerPlacement
+  export_CreateAnkhComponentPickerInput -.-> export_AnkhComponentPickerRequest
   export_CreateBlankScreenInput["CreateBlankScreenInput"]
   module_src_types_component_authoring_ts --> export_CreateBlankScreenInput
   export_createBlankScreenSpec["createBlankScreenSpec"]

@@ -46,7 +46,7 @@
 
     "@ankhorage/auth": ["@ankhorage/auth@0.4.0", "", { "dependencies": { "@ankhorage/contracts": "26.0.0", "@ankhorage/store": "^0.2.0" } }, "sha512-oqXom8AXvcd5K1QNc2JHGUiCBiPKM9kRQrqRzyKJzgY8t7J5vDWwqjmF3Mixm/NDN4yeDpH/MvTurzrlEn0A6g=="],
 
-    "@ankhorage/auth-supabase": ["@ankhorage/auth-supabase@2.3.15", "", { "dependencies": { "@ankhorage/auth": "^0.4.0", "@ankhorage/contracts": "^29.27.0", "@ankhorage/store": "^0.2.0", "@noble/hashes": "2.5.1" } }, "sha512-b+mnYyGFbyOVIRYRkgTA/nMmoTCMu/c3Q8h5VtXME+YvFfmDhGaA5UiqYYZukKQO+LAGXyPY7iAfmN8+4SF/SQ=="],
+    "@ankhorage/auth-supabase": ["@ankhorage/auth-supabase@2.3.16", "", { "dependencies": { "@ankhorage/auth": "^0.4.0", "@ankhorage/contracts": "^29.27.1", "@ankhorage/store": "^0.2.0", "@noble/hashes": "2.5.1" } }, "sha512-sGAABqdGM7wwtGR8kX9O7KToeS2ZDgiMunrlbgxIAt6UqdqXCdzD9DA9PlSRPLh0YTJ1iiXo1sEY7oNXxElNVQ=="],
 
     "@ankhorage/capability": ["@ankhorage/capability@0.2.3", "", { "dependencies": { "@ankhorage/contracts": "^26.0.0", "@ankhorage/utility": "^1.9.85" } }, "sha512-xjQeaB0wLkdtHCjzzCvQ3+sJCKjQ20I+0FIpmdl60bpy9yij6UUgdoXEI3lWMpPoXG9tMMHmWQfXp7IP31bq4A=="],
 
