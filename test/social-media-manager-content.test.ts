@@ -8,6 +8,8 @@ import {
 
 import { resolveTemplate } from '../src/index';
 
+import { createHost, type } from './socialMediaManagerComposerHost';
+
 /*** Find one authored node by its stable manifest identity. */
 function findNode(node: UiNode, id: string): UiNode | undefined {
   if (node.id === id) return node;
@@ -98,10 +100,10 @@ test('Social Media Manager keeps table identity separate from selected draft ide
       ],
     },
   });
-  expect(JSON.stringify(manifest.dataBindings?.['composer-save-draft'])).toContain(
+  expect(JSON.stringify(manifest.dataBindings?.['composer-title-input'])).toContain(
     'projects.social.drafts.update',
   );
-  expect(JSON.stringify(manifest.dataBindings?.['composer-save-draft'])).toContain(
+  expect(JSON.stringify(manifest.dataBindings?.['composer-title-input'])).toContain(
     'projects.social.drafts.create',
   );
   expect(JSON.stringify(manifest.dataBindings?.['content-new-post'])).toContain(
@@ -146,48 +148,13 @@ test('Social Media Manager derives a draft selection after publication from the 
   });
 });
 
-test('Social Media Manager saves created drafts as editable drafts and keeps publications read-only', () => {
-  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
-  const saveDraft = manifest.dataBindings?.['composer-save-draft']?.events?.press;
+test('Social Media Manager saves created drafts as editable drafts and keeps publications read-only', async () => {
+  const host = createHost();
 
-  expect(
-    saveDraft?.find(
-      ({ target }) => target.capability === 'api.social-manager.projects.social.drafts.create',
-    ),
-  ).toMatchObject({
-    when: {
-      operator: 'eq',
-      value: { kind: 'literal', value: 'new' },
-    },
-  });
-  expect(
-    saveDraft?.find(
-      ({ target }) =>
-        target.capability === 'state.set' &&
-        JSON.stringify(target.input).includes('social-media-manager.content.editorMode'),
-    ),
-  ).toMatchObject({
-    target: {
-      capability: 'state.set',
-      input: {
-        path: { kind: 'literal', value: 'social-media-manager.content.editorMode' },
-        value: { kind: 'literal', value: 'draft' },
-      },
-    },
-    when: {
-      operator: 'neq',
-      value: { kind: 'literal', value: 0 },
-      source: {
-        kind: 'transform',
-        transforms: ['length'],
-        value: {
-          kind: 'filter',
-          rules: [{ path: 'guard', value: { kind: 'literal', value: 'new' } }],
-          existence: [{ operator: 'exists', path: 'id' }],
-        },
-      },
-    },
-  });
+  await type(host, 'composer-title-input', 'Idea');
+
+  expect(host.read('content.editorMode')).toBe('draft');
+  expect(host.read('draft.id')).toBe('draft-1');
 });
 
 test('Social Media Manager keeps publication details read-only', () => {

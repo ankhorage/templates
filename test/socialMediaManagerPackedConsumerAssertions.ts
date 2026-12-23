@@ -18,7 +18,7 @@ export function assertSocialMediaManagerWorkflowIsExposed(input: {
   ) as { readonly manifest: unknown };
   const serializedManifest = JSON.stringify(inspected.manifest);
   expect(serializedManifest).toContain('FlowCanvas unavailable');
-  expect(serializedManifest).toContain('composer-save-draft');
+  expect(serializedManifest).toContain('projects.social.drafts.create');
   expect(serializedManifest).toContain('schedule-confirm');
   expect(serializedManifest).toContain('state.set');
   expect(serializedManifest).toContain('composer-publish-now');

@@ -25,7 +25,8 @@ function savedDraft(): Record<string, BindingValue> {
     text: 'Caption',
     title: 'Launch',
   };
-  const signature = [draft.title, draft.text, '', draft.connectionId, draft.targetId]
+  const destination = `${draft.connectionId}@${draft.targetId}`;
+  const signature = [draft.title, draft.text, '', destination]
     .map((part) => `${part}\u001f`)
     .join('');
   return { ...draft, id: 'draft-1', revision: 3, savedSignature: signature };
@@ -59,6 +60,7 @@ function createRecorder(accepts: boolean, code?: string) {
 /*** Dispatch authored events through Runtime with retained state and result slots. */
 function createHost(initial: Record<string, BindingValue>, accepts = true, code?: string) {
   const recorder = createRecorder(accepts, code);
+  const registry = runtime.createRuntimeActionRegistry();
   const slots = new Map<string, BindingValue | undefined>();
   const stateAdapter = runtime.createRuntimeMemoryStateAdapter({
     initialState: { [PREFIX]: initial },
@@ -86,7 +88,7 @@ function createHost(initial: Record<string, BindingValue>, accepts = true, code?
       });
     },
     dispatch: (componentId: string, eventName = 'press', payload = {}, type = 'button.press') =>
-      runtime.dispatchRuntimeComponentEvent({
+      registry.dispatchComponentEvent({
         dataBindings,
         event: { payload, sourceNodeId: componentId, type },
         eventName,
