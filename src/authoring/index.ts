@@ -45,6 +45,12 @@ export type {
   CreateComponentNodeResult,
   CreateScreenResult,
 } from '../types/component-authoring.js';
+export type {
+  AnkhComponentPicker,
+  AnkhComponentPickerPlacement,
+  AnkhComponentPickerRequest,
+  CreateAnkhComponentPickerInput,
+} from '../types/component-picker.js';
 export type { ComponentRecipeDescriptor } from '../types/component-recipe-authoring.js';
 export type {
   AnkhAuthoringScreenMutationRequest,
@@ -81,6 +87,7 @@ export { applyManifestScreenMutation } from './applyManifestScreenMutation.js';
 export { applyManifestThemeMutation } from './applyManifestThemeMutation.js';
 export { collectMediaAssetUsages } from './collectMediaAssetUsages.js';
 export { createAnkhAuthoringConfiguration } from './createAnkhAuthoringConfiguration.js';
+export { createAnkhComponentPicker } from './createAnkhComponentPicker.js';
 export { createManifestScreenMutationInput } from './createManifestScreenMutationInput.js';
 export { createManifestThemeMutationInput } from './createManifestThemeMutationInput.js';
 export { createMediaAssetId } from './createMediaAssetId.js';
