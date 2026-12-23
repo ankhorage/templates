@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.25.2",
+      "value": "v13.26.0",
       "color": "cb3837"
     },
     {
@@ -391,11 +391,20 @@
       "path": "src/authoring/createAnkhEventBindingDescriptor.ts",
       "isEntrypoint": false,
       "dependencies": [
+        "src/authoring/createAnkhEventInputDescriptor.ts",
         "src/authoring/resolveContractReference.ts",
         "src/types/ankh-authoring-inputs.ts"
       ],
       "exports": [
         "createAnkhEventBindingDescriptor"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhEventInputDescriptor.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "createAnkhEventInputDescriptor"
       ]
     },
     {
@@ -6268,11 +6277,29 @@
       }
     },
     {
+      "name": "resultingSelection",
+      "description": "Pair the capability a result selects with the input the draft already holds, so the result is held\nto that capability's fields while existing expressions stay accepted.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+        "line": 76,
+        "column": 1
+      }
+    },
+    {
+      "name": "invocation",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+        "line": 77,
+        "column": 9
+      }
+    },
+    {
       "name": "draftSection",
       "description": "Recognize the draft collections a control can address.",
       "sourceLocation": {
         "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
-        "line": 64,
+        "line": 87,
         "column": 1
       }
     },
@@ -6281,7 +6308,7 @@
       "description": "Report a mutation that leaves the host draft unchanged.",
       "sourceLocation": {
         "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
-        "line": 71,
+        "line": 94,
         "column": 1
       }
     },
@@ -6701,10 +6728,10 @@
     },
     {
       "name": "createAnkhAuthoringDraftDescriptor",
-      "description": "Derive the one descriptor that both projects a draft and validates the mutations it emits.",
+      "description": "Derive the one descriptor that both projects a draft and validates the mutations it emits. An event\ndescriptor follows the current draft value, because its input fields depend on the selection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 27,
+        "line": 32,
         "column": 1
       }
     },
@@ -6713,7 +6740,7 @@
       "description": "Gate one property on the same metadata and binding rules the update operation enforces.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 43,
+        "line": 49,
         "column": 1
       }
     },
@@ -6722,7 +6749,7 @@
       "description": "Describe only the literal types accepted by the instance property update operation.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 63,
+        "line": 69,
         "column": 1
       }
     },
@@ -6731,7 +6758,7 @@
       "description": "Describe a PropBinding draft only for a published bindable prop.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 78,
+        "line": 84,
         "column": 1
       }
     },
@@ -6740,7 +6767,7 @@
       "description": "Describe an EventBinding draft only for a published event with a Runtime-offered target.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 90,
+        "line": 96,
         "column": 1
       }
     },
@@ -6749,7 +6776,7 @@
       "description": "Explain why no draft of this identity can be edited.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 102,
+        "line": 112,
         "column": 1
       }
     },
@@ -6776,7 +6803,7 @@
       "description": "Keep a control that lacks an owner input explicit rather than rendering it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftInput.ts",
-        "line": 102,
+        "line": 104,
         "column": 1
       }
     },
@@ -7169,10 +7196,73 @@
     },
     {
       "name": "createAnkhEventBindingDescriptor",
-      "description": "Narrow the published invocation target to the capabilities Runtime metadata offers.",
+      "description": "Narrow the published invocation target to the capabilities Runtime metadata offers, and the\ndraft's own target input to the fields its selected capability declares. The accepted structure\nis the one a mutation result must satisfy.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhEventBindingDescriptor.ts",
-        "line": 10,
+        "line": 17,
+        "column": 1
+      }
+    },
+    {
+      "name": "withInput",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhEventBindingDescriptor.ts",
+        "line": 36,
+        "column": 9
+      }
+    },
+    {
+      "name": "selectedInput",
+      "description": "Describe the drafted input map only when the selected capability declares input fields.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhEventBindingDescriptor.ts",
+        "line": 61,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhEventInputDescriptor",
+      "description": "Narrow one event draft's input map to the fields Runtime declares for its selected capability.\nString, number and boolean fields take a typed literal. A current value that is anything else,\nincluding an undeclared key, keeps the published expression descriptor so it is never dropped. An\nabsent field of another type is opaque: it is named as having no editor and cannot be written.\nThe accepted structure omits it, so no replacement of an ancestor can introduce it either.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "line": 16,
+        "column": 1
+      }
+    },
+    {
+      "name": "inputField",
+      "description": "Choose the typed literal, preserved expression or unavailable descriptor of one field.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "line": 49,
+        "column": 1
+      }
+    },
+    {
+      "name": "fieldPresentation",
+      "description": "Label one field with its required marker and say why it has no typed editor.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "line": 71,
+        "column": 1
+      }
+    },
+    {
+      "name": "scalarType",
+      "description": "Recognize the field types that have a typed literal editor.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "line": 92,
+        "column": 1
+      }
+    },
+    {
+      "name": "isLiteralOf",
+      "description": "Recognize a literal expression that a typed editor can show without changing it.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "line": 98,
         "column": 1
       }
     },
@@ -12062,6 +12152,11 @@
       },
       {
         "fromPath": "src/authoring/createAnkhEventBindingDescriptor.ts",
+        "toPath": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhEventBindingDescriptor.ts",
         "toPath": "src/authoring/resolveContractReference.ts",
         "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
       },
@@ -13253,6 +13348,36 @@
         "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
       },
       {
+        "fromSymbol": "applyAnkhAuthoringDraftMutation",
+        "toSymbol": "resultingSelection",
+        "callExpression": "resultingSelection",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "applyAnkhAuthoringDraftMutation",
+        "toSymbol": "validateValue",
+        "callExpression": "validateValue",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "invocation",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "invocation",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "resultingSelection",
+        "toSymbol": "invocation",
+        "callExpression": "invocation",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
         "fromSymbol": "applyAnkhMediaDraftMutation",
         "toSymbol": "isStructureMutation",
         "callExpression": "isStructureMutation",
@@ -13896,6 +14021,12 @@
       },
       {
         "fromSymbol": "createAnkhAuthoringDraftInput",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringDraftInput",
         "toSymbol": "createAnkhAuthoringDraftDescriptor",
         "callExpression": "createAnkhAuthoringDraftDescriptor",
         "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
@@ -13904,12 +14035,6 @@
         "fromSymbol": "createAnkhAuthoringDraftInput",
         "toSymbol": "unavailable",
         "callExpression": "unavailable",
-        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
-      },
-      {
-        "fromSymbol": "createAnkhAuthoringDraftInput",
-        "toSymbol": "readOwnProperty",
-        "callExpression": "readOwnProperty",
         "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
       },
       {
@@ -14345,10 +14470,100 @@
         "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
       },
       {
+        "fromSymbol": "createAnkhEventBindingDescriptor",
+        "toSymbol": "selectedInput",
+        "callExpression": "selectedInput",
+        "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "createAnkhEventBindingDescriptor",
+        "toSymbol": "withInput",
+        "callExpression": "withInput",
+        "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
         "fromSymbol": "resolveReference",
         "toSymbol": "resolveContractReference",
         "callExpression": "resolveContractReference",
         "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "selectedInput",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "selectedInput",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "selectedInput",
+        "toSymbol": "createAnkhEventInputDescriptor",
+        "callExpression": "createAnkhEventInputDescriptor",
+        "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "createAnkhEventInputDescriptor",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "toSymbol": "inputField",
+        "callExpression": "inputField",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "toSymbol": "fieldPresentation",
+        "callExpression": "fieldPresentation",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "inputField",
+        "toSymbol": "scalarType",
+        "callExpression": "scalarType",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "inputField",
+        "toSymbol": "isLiteralOf",
+        "callExpression": "isLiteralOf",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "fieldPresentation",
+        "toSymbol": "scalarType",
+        "callExpression": "scalarType",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "fieldPresentation",
+        "toSymbol": "isLiteralOf",
+        "callExpression": "isLiteralOf",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "isLiteralOf",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "isLiteralOf",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
       },
       {
         "fromSymbol": "createAnkhMediaPoolInputs",

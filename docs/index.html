@@ -134,7 +134,7 @@
   </li><li>
     <button class="nav-button" type="button" data-target="src/authoring/applyAnkhAuthoringDraftMutation.ts">
       src/authoring/applyAnkhAuthoringDraftMutation.ts
-      <small>3 functions</small>
+      <small>5 functions</small>
     </button>
   </li><li>
     <button class="nav-button" type="button" data-target="src/authoring/applyAnkhMediaDraftMutation.ts">
@@ -249,7 +249,12 @@
   </li><li>
     <button class="nav-button" type="button" data-target="src/authoring/createAnkhEventBindingDescriptor.ts">
       src/authoring/createAnkhEventBindingDescriptor.ts
-      <small>1 function</small>
+      <small>3 functions</small>
+    </button>
+  </li><li>
+    <button class="nav-button" type="button" data-target="src/authoring/createAnkhEventInputDescriptor.ts">
+      src/authoring/createAnkhEventInputDescriptor.ts
+      <small>5 functions</small>
     </button>
   </li><li>
     <button class="nav-button" type="button" data-target="src/authoring/createAnkhMediaPoolInputs.ts">
@@ -618,7 +623,7 @@
       <div class="summary">
         <div><strong>121</strong><span class="muted">public exports</span></div>
         <div><strong>0</strong><span class="muted">components</span></div>
-        <div><strong>110</strong><span class="muted">modules</span></div>
+        <div><strong>111</strong><span class="muted">modules</span></div>
         <div><strong>1</strong><span class="muted">entrypoints</span></div>
       </div>
       <h3>Entrypoints</h3>
@@ -754,11 +759,16 @@
     <p class="muted">Referenced module</p>
     <p><strong>Dependencies:</strong> <code>src/types/ankh-authoring.ts</code></p>
     <p><strong>Exports:</strong> <code>createAnkhAuthoringScreens</code></p>
-  </article><article class="item" data-search="src/authoring/createAnkhEventBindingDescriptor.ts src/authoring/resolveContractReference.ts src/types/ankh-authoring-inputs.ts createAnkhEventBindingDescriptor">
+  </article><article class="item" data-search="src/authoring/createAnkhEventBindingDescriptor.ts src/authoring/createAnkhEventInputDescriptor.ts src/authoring/resolveContractReference.ts src/types/ankh-authoring-inputs.ts createAnkhEventBindingDescriptor">
     <h3>src/authoring/createAnkhEventBindingDescriptor.ts</h3>
     <p class="muted">Referenced module</p>
-    <p><strong>Dependencies:</strong> <code>src/authoring/resolveContractReference.ts</code>, <code>src/types/ankh-authoring-inputs.ts</code></p>
+    <p><strong>Dependencies:</strong> <code>src/authoring/createAnkhEventInputDescriptor.ts</code>, <code>src/authoring/resolveContractReference.ts</code>, <code>src/types/ankh-authoring-inputs.ts</code></p>
     <p><strong>Exports:</strong> <code>createAnkhEventBindingDescriptor</code></p>
+  </article><article class="item" data-search="src/authoring/createAnkhEventInputDescriptor.ts createAnkhEventInputDescriptor">
+    <h3>src/authoring/createAnkhEventInputDescriptor.ts</h3>
+    <p class="muted">Referenced module</p>
+    <p><strong>Dependencies:</strong> <span class="empty">None</span></p>
+    <p><strong>Exports:</strong> <code>createAnkhEventInputDescriptor</code></p>
   </article><article class="item" data-search="src/authoring/createAnkhMediaPoolInputs.ts src/authoring/collectMediaAssetUsages.ts src/authoring/combineAnkhAuthoringInputs.ts src/authoring/createAnkhAuthoringActionControl.ts src/authoring/listMediaAssets.ts src/authoring/toStructureValue.ts src/constants/ankhAuthoringDraft.ts src/types/ankh-authoring-inputs.ts src/types/ankh-authoring.ts createAnkhMediaPoolInputs">
     <h3>src/authoring/createAnkhMediaPoolInputs.ts</h3>
     <p class="muted">Referenced module</p>
@@ -4563,8 +4573,11 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhAuthoringScreens_ts --&gt; module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhEventBindingDescriptor_ts[&quot;src/authoring/createAnkhEventBindingDescriptor.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_createAnkhEventBindingDescriptor_ts
+  module_src_authoring_createAnkhEventBindingDescriptor_ts --&gt; module_src_authoring_createAnkhEventInputDescriptor_ts
   module_src_authoring_createAnkhEventBindingDescriptor_ts --&gt; module_src_authoring_resolveContractReference_ts
   module_src_authoring_createAnkhEventBindingDescriptor_ts --&gt; module_src_types_ankh_authoring_inputs_ts
+  module_src_authoring_createAnkhEventInputDescriptor_ts[&quot;src/authoring/createAnkhEventInputDescriptor.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_createAnkhEventInputDescriptor_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts[&quot;src/authoring/createAnkhMediaPoolInputs.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_createAnkhMediaPoolInputs_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --&gt; module_src_authoring_collectMediaAssetUsages_ts
@@ -4999,8 +5012,11 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhAuthoringScreens_ts --&gt; module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhEventBindingDescriptor_ts[&quot;src/authoring/createAnkhEventBindingDescriptor.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_createAnkhEventBindingDescriptor_ts
+  module_src_authoring_createAnkhEventBindingDescriptor_ts --&gt; module_src_authoring_createAnkhEventInputDescriptor_ts
   module_src_authoring_createAnkhEventBindingDescriptor_ts --&gt; module_src_authoring_resolveContractReference_ts
   module_src_authoring_createAnkhEventBindingDescriptor_ts --&gt; module_src_types_ankh_authoring_inputs_ts
+  module_src_authoring_createAnkhEventInputDescriptor_ts[&quot;src/authoring/createAnkhEventInputDescriptor.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_createAnkhEventInputDescriptor_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts[&quot;src/authoring/createAnkhMediaPoolInputs.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_createAnkhMediaPoolInputs_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --&gt; module_src_authoring_collectMediaAssetUsages_ts
@@ -5327,6 +5343,7 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhAuthoringRoutes_ts[&quot;src/authoring/createAnkhAuthoringRoutes.ts&quot;]
   module_src_authoring_createAnkhAuthoringScreens_ts[&quot;src/authoring/createAnkhAuthoringScreens.ts&quot;]
   module_src_authoring_createAnkhEventBindingDescriptor_ts[&quot;src/authoring/createAnkhEventBindingDescriptor.ts&quot;]
+  module_src_authoring_createAnkhEventInputDescriptor_ts[&quot;src/authoring/createAnkhEventInputDescriptor.ts&quot;]
   module_src_authoring_createAnkhMediaPoolInputs_ts[&quot;src/authoring/createAnkhMediaPoolInputs.ts&quot;]
   module_src_authoring_createAnkhMediaPoolProjection_ts[&quot;src/authoring/createAnkhMediaPoolProjection.ts&quot;]
   module_src_authoring_createComponentRecipeProjection_ts[&quot;src/authoring/createComponentRecipeProjection.ts&quot;]
@@ -5492,6 +5509,7 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhAuthoringRequestInput_ts --&gt; module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhAuthoringRoutes_ts --&gt; module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhAuthoringScreens_ts --&gt; module_src_types_ankh_authoring_ts
+  module_src_authoring_createAnkhEventBindingDescriptor_ts --&gt; module_src_authoring_createAnkhEventInputDescriptor_ts
   module_src_authoring_createAnkhEventBindingDescriptor_ts --&gt; module_src_authoring_resolveContractReference_ts
   module_src_authoring_createAnkhEventBindingDescriptor_ts --&gt; module_src_types_ankh_authoring_inputs_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --&gt; module_src_authoring_collectMediaAssetUsages_ts
@@ -5651,6 +5669,7 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhAuthoringRoutes_ts[&quot;src/authoring/createAnkhAuthoringRoutes.ts&quot;]
   module_src_authoring_createAnkhAuthoringScreens_ts[&quot;src/authoring/createAnkhAuthoringScreens.ts&quot;]
   module_src_authoring_createAnkhEventBindingDescriptor_ts[&quot;src/authoring/createAnkhEventBindingDescriptor.ts&quot;]
+  module_src_authoring_createAnkhEventInputDescriptor_ts[&quot;src/authoring/createAnkhEventInputDescriptor.ts&quot;]
   module_src_authoring_createAnkhMediaPoolInputs_ts[&quot;src/authoring/createAnkhMediaPoolInputs.ts&quot;]
   module_src_authoring_createAnkhMediaPoolProjection_ts[&quot;src/authoring/createAnkhMediaPoolProjection.ts&quot;]
   module_src_authoring_createComponentRecipeProjection_ts[&quot;src/authoring/createComponentRecipeProjection.ts&quot;]
@@ -5816,6 +5835,7 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhAuthoringRequestInput_ts --&gt; module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhAuthoringRoutes_ts --&gt; module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhAuthoringScreens_ts --&gt; module_src_types_ankh_authoring_ts
+  module_src_authoring_createAnkhEventBindingDescriptor_ts --&gt; module_src_authoring_createAnkhEventInputDescriptor_ts
   module_src_authoring_createAnkhEventBindingDescriptor_ts --&gt; module_src_authoring_resolveContractReference_ts
   module_src_authoring_createAnkhEventBindingDescriptor_ts --&gt; module_src_types_ankh_authoring_inputs_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --&gt; module_src_authoring_collectMediaAssetUsages_ts
@@ -5977,6 +5997,7 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhAuthoringRoutes_ts[&quot;src/authoring/createAnkhAuthoringRoutes.ts&quot;]
   module_src_authoring_createAnkhAuthoringScreens_ts[&quot;src/authoring/createAnkhAuthoringScreens.ts&quot;]
   module_src_authoring_createAnkhEventBindingDescriptor_ts[&quot;src/authoring/createAnkhEventBindingDescriptor.ts&quot;]
+  module_src_authoring_createAnkhEventInputDescriptor_ts[&quot;src/authoring/createAnkhEventInputDescriptor.ts&quot;]
   module_src_authoring_createAnkhMediaPoolInputs_ts[&quot;src/authoring/createAnkhMediaPoolInputs.ts&quot;]
   module_src_authoring_createAnkhMediaPoolProjection_ts[&quot;src/authoring/createAnkhMediaPoolProjection.ts&quot;]
   module_src_authoring_createComponentRecipeProjection_ts[&quot;src/authoring/createComponentRecipeProjection.ts&quot;]
@@ -6410,6 +6431,7 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhAuthoringRoutes_ts[&quot;src/authoring/createAnkhAuthoringRoutes.ts&quot;]
   module_src_authoring_createAnkhAuthoringScreens_ts[&quot;src/authoring/createAnkhAuthoringScreens.ts&quot;]
   module_src_authoring_createAnkhEventBindingDescriptor_ts[&quot;src/authoring/createAnkhEventBindingDescriptor.ts&quot;]
+  module_src_authoring_createAnkhEventInputDescriptor_ts[&quot;src/authoring/createAnkhEventInputDescriptor.ts&quot;]
   module_src_authoring_createAnkhMediaPoolInputs_ts[&quot;src/authoring/createAnkhMediaPoolInputs.ts&quot;]
   module_src_authoring_createAnkhMediaPoolProjection_ts[&quot;src/authoring/createAnkhMediaPoolProjection.ts&quot;]
   module_src_authoring_createComponentRecipeProjection_ts[&quot;src/authoring/createComponentRecipeProjection.ts&quot;]
@@ -7625,13 +7647,22 @@ has been taken out of its current position.</p>
     <p class="muted"><code>src/authoring/applyAnkhAuthoringDraftMutation.ts:20:1</code></p>
     <p>Apply one ZORA-emitted draft mutation with the descriptor its control was projected from. The host
 keeps the draft: nothing is stored here, and manifest submission stays with the operation requests.</p>
+  </article><article class="item" data-search="resultingSelection src/authoring/applyAnkhAuthoringDraftMutation.ts Pair the capability a result selects with the input the draft already holds, so the result is held&#10;to that capability&#39;s fields while existing expressions stay accepted.">
+    <h3>resultingSelection</h3>
+    <p class="muted"><code>src/authoring/applyAnkhAuthoringDraftMutation.ts:76:1</code></p>
+    <p>Pair the capability a result selects with the input the draft already holds, so the result is held
+to that capability&#39;s fields while existing expressions stay accepted.</p>
+  </article><article class="item" data-search="invocation src/authoring/applyAnkhAuthoringDraftMutation.ts ">
+    <h3>invocation</h3>
+    <p class="muted"><code>src/authoring/applyAnkhAuthoringDraftMutation.ts:77:9</code></p>
+    <p class="empty">No description available.</p>
   </article><article class="item" data-search="draftSection src/authoring/applyAnkhAuthoringDraftMutation.ts Recognize the draft collections a control can address.">
     <h3>draftSection</h3>
-    <p class="muted"><code>src/authoring/applyAnkhAuthoringDraftMutation.ts:64:1</code></p>
+    <p class="muted"><code>src/authoring/applyAnkhAuthoringDraftMutation.ts:87:1</code></p>
     <p>Recognize the draft collections a control can address.</p>
   </article><article class="item" data-search="rejected src/authoring/applyAnkhAuthoringDraftMutation.ts Report a mutation that leaves the host draft unchanged.">
     <h3>rejected</h3>
-    <p class="muted"><code>src/authoring/applyAnkhAuthoringDraftMutation.ts:71:1</code></p>
+    <p class="muted"><code>src/authoring/applyAnkhAuthoringDraftMutation.ts:94:1</code></p>
     <p>Report a mutation that leaves the host draft unchanged.</p>
   </article>
     </section>
@@ -7883,29 +7914,30 @@ stored here and the manifest does not change.</p>
   </section><section id="view-src-authoring-createankhauthoringdraftdescriptor-ts" class="view" data-view="src/authoring/createAnkhAuthoringDraftDescriptor.ts" hidden>
     <section class="panel">
       <h2>src/authoring/createAnkhAuthoringDraftDescriptor.ts</h2>
-      <article class="item" data-search="createAnkhAuthoringDraftDescriptor src/authoring/createAnkhAuthoringDraftDescriptor.ts Derive the one descriptor that both projects a draft and validates the mutations it emits.">
+      <article class="item" data-search="createAnkhAuthoringDraftDescriptor src/authoring/createAnkhAuthoringDraftDescriptor.ts Derive the one descriptor that both projects a draft and validates the mutations it emits. An event&#10;descriptor follows the current draft value, because its input fields depend on the selection.">
     <h3>createAnkhAuthoringDraftDescriptor</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringDraftDescriptor.ts:27:1</code></p>
-    <p>Derive the one descriptor that both projects a draft and validates the mutations it emits.</p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringDraftDescriptor.ts:32:1</code></p>
+    <p>Derive the one descriptor that both projects a draft and validates the mutations it emits. An event
+descriptor follows the current draft value, because its input fields depend on the selection.</p>
   </article><article class="item" data-search="propertyDescriptor src/authoring/createAnkhAuthoringDraftDescriptor.ts Gate one property on the same metadata and binding rules the update operation enforces.">
     <h3>propertyDescriptor</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringDraftDescriptor.ts:43:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringDraftDescriptor.ts:49:1</code></p>
     <p>Gate one property on the same metadata and binding rules the update operation enforces.</p>
   </article><article class="item" data-search="propertyStructure src/authoring/createAnkhAuthoringDraftDescriptor.ts Describe only the literal types accepted by the instance property update operation.">
     <h3>propertyStructure</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringDraftDescriptor.ts:63:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringDraftDescriptor.ts:69:1</code></p>
     <p>Describe only the literal types accepted by the instance property update operation.</p>
   </article><article class="item" data-search="propBindingDescriptor src/authoring/createAnkhAuthoringDraftDescriptor.ts Describe a PropBinding draft only for a published bindable prop.">
     <h3>propBindingDescriptor</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringDraftDescriptor.ts:78:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringDraftDescriptor.ts:84:1</code></p>
     <p>Describe a PropBinding draft only for a published bindable prop.</p>
   </article><article class="item" data-search="eventBindingDescriptor src/authoring/createAnkhAuthoringDraftDescriptor.ts Describe an EventBinding draft only for a published event with a Runtime-offered target.">
     <h3>eventBindingDescriptor</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringDraftDescriptor.ts:90:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringDraftDescriptor.ts:96:1</code></p>
     <p>Describe an EventBinding draft only for a published event with a Runtime-offered target.</p>
   </article><article class="item" data-search="rejected src/authoring/createAnkhAuthoringDraftDescriptor.ts Explain why no draft of this identity can be edited.">
     <h3>rejected</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringDraftDescriptor.ts:102:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringDraftDescriptor.ts:112:1</code></p>
     <p>Explain why no draft of this identity can be edited.</p>
   </article>
     </section>
@@ -7922,7 +7954,7 @@ stored here and the manifest does not change.</p>
     <p>Route ZORA&#39;s Structure mutations to the host draft owner, never to a manifest operation.</p>
   </article><article class="item" data-search="unavailable src/authoring/createAnkhAuthoringDraftInput.ts Keep a control that lacks an owner input explicit rather than rendering it.">
     <h3>unavailable</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringDraftInput.ts:102:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringDraftInput.ts:104:1</code></p>
     <p>Keep a control that lacks an owner input explicit rather than rendering it.</p>
   </article>
     </section>
@@ -8141,10 +8173,49 @@ stored here and the manifest does not change.</p>
   </section><section id="view-src-authoring-createankheventbindingdescriptor-ts" class="view" data-view="src/authoring/createAnkhEventBindingDescriptor.ts" hidden>
     <section class="panel">
       <h2>src/authoring/createAnkhEventBindingDescriptor.ts</h2>
-      <article class="item" data-search="createAnkhEventBindingDescriptor src/authoring/createAnkhEventBindingDescriptor.ts Narrow the published invocation target to the capabilities Runtime metadata offers.">
+      <article class="item" data-search="createAnkhEventBindingDescriptor src/authoring/createAnkhEventBindingDescriptor.ts Narrow the published invocation target to the capabilities Runtime metadata offers, and the&#10;draft&#39;s own target input to the fields its selected capability declares. The accepted structure&#10;is the one a mutation result must satisfy.">
     <h3>createAnkhEventBindingDescriptor</h3>
-    <p class="muted"><code>src/authoring/createAnkhEventBindingDescriptor.ts:10:1</code></p>
-    <p>Narrow the published invocation target to the capabilities Runtime metadata offers.</p>
+    <p class="muted"><code>src/authoring/createAnkhEventBindingDescriptor.ts:17:1</code></p>
+    <p>Narrow the published invocation target to the capabilities Runtime metadata offers, and the
+draft&#39;s own target input to the fields its selected capability declares. The accepted structure
+is the one a mutation result must satisfy.</p>
+  </article><article class="item" data-search="withInput src/authoring/createAnkhEventBindingDescriptor.ts ">
+    <h3>withInput</h3>
+    <p class="muted"><code>src/authoring/createAnkhEventBindingDescriptor.ts:36:9</code></p>
+    <p class="empty">No description available.</p>
+  </article><article class="item" data-search="selectedInput src/authoring/createAnkhEventBindingDescriptor.ts Describe the drafted input map only when the selected capability declares input fields.">
+    <h3>selectedInput</h3>
+    <p class="muted"><code>src/authoring/createAnkhEventBindingDescriptor.ts:61:1</code></p>
+    <p>Describe the drafted input map only when the selected capability declares input fields.</p>
+  </article>
+    </section>
+  </section><section id="view-src-authoring-createankheventinputdescriptor-ts" class="view" data-view="src/authoring/createAnkhEventInputDescriptor.ts" hidden>
+    <section class="panel">
+      <h2>src/authoring/createAnkhEventInputDescriptor.ts</h2>
+      <article class="item" data-search="createAnkhEventInputDescriptor src/authoring/createAnkhEventInputDescriptor.ts Narrow one event draft&#39;s input map to the fields Runtime declares for its selected capability.&#10;String, number and boolean fields take a typed literal. A current value that is anything else,&#10;including an undeclared key, keeps the published expression descriptor so it is never dropped. An&#10;absent field of another type is opaque: it is named as having no editor and cannot be written.&#10;The accepted structure omits it, so no replacement of an ancestor can introduce it either.">
+    <h3>createAnkhEventInputDescriptor</h3>
+    <p class="muted"><code>src/authoring/createAnkhEventInputDescriptor.ts:16:1</code></p>
+    <p>Narrow one event draft&#39;s input map to the fields Runtime declares for its selected capability.
+String, number and boolean fields take a typed literal. A current value that is anything else,
+including an undeclared key, keeps the published expression descriptor so it is never dropped. An
+absent field of another type is opaque: it is named as having no editor and cannot be written.
+The accepted structure omits it, so no replacement of an ancestor can introduce it either.</p>
+  </article><article class="item" data-search="inputField src/authoring/createAnkhEventInputDescriptor.ts Choose the typed literal, preserved expression or unavailable descriptor of one field.">
+    <h3>inputField</h3>
+    <p class="muted"><code>src/authoring/createAnkhEventInputDescriptor.ts:49:1</code></p>
+    <p>Choose the typed literal, preserved expression or unavailable descriptor of one field.</p>
+  </article><article class="item" data-search="fieldPresentation src/authoring/createAnkhEventInputDescriptor.ts Label one field with its required marker and say why it has no typed editor.">
+    <h3>fieldPresentation</h3>
+    <p class="muted"><code>src/authoring/createAnkhEventInputDescriptor.ts:71:1</code></p>
+    <p>Label one field with its required marker and say why it has no typed editor.</p>
+  </article><article class="item" data-search="scalarType src/authoring/createAnkhEventInputDescriptor.ts Recognize the field types that have a typed literal editor.">
+    <h3>scalarType</h3>
+    <p class="muted"><code>src/authoring/createAnkhEventInputDescriptor.ts:92:1</code></p>
+    <p>Recognize the field types that have a typed literal editor.</p>
+  </article><article class="item" data-search="isLiteralOf src/authoring/createAnkhEventInputDescriptor.ts Recognize a literal expression that a typed editor can show without changing it.">
+    <h3>isLiteralOf</h3>
+    <p class="muted"><code>src/authoring/createAnkhEventInputDescriptor.ts:98:1</code></p>
+    <p>Recognize a literal expression that a typed editor can show without changing it.</p>
   </article>
     </section>
   </section><section id="view-src-authoring-createankhmediapoolinputs-ts" class="view" data-view="src/authoring/createAnkhMediaPoolInputs.ts" hidden>
