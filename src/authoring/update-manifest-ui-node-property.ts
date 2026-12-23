@@ -83,7 +83,9 @@ function isSupportedLiteralValue(property: UiComponentPropSchema, value: unknown
   const { type: propertyType } = property;
   return (
     (propertyType === 'enum' && property.enum?.some((member) => member === value) === true) ||
-    (propertyType === 'string' && typeof value === 'string') ||
+    (propertyType === 'string' &&
+      typeof value === 'string' &&
+      (property.enum === undefined || property.enum.some((member) => member === value))) ||
     (propertyType === 'boolean' && typeof value === 'boolean') ||
     (propertyType === 'number' && typeof value === 'number' && Number.isFinite(value))
   );
