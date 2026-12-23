@@ -249,6 +249,7 @@ const SOCIAL_MANAGER_OPERATIONS = {
     method: 'POST',
     path: '/publications/schedule',
     request: publicationScheduleRequest(),
+    validationError: publicationScheduleValidationError(),
   },
   'projects.social.publications.cancel': {
     intent: 'delete',
@@ -641,6 +642,20 @@ function publicationScheduleRequest() {
         timeZone: { type: 'string' as const },
       },
     },
+  };
+}
+
+/*** Allow only the local-schedule rejection codes declared by the Projects host to become bindable. */
+function publicationScheduleValidationError() {
+  return {
+    codePath: 'error.code',
+    codes: [
+      'invalid_local_time',
+      'invalid_time_zone',
+      'nonexistent_local_time',
+      'ambiguous_local_time',
+      'past_local_time',
+    ],
   };
 }
 
@@ -1389,7 +1404,9 @@ function composerFeedback(): BindingExpression {
 }
 
 /*** Read the released Runtime lifecycle of the latest component-triggered operation. */
-function eventOperationValue(path: 'errorMessage' | 'nodeId' | 'status'): BindingExpression {
+function eventOperationValue(
+  path: 'errorCode' | 'errorMessage' | 'nodeId' | 'status',
+): BindingExpression {
   return withFallback({ capability: 'runtime.eventOperation' as Capability['id'], path }, '');
 }
 
@@ -2583,30 +2600,46 @@ function localSchedule(): Record<'localDate' | 'localTime' | 'timeZone', Binding
   };
 }
 
-/*** Explain a failed request without inventing the reason, which Runtime does not expose. */
+/*** Explain a declared schedule rejection; every other failure keeps Runtime's generic message. */
 function operationFailureMessage(): BindingExpression {
+  const inZone = (before: string, after: string): BindingExpression => ({
+    kind: 'string',
+    parts: [literal(before), workspaceTimeZone(), literal(after)],
+  });
   return {
     kind: 'lookup',
-    source: eventOperationValue('nodeId'),
+    source: eventOperationValue('errorCode'),
     cases: [
       {
-        key: 'schedule-confirm',
-        value: {
-          kind: 'string',
-          parts: [
-            literal(
-              'The host did not confirm the schedule. Your draft is unchanged. Check that the date and time are valid, in the future, and occur exactly once in ',
-            ),
-            workspaceTimeZone(),
-            literal(' (clock changes can skip or repeat times), then try again.'),
-          ],
-        },
+        key: 'invalid_local_time',
+        value: literal('This date or time is not valid. Choose the date and time again.'),
+      },
+      {
+        key: 'invalid_time_zone',
+        value: inZone('The time zone ', ' is not supported. Choose another workspace time zone.'),
+      },
+      {
+        key: 'nonexistent_local_time',
+        value: inZone(
+          'This time does not exist in ',
+          ' because the clocks skip it. Choose another time.',
+        ),
+      },
+      {
+        key: 'ambiguous_local_time',
+        value: inZone(
+          'This time occurs twice in ',
+          ' because the clocks are set back. Choose a time outside the repeated period.',
+        ),
+      },
+      {
+        key: 'past_local_time',
+        value: inZone('This time has already passed in ', '. Choose a future date and time.'),
       },
     ],
     fallback: eventOperationValue('errorMessage'),
   };
 }
-
 /*** Upload one image and attach it to the current draft only after the host accepted it. */
 function composerUpload(): readonly EventBinding[] {
   const mediaId = slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId');

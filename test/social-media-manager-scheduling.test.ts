@@ -31,8 +31,10 @@ function savedDraft(): Record<string, BindingValue> {
   return { ...draft, id: 'draft-1', revision: 3, savedSignature: signature };
 }
 
-/*** Answer every host call the same way and record it. */
-function createRecorder(accepts: boolean) {
+const GENERIC_FAILURE = 'The operation could not be completed. Please try again.';
+
+/*** Answer every host call the same way, optionally rejecting with one code, and record it. */
+function createRecorder(accepts: boolean, code?: string) {
   const calls: { capability: string; input: unknown }[] = [];
   return {
     calls,
@@ -42,20 +44,26 @@ function createRecorder(accepts: boolean) {
       return Promise.resolve(
         accepts
           ? { data, diagnostics: [], ok: true as const }
-          : { diagnostics: [], ok: false as const },
+          : {
+              diagnostics:
+                code === undefined
+                  ? []
+                  : [{ code, message: 'Host detail', severity: 'error' as const }],
+              ok: false as const,
+            },
       );
     },
   };
 }
 
 /*** Dispatch authored events through Runtime with retained state and result slots. */
-function createHost(initial: Record<string, BindingValue>, accepts = true) {
-  const recorder = createRecorder(accepts);
+function createHost(initial: Record<string, BindingValue>, accepts = true, code?: string) {
+  const recorder = createRecorder(accepts, code);
   const slots = new Map<string, BindingValue | undefined>();
   const stateAdapter = runtime.createRuntimeMemoryStateAdapter({
     initialState: { [PREFIX]: initial },
   });
-  const operation = { errorMessage: '', nodeId: '', status: 'idle' };
+  let operation: object = { errorMessage: '', nodeId: '', status: 'idle' };
   const executeCapability = runtime.composeRuntimeCapabilityExecutor({
     apiCapabilityExecutor: recorder.execute,
     stateAdapter,
@@ -83,8 +91,9 @@ function createHost(initial: Record<string, BindingValue>, accepts = true) {
         event: { payload, sourceNodeId: componentId, type },
         eventName,
         executeCapability,
+        apis: manifest.infra.apis ?? {},
         eventOperationLifecycle: runtime.createRuntimeEventOperationLifecycle((next) => {
-          Object.assign(operation, next);
+          operation = next;
         }),
         node: { id: componentId, type: 'Button' } satisfies UiNode,
         resultSlots: Object.fromEntries(slots),
@@ -156,16 +165,76 @@ test('Scheduling stays unavailable until both date and time are chosen', () => {
   }
 });
 
-test('A rejected schedule keeps the draft and claims no publication', async () => {
-  const draft = savedDraft();
-  const host = createHost({ draft, schedule: civil }, false);
+test('The schedule operation declares exactly the host codes', () => {
+  const operations = manifest.infra.apis?.['social-manager']?.endpoints.social?.operations ?? {};
 
-  await host.dispatch('schedule-confirm');
+  expect(operations['projects.social.publications.schedule']?.validationError).toEqual({
+    codePath: 'error.code',
+    codes: [
+      'invalid_local_time',
+      'invalid_time_zone',
+      'nonexistent_local_time',
+      'ambiguous_local_time',
+      'past_local_time',
+    ],
+  });
+});
 
-  expect(host.calls).toHaveLength(1);
-  expect(host.prop('composer-publication-status', 'text')).toBe(
-    'The host did not confirm the schedule. Your draft is unchanged. Check that the date and time are valid, in the future, and occur exactly once in Europe/Zurich (clock changes can skip or repeat times), then try again.',
+test('Each declared rejection is explained and keeps the draft, zone, and status', async () => {
+  const messages = {
+    ambiguous_local_time:
+      'This time occurs twice in America/New_York because the clocks are set back. Choose a time outside the repeated period.',
+    invalid_local_time: 'This date or time is not valid. Choose the date and time again.',
+    invalid_time_zone:
+      'The time zone America/New_York is not supported. Choose another workspace time zone.',
+    nonexistent_local_time:
+      'This time does not exist in America/New_York because the clocks skip it. Choose another time.',
+    past_local_time:
+      'This time has already passed in America/New_York. Choose a future date and time.',
+  };
+
+  for (const [code, message] of Object.entries(messages)) {
+    const draft = savedDraft();
+    const publication = { key: 'earlier', status: 'waiting_for_approval' };
+    const host = createHost({ draft, publication, schedule: civil }, false, code);
+    await host.dispatch(
+      'workspace-timezone',
+      'valueChange',
+      { value: 'America/New_York' },
+      'select.valueChange',
+    );
+
+    await host.dispatch('schedule-confirm');
+
+    expect(host.prop('composer-publication-status', 'text')).toBe(message);
+    expect(host.read('draft')).toEqual(draft);
+    expect(host.read('schedule')).toEqual(civil);
+    expect(host.read('publication.status')).toBe(publication.status);
+    expect(host.prop('workspace-timezone', 'value')).toBe('America/New_York');
+  }
+});
+
+test('Unknown and undeclared failures keep the generic feedback', async () => {
+  for (const code of [undefined, 'invalid_publication_request']) {
+    const draft = savedDraft();
+    const host = createHost({ draft, schedule: civil }, false, code);
+
+    await host.dispatch('schedule-confirm');
+
+    expect(host.calls).toHaveLength(1);
+    expect(host.prop('composer-publication-status', 'text')).toBe(GENERIC_FAILURE);
+    expect(host.read('draft')).toEqual(draft);
+  }
+});
+
+test('A declared code is not exposed for an operation that does not declare it', async () => {
+  const host = createHost(
+    { draft: savedDraft(), publish: { mode: 'now' } },
+    false,
+    'past_local_time',
   );
-  expect(host.read('draft')).toEqual(draft);
-  expect(host.read('schedule')).toEqual(civil);
+
+  await host.dispatch('composer-publish-now');
+
+  expect(host.prop('composer-publication-status', 'text')).toBe(GENERIC_FAILURE);
 });
