@@ -31,9 +31,14 @@ export type {
   AnkhAuthoringScreenUpsertAction,
 } from '../types/ankh-authoring.js';
 export type {
+  AnkhAuthoringScreenMutationRequest,
   AnkhAuthoringThemeMutationRequest,
+  ApplyManifestScreenMutationInput,
+  ApplyManifestScreenMutationResult,
   ApplyManifestThemeMutationInput,
   ApplyManifestThemeMutationResult,
+  ManifestScreenMutationDiagnostic,
+  ManifestScreenMutationDiagnosticCode,
   ManifestThemeMutationDiagnostic,
   ManifestThemeMutationDiagnosticCode,
   ManifestUiNodeAuthoringDiagnostic,
@@ -51,9 +56,11 @@ export type {
 export { appendBindingEvent } from './appendBindingEvent.js';
 export { applyAnkhAuthoringDraftMutation } from './applyAnkhAuthoringDraftMutation.js';
 export { applyAnkhMediaDraftMutation } from './applyAnkhMediaDraftMutation.js';
+export { applyManifestScreenMutation } from './applyManifestScreenMutation.js';
 export { applyManifestThemeMutation } from './applyManifestThemeMutation.js';
 export { collectMediaAssetUsages } from './collectMediaAssetUsages.js';
 export { createAnkhAuthoringConfiguration } from './createAnkhAuthoringConfiguration.js';
+export { createManifestScreenMutationInput } from './createManifestScreenMutationInput.js';
 export { createManifestThemeMutationInput } from './createManifestThemeMutationInput.js';
 export { createMediaAssetId } from './createMediaAssetId.js';
 export { createMediaAssetReference } from './createMediaAssetReference.js';
