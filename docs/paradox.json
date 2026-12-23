@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.20.2",
+      "value": "v13.20.3",
       "color": "cb3837"
     },
     {
@@ -5808,7 +5808,7 @@
       "description": "Copy the selected screen root after the unique node has been resolved.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 93,
+        "line": 95,
         "column": 1
       }
     },
@@ -5817,7 +5817,7 @@
       "description": "Copy only the selected node's branch while retaining every unrelated manifest value.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 113,
+        "line": 115,
         "column": 1
       }
     },
@@ -5826,7 +5826,7 @@
       "description": "Identify a literal property that has a retained manifest binding.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 143,
+        "line": 145,
         "column": 1
       }
     },
@@ -5835,7 +5835,7 @@
       "description": "Build a consistent diagnostic for one rejected authoring request.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 150,
+        "line": 152,
         "column": 1
       }
     },
@@ -5844,7 +5844,7 @@
       "description": "Create the explicit rejected result returned by manifest-node authoring operations.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 160,
+        "line": 162,
         "column": 1
       }
     },
