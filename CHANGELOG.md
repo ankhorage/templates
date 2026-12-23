@@ -1,5 +1,17 @@
 # @ankhorage/templates
 
+## 13.20.2
+
+### Patch Changes
+
+- c62914b: Fix the Social Media Manager asset library: list media before the search is initialized or after it is cleared, keep library uploads from changing draft media, show scoped upload progress, success and failure, and compose the filter row, media grid and selected-asset detail for wide and compact layouts.
+- 8c18c6c: Social Media Manager: show the app title instead of the Flow product branding, run the workspace header edge to edge, widen Approvals, and remove the hard bottom edge of the sidebar artwork.
+- c05a202: Update dependencies: `@ankhorage/runtime`.
+- ee1e9c7: Repair the Social Media Manager post editor: keep the in-progress post when using assets, restore saved
+  drafts with their destination, save incomplete drafts with empty media and destinations, choose between
+  Publish now and Schedule for later, block preview and publication of unsaved revisions, and show failed
+  and pending-approval requests.
+
 ## 13.20.1
 
 ### Patch Changes
