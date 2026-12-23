@@ -11,7 +11,11 @@ export function createAnkhAuthoringRoutes(input: {
   readonly componentDataBindingRegistry: undefined | { readonly node: UiNode };
   readonly componentRecipe:
     | undefined
-    | { readonly readOnlyFields: readonly string[]; readonly recipeName: string }
+    | {
+        readonly readOnlyFields: readonly string[];
+        readonly recipeName: string;
+        readonly tokenDiagnostic?: string;
+      }
     | { readonly reason: string };
   readonly media: UiNode | undefined;
   readonly metadata: undefined | { readonly node: UiNode };
@@ -154,7 +158,11 @@ function componentRecipeGaps(
   return [
     {
       routeIds,
-      summary: `${recipe.recipeName} ${recipe.readOnlyFields.join(', ')} stay read-only because ZORA offers no options for their token family.`,
+      summary: `${recipe.recipeName} ${recipe.readOnlyFields.join(', ')} stay read-only because ${
+        recipe.tokenDiagnostic === undefined
+          ? 'ZORA offers no options for their token family.'
+          : `the theme does not compile: ${recipe.tokenDiagnostic}`
+      }`,
     },
   ];
 }

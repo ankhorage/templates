@@ -23,6 +23,7 @@ type ComponentRecipeProjection =
       readonly node: UiNode;
       readonly readOnlyFields: readonly string[];
       readonly recipeName: string;
+      readonly tokenDiagnostic?: string;
     }
   | { readonly reason: string };
 
@@ -74,6 +75,9 @@ export function createComponentRecipeProjection(input: {
     node: projection.node,
     readOnlyFields: descriptor.readOnlyFields,
     recipeName: descriptor.recipeName,
+    ...(descriptor.tokenDiagnostic === undefined
+      ? {}
+      : { tokenDiagnostic: descriptor.tokenDiagnostic }),
   };
 }
 
