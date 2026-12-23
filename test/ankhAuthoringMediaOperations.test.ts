@@ -1,0 +1,181 @@
+import { expect, test } from 'bun:test';
+
+import { resolveTemplate } from '../src';
+import {
+  applyAnkhMediaDraftMutation,
+  createAnkhAuthoringConfiguration,
+  registerUrlMediaAsset,
+  removeMediaAsset,
+} from '../src/authoring';
+
+const theme = {
+  dark: { harmony: 'monochromatic' as const, primaryColor: '#312E81' },
+  id: 'default',
+  light: { harmony: 'monochromatic' as const, primaryColor: '#4F46E5' },
+  name: 'Default',
+};
+
+const mediaDraft = {
+  capability: 'host.media.draft' as const,
+  statePath: ['authoring', 'mediaDraft'],
+  value: { kind: 'image' as const, name: 'Hero', url: 'https://example.com/new.png' },
+};
+
+const authority = {
+  mutationCapabilities: {
+    mediaRemove: 'templates.manifest.media.remove' as const,
+    mediaUrlRegister: 'templates.manifest.media.url.register' as const,
+  },
+  mutationContext: { input: { projectId: { kind: 'literal' as const, value: 'p1' } } },
+};
+
+test('composes generic controls and exact operation requests under supplied authority', () => {
+  const authored = configure({ ...authority, mediaDraft });
+  const types = new Set(nodeTypes(authored.screens.media));
+
+  expect(types.has('TextInput')).toBe(true);
+  expect(types.has('Select')).toBe(true);
+  expect(authored.dataBindings['ankh-media-register']?.events?.press).toEqual([
+    {
+      target: {
+        capability: 'templates.manifest.media.url.register',
+        input: {
+          kind: draftField('kind'),
+          name: draftField('name'),
+          projectId: { kind: 'literal', value: 'p1' },
+          url: draftField('url'),
+        },
+      },
+    },
+  ]);
+  expect(authored.dataBindings['ankh-media-remove-brand']?.events?.press).toEqual([
+    {
+      target: {
+        capability: 'templates.manifest.media.remove',
+        input: {
+          mediaId: { kind: 'literal', value: 'brand' },
+          projectId: { kind: 'literal', value: 'p1' },
+        },
+      },
+    },
+  ]);
+  expect(authored.dataBindings['ankh-media-remove-hero']).toBeUndefined();
+  expect(authored.manifestMutationCapabilities).toEqual([
+    'templates.manifest.media.url.register',
+    'templates.manifest.media.remove',
+  ]);
+});
+
+test('keeps the media pool read-only without authority or context', () => {
+  for (const partial of [
+    {},
+    { mutationCapabilities: authority.mutationCapabilities },
+    { mutationContext: authority.mutationContext },
+  ]) {
+    const authored = configure({ ...partial, mediaDraft });
+    const types = nodeTypes(authored.screens.media);
+
+    expect(types).not.toContain('Button');
+    expect(types).not.toContain('TextInput');
+    expect(authored.authoringInputs.map(({ availability }) => availability)).toEqual([
+      'unavailable',
+      'unavailable',
+    ]);
+  }
+});
+
+test('registers a normalized URL under a new identity without replacing existing media', () => {
+  const manifest = mediaManifest();
+  const result = registerUrlMediaAsset(manifest, mediaDraft.value);
+
+  if (!result.ok) throw new Error('Registration was rejected.');
+  expect(result.asset.id).toBe('hero-2');
+  expect(result.manifest.media?.assets.hero).toEqual(manifest.media.assets.hero);
+  expect(result.manifest.media?.assets.brand).toEqual(manifest.media.assets.brand);
+  expect(
+    registerUrlMediaAsset(manifest, { ...mediaDraft.value, url: 'https://user:pw@example.com/a' }),
+  ).toEqual({ error: 'invalid-url', ok: false });
+});
+
+test('rejects removing referenced media', () => {
+  expect(removeMediaAsset(mediaManifest(), 'hero')).toMatchObject({ ok: false, reason: 'in-use' });
+});
+
+test('applies draft mutations only to the supplied media draft', () => {
+  const request = {
+    draftPath: mediaDraft.statePath,
+    kind: 'set' as const,
+    path: ['name'],
+    value: 'Cover',
+  };
+
+  expect(applyAnkhMediaDraftMutation({ draft: mediaDraft, request })).toEqual({
+    status: 'updated',
+    value: { ...mediaDraft.value, name: 'Cover' },
+  });
+  expect(
+    applyAnkhMediaDraftMutation({
+      draft: mediaDraft,
+      request: { ...request, draftPath: ['elsewhere'] },
+    }).status,
+  ).toBe('rejected');
+});
+
+function configure(
+  input: Omit<Parameters<typeof createAnkhAuthoringConfiguration>[0], 'statePaths' | 'theme'>,
+) {
+  return createAnkhAuthoringConfiguration({
+    ...input,
+    mediaManifest: mediaManifest(),
+    statePaths: { theme: ['authoring', 'theme'] },
+    theme,
+  });
+}
+
+function draftField(name: string) {
+  return {
+    kind: 'state' as const,
+    path: { kind: 'literal' as const, value: [...mediaDraft.statePath, name] },
+  };
+}
+
+function nodeTypes(node: undefined | { type: string; children?: readonly unknown[] }): string[] {
+  if (!node) return [];
+  const children = (node.children ?? []) as readonly { type: string }[];
+  return [node.type, ...children.flatMap((child) => nodeTypes(child))];
+}
+
+function mediaManifest() {
+  const base = resolveTemplate('games', 'grossmeister').createAppManifest();
+  return {
+    ...base,
+    media: {
+      assets: {
+        brand: {
+          id: 'brand',
+          kind: 'image' as const,
+          name: 'Brand mark',
+          source: { bucket: 'brand-assets', kind: 'storage' as const, path: 'brand.png' },
+        },
+        hero: {
+          id: 'hero',
+          kind: 'image' as const,
+          name: 'Hero',
+          source: { kind: 'url' as const, url: 'https://example.com/hero.png' },
+        },
+      },
+    },
+    screens: {
+      ...base.screens,
+      home: {
+        id: 'home',
+        name: 'Home',
+        root: {
+          children: [{ id: 'home-hero', props: { source: { mediaId: 'hero' } }, type: 'Image' }],
+          id: 'home-root',
+          type: 'Screen',
+        },
+      },
+    },
+  };
+}

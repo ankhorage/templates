@@ -27,7 +27,7 @@ test('projects the supplied manifest media registry into the read-only canonical
   expect(authored.ownerGaps.find(({ routeIds }) => routeIds.includes('media'))).toEqual({
     routeIds: ['media'],
     summary:
-      'A published storage/import capability and host request context are required before media mutations can be rendered as actions.',
+      'A published storage/import capability is required before device uploads or stored files can be changed from the media pool.',
   });
   expect(authored.screens.media).toMatchObject({ id: 'ankh-media', type: 'Screen' });
   expectMediaPoolPresentation(authored);

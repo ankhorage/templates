@@ -3,8 +3,12 @@ export type {
   AnkhAuthoringDraftMutationRequest,
   AnkhAuthoringInputConfiguration,
   AnkhAuthoringInputContext,
+  AnkhAuthoringMediaDraft,
+  AnkhAuthoringMediaDraftContext,
   ApplyAnkhAuthoringDraftMutationInput,
   ApplyAnkhAuthoringDraftMutationResult,
+  ApplyAnkhMediaDraftMutationInput,
+  ApplyAnkhMediaDraftMutationResult,
 } from '../types/ankh-authoring-inputs.js';
 export type {
   AnkhAuthoringBindingEventAppendAction,
@@ -42,9 +46,11 @@ export type {
   UpdateManifestUiNodePropertyInput,
   UpdateManifestUiNodePropertyResult,
   UrlMediaAssetResult,
+  UrlMediaRegistrationResult,
 } from '../types/manifest-authoring.js';
 export { appendBindingEvent } from './appendBindingEvent.js';
 export { applyAnkhAuthoringDraftMutation } from './applyAnkhAuthoringDraftMutation.js';
+export { applyAnkhMediaDraftMutation } from './applyAnkhMediaDraftMutation.js';
 export { applyManifestThemeMutation } from './applyManifestThemeMutation.js';
 export { collectMediaAssetUsages } from './collectMediaAssetUsages.js';
 export { createAnkhAuthoringConfiguration } from './createAnkhAuthoringConfiguration.js';
@@ -54,6 +60,7 @@ export { createMediaAssetReference } from './createMediaAssetReference.js';
 export { createUrlMediaAsset } from './createUrlMediaAsset.js';
 export { listMediaAssets } from './listMediaAssets.js';
 export { moveBindingEvent } from './moveBindingEvent.js';
+export { registerUrlMediaAsset } from './registerUrlMediaAsset.js';
 export { removeBindingEvent } from './removeBindingEvent.js';
 export { removeBindingProp } from './removeBindingProp.js';
 export { removeMediaAsset } from './removeMediaAsset.js';

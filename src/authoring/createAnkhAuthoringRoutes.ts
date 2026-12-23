@@ -95,7 +95,7 @@ function ownerGaps(
     {
       routeIds: ['media'],
       summary:
-        'A published storage/import capability and host request context are required before media mutations can be rendered as actions.',
+        'A published storage/import capability is required before device uploads or stored files can be changed from the media pool.',
     },
     ...(input.media
       ? []

@@ -13,6 +13,8 @@ const MUTATION_CAPABILITY_IDS = [
   'templates.manifest.binding.event.append',
   'templates.manifest.binding.event.remove',
   'templates.manifest.binding.event.move',
+  'templates.manifest.media.url.register',
+  'templates.manifest.media.remove',
 ] as const;
 
 test('publishes only the existing manifest mutation operations as action capabilities', () => {
