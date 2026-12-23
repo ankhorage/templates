@@ -37,6 +37,7 @@ export function applyAnkhAuthoringDraftMutation(
   ) {
     return rejected('The request does not address a draft of the supplied context.');
   }
+  const value = readOwnProperty<unknown>(readOwnProperty(draft, section) ?? {}, name);
   const described = createAnkhAuthoringDraftDescriptor(
     {
       bindingCapabilities: authoringInputs.bindingCapabilities,
@@ -45,9 +46,9 @@ export function applyAnkhAuthoringDraftMutation(
     },
     section,
     name,
+    value,
   );
   if (!described.ok) return rejected(described.reason);
-  const value = readOwnProperty<unknown>(readOwnProperty(draft, section) ?? {}, name);
   if (value === undefined) return rejected('The host has not supplied a draft value.');
   const applied = applyMutation(
     described.structure,
