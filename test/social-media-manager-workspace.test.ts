@@ -249,7 +249,7 @@ function expectContentEditorBindings(manifest: AppManifest): void {
   expect(manifest.dataBindings?.['schedule-time']?.componentType).toBe('TimePicker');
   expect(bindings).toContain('schedule.date');
   expect(bindings).toContain('schedule.time');
-  expect(bindings).toContain(':00.000Z');
+  expect(bindings).not.toContain(':00.000Z');
 }
 
 test('Social Media Manager composes the Content editor from released labelled, media, and temporal controls', () => {
