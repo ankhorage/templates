@@ -8,7 +8,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 24,
+      "line": 25,
       "column": 1
     },
     "exportPaths": [
@@ -64,7 +64,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 52,
+      "line": 53,
       "column": 1
     },
     "exportPaths": [
@@ -84,7 +84,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 34,
+      "line": 35,
       "column": 1
     },
     "exportPaths": [
@@ -113,6 +113,92 @@
         "name": "screenId",
         "kind": "property",
         "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "AnkhAuthoringMediaDraft",
+    "description": "Values of one URL media registration before it is submitted.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/ankh-authoring-inputs.ts",
+    "sourceLocation": {
+      "filePath": "src/types/ankh-authoring-inputs.ts",
+      "line": 87,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "kind",
+        "kind": "property",
+        "type": "\"image\" | \"audio\" | \"video\" | \"font\" | \"file\"",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "name",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "url",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "AnkhAuthoringMediaDraftContext",
+    "description": "Host-owned URL registration draft. The host capability receives ZORA's Structure mutations with\n`draftPath`, applies them with `applyAnkhMediaDraftMutation`, and supplies the value again.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/ankh-authoring-inputs.ts",
+    "sourceLocation": {
+      "filePath": "src/types/ankh-authoring-inputs.ts",
+      "line": 79,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "AnkhAuthoringMediaDraft"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "capability",
+        "kind": "property",
+        "type": "`${string}.${string}`",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "statePath",
+        "kind": "property",
+        "type": "readonly string[]",
+        "required": true,
+        "description": "Runtime state path exposing `value`."
+      },
+      {
+        "name": "value",
+        "kind": "property",
+        "type": "AnkhAuthoringMediaDraft",
         "required": true,
         "description": null
       }
@@ -277,7 +363,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 62,
+      "line": 63,
       "column": 1
     },
     "exportPaths": [
@@ -329,7 +415,101 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 70,
+      "line": 71,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "applyAnkhMediaDraftMutation",
+    "description": "Apply one ZORA-emitted mutation to the URL registration draft. The host keeps the draft: nothing is\nstored here and the manifest does not change.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/applyAnkhMediaDraftMutation.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/applyAnkhMediaDraftMutation.ts",
+      "line": 18,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ApplyAnkhMediaDraftMutationInput",
+      "ApplyAnkhMediaDraftMutationResult"
+    ],
+    "signatures": [
+      {
+        "label": "(input: ApplyAnkhMediaDraftMutationInput) => ApplyAnkhMediaDraftMutationResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "ApplyAnkhMediaDraftMutationInput",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ApplyAnkhMediaDraftMutationResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "ApplyAnkhMediaDraftMutationInput",
+    "description": "One emitted media draft mutation with the draft its controls were composed from.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/ankh-authoring-inputs.ts",
+    "sourceLocation": {
+      "filePath": "src/types/ankh-authoring-inputs.ts",
+      "line": 94,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "AnkhAuthoringMediaDraftContext"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "draft",
+        "kind": "property",
+        "type": "AnkhAuthoringMediaDraftContext",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "request",
+        "kind": "property",
+        "type": "StructureMutation & { readonly draftPath: readonly string[]; }",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "ApplyAnkhMediaDraftMutationResult",
+    "description": "The next media draft for the host to store, or why nothing changed.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/ankh-authoring-inputs.ts",
+    "sourceLocation": {
+      "filePath": "src/types/ankh-authoring-inputs.ts",
+      "line": 100,
       "column": 1
     },
     "exportPaths": [
@@ -2105,6 +2285,48 @@
     "structuredRows": []
   },
   {
+    "name": "registerUrlMediaAsset",
+    "description": "Register a credential-free URL as a new canonical media asset without replacing an existing entry.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/registerUrlMediaAsset.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/registerUrlMediaAsset.ts",
+      "line": 10,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UrlMediaRegistrationResult"
+    ],
+    "signatures": [
+      {
+        "label": "(manifest: AppManifest, input: { readonly kind: MediaAssetKind; readonly name: string; readonly url: string; }) => UrlMediaRegistrationResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "{ readonly kind: MediaAssetKind; readonly name: string; readonly url: string; }",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "manifest",
+            "type": "AppManifest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "UrlMediaRegistrationResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "removeBindingEvent",
     "description": "Immutably remove one indexed event action while retaining the remaining ordered event sequence.",
     "isReadme": false,
@@ -3405,6 +3627,26 @@
   },
   {
     "name": "UrlMediaAssetResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 123,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "UrlMediaRegistrationResult",
     "description": null,
     "isReadme": false,
     "examples": [],

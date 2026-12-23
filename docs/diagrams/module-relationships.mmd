@@ -2,12 +2,14 @@ graph LR
   module_package_json["package.json"]
   module_src_authoring_appendBindingEvent_ts["src/authoring/appendBindingEvent.ts"]
   module_src_authoring_applyAnkhAuthoringDraftMutation_ts["src/authoring/applyAnkhAuthoringDraftMutation.ts"]
+  module_src_authoring_applyAnkhMediaDraftMutation_ts["src/authoring/applyAnkhMediaDraftMutation.ts"]
   module_src_authoring_applyManifestThemeMutation_ts["src/authoring/applyManifestThemeMutation.ts"]
   module_src_authoring_collectMediaAssetUsages_ts["src/authoring/collectMediaAssetUsages.ts"]
   module_src_authoring_combineAnkhAuthoringInputs_ts["src/authoring/combineAnkhAuthoringInputs.ts"]
   module_src_authoring_component_validation_ts["src/authoring/component-validation.ts"]
   module_src_authoring_compose_category_manifest_ts["src/authoring/compose-category-manifest.ts"]
   module_src_authoring_create_manifest_shell_ts["src/authoring/create-manifest-shell.ts"]
+  module_src_authoring_createAnkhAuthoringActionControl_ts["src/authoring/createAnkhAuthoringActionControl.ts"]
   module_src_authoring_createAnkhAuthoringConfiguration_ts["src/authoring/createAnkhAuthoringConfiguration.ts"]
   module_src_authoring_createAnkhAuthoringDraftDescriptor_ts["src/authoring/createAnkhAuthoringDraftDescriptor.ts"]
   module_src_authoring_createAnkhAuthoringDraftInput_ts["src/authoring/createAnkhAuthoringDraftInput.ts"]
@@ -20,6 +22,7 @@ graph LR
   module_src_authoring_createAnkhAuthoringRoutes_ts["src/authoring/createAnkhAuthoringRoutes.ts"]
   module_src_authoring_createAnkhAuthoringScreens_ts["src/authoring/createAnkhAuthoringScreens.ts"]
   module_src_authoring_createAnkhEventBindingDescriptor_ts["src/authoring/createAnkhEventBindingDescriptor.ts"]
+  module_src_authoring_createAnkhMediaPoolInputs_ts["src/authoring/createAnkhMediaPoolInputs.ts"]
   module_src_authoring_createAnkhMediaPoolProjection_ts["src/authoring/createAnkhMediaPoolProjection.ts"]
   module_src_authoring_createManifestThemeMutationInput_ts["src/authoring/createManifestThemeMutationInput.ts"]
   module_src_authoring_createMediaAssetId_ts["src/authoring/createMediaAssetId.ts"]
@@ -31,6 +34,7 @@ graph LR
   module_src_authoring_listMediaAssets_ts["src/authoring/listMediaAssets.ts"]
   module_src_authoring_moveBindingEvent_ts["src/authoring/moveBindingEvent.ts"]
   module_src_authoring_projectAnkhAuthoringStructure_ts["src/authoring/projectAnkhAuthoringStructure.ts"]
+  module_src_authoring_registerUrlMediaAsset_ts["src/authoring/registerUrlMediaAsset.ts"]
   module_src_authoring_removeBindingEvent_ts["src/authoring/removeBindingEvent.ts"]
   module_src_authoring_removeBindingProp_ts["src/authoring/removeBindingProp.ts"]
   module_src_authoring_removeMediaAsset_ts["src/authoring/removeMediaAsset.ts"]
@@ -89,6 +93,11 @@ graph LR
   module_src_authoring_applyAnkhAuthoringDraftMutation_ts --> module_src_authoring_toStructureValue_ts
   module_src_authoring_applyAnkhAuthoringDraftMutation_ts --> module_src_constants_ankhAuthoringDraft_ts
   module_src_authoring_applyAnkhAuthoringDraftMutation_ts --> module_src_types_ankh_authoring_inputs_ts
+  module_src_authoring_applyAnkhMediaDraftMutation_ts --> module_src_authoring_isStructureMutation_ts
+  module_src_authoring_applyAnkhMediaDraftMutation_ts --> module_src_authoring_toStructureMutation_ts
+  module_src_authoring_applyAnkhMediaDraftMutation_ts --> module_src_authoring_toStructureValue_ts
+  module_src_authoring_applyAnkhMediaDraftMutation_ts --> module_src_constants_ankhAuthoringDraft_ts
+  module_src_authoring_applyAnkhMediaDraftMutation_ts --> module_src_types_ankh_authoring_inputs_ts
   module_src_authoring_applyManifestThemeMutation_ts --> module_src_authoring_isStructureMutation_ts
   module_src_authoring_applyManifestThemeMutation_ts --> module_src_authoring_toStructureValue_ts
   module_src_authoring_applyManifestThemeMutation_ts --> module_src_types_manifest_authoring_ts
@@ -106,6 +115,7 @@ graph LR
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhAuthoringOperationActions_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhAuthoringRoutes_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhAuthoringScreens_ts
+  module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhMediaPoolInputs_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhMediaPoolProjection_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createThemeProjections_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_projectAnkhAuthoringStructure_ts
@@ -129,6 +139,7 @@ graph LR
   module_src_authoring_createAnkhAuthoringInputs_ts --> module_src_authoring_createAnkhAuthoringPropBindingInputs_ts
   module_src_authoring_createAnkhAuthoringInputs_ts --> module_src_authoring_createAnkhAuthoringPropertyInputs_ts
   module_src_authoring_createAnkhAuthoringInputs_ts --> module_src_types_ankh_authoring_inputs_ts
+  module_src_authoring_createAnkhAuthoringOperationActions_ts --> module_src_authoring_createAnkhAuthoringActionControl_ts
   module_src_authoring_createAnkhAuthoringOperationActions_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhAuthoringPropBindingInputs_ts --> module_src_authoring_combineAnkhAuthoringInputs_ts
   module_src_authoring_createAnkhAuthoringPropBindingInputs_ts --> module_src_authoring_createAnkhAuthoringDraftInput_ts
@@ -144,6 +155,14 @@ graph LR
   module_src_authoring_createAnkhAuthoringScreens_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhEventBindingDescriptor_ts --> module_src_authoring_resolveContractReference_ts
   module_src_authoring_createAnkhEventBindingDescriptor_ts --> module_src_types_ankh_authoring_inputs_ts
+  module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_collectMediaAssetUsages_ts
+  module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_combineAnkhAuthoringInputs_ts
+  module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_createAnkhAuthoringActionControl_ts
+  module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_listMediaAssets_ts
+  module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_toStructureValue_ts
+  module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_constants_ankhAuthoringDraft_ts
+  module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_types_ankh_authoring_inputs_ts
+  module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts --> module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts --> module_src_authoring_createMediaAssetReference_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts --> module_src_authoring_listMediaAssets_ts
@@ -153,6 +172,10 @@ graph LR
   module_src_authoring_moveBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_projectAnkhAuthoringStructure_ts --> module_src_authoring_resolveContractReference_ts
   module_src_authoring_projectAnkhAuthoringStructure_ts --> module_src_authoring_toStructureValue_ts
+  module_src_authoring_registerUrlMediaAsset_ts --> module_src_authoring_createMediaAssetId_ts
+  module_src_authoring_registerUrlMediaAsset_ts --> module_src_authoring_createUrlMediaAsset_ts
+  module_src_authoring_registerUrlMediaAsset_ts --> module_src_authoring_upsertMediaAsset_ts
+  module_src_authoring_registerUrlMediaAsset_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_removeBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeBindingProp_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeMediaAsset_ts --> module_src_authoring_collectMediaAssetUsages_ts

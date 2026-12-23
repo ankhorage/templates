@@ -4,7 +4,7 @@
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:24:1`
+Source: `src/types/ankh-authoring-inputs.ts:25:1`
 
 Host-owned draft state edited before an operation request is submitted.
 
@@ -26,7 +26,7 @@ the returned value at `draftPath`, and supplies the drafts again. Templates neve
 
 Kind: `unknown`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:52:1`
+Source: `src/types/ankh-authoring-inputs.ts:53:1`
 
 Resolved input of one draft event: the flat Structure mutation whose `path` is relative to the
 drafted value, and the canonical identity of that value. Exactly the name matching the draft
@@ -36,7 +36,7 @@ section is read; host-supplied context fields arrive beside these and stay host-
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:34:1`
+Source: `src/types/ankh-authoring-inputs.ts:35:1`
 
 Canonical target and host inputs required to compose property and binding controls for `uiNode`.
 
@@ -47,6 +47,39 @@ Canonical target and host inputs required to compose property and binding contro
 | bindingCapabilities | property | `{ readonly apis: ApiDefinitionRegistry; readonly capabilities: readonly Capability[]; }` | no | Owner catalogs from which Runtime binding metadata derives selectable event targets. |
 | draft | property | `AnkhAuthoringDraftContext` | no |  |
 | screenId | property | `string` | yes |  |
+
+## AnkhAuthoringMediaDraft
+
+Kind: `type`
+Module: `src/types/ankh-authoring-inputs.ts`
+Source: `src/types/ankh-authoring-inputs.ts:87:1`
+
+Values of one URL media registration before it is submitted.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| kind | property | `"image" \| "audio" \| "video" \| "font" \| "file"` | yes |  |
+| name | property | `string` | yes |  |
+| url | property | `string` | yes |  |
+
+## AnkhAuthoringMediaDraftContext
+
+Kind: `type`
+Module: `src/types/ankh-authoring-inputs.ts`
+Source: `src/types/ankh-authoring-inputs.ts:79:1`
+
+Host-owned URL registration draft. The host capability receives ZORA's Structure mutations with
+`draftPath`, applies them with `applyAnkhMediaDraftMutation`, and supplies the value again.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| capability | property | ``${string}.${string}`` | yes |  |
+| statePath | property | `readonly string[]` | yes | Runtime state path exposing `value`. |
+| value | property | `AnkhAuthoringMediaDraft` | yes |  |
 
 ## AnkhAuthoringThemeMutationRequest
 
@@ -106,7 +139,7 @@ keeps the draft: nothing is stored here, and manifest submission stays with the 
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:62:1`
+Source: `src/types/ankh-authoring-inputs.ts:63:1`
 
 One emitted draft mutation with the same owner values the controls were composed from.
 
@@ -123,9 +156,47 @@ One emitted draft mutation with the same owner values the controls were composed
 
 Kind: `unknown`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:70:1`
+Source: `src/types/ankh-authoring-inputs.ts:71:1`
 
 The next value for the host to store at the request's `draftPath`, or why nothing changed.
+
+## applyAnkhMediaDraftMutation
+
+Kind: `function`
+Module: `src/authoring/applyAnkhMediaDraftMutation.ts`
+Source: `src/authoring/applyAnkhMediaDraftMutation.ts:18:1`
+
+Apply one ZORA-emitted mutation to the URL registration draft. The host keeps the draft: nothing is
+stored here and the manifest does not change.
+
+### Signatures
+
+- `(input: ApplyAnkhMediaDraftMutationInput) => ApplyAnkhMediaDraftMutationResult`
+  - input: `ApplyAnkhMediaDraftMutationInput`
+  - returns: `ApplyAnkhMediaDraftMutationResult`
+
+## ApplyAnkhMediaDraftMutationInput
+
+Kind: `type`
+Module: `src/types/ankh-authoring-inputs.ts`
+Source: `src/types/ankh-authoring-inputs.ts:94:1`
+
+One emitted media draft mutation with the draft its controls were composed from.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| draft | property | `AnkhAuthoringMediaDraftContext` | yes |  |
+| request | property | `StructureMutation & { readonly draftPath: readonly string[]; }` | yes |  |
+
+## ApplyAnkhMediaDraftMutationResult
+
+Kind: `unknown`
+Module: `src/types/ankh-authoring-inputs.ts`
+Source: `src/types/ankh-authoring-inputs.ts:100:1`
+
+The next media draft for the host to store, or why nothing changed.
 
 ## applyManifestThemeMutation
 
@@ -667,6 +738,21 @@ Kind: `unknown`
 Module: `src/fixtures/oauth.ts`
 Source: `src/fixtures/oauth.ts:6:1`
 
+## registerUrlMediaAsset
+
+Kind: `function`
+Module: `src/authoring/registerUrlMediaAsset.ts`
+Source: `src/authoring/registerUrlMediaAsset.ts:10:1`
+
+Register a credential-free URL as a new canonical media asset without replacing an existing entry.
+
+### Signatures
+
+- `(manifest: AppManifest, input: { readonly kind: MediaAssetKind; readonly name: string; readonly url: string; }) => UrlMediaRegistrationResult`
+  - input: `{ readonly kind: MediaAssetKind; readonly name: string; readonly url: string; }`
+  - manifest: `AppManifest`
+  - returns: `UrlMediaRegistrationResult`
+
 ## removeBindingEvent
 
 Kind: `function`
@@ -1081,6 +1167,12 @@ Immutably add or replace one screen registry entry using its Contracts-owned ide
   - returns: `ScreenAuthoringResult<TManifest>`
 
 ## UrlMediaAssetResult
+
+Kind: `unknown`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:123:1`
+
+## UrlMediaRegistrationResult
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
