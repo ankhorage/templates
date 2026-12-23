@@ -17,6 +17,7 @@ import type {
   ManifestThemeMutationDiagnostic,
 } from '../types/manifest-authoring.js';
 
+import { applyComponentRecipeMutation } from './applyComponentRecipeMutation.js';
 import { isStructureMutation } from './isStructureMutation.js';
 import { toStructureValue } from './toStructureValue.js';
 
@@ -35,30 +36,43 @@ export function applyManifestThemeMutation(
   const scopeDiagnostic = mutationScopeDiagnostic(input.mutation);
   if (scopeDiagnostic !== undefined) return reject(scopeDiagnostic.code, scopeDiagnostic.message);
 
+  if (input.mutation.path[0] === 'recipes') {
+    const recipe = applyComponentRecipeMutation(theme, input.mutation);
+    return recipe.ok
+      ? parseTheme(manifest, input.themeId, recipe.theme)
+      : reject(recipe.diagnostic.code, recipe.diagnostic.message);
+  }
+
   const applied = applyMutation(THEME_STRUCTURE, structureValue(theme), input.mutation, {
     resolveReference: resolveThemeReference,
   });
   if (!applied.ok) return reject('structure-mutation-rejected', applied.diagnostic.message);
 
+  return parseTheme(manifest, input.themeId, restoreRecipes(applied.value, theme));
+}
+
+/*** Accept a changed theme only when the complete manifest still parses. */
+function parseTheme(
+  manifest: AppManifest,
+  themeId: string,
+  theme: unknown,
+): ApplyManifestThemeMutationResult {
   const parsed = parseAppManifest({
     ...manifest,
-    themes: {
-      ...manifest.themes,
-      [input.themeId]: restoreRecipes(applied.value, theme),
-    },
+    themes: { ...manifest.themes, [themeId]: theme },
   });
   return parsed.ok
     ? { diagnostics: [], manifest: parsed.manifest, status: 'updated' }
     : reject('invalid-manifest', parsed.message);
 }
 
-/*** Retain only ThemeConfig fields that the published descriptor can resolve without recipe-owner metadata. */
+/*** Retain only ThemeConfig fields that the published Contracts descriptor can resolve. */
 function structureValue(theme: ThemeConfig) {
   const { recipes: _recipes, ...editableTheme } = theme;
   return toStructureValue(editableTheme);
 }
 
-/*** Restore recipe values unchanged because their component and pattern schema remains outside this boundary. */
+/*** Restore recipe values unchanged because this mutation does not address them. */
 function restoreRecipes(value: ReturnType<typeof structureValue>, original: ThemeConfig) {
   if (original.recipes === undefined || !isRecord(value)) return value;
   return { ...value, recipes: original.recipes };
@@ -84,9 +98,7 @@ function mutationScopeDiagnostic(
       code: 'identity-changing-mutation',
       message: 'Theme registry identity cannot be changed.',
     };
-  return section === 'recipes'
-    ? { code: 'out-of-scope-mutation', message: 'Theme recipe mutation is not supported.' }
-    : undefined;
+  return undefined;
 }
 
 /*** Return one immutable rejection with the original manifest intentionally omitted. */

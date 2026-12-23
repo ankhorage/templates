@@ -9,6 +9,10 @@ import type {
 /*** Create the portable route catalogue and owner gaps from the values the host supplied. */
 export function createAnkhAuthoringRoutes(input: {
   readonly componentDataBindingRegistry: undefined | { readonly node: UiNode };
+  readonly componentRecipe:
+    | undefined
+    | { readonly readOnlyFields: readonly string[]; readonly recipeName: string }
+    | { readonly reason: string };
   readonly media: UiNode | undefined;
   readonly metadata: undefined | { readonly node: UiNode };
   readonly requirements: undefined | { readonly node: UiNode };
@@ -25,18 +29,11 @@ export function createAnkhAuthoringRoutes(input: {
   return { ownerGaps: ownerGaps(input), routes: routes(input) };
 }
 
-const RECIPE_ROUTES: readonly AnkhAuthoringRoute[] = [
-  unavailable(
-    'theme-component',
-    '/ankh/theme/components/:recipeName',
-    'Templates has no component-recipe descriptor or route-state selector.',
-  ),
-  unavailable(
-    'theme-pattern',
-    '/ankh/theme/patterns/:recipeName',
-    'Templates has no pattern descriptor or route-state selector.',
-  ),
-];
+const PATTERN_ROUTE = unavailable(
+  'theme-pattern',
+  '/ankh/theme/patterns/:recipeName',
+  'ZORA publishes no pattern recipe metadata.',
+);
 
 /*** Keep routes unavailable until the host supplies both the owner value and its Runtime state path. */
 function routes(
@@ -69,7 +66,8 @@ function routes(
     themeSectionRoute(input.themeSpacing, 'theme-spacing', '/ankh/theme/spacing', 'spacing'),
     themeSectionRoute(input.themeRadii, 'theme-radii', '/ankh/theme/radii', 'radii'),
     themeSectionRoute(input.themeShadows, 'theme-shadows', '/ankh/theme/shadows', 'shadows'),
-    ...RECIPE_ROUTES,
+    componentRecipeRoute(input),
+    PATTERN_ROUTE,
     input.uiNode
       ? { availability: 'manifest-ready', id: 'properties', pathname: '/ankh/properties/:nodeId' }
       : unavailable(
@@ -108,11 +106,8 @@ function ownerGaps(
         ]),
     ...missingScreenDetailGap(input),
     ...themeSectionGaps(input),
-    {
-      routeIds: ['theme-component', 'theme-pattern'],
-      summary:
-        'Published recipe descriptors and owner route inputs are required for recipe-specific screens.',
-    },
+    ...componentRecipeGaps(input),
+    { routeIds: ['theme-pattern'], summary: 'Published pattern recipe metadata is required.' },
     ...missingGap(
       input.screenRegistry,
       ['screens'],
@@ -128,6 +123,39 @@ function ownerGaps(
       ['bindings'],
       'An owner-supplied ComponentDataBindingRegistry value and Runtime state path are required.',
     ),
+  ];
+}
+
+/*** Make the component recipe route available only for a projected, route-selected recipe. */
+function componentRecipeRoute(
+  input: Parameters<typeof createAnkhAuthoringRoutes>[0],
+): AnkhAuthoringRoute {
+  const recipe = input.componentRecipe;
+  const pathname = '/ankh/theme/components/:recipeName';
+  if (recipe && !('reason' in recipe))
+    return { availability: 'manifest-ready', id: 'theme-component', pathname };
+  return unavailable(
+    'theme-component',
+    pathname,
+    recipe?.reason ?? 'The host has not selected a component recipe.',
+  );
+}
+
+/*** Report an unprojected recipe, or the token fields its owner metadata cannot make editable. */
+function componentRecipeGaps(
+  input: Parameters<typeof createAnkhAuthoringRoutes>[0],
+): readonly AnkhAuthoringOwnerGap[] {
+  const recipe = input.componentRecipe;
+  const routeIds = ['theme-component'] as const;
+  if (recipe === undefined)
+    return [{ routeIds, summary: 'A host-selected component recipe name is required.' }];
+  if ('reason' in recipe) return [{ routeIds, summary: recipe.reason }];
+  if (recipe.readOnlyFields.length === 0) return [];
+  return [
+    {
+      routeIds,
+      summary: `${recipe.recipeName} ${recipe.readOnlyFields.join(', ')} stay read-only until ZORA publishes token options.`,
+    },
   ];
 }
 
