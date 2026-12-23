@@ -41,6 +41,46 @@ export type ApplyManifestThemeMutationResult =
       readonly status: 'rejected';
     };
 
+export type ManifestScreenMutationDiagnosticCode =
+  | 'identity-changing-mutation'
+  | 'invalid-manifest'
+  | 'invalid-mutation'
+  | 'missing-screen'
+  | 'out-of-scope-mutation'
+  | 'structure-mutation-rejected';
+
+export interface ManifestScreenMutationDiagnostic {
+  readonly code: ManifestScreenMutationDiagnosticCode;
+  readonly message: string;
+}
+
+/*** Resolved Structure mutation for one manifest screen, with its path relative to ScreenSpec. */
+export interface ApplyManifestScreenMutationInput {
+  readonly mutation: StructureMutation;
+  readonly screenId: string;
+}
+
+/***
+ * Resolved input of one screen-detail projection event: the flat Structure mutation whose `path` is
+ * relative to the projected descriptor, the immutable screen identity, and the ScreenSpec path of that
+ * descriptor. Host-supplied context fields arrive beside these and stay host-owned.
+ */
+export type AnkhAuthoringScreenMutationRequest = StructureMutation & {
+  readonly pathPrefix: readonly string[];
+  readonly screenId: string;
+};
+
+export type ApplyManifestScreenMutationResult =
+  | {
+      readonly diagnostics: readonly [];
+      readonly manifest: AppManifest;
+      readonly status: 'updated';
+    }
+  | {
+      readonly diagnostics: readonly ManifestScreenMutationDiagnostic[];
+      readonly status: 'rejected';
+    };
+
 export type ManifestUiNodeAuthoringDiagnosticCode =
   | 'ambiguous-node'
   | 'bound-property'

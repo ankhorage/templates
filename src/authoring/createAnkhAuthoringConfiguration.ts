@@ -33,6 +33,7 @@ import { createAnkhAuthoringScreens } from './createAnkhAuthoringScreens.js';
 import { createAnkhMediaPoolInputs } from './createAnkhMediaPoolInputs.js';
 import { createAnkhMediaPoolProjection } from './createAnkhMediaPoolProjection.js';
 import { createThemeProjections } from './createThemeProjections.js';
+import { materializeScreenRequirements } from './materializeScreenRequirements.js';
 import { projectAnkhAuthoringStructure } from './projectAnkhAuthoringStructure.js';
 
 export interface CreateAnkhAuthoringConfigurationInput {
@@ -209,21 +210,47 @@ function projectTheme(input: CreateAnkhAuthoringConfigurationInput) {
 function projectScreenContext(
   input: CreateAnkhAuthoringConfigurationInput,
 ): Pick<Projections, 'metadata' | 'requirements'> {
+  const metadataContext = screenMutationContext(input, []);
+  const requirementsContext = screenMutationContext(input, ['requires']);
+  const metadataCapability = metadataContext && input.mutationCapabilities?.screenMetadata;
+  const requirementsCapability =
+    requirementsContext && input.mutationCapabilities?.screenRequirements;
+  // Empty families are absent in the manifest; editable projections show them so members can be added.
   return {
     metadata: projectOptional(
       'screen-metadata',
       input.screenMetadata,
       input.statePaths.screenMetadata,
       {
-        mutationCapability: input.mutationCapabilities?.screenMetadata,
+        mutationCapability: metadataCapability,
+        mutationContext: metadataContext,
+        presentation: { id: { readOnly: true } },
       },
     ),
     requirements: projectOptional(
       'screen-requirements',
-      input.screenRequirements,
+      requirementsCapability && input.screenRequirements
+        ? materializeScreenRequirements(input.screenRequirements)
+        : input.screenRequirements,
       input.statePaths.screenRequirements,
-      { mutationCapability: input.mutationCapabilities?.screenRequirements },
+      {
+        mutationCapability: requirementsCapability,
+        mutationContext: requirementsContext,
+      },
     ),
+  };
+}
+
+/*** Attach immutable screen identity and the projection's ScreenSpec path to the host request context. */
+function screenMutationContext(
+  input: CreateAnkhAuthoringConfigurationInput,
+  pathPrefix: readonly string[],
+): StructureProjectionInput['mutationContext'] {
+  if (input.mutationContext === undefined || input.screenMetadata === undefined) return undefined;
+  return {
+    ...input.mutationContext.input,
+    pathPrefix: { kind: 'literal', value: pathPrefix },
+    screenId: { kind: 'literal', value: input.screenMetadata.id },
   };
 }
 
@@ -266,6 +293,7 @@ function projectOptional(
   statePath: readonly string[] | undefined,
   options: {
     readonly mutationCapability?: Capability['id'] | undefined;
+    readonly mutationContext?: StructureProjectionInput['mutationContext'];
     readonly presentation?: StructureProjectionInput['presentation'];
   } = {},
 ): undefined | { readonly bindings: ComponentDataBindingRegistry; readonly node: UiNode } {
