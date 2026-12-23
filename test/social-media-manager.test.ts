@@ -104,7 +104,14 @@ test('Social Media Manager declares server-authoritative Social Manager operatio
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const stateAdapter = runtime.createRuntimeMemoryStateAdapter();
 
-  await dispatchWorkflowAction(manifest, stateAdapter, 'content', 'composer-save-draft');
+  await dispatchWorkflowAction(
+    manifest,
+    stateAdapter,
+    'content',
+    'composer-title-input',
+    'changeText',
+    { value: 'Idea' },
+  );
 
   expect(JSON.stringify(stateAdapter.get('social-media-manager.workflow'))).not.toContain(
     '"stage":"draft"',
@@ -158,19 +165,27 @@ test('Social Media Manager records optional AI provider metadata without a crede
 
 test('Social Media Manager creates, updates, previews, and publishes exact host-owned draft revisions', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
-  const saveDraft = pressTargets(manifest, 'composer-save-draft');
-  const updateDraft = saveDraft.find(
+  const autosave = (manifest.dataBindings?.['composer-title-input']?.events?.changeText ?? []).map(
+    ({ target }) => target,
+  );
+  const updateDraft = autosave.find(
     ({ capability }) => capability === 'api.social-manager.projects.social.drafts.update',
   );
-  const createDraft = saveDraft.find(
+  const createDraft = autosave.find(
     ({ capability }) => capability === 'api.social-manager.projects.social.drafts.create',
   );
 
   expect(updateDraft?.input).toMatchObject({
     draftId: { capability: 'state.social-media-manager', path: 'draft.id' },
-    expectedRevision: { capability: 'state.social-media-manager', path: 'draft.revision' },
+    body: {
+      fields: {
+        expectedRevision: { capability: 'state.social-media-manager', path: 'draft.revision' },
+      },
+    },
   });
-  expect(createDraft?.input).toMatchObject({ destinations: { kind: 'filter' } });
+  expect(createDraft?.input).toMatchObject({
+    body: { fields: { destinations: { kind: 'filter' } } },
+  });
   expect(JSON.stringify(createDraft?.input)).toContain('draft.text');
   expect(JSON.stringify(createDraft?.input)).toContain('draft.title');
   const requestInput = (componentId: string, operation: string) =>
@@ -226,9 +241,9 @@ test('Social Media Manager selects released host accounts, destinations, and med
   ).toContain('api.social-manager.projects.social.connections.destinations.list');
   const useInPost = pressTargets(manifest, 'library-use-in-post');
   expect(useInPost.map(({ capability }) => capability)).toContain('navigator.navigate');
-  expect(useInPost.at(-1)?.input).toMatchObject({
-    route: { kind: 'literal', value: '/content' },
-  });
+  expect(
+    useInPost.find(({ capability }) => capability === 'navigator.navigate')?.input,
+  ).toMatchObject({ route: { kind: 'literal', value: '/content' } });
   const selectedMedia = useInPost.find(
     ({ capability, input }) =>
       capability === 'state.set' &&
