@@ -6,10 +6,10 @@ type ComponentMeta = (typeof ZORA_COMPONENT_META)[string];
 /*** One authorable component as presented by a component picker. */
 export interface ComponentPickerCatalogEntry {
   readonly category: ComponentMeta['category'];
-  readonly description?: string;
   readonly label: string;
-  readonly icon?: NonNullable<ComponentMeta['blueprint']>['icon'];
   readonly type: string;
+  readonly description?: string;
+  readonly icon?: NonNullable<ComponentMeta['blueprint']>['icon'];
 }
 
 /*** Explicit identity and component type of one unattached node. */
@@ -29,11 +29,13 @@ export interface CreateBlankScreenInput {
   readonly rootNodeId: string;
 }
 
-export type CreateBlankScreenSpecResult = {
-  readonly ok: false;
-  readonly reason:
-    'invalid-node-id' | 'invalid-screen-id' | 'invalid-screen-name' | 'unsupported-component';
-};
+export type CreateBlankScreenSpecResult =
+  | {
+      readonly ok: false;
+      readonly reason:
+        'invalid-node-id' | 'invalid-screen-id' | 'invalid-screen-name' | 'unsupported-component';
+    }
+  | { readonly ok: true; readonly screen: ScreenSpec };
 
 export type CreateScreenResult<TManifest extends Pick<AppManifest, 'screens'>> =
   | { readonly manifest: TManifest; readonly ok: true }

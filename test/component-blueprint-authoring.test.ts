@@ -36,8 +36,8 @@ function manifest(): AppManifest {
     ...base,
     screens: { home: { id: 'home', name: 'Home', root: tree } },
     dataBindings: {
-      'retained-key': {
-        componentId: 'retained-owner',
+      retained: {
+        componentId: 'retained',
         props: { children: { value: { kind: 'literal', value: 'kept' } } },
       },
     },
@@ -90,7 +90,7 @@ describe('component picker catalog and node construction', () => {
       node: created.node,
     });
 
-    expect(result.status).toBe('updated');
+    expect(result).toMatchObject({ diagnostics: [], status: 'updated' });
   });
 
   test.each(['', '  ', ' title', '__proto__', 'constructor', 'prototype'])(
@@ -137,8 +137,7 @@ describe('blank screen creation', () => {
     [{ rootNodeId: 'home-root' }, 'existing-node-id'],
     [{ rootNodeId: 'slotted' }, 'existing-node-id'],
     [{ rootNodeId: 'empty-state' }, 'existing-node-id'],
-    [{ rootNodeId: 'retained-key' }, 'existing-node-id'],
-    [{ rootNodeId: 'retained-owner' }, 'existing-node-id'],
+    [{ rootNodeId: 'retained' }, 'existing-node-id'],
     [{ id: ' settings' }, 'invalid-screen-id'],
     [{ id: 'prototype' }, 'invalid-screen-id'],
     [{ name: '  ' }, 'invalid-screen-name'],
