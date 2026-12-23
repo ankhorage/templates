@@ -4,7 +4,7 @@
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:25:1`
+Source: `src/types/ankh-authoring-inputs.ts:26:1`
 
 Host-owned draft state edited before an operation request is submitted.
 
@@ -26,7 +26,7 @@ the returned value at `draftPath`, and supplies the drafts again. Templates neve
 
 Kind: `unknown`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:53:1`
+Source: `src/types/ankh-authoring-inputs.ts:54:1`
 
 Resolved input of one draft event: the flat Structure mutation whose `path` is relative to the
 drafted value, and the canonical identity of that value. Exactly the name matching the draft
@@ -36,7 +36,7 @@ section is read; host-supplied context fields arrive beside these and stay host-
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:35:1`
+Source: `src/types/ankh-authoring-inputs.ts:36:1`
 
 Canonical target and host inputs required to compose property and binding controls for `uiNode`.
 
@@ -52,7 +52,7 @@ Canonical target and host inputs required to compose property and binding contro
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:87:1`
+Source: `src/types/ankh-authoring-inputs.ts:88:1`
 
 Values of one URL media registration before it is submitted.
 
@@ -68,7 +68,7 @@ Values of one URL media registration before it is submitted.
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:79:1`
+Source: `src/types/ankh-authoring-inputs.ts:80:1`
 
 Host-owned URL registration draft. The host capability receives ZORA's Structure mutations with
 `draftPath`, applies them with `applyAnkhMediaDraftMutation`, and supplies the value again.
@@ -80,6 +80,23 @@ Host-owned URL registration draft. The host capability receives ZORA's Structure
 | capability | property | ``${string}.${string}`` | yes |  |
 | statePath | property | `readonly string[]` | yes | Runtime state path exposing `value`. |
 | value | property | `AnkhAuthoringMediaDraft` | yes |  |
+
+## AnkhAuthoringScreenDraftContext
+
+Kind: `type`
+Module: `src/types/ankh-authoring-inputs.ts`
+Source: `src/types/ankh-authoring-inputs.ts:109:1`
+
+Host-owned blank screen draft. The host capability receives ZORA's Structure mutations with
+`draftPath`, applies them with `applyAnkhScreenDraftMutation`, and supplies the value again.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| capability | property | ``${string}.${string}`` | yes |  |
+| statePath | property | `readonly string[]` | yes | Runtime state path exposing `value`. |
+| value | property | `CreateBlankScreenInput` | yes |  |
 
 ## AnkhAuthoringScreenMutationRequest
 
@@ -100,6 +117,45 @@ Source: `src/types/manifest-authoring.ts:28:1`
 Resolved input of one Theme projection event: the flat Structure mutation whose `path` is relative
 to the projected descriptor, the canonical theme identity, and the ThemeConfig path of that
 descriptor. Host-supplied context fields arrive beside these and stay host-owned.
+
+## AnkhComponentPicker
+
+Kind: `unknown`
+Module: `src/types/component-picker.ts`
+Source: `src/types/component-picker.ts:27:1`
+
+## AnkhComponentPickerPlacement
+
+Kind: `type`
+Module: `src/types/component-picker.ts`
+Source: `src/types/component-picker.ts:5:1`
+
+Owner-supplied identity and destination of the node a picker selection inserts.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| index | property | `number` | yes |  |
+| nodeId | property | `string` | yes |  |
+| parentId | property | `string` | yes |  |
+| screenId | property | `string` | yes |  |
+| slot | property | `string` | no |  |
+
+## AnkhComponentPickerRequest
+
+Kind: `type`
+Module: `src/types/component-picker.ts`
+Source: `src/types/component-picker.ts:14:1`
+
+One host capability and the request context it requires beside the composed input.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| capability | property | ``${string}.${string}`` | yes |  |
+| input | property | `Readonly<Record<string, import("/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/bindings").BindingExpression>>` | no |  |
 
 ## APP_CATEGORIES
 
@@ -149,7 +205,7 @@ keeps the draft: nothing is stored here, and manifest submission stays with the 
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:63:1`
+Source: `src/types/ankh-authoring-inputs.ts:64:1`
 
 One emitted draft mutation with the same owner values the controls were composed from.
 
@@ -166,7 +222,7 @@ One emitted draft mutation with the same owner values the controls were composed
 
 Kind: `unknown`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:71:1`
+Source: `src/types/ankh-authoring-inputs.ts:72:1`
 
 The next value for the host to store at the request's `draftPath`, or why nothing changed.
 
@@ -174,7 +230,7 @@ The next value for the host to store at the request's `draftPath`, or why nothin
 
 Kind: `function`
 Module: `src/authoring/applyAnkhMediaDraftMutation.ts`
-Source: `src/authoring/applyAnkhMediaDraftMutation.ts:18:1`
+Source: `src/authoring/applyAnkhMediaDraftMutation.ts:13:1`
 
 Apply one ZORA-emitted mutation to the URL registration draft. The host keeps the draft: nothing is
 stored here and the manifest does not change.
@@ -189,7 +245,7 @@ stored here and the manifest does not change.
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:94:1`
+Source: `src/types/ankh-authoring-inputs.ts:95:1`
 
 One emitted media draft mutation with the draft its controls were composed from.
 
@@ -204,9 +260,47 @@ One emitted media draft mutation with the draft its controls were composed from.
 
 Kind: `unknown`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:100:1`
+Source: `src/types/ankh-authoring-inputs.ts:101:1`
 
 The next media draft for the host to store, or why nothing changed.
+
+## applyAnkhScreenDraftMutation
+
+Kind: `function`
+Module: `src/authoring/applyAnkhScreenDraftMutation.ts`
+Source: `src/authoring/applyAnkhScreenDraftMutation.ts:13:1`
+
+Apply one ZORA-emitted mutation to the blank screen draft. The host keeps the draft: nothing is
+stored here and the manifest does not change until the host applies `createScreen`.
+
+### Signatures
+
+- `(input: ApplyAnkhScreenDraftMutationInput) => ApplyAnkhScreenDraftMutationResult`
+  - input: `ApplyAnkhScreenDraftMutationInput`
+  - returns: `ApplyAnkhScreenDraftMutationResult`
+
+## ApplyAnkhScreenDraftMutationInput
+
+Kind: `type`
+Module: `src/types/ankh-authoring-inputs.ts`
+Source: `src/types/ankh-authoring-inputs.ts:117:1`
+
+One emitted screen draft mutation with the draft its controls were composed from.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| draft | property | `AnkhAuthoringScreenDraftContext` | yes |  |
+| request | property | `StructureMutation & { readonly draftPath: readonly string[]; }` | yes |  |
+
+## ApplyAnkhScreenDraftMutationResult
+
+Kind: `unknown`
+Module: `src/types/ankh-authoring-inputs.ts`
+Source: `src/types/ankh-authoring-inputs.ts:123:1`
+
+The next screen draft for the host to store, or why nothing changed.
 
 ## applyManifestScreenMutation
 
@@ -555,6 +649,37 @@ Source: `src/authoring/compose-category-manifest.ts:45:1`
 | slug | property | `string` | no |  |
 | theme | property | `CategoryDesignOverrides` | no |  |
 | version | property | `string` | no |  |
+
+## createAnkhComponentPicker
+
+Kind: `function`
+Module: `src/authoring/createAnkhComponentPicker.ts`
+Source: `src/authoring/createAnkhComponentPicker.ts:24:1`
+
+Compose the searchable component picker as manifest nodes and bindings. Selecting a component
+submits one `InsertManifestUiNodeInput` through the host's capability; the capability owner
+validates the placement. The host owns the search query and recomposes the picker when it changes.
+Without mutation authority or a placement, the picker only states why it is unavailable.
+
+### Signatures
+
+- `(input: CreateAnkhComponentPickerInput) => AnkhComponentPicker`
+  - input: `CreateAnkhComponentPickerInput`
+  - returns: `AnkhComponentPicker`
+
+## CreateAnkhComponentPickerInput
+
+Kind: `type`
+Module: `src/types/component-picker.ts`
+Source: `src/types/component-picker.ts:19:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| mutation | property | `AnkhComponentPickerRequest` | no | Authority that applies `InsertManifestUiNodeInput`. |
+| placement | property | `AnkhComponentPickerPlacement` | no |  |
+| search | property | `AnkhComponentPickerRequest & { readonly value: string; }` | yes | Current query and the host capability that receives its next `value`. |
 
 ## CreateBlankScreenInput
 

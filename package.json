@@ -1,6 +1,6 @@
 {
   "name": "@ankhorage/templates",
-  "version": "13.25.2",
+  "version": "13.27.0",
   "description": "Portable Ankhorage app templates, presets, and manifest authoring helpers.",
   "keywords": [
     "ankhorage",
@@ -104,6 +104,20 @@
             "target"
           ]
         }
+      },
+      {
+        "id": "templates.manifest.screen.create",
+        "owner": "@ankhorage/templates",
+        "access": [
+          "invoke"
+        ],
+        "binding": {
+          "kind": "action",
+          "bindableAs": [
+            "target"
+          ]
+        },
+        "description": "Request a host-authorized immutable blank screen creation."
       },
       {
         "id": "templates.manifest.screen.upsert",

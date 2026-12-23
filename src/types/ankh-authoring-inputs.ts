@@ -14,6 +14,7 @@ import type {
   AnkhAuthoringMutationCapabilities,
   AnkhAuthoringMutationContext,
 } from './ankh-authoring.js';
+import type { CreateBlankScreenInput } from './component-authoring.js';
 
 /***
  * Host-owned draft state edited before an operation request is submitted.
@@ -101,10 +102,33 @@ export type ApplyAnkhMediaDraftMutationResult =
   | { readonly reason: string; readonly status: 'rejected' }
   | { readonly status: 'updated'; readonly value: StructureValue };
 
+/***
+ * Host-owned blank screen draft. The host capability receives ZORA's Structure mutations with
+ * `draftPath`, applies them with `applyAnkhScreenDraftMutation`, and supplies the value again.
+ */
+export interface AnkhAuthoringScreenDraftContext {
+  readonly capability: Capability['id'];
+  /*** Runtime state path exposing `value`. */
+  readonly statePath: readonly string[];
+  readonly value: CreateBlankScreenInput;
+}
+
+/*** One emitted screen draft mutation with the draft its controls were composed from. */
+export interface ApplyAnkhScreenDraftMutationInput {
+  readonly draft: AnkhAuthoringScreenDraftContext;
+  readonly request: StructureMutation & { readonly draftPath: readonly string[] };
+}
+
+/*** The next screen draft for the host to store, or why nothing changed. */
+export type ApplyAnkhScreenDraftMutationResult =
+  | { readonly reason: string; readonly status: 'rejected' }
+  | { readonly status: 'updated'; readonly value: StructureValue };
+
 /*** Availability of one control, identified by operation, property, event or media name and index. */
 export interface AnkhAuthoringInputConfiguration {
   readonly availability: 'available' | 'unavailable';
-  readonly operation: 'mediaRemove' | 'mediaUrlRegister' | AnkhAuthoringManifestMutationOperation;
+  readonly operation:
+    'mediaRemove' | 'mediaUrlRegister' | 'screenCreate' | AnkhAuthoringManifestMutationOperation;
   readonly index?: number;
   readonly name?: string;
   readonly reason?: string;

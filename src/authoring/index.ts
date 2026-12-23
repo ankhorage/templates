@@ -9,10 +9,13 @@ export type {
   AnkhAuthoringInputContext,
   AnkhAuthoringMediaDraft,
   AnkhAuthoringMediaDraftContext,
+  AnkhAuthoringScreenDraftContext,
   ApplyAnkhAuthoringDraftMutationInput,
   ApplyAnkhAuthoringDraftMutationResult,
   ApplyAnkhMediaDraftMutationInput,
   ApplyAnkhMediaDraftMutationResult,
+  ApplyAnkhScreenDraftMutationInput,
+  ApplyAnkhScreenDraftMutationResult,
 } from '../types/ankh-authoring-inputs.js';
 export type {
   AnkhAuthoringBindingEventAppendAction,
@@ -42,6 +45,12 @@ export type {
   CreateComponentNodeResult,
   CreateScreenResult,
 } from '../types/component-authoring.js';
+export type {
+  AnkhComponentPicker,
+  AnkhComponentPickerPlacement,
+  AnkhComponentPickerRequest,
+  CreateAnkhComponentPickerInput,
+} from '../types/component-picker.js';
 export type { ComponentRecipeDescriptor } from '../types/component-recipe-authoring.js';
 export type {
   AnkhAuthoringScreenMutationRequest,
@@ -73,10 +82,12 @@ export type {
 export { appendBindingEvent } from './appendBindingEvent.js';
 export { applyAnkhAuthoringDraftMutation } from './applyAnkhAuthoringDraftMutation.js';
 export { applyAnkhMediaDraftMutation } from './applyAnkhMediaDraftMutation.js';
+export { applyAnkhScreenDraftMutation } from './applyAnkhScreenDraftMutation.js';
 export { applyManifestScreenMutation } from './applyManifestScreenMutation.js';
 export { applyManifestThemeMutation } from './applyManifestThemeMutation.js';
 export { collectMediaAssetUsages } from './collectMediaAssetUsages.js';
 export { createAnkhAuthoringConfiguration } from './createAnkhAuthoringConfiguration.js';
+export { createAnkhComponentPicker } from './createAnkhComponentPicker.js';
 export { createManifestScreenMutationInput } from './createManifestScreenMutationInput.js';
 export { createManifestThemeMutationInput } from './createManifestThemeMutationInput.js';
 export { createMediaAssetId } from './createMediaAssetId.js';

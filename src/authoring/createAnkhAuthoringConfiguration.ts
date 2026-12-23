@@ -15,6 +15,7 @@ import type {
   AnkhAuthoringInputConfiguration,
   AnkhAuthoringInputContext,
   AnkhAuthoringMediaDraftContext,
+  AnkhAuthoringScreenDraftContext,
 } from '../types/ankh-authoring-inputs.js';
 import type {
   AnkhAuthoringMutationActions,
@@ -32,6 +33,7 @@ import { createAnkhAuthoringRoutes } from './createAnkhAuthoringRoutes.js';
 import { createAnkhAuthoringScreens } from './createAnkhAuthoringScreens.js';
 import { createAnkhMediaPoolInputs } from './createAnkhMediaPoolInputs.js';
 import { createAnkhMediaPoolProjection } from './createAnkhMediaPoolProjection.js';
+import { createAnkhScreenCreationInputs } from './createAnkhScreenCreationInputs.js';
 import type { createComponentRecipeProjection } from './createComponentRecipeProjection.js';
 import { materializeScreenRequirements } from './materializeScreenRequirements.js';
 import { projectAnkhAuthoringStructure } from './projectAnkhAuthoringStructure.js';
@@ -59,6 +61,8 @@ export interface CreateAnkhAuthoringConfigurationInput {
   readonly mutationActions?: AnkhAuthoringMutationActions;
   readonly mutationCapabilities?: AnkhAuthoringMutationCapabilities;
   readonly mutationContext?: AnkhAuthoringMutationContext;
+  /*** Host draft required for the blank screen creation controls of the screen registry. */
+  readonly screenDraft?: AnkhAuthoringScreenDraftContext;
   readonly screenMetadata?: ScreenMetadataSpec;
   readonly screenRegistry?: ScreenRegistry;
   readonly screenRequirements?: ScreenRequirements;
@@ -118,8 +122,9 @@ export function createAnkhAuthoringConfiguration(
     properties: projections.uiNode !== undefined,
   });
   const media = createAnkhMediaPoolInputs(input);
+  const screenCreation = createAnkhScreenCreationInputs(input);
   return {
-    authoringInputs: [...inputs.inputs, ...media.inputs],
+    authoringInputs: [...inputs.inputs, ...media.inputs, ...screenCreation.inputs],
     dataBindings: {
       ...projections.metadata?.bindings,
       ...projections.requirements?.bindings,
@@ -139,6 +144,7 @@ export function createAnkhAuthoringConfiguration(
       ...actionConfiguration.bindings,
       ...inputs.bindings,
       ...media.bindings,
+      ...screenCreation.bindings,
     },
     manifestMutationCapabilities: manifestMutationCapabilities(input.mutationCapabilities),
     operationActions: actionConfiguration.operations,
@@ -147,7 +153,7 @@ export function createAnkhAuthoringConfiguration(
       bindings: [...inputs.bindingNodes, ...actionConfiguration.nodes.bindings],
       media: media.nodes,
       properties: [...inputs.propertyNodes, ...actionConfiguration.nodes.properties],
-      screens: actionConfiguration.nodes.screens,
+      screens: [...screenCreation.nodes, ...actionConfiguration.nodes.screens],
     }),
   };
 }
@@ -243,6 +249,7 @@ function manifestMutationCapabilities(
 ): readonly Capability['id'][] {
   if (capabilities === undefined) return [];
   return [
+    capabilities.screenCreate,
     capabilities.screenUpsert,
     capabilities.screenRemove,
     capabilities.instancePropertyUpdate,

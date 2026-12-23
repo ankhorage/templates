@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.25.2",
+      "value": "v13.27.0",
       "color": "cb3837"
     },
     {
@@ -108,14 +108,37 @@
       "path": "src/authoring/applyAnkhMediaDraftMutation.ts",
       "isEntrypoint": false,
       "dependencies": [
-        "src/authoring/isStructureMutation.ts",
-        "src/authoring/toStructureMutation.ts",
-        "src/authoring/toStructureValue.ts",
+        "src/authoring/applyAnkhValueDraftMutation.ts",
         "src/constants/ankhAuthoringDraft.ts",
         "src/types/ankh-authoring-inputs.ts"
       ],
       "exports": [
         "applyAnkhMediaDraftMutation"
+      ]
+    },
+    {
+      "path": "src/authoring/applyAnkhScreenDraftMutation.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/applyAnkhValueDraftMutation.ts",
+        "src/constants/ankhAuthoringDraft.ts",
+        "src/types/ankh-authoring-inputs.ts"
+      ],
+      "exports": [
+        "applyAnkhScreenDraftMutation"
+      ]
+    },
+    {
+      "path": "src/authoring/applyAnkhValueDraftMutation.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/isStructureMutation.ts",
+        "src/authoring/toStructureMutation.ts",
+        "src/authoring/toStructureValue.ts",
+        "src/types/ankh-authoring-inputs.ts"
+      ],
+      "exports": [
+        "applyAnkhValueDraftMutation"
       ]
     },
     {
@@ -252,6 +275,7 @@
         "src/authoring/createAnkhAuthoringScreens.ts",
         "src/authoring/createAnkhMediaPoolInputs.ts",
         "src/authoring/createAnkhMediaPoolProjection.ts",
+        "src/authoring/createAnkhScreenCreationInputs.ts",
         "src/authoring/createComponentRecipeProjection.ts",
         "src/authoring/materializeScreenRequirements.ts",
         "src/authoring/projectAnkhAuthoringStructure.ts",
@@ -388,14 +412,39 @@
       ]
     },
     {
+      "path": "src/authoring/createAnkhComponentPicker.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/toStructureValue.ts",
+        "src/features/component-authoring/domain/createComponentNode.ts",
+        "src/features/component-authoring/domain/createComponentPickerCatalog.ts",
+        "src/types/component-authoring.ts",
+        "src/types/component-picker.ts",
+        "src/types/manifest-authoring.ts",
+        "src/utils/isValidManifestIdentity.ts"
+      ],
+      "exports": [
+        "createAnkhComponentPicker"
+      ]
+    },
+    {
       "path": "src/authoring/createAnkhEventBindingDescriptor.ts",
       "isEntrypoint": false,
       "dependencies": [
+        "src/authoring/createAnkhEventInputDescriptor.ts",
         "src/authoring/resolveContractReference.ts",
         "src/types/ankh-authoring-inputs.ts"
       ],
       "exports": [
         "createAnkhEventBindingDescriptor"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhEventInputDescriptor.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "createAnkhEventInputDescriptor"
       ]
     },
     {
@@ -425,6 +474,21 @@
       ],
       "exports": [
         "createAnkhMediaPoolProjection"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhScreenCreationInputs.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/createAnkhAuthoringActionControl.ts",
+        "src/authoring/toStructureValue.ts",
+        "src/constants/ankhAuthoringDraft.ts",
+        "src/types/ankh-authoring-inputs.ts",
+        "src/types/ankh-authoring.ts",
+        "src/types/component-authoring.ts"
+      ],
+      "exports": [
+        "createAnkhScreenCreationInputs"
       ]
     },
     {
@@ -523,11 +587,15 @@
         "AnkhAuthoringRoute",
         "AnkhAuthoringRouteAvailability",
         "AnkhAuthoringRouteId",
+        "AnkhAuthoringScreenDraftContext",
         "AnkhAuthoringScreenMutationRequest",
         "AnkhAuthoringScreenRemoveAction",
         "AnkhAuthoringScreens",
         "AnkhAuthoringScreenUpsertAction",
         "AnkhAuthoringThemeMutationRequest",
+        "AnkhComponentPicker",
+        "AnkhComponentPickerPlacement",
+        "AnkhComponentPickerRequest",
         "appendBindingEvent",
         "applyAnkhAuthoringDraftMutation",
         "ApplyAnkhAuthoringDraftMutationInput",
@@ -535,6 +603,9 @@
         "applyAnkhMediaDraftMutation",
         "ApplyAnkhMediaDraftMutationInput",
         "ApplyAnkhMediaDraftMutationResult",
+        "applyAnkhScreenDraftMutation",
+        "ApplyAnkhScreenDraftMutationInput",
+        "ApplyAnkhScreenDraftMutationResult",
         "applyManifestScreenMutation",
         "ApplyManifestScreenMutationInput",
         "ApplyManifestScreenMutationResult",
@@ -545,6 +616,8 @@
         "ComponentPickerCatalogEntry",
         "ComponentRecipeDescriptor",
         "createAnkhAuthoringConfiguration",
+        "createAnkhComponentPicker",
+        "CreateAnkhComponentPickerInput",
         "CreateBlankScreenInput",
         "createBlankScreenSpec",
         "CreateBlankScreenSpecResult",
@@ -1018,7 +1091,8 @@
       "dependencies": [],
       "exports": [
         "ANKH_AUTHORING_DRAFT_NAME_KEYS",
-        "ANKH_AUTHORING_MEDIA_DRAFT_STRUCTURE"
+        "ANKH_AUTHORING_MEDIA_DRAFT_STRUCTURE",
+        "ANKH_AUTHORING_SCREEN_DRAFT_STRUCTURE"
       ]
     },
     {
@@ -1126,8 +1200,12 @@
         "AnkhAuthoringInputContext",
         "AnkhAuthoringMediaDraft",
         "AnkhAuthoringMediaDraftContext",
+        "AnkhAuthoringScreenDraftContext",
         "AnkhAuthoringScreenMutationRequest",
         "AnkhAuthoringThemeMutationRequest",
+        "AnkhComponentPicker",
+        "AnkhComponentPickerPlacement",
+        "AnkhComponentPickerRequest",
         "APP_CATEGORIES",
         "AppCategory",
         "appendBindingEvent",
@@ -1137,6 +1215,9 @@
         "applyAnkhMediaDraftMutation",
         "ApplyAnkhMediaDraftMutationInput",
         "ApplyAnkhMediaDraftMutationResult",
+        "applyAnkhScreenDraftMutation",
+        "ApplyAnkhScreenDraftMutationInput",
+        "ApplyAnkhScreenDraftMutationResult",
         "applyManifestScreenMutation",
         "ApplyManifestScreenMutationInput",
         "ApplyManifestScreenMutationResult",
@@ -1162,6 +1243,8 @@
         "ComponentRecipeDescriptor",
         "composeCategoryAppManifest",
         "ComposeCategoryAppManifestInput",
+        "createAnkhComponentPicker",
+        "CreateAnkhComponentPickerInput",
         "CreateBlankScreenInput",
         "createBlankScreenSpec",
         "CreateBlankScreenSpecResult",
@@ -1499,7 +1582,8 @@
       "path": "src/types/ankh-authoring-inputs.ts",
       "isEntrypoint": false,
       "dependencies": [
-        "src/types/ankh-authoring.ts"
+        "src/types/ankh-authoring.ts",
+        "src/types/component-authoring.ts"
       ],
       "exports": [
         "AnkhAuthoringDraftContext",
@@ -1511,10 +1595,13 @@
         "AnkhAuthoringInputTarget",
         "AnkhAuthoringMediaDraft",
         "AnkhAuthoringMediaDraftContext",
+        "AnkhAuthoringScreenDraftContext",
         "ApplyAnkhAuthoringDraftMutationInput",
         "ApplyAnkhAuthoringDraftMutationResult",
         "ApplyAnkhMediaDraftMutationInput",
-        "ApplyAnkhMediaDraftMutationResult"
+        "ApplyAnkhMediaDraftMutationResult",
+        "ApplyAnkhScreenDraftMutationInput",
+        "ApplyAnkhScreenDraftMutationResult"
       ]
     },
     {
@@ -1553,6 +1640,17 @@
         "CreateComponentNodeInput",
         "CreateComponentNodeResult",
         "CreateScreenResult"
+      ]
+    },
+    {
+      "path": "src/types/component-picker.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "AnkhComponentPicker",
+        "AnkhComponentPickerPlacement",
+        "AnkhComponentPickerRequest",
+        "CreateAnkhComponentPickerInput"
       ]
     },
     {
@@ -1614,7 +1712,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 25,
+        "line": 26,
         "column": 1
       },
       "exportPaths": [
@@ -1670,7 +1768,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 53,
+        "line": 54,
         "column": 1
       },
       "exportPaths": [
@@ -1690,7 +1788,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 35,
+        "line": 36,
         "column": 1
       },
       "exportPaths": [
@@ -1734,7 +1832,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 87,
+        "line": 88,
         "column": 1
       },
       "exportPaths": [
@@ -1776,7 +1874,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 79,
+        "line": 80,
         "column": 1
       },
       "exportPaths": [
@@ -1805,6 +1903,50 @@
           "name": "value",
           "kind": "property",
           "type": "AnkhAuthoringMediaDraft",
+          "required": true,
+          "description": null
+        }
+      ],
+      "structuredRows": []
+    },
+    {
+      "name": "AnkhAuthoringScreenDraftContext",
+      "description": "Host-owned blank screen draft. The host capability receives ZORA's Structure mutations with\n`draftPath`, applies them with `applyAnkhScreenDraftMutation`, and supplies the value again.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/ankh-authoring-inputs.ts",
+      "sourceLocation": {
+        "filePath": "src/types/ankh-authoring-inputs.ts",
+        "line": 109,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "CreateBlankScreenInput"
+      ],
+      "signatures": [],
+      "members": [
+        {
+          "name": "capability",
+          "kind": "property",
+          "type": "`${string}.${string}`",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "statePath",
+          "kind": "property",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "Runtime state path exposing `value`."
+        },
+        {
+          "name": "value",
+          "kind": "property",
+          "type": "CreateBlankScreenInput",
           "required": true,
           "description": null
         }
@@ -1849,6 +1991,117 @@
       "relatedSymbols": [],
       "signatures": [],
       "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "AnkhComponentPicker",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/component-picker.ts",
+      "sourceLocation": {
+        "filePath": "src/types/component-picker.ts",
+        "line": 27,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "AnkhComponentPickerPlacement",
+      "description": "Owner-supplied identity and destination of the node a picker selection inserts.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/component-picker.ts",
+      "sourceLocation": {
+        "filePath": "src/types/component-picker.ts",
+        "line": 5,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [
+        {
+          "name": "index",
+          "kind": "property",
+          "type": "number",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "nodeId",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "parentId",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "screenId",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "slot",
+          "kind": "property",
+          "type": "string",
+          "required": false,
+          "description": null
+        }
+      ],
+      "structuredRows": []
+    },
+    {
+      "name": "AnkhComponentPickerRequest",
+      "description": "One host capability and the request context it requires beside the composed input.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/component-picker.ts",
+      "sourceLocation": {
+        "filePath": "src/types/component-picker.ts",
+        "line": 14,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [
+        {
+          "name": "capability",
+          "kind": "property",
+          "type": "`${string}.${string}`",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "input",
+          "kind": "property",
+          "type": "Readonly<Record<string, import(\"/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/bindings\").BindingExpression>>",
+          "required": false,
+          "description": null
+        }
+      ],
       "structuredRows": []
     },
     {
@@ -1989,7 +2242,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 63,
+        "line": 64,
         "column": 1
       },
       "exportPaths": [
@@ -2041,7 +2294,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 71,
+        "line": 72,
         "column": 1
       },
       "exportPaths": [
@@ -2061,7 +2314,7 @@
       "modulePath": "src/authoring/applyAnkhMediaDraftMutation.ts",
       "sourceLocation": {
         "filePath": "src/authoring/applyAnkhMediaDraftMutation.ts",
-        "line": 18,
+        "line": 13,
         "column": 1
       },
       "exportPaths": [
@@ -2098,7 +2351,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 94,
+        "line": 95,
         "column": 1
       },
       "exportPaths": [
@@ -2135,7 +2388,101 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 100,
+        "line": 101,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "applyAnkhScreenDraftMutation",
+      "description": "Apply one ZORA-emitted mutation to the blank screen draft. The host keeps the draft: nothing is\nstored here and the manifest does not change until the host applies `createScreen`.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/applyAnkhScreenDraftMutation.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyAnkhScreenDraftMutation.ts",
+        "line": 13,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "ApplyAnkhScreenDraftMutationInput",
+        "ApplyAnkhScreenDraftMutationResult"
+      ],
+      "signatures": [
+        {
+          "label": "(input: ApplyAnkhScreenDraftMutationInput) => ApplyAnkhScreenDraftMutationResult",
+          "parameters": [
+            {
+              "name": "input",
+              "type": "ApplyAnkhScreenDraftMutationInput",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "ApplyAnkhScreenDraftMutationResult",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "ApplyAnkhScreenDraftMutationInput",
+      "description": "One emitted screen draft mutation with the draft its controls were composed from.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/ankh-authoring-inputs.ts",
+      "sourceLocation": {
+        "filePath": "src/types/ankh-authoring-inputs.ts",
+        "line": 117,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "AnkhAuthoringScreenDraftContext"
+      ],
+      "signatures": [],
+      "members": [
+        {
+          "name": "draft",
+          "kind": "property",
+          "type": "AnkhAuthoringScreenDraftContext",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "request",
+          "kind": "property",
+          "type": "StructureMutation & { readonly draftPath: readonly string[]; }",
+          "required": true,
+          "description": null
+        }
+      ],
+      "structuredRows": []
+    },
+    {
+      "name": "ApplyAnkhScreenDraftMutationResult",
+      "description": "The next screen draft for the host to store, or why nothing changed.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/ankh-authoring-inputs.ts",
+      "sourceLocation": {
+        "filePath": "src/types/ankh-authoring-inputs.ts",
+        "line": 123,
         "column": 1
       },
       "exportPaths": [
@@ -3326,6 +3673,88 @@
           "type": "string",
           "required": false,
           "description": null
+        }
+      ],
+      "structuredRows": []
+    },
+    {
+      "name": "createAnkhComponentPicker",
+      "description": "Compose the searchable component picker as manifest nodes and bindings. Selecting a component\nsubmits one `InsertManifestUiNodeInput` through the host's capability; the capability owner\nvalidates the placement. The host owns the search query and recomposes the picker when it changes.\nWithout mutation authority or a placement, the picker only states why it is unavailable.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/createAnkhComponentPicker.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhComponentPicker.ts",
+        "line": 24,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "AnkhComponentPicker",
+        "CreateAnkhComponentPickerInput"
+      ],
+      "signatures": [
+        {
+          "label": "(input: CreateAnkhComponentPickerInput) => AnkhComponentPicker",
+          "parameters": [
+            {
+              "name": "input",
+              "type": "CreateAnkhComponentPickerInput",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "AnkhComponentPicker",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "CreateAnkhComponentPickerInput",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/component-picker.ts",
+      "sourceLocation": {
+        "filePath": "src/types/component-picker.ts",
+        "line": 19,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "AnkhComponentPickerPlacement",
+        "AnkhComponentPickerRequest"
+      ],
+      "signatures": [],
+      "members": [
+        {
+          "name": "mutation",
+          "kind": "property",
+          "type": "AnkhComponentPickerRequest",
+          "required": false,
+          "description": "Authority that applies `InsertManifestUiNodeInput`."
+        },
+        {
+          "name": "placement",
+          "kind": "property",
+          "type": "AnkhComponentPickerPlacement",
+          "required": false,
+          "description": null
+        },
+        {
+          "name": "search",
+          "kind": "property",
+          "type": "AnkhComponentPickerRequest & { readonly value: string; }",
+          "required": true,
+          "description": "Current query and the host capability that receives its next `value`."
         }
       ],
       "structuredRows": []
@@ -6268,11 +6697,29 @@
       }
     },
     {
+      "name": "resultingSelection",
+      "description": "Pair the capability a result selects with the input the draft already holds, so the result is held\nto that capability's fields while existing expressions stay accepted.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+        "line": 76,
+        "column": 1
+      }
+    },
+    {
+      "name": "invocation",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+        "line": 77,
+        "column": 9
+      }
+    },
+    {
       "name": "draftSection",
       "description": "Recognize the draft collections a control can address.",
       "sourceLocation": {
         "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
-        "line": 64,
+        "line": 87,
         "column": 1
       }
     },
@@ -6281,7 +6728,7 @@
       "description": "Report a mutation that leaves the host draft unchanged.",
       "sourceLocation": {
         "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
-        "line": 71,
+        "line": 94,
         "column": 1
       }
     },
@@ -6290,7 +6737,25 @@
       "description": "Apply one ZORA-emitted mutation to the URL registration draft. The host keeps the draft: nothing is\nstored here and the manifest does not change.",
       "sourceLocation": {
         "filePath": "src/authoring/applyAnkhMediaDraftMutation.ts",
-        "line": 18,
+        "line": 13,
+        "column": 1
+      }
+    },
+    {
+      "name": "applyAnkhScreenDraftMutation",
+      "description": "Apply one ZORA-emitted mutation to the blank screen draft. The host keeps the draft: nothing is\nstored here and the manifest does not change until the host applies `createScreen`.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyAnkhScreenDraftMutation.ts",
+        "line": 13,
+        "column": 1
+      }
+    },
+    {
+      "name": "applyAnkhValueDraftMutation",
+      "description": "Apply one ZORA-emitted mutation to a single-value host draft described by `structure`.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyAnkhValueDraftMutation.ts",
+        "line": 15,
         "column": 1
       }
     },
@@ -6641,7 +7106,7 @@
       "description": "Compose the portable `/ankh` routes that Templates can truthfully project from supplied canonical state.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 106,
+        "line": 110,
         "column": 1
       }
     },
@@ -6650,7 +7115,7 @@
       "description": "Project every supplied Contracts root through the released ZORA projection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 156,
+        "line": 162,
         "column": 1
       }
     },
@@ -6659,7 +7124,7 @@
       "description": "Project selected-screen context only when the host supplied both independent owner values and paths.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 193,
+        "line": 199,
         "column": 1
       }
     },
@@ -6668,7 +7133,7 @@
       "description": "Attach immutable screen identity and the projection's ScreenSpec path to the host request context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 228,
+        "line": 234,
         "column": 1
       }
     },
@@ -6677,7 +7142,7 @@
       "description": "Expose only the operation-specific mutation authority the host explicitly supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 241,
+        "line": 247,
         "column": 1
       }
     },
@@ -6686,7 +7151,7 @@
       "description": "Project an optional owner value only when its Runtime state path is supplied with it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 260,
+        "line": 267,
         "column": 1
       }
     },
@@ -6695,16 +7160,16 @@
       "description": "Project one Contracts-owned structure through ZORA without introducing a second authoring model.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 275,
+        "line": 282,
         "column": 1
       }
     },
     {
       "name": "createAnkhAuthoringDraftDescriptor",
-      "description": "Derive the one descriptor that both projects a draft and validates the mutations it emits.",
+      "description": "Derive the one descriptor that both projects a draft and validates the mutations it emits. An event\ndescriptor follows the current draft value, because its input fields depend on the selection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 27,
+        "line": 32,
         "column": 1
       }
     },
@@ -6713,7 +7178,7 @@
       "description": "Gate one property on the same metadata and binding rules the update operation enforces.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 43,
+        "line": 49,
         "column": 1
       }
     },
@@ -6722,7 +7187,7 @@
       "description": "Describe only the literal types accepted by the instance property update operation.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 63,
+        "line": 69,
         "column": 1
       }
     },
@@ -6731,7 +7196,7 @@
       "description": "Describe a PropBinding draft only for a published bindable prop.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 78,
+        "line": 84,
         "column": 1
       }
     },
@@ -6740,7 +7205,7 @@
       "description": "Describe an EventBinding draft only for a published event with a Runtime-offered target.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 90,
+        "line": 96,
         "column": 1
       }
     },
@@ -6749,7 +7214,7 @@
       "description": "Explain why no draft of this identity can be edited.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 102,
+        "line": 112,
         "column": 1
       }
     },
@@ -6776,7 +7241,7 @@
       "description": "Keep a control that lacks an owner input explicit rather than rendering it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftInput.ts",
-        "line": 102,
+        "line": 104,
         "column": 1
       }
     },
@@ -7168,11 +7633,137 @@
       }
     },
     {
+      "name": "createAnkhComponentPicker",
+      "description": "Compose the searchable component picker as manifest nodes and bindings. Selecting a component\nsubmits one `InsertManifestUiNodeInput` through the host's capability; the capability owner\nvalidates the placement. The host owns the search query and recomposes the picker when it changes.\nWithout mutation authority or a placement, the picker only states why it is unavailable.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhComponentPicker.ts",
+        "line": 24,
+        "column": 1
+      }
+    },
+    {
+      "name": "createSearch",
+      "description": "Show the host's query and hand each change to the host's search capability.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhComponentPicker.ts",
+        "line": 66,
+        "column": 1
+      }
+    },
+    {
+      "name": "matchingEntries",
+      "description": "Keep catalog entries whose label, type, category, or description contains the trimmed query.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhComponentPicker.ts",
+        "line": 83,
+        "column": 1
+      }
+    },
+    {
+      "name": "createItem",
+      "description": "Present one component as a card that submits its insertion request when pressed.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhComponentPicker.ts",
+        "line": 91,
+        "column": 1
+      }
+    },
+    {
+      "name": "insertionInput",
+      "description": "Serialize the published insertion input of one component as literal binding expressions.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhComponentPicker.ts",
+        "line": 125,
+        "column": 1
+      }
+    },
+    {
+      "name": "unavailable",
+      "description": "State why no component can be inserted, without rendering any insertion control.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhComponentPicker.ts",
+        "line": 145,
+        "column": 1
+      }
+    },
+    {
+      "name": "emptyState",
+      "description": "Explain an empty picker through the published empty-state component.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhComponentPicker.ts",
+        "line": 155,
+        "column": 1
+      }
+    },
+    {
       "name": "createAnkhEventBindingDescriptor",
-      "description": "Narrow the published invocation target to the capabilities Runtime metadata offers.",
+      "description": "Narrow the published invocation target to the capabilities Runtime metadata offers, and the\ndraft's own target input to the fields its selected capability declares. The accepted structure\nis the one a mutation result must satisfy.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhEventBindingDescriptor.ts",
-        "line": 10,
+        "line": 17,
+        "column": 1
+      }
+    },
+    {
+      "name": "withInput",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhEventBindingDescriptor.ts",
+        "line": 36,
+        "column": 9
+      }
+    },
+    {
+      "name": "selectedInput",
+      "description": "Describe the drafted input map only when the selected capability declares input fields.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhEventBindingDescriptor.ts",
+        "line": 61,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhEventInputDescriptor",
+      "description": "Narrow one event draft's input map to the fields Runtime declares for its selected capability.\nString, number and boolean fields take a typed literal. A current value that is anything else,\nincluding an undeclared key, keeps the published expression descriptor so it is never dropped. An\nabsent field of another type is opaque: it is named as having no editor and cannot be written.\nThe accepted structure omits it, so no replacement of an ancestor can introduce it either.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "line": 16,
+        "column": 1
+      }
+    },
+    {
+      "name": "inputField",
+      "description": "Choose the typed literal, preserved expression or unavailable descriptor of one field.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "line": 49,
+        "column": 1
+      }
+    },
+    {
+      "name": "fieldPresentation",
+      "description": "Label one field with its required marker and say why it has no typed editor.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "line": 71,
+        "column": 1
+      }
+    },
+    {
+      "name": "scalarType",
+      "description": "Recognize the field types that have a typed literal editor.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "line": 92,
+        "column": 1
+      }
+    },
+    {
+      "name": "isLiteralOf",
+      "description": "Recognize a literal expression that a typed editor can show without changing it.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "line": 98,
         "column": 1
       }
     },
@@ -7299,6 +7890,51 @@
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhMediaPoolProjection.ts",
         "line": 137,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhScreenCreationInputs",
+      "description": "Compose the blank screen draft controls and their separate submission. The request carries exactly\nthe `CreateBlankScreenInput` members beside the host context, for the host to apply with\n`createScreen`. Without supplied authority and context no control is rendered.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenCreationInputs.ts",
+        "line": 33,
+        "column": 1
+      }
+    },
+    {
+      "name": "projectDraft",
+      "description": "Project the host draft through ZORA and route its mutations back to the draft owner.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenCreationInputs.ts",
+        "line": 65,
+        "column": 1
+      }
+    },
+    {
+      "name": "submission",
+      "description": "Submit the current draft members as one `CreateBlankScreenInput` creation request.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenCreationInputs.ts",
+        "line": 90,
+        "column": 1
+      }
+    },
+    {
+      "name": "field",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenCreationInputs.ts",
+        "line": 95,
+        "column": 9
+      }
+    },
+    {
+      "name": "unavailable",
+      "description": "Keep screen creation explicit when it lacks an owner input rather than rendering it.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenCreationInputs.ts",
+        "line": 113,
         "column": 1
       }
     },
@@ -11181,6 +11817,14 @@
     },
     {
       "kind": "export",
+      "name": "applyAnkhScreenDraftMutation",
+      "sourcePath": "src/authoring/applyAnkhScreenDraftMutation.ts",
+      "symbolName": "applyAnkhScreenDraftMutation",
+      "description": "Apply one ZORA-emitted mutation to the blank screen draft. The host keeps the draft: nothing is\nstored here and the manifest does not change until the host applies `createScreen`.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
       "name": "applyManifestScreenMutation",
       "sourcePath": "src/authoring/applyManifestScreenMutation.ts",
       "symbolName": "applyManifestScreenMutation",
@@ -11225,6 +11869,14 @@
       "sourcePath": "src/authoring/compose-category-manifest.ts",
       "symbolName": "composeCategoryAppManifest",
       "description": "Compose canonical manifest inputs with a category/theme shell and explicit diagnostics.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
+      "name": "createAnkhComponentPicker",
+      "sourcePath": "src/authoring/createAnkhComponentPicker.ts",
+      "symbolName": "createAnkhComponentPicker",
+      "description": "Compose the searchable component picker as manifest nodes and bindings. Selecting a component\nsubmits one `InsertManifestUiNodeInput` through the host's capability; the capability owner\nvalidates the placement. The host owns the search query and recomposes the picker when it changes.\nWithout mutation authority or a placement, the picker only states why it is unavailable.",
       "isReadme": false
     },
     {
@@ -11697,18 +12349,43 @@
       },
       {
         "fromPath": "src/authoring/applyAnkhMediaDraftMutation.ts",
+        "toPath": "src/authoring/applyAnkhValueDraftMutation.ts",
+        "sourcePath": "src/authoring/applyAnkhMediaDraftMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyAnkhScreenDraftMutation.ts",
+        "toPath": "src/constants/ankhAuthoringDraft.ts",
+        "sourcePath": "src/authoring/applyAnkhScreenDraftMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyAnkhScreenDraftMutation.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/applyAnkhScreenDraftMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyAnkhScreenDraftMutation.ts",
+        "toPath": "src/authoring/applyAnkhValueDraftMutation.ts",
+        "sourcePath": "src/authoring/applyAnkhScreenDraftMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyAnkhValueDraftMutation.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/applyAnkhValueDraftMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyAnkhValueDraftMutation.ts",
         "toPath": "src/authoring/isStructureMutation.ts",
-        "sourcePath": "src/authoring/applyAnkhMediaDraftMutation.ts"
+        "sourcePath": "src/authoring/applyAnkhValueDraftMutation.ts"
       },
       {
-        "fromPath": "src/authoring/applyAnkhMediaDraftMutation.ts",
+        "fromPath": "src/authoring/applyAnkhValueDraftMutation.ts",
         "toPath": "src/authoring/toStructureMutation.ts",
-        "sourcePath": "src/authoring/applyAnkhMediaDraftMutation.ts"
+        "sourcePath": "src/authoring/applyAnkhValueDraftMutation.ts"
       },
       {
-        "fromPath": "src/authoring/applyAnkhMediaDraftMutation.ts",
+        "fromPath": "src/authoring/applyAnkhValueDraftMutation.ts",
         "toPath": "src/authoring/toStructureValue.ts",
-        "sourcePath": "src/authoring/applyAnkhMediaDraftMutation.ts"
+        "sourcePath": "src/authoring/applyAnkhValueDraftMutation.ts"
       },
       {
         "fromPath": "src/authoring/applyComponentRecipeMutation.ts",
@@ -11873,6 +12550,11 @@
       {
         "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
         "toPath": "src/authoring/createAnkhMediaPoolProjection.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "toPath": "src/authoring/createAnkhScreenCreationInputs.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
@@ -12056,8 +12738,48 @@
         "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
       },
       {
+        "fromPath": "src/authoring/createAnkhComponentPicker.ts",
+        "toPath": "src/features/component-authoring/domain/createComponentNode.ts",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhComponentPicker.ts",
+        "toPath": "src/features/component-authoring/domain/createComponentPickerCatalog.ts",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhComponentPicker.ts",
+        "toPath": "src/types/component-authoring.ts",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhComponentPicker.ts",
+        "toPath": "src/types/component-picker.ts",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhComponentPicker.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhComponentPicker.ts",
+        "toPath": "src/utils/isValidManifestIdentity.ts",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhComponentPicker.ts",
+        "toPath": "src/authoring/toStructureValue.ts",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
         "fromPath": "src/authoring/createAnkhEventBindingDescriptor.ts",
         "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhEventBindingDescriptor.ts",
+        "toPath": "src/authoring/createAnkhEventInputDescriptor.ts",
         "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
       },
       {
@@ -12119,6 +12841,36 @@
         "fromPath": "src/authoring/createAnkhMediaPoolProjection.ts",
         "toPath": "src/authoring/listMediaAssets.ts",
         "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhScreenCreationInputs.ts",
+        "toPath": "src/constants/ankhAuthoringDraft.ts",
+        "sourcePath": "src/authoring/createAnkhScreenCreationInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhScreenCreationInputs.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/createAnkhScreenCreationInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhScreenCreationInputs.ts",
+        "toPath": "src/types/ankh-authoring.ts",
+        "sourcePath": "src/authoring/createAnkhScreenCreationInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhScreenCreationInputs.ts",
+        "toPath": "src/types/component-authoring.ts",
+        "sourcePath": "src/authoring/createAnkhScreenCreationInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhScreenCreationInputs.ts",
+        "toPath": "src/authoring/createAnkhAuthoringActionControl.ts",
+        "sourcePath": "src/authoring/createAnkhScreenCreationInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhScreenCreationInputs.ts",
+        "toPath": "src/authoring/toStructureValue.ts",
+        "sourcePath": "src/authoring/createAnkhScreenCreationInputs.ts"
       },
       {
         "fromPath": "src/authoring/createComponentRecipeProjection.ts",
@@ -12202,6 +12954,11 @@
       },
       {
         "fromPath": "src/authoring/index.ts",
+        "toPath": "src/types/component-picker.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
         "toPath": "src/types/component-recipe-authoring.ts",
         "sourcePath": "src/authoring/index.ts"
       },
@@ -12227,6 +12984,11 @@
       },
       {
         "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/applyAnkhScreenDraftMutation.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
         "toPath": "src/authoring/applyManifestScreenMutation.ts",
         "sourcePath": "src/authoring/index.ts"
       },
@@ -12243,6 +13005,11 @@
       {
         "fromPath": "src/authoring/index.ts",
         "toPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/createAnkhComponentPicker.ts",
         "sourcePath": "src/authoring/index.ts"
       },
       {
@@ -12698,6 +13465,11 @@
       {
         "fromPath": "src/types/ankh-authoring-inputs.ts",
         "toPath": "src/types/ankh-authoring.ts",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
+      },
+      {
+        "fromPath": "src/types/ankh-authoring-inputs.ts",
+        "toPath": "src/types/component-authoring.ts",
         "sourcePath": "src/types/ankh-authoring-inputs.ts"
       },
       {
@@ -13253,34 +14025,76 @@
         "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
       },
       {
+        "fromSymbol": "applyAnkhAuthoringDraftMutation",
+        "toSymbol": "resultingSelection",
+        "callExpression": "resultingSelection",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "applyAnkhAuthoringDraftMutation",
+        "toSymbol": "validateValue",
+        "callExpression": "validateValue",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "invocation",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "invocation",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "resultingSelection",
+        "toSymbol": "invocation",
+        "callExpression": "invocation",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
         "fromSymbol": "applyAnkhMediaDraftMutation",
+        "toSymbol": "applyAnkhValueDraftMutation",
+        "callExpression": "applyAnkhValueDraftMutation",
+        "sourcePath": "src/authoring/applyAnkhMediaDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "applyAnkhScreenDraftMutation",
+        "toSymbol": "applyAnkhValueDraftMutation",
+        "callExpression": "applyAnkhValueDraftMutation",
+        "sourcePath": "src/authoring/applyAnkhScreenDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "applyAnkhValueDraftMutation",
         "toSymbol": "isStructureMutation",
         "callExpression": "isStructureMutation",
-        "sourcePath": "src/authoring/applyAnkhMediaDraftMutation.ts"
+        "sourcePath": "src/authoring/applyAnkhValueDraftMutation.ts"
       },
       {
-        "fromSymbol": "applyAnkhMediaDraftMutation",
+        "fromSymbol": "applyAnkhValueDraftMutation",
         "toSymbol": "isDeepEqual",
         "callExpression": "isDeepEqual",
-        "sourcePath": "src/authoring/applyAnkhMediaDraftMutation.ts"
+        "sourcePath": "src/authoring/applyAnkhValueDraftMutation.ts"
       },
       {
-        "fromSymbol": "applyAnkhMediaDraftMutation",
+        "fromSymbol": "applyAnkhValueDraftMutation",
         "toSymbol": "applyMutation",
         "callExpression": "applyMutation",
-        "sourcePath": "src/authoring/applyAnkhMediaDraftMutation.ts"
+        "sourcePath": "src/authoring/applyAnkhValueDraftMutation.ts"
       },
       {
-        "fromSymbol": "applyAnkhMediaDraftMutation",
+        "fromSymbol": "applyAnkhValueDraftMutation",
         "toSymbol": "toStructureValue",
         "callExpression": "toStructureValue",
-        "sourcePath": "src/authoring/applyAnkhMediaDraftMutation.ts"
+        "sourcePath": "src/authoring/applyAnkhValueDraftMutation.ts"
       },
       {
-        "fromSymbol": "applyAnkhMediaDraftMutation",
+        "fromSymbol": "applyAnkhValueDraftMutation",
         "toSymbol": "toStructureMutation",
         "callExpression": "toStructureMutation",
-        "sourcePath": "src/authoring/applyAnkhMediaDraftMutation.ts"
+        "sourcePath": "src/authoring/applyAnkhValueDraftMutation.ts"
       },
       {
         "fromSymbol": "applyComponentRecipeMutation",
@@ -13776,6 +14590,12 @@
       },
       {
         "fromSymbol": "createAnkhAuthoringConfiguration",
+        "toSymbol": "createAnkhScreenCreationInputs",
+        "callExpression": "createAnkhScreenCreationInputs",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringConfiguration",
         "toSymbol": "manifestMutationCapabilities",
         "callExpression": "manifestMutationCapabilities",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
@@ -13896,6 +14716,12 @@
       },
       {
         "fromSymbol": "createAnkhAuthoringDraftInput",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringDraftInput",
         "toSymbol": "createAnkhAuthoringDraftDescriptor",
         "callExpression": "createAnkhAuthoringDraftDescriptor",
         "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
@@ -13904,12 +14730,6 @@
         "fromSymbol": "createAnkhAuthoringDraftInput",
         "toSymbol": "unavailable",
         "callExpression": "unavailable",
-        "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
-      },
-      {
-        "fromSymbol": "createAnkhAuthoringDraftInput",
-        "toSymbol": "readOwnProperty",
-        "callExpression": "readOwnProperty",
         "sourcePath": "src/authoring/createAnkhAuthoringDraftInput.ts"
       },
       {
@@ -14339,9 +15159,87 @@
         "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
       },
       {
+        "fromSymbol": "createAnkhComponentPicker",
+        "toSymbol": "unavailable",
+        "callExpression": "unavailable",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromSymbol": "createAnkhComponentPicker",
+        "toSymbol": "isValidManifestIdentity",
+        "callExpression": "isValidManifestIdentity",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromSymbol": "createAnkhComponentPicker",
+        "toSymbol": "matchingEntries",
+        "callExpression": "matchingEntries",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhComponentPicker.ts",
+        "toSymbol": "createItem",
+        "callExpression": "createItem",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromSymbol": "createAnkhComponentPicker",
+        "toSymbol": "createSearch",
+        "callExpression": "createSearch",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromSymbol": "createAnkhComponentPicker",
+        "toSymbol": "emptyState",
+        "callExpression": "emptyState",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromSymbol": "matchingEntries",
+        "toSymbol": "createComponentPickerCatalog",
+        "callExpression": "createComponentPickerCatalog",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromSymbol": "createItem",
+        "toSymbol": "insertionInput",
+        "callExpression": "insertionInput",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromSymbol": "insertionInput",
+        "toSymbol": "createComponentNode",
+        "callExpression": "createComponentNode",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhComponentPicker.ts",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromSymbol": "unavailable",
+        "toSymbol": "emptyState",
+        "callExpression": "emptyState",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
         "fromSymbol": "createAnkhEventBindingDescriptor",
         "toSymbol": "collectBindingCapabilityOptions",
         "callExpression": "collectBindingCapabilityOptions",
+        "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "createAnkhEventBindingDescriptor",
+        "toSymbol": "selectedInput",
+        "callExpression": "selectedInput",
+        "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "createAnkhEventBindingDescriptor",
+        "toSymbol": "withInput",
+        "callExpression": "withInput",
         "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
       },
       {
@@ -14349,6 +15247,84 @@
         "toSymbol": "resolveContractReference",
         "callExpression": "resolveContractReference",
         "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "selectedInput",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "selectedInput",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "selectedInput",
+        "toSymbol": "createAnkhEventInputDescriptor",
+        "callExpression": "createAnkhEventInputDescriptor",
+        "sourcePath": "src/authoring/createAnkhEventBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "createAnkhEventInputDescriptor",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "toSymbol": "inputField",
+        "callExpression": "inputField",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhEventInputDescriptor.ts",
+        "toSymbol": "fieldPresentation",
+        "callExpression": "fieldPresentation",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "inputField",
+        "toSymbol": "scalarType",
+        "callExpression": "scalarType",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "inputField",
+        "toSymbol": "isLiteralOf",
+        "callExpression": "isLiteralOf",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "fieldPresentation",
+        "toSymbol": "scalarType",
+        "callExpression": "scalarType",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "fieldPresentation",
+        "toSymbol": "isLiteralOf",
+        "callExpression": "isLiteralOf",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "isLiteralOf",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
+      },
+      {
+        "fromSymbol": "isLiteralOf",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createAnkhEventInputDescriptor.ts"
       },
       {
         "fromSymbol": "createAnkhMediaPoolInputs",
@@ -14493,6 +15469,54 @@
         "toSymbol": "collectMediaAssetUsages",
         "callExpression": "collectMediaAssetUsages",
         "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
+      },
+      {
+        "fromSymbol": "createAnkhScreenCreationInputs",
+        "toSymbol": "unavailable",
+        "callExpression": "unavailable",
+        "sourcePath": "src/authoring/createAnkhScreenCreationInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhScreenCreationInputs",
+        "toSymbol": "projectDraft",
+        "callExpression": "projectDraft",
+        "sourcePath": "src/authoring/createAnkhScreenCreationInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhScreenCreationInputs",
+        "toSymbol": "submission",
+        "callExpression": "submission",
+        "sourcePath": "src/authoring/createAnkhScreenCreationInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhScreenCreationInputs",
+        "toSymbol": "withOwnProperty",
+        "callExpression": "withOwnProperty",
+        "sourcePath": "src/authoring/createAnkhScreenCreationInputs.ts"
+      },
+      {
+        "fromSymbol": "projectDraft",
+        "toSymbol": "projectStructure",
+        "callExpression": "projectStructure",
+        "sourcePath": "src/authoring/createAnkhScreenCreationInputs.ts"
+      },
+      {
+        "fromSymbol": "projectDraft",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/createAnkhScreenCreationInputs.ts"
+      },
+      {
+        "fromSymbol": "submission",
+        "toSymbol": "createAnkhAuthoringActionControl",
+        "callExpression": "createAnkhAuthoringActionControl",
+        "sourcePath": "src/authoring/createAnkhScreenCreationInputs.ts"
+      },
+      {
+        "fromSymbol": "submission",
+        "toSymbol": "field",
+        "callExpression": "field",
+        "sourcePath": "src/authoring/createAnkhScreenCreationInputs.ts"
       },
       {
         "fromSymbol": "createComponentRecipeProjection",
@@ -19894,6 +20918,21 @@
         "sourcePath": "src/types/ankh-authoring-inputs.ts"
       },
       {
+        "fromSymbol": "AnkhAuthoringScreenDraftContext",
+        "toType": "CreateBlankScreenInput",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
+      },
+      {
+        "fromSymbol": "AnkhComponentPickerRequest",
+        "toType": "BindingExpression",
+        "sourcePath": "src/types/component-picker.ts"
+      },
+      {
+        "fromSymbol": "AnkhComponentPickerRequest",
+        "toType": "Readonly",
+        "sourcePath": "src/types/component-picker.ts"
+      },
+      {
         "fromSymbol": "ApplyAnkhAuthoringDraftMutationInput",
         "toType": "AnkhAuthoringDraftMutationRequest",
         "sourcePath": "src/types/ankh-authoring-inputs.ts"
@@ -19924,6 +20963,16 @@
         "sourcePath": "src/types/ankh-authoring-inputs.ts"
       },
       {
+        "fromSymbol": "ApplyAnkhScreenDraftMutationInput",
+        "toType": "AnkhAuthoringScreenDraftContext",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
+      },
+      {
+        "fromSymbol": "ApplyAnkhScreenDraftMutationInput",
+        "toType": "StructureMutation",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
+      },
+      {
         "fromSymbol": "ApplyManifestScreenMutationInput",
         "toType": "StructureMutation",
         "sourcePath": "src/types/manifest-authoring.ts"
@@ -19947,6 +20996,16 @@
         "fromSymbol": "ComponentRecipeDescriptor",
         "toType": "StructurePresentationHint",
         "sourcePath": "src/types/component-recipe-authoring.ts"
+      },
+      {
+        "fromSymbol": "CreateAnkhComponentPickerInput",
+        "toType": "AnkhComponentPickerPlacement",
+        "sourcePath": "src/types/component-picker.ts"
+      },
+      {
+        "fromSymbol": "CreateAnkhComponentPickerInput",
+        "toType": "AnkhComponentPickerRequest",
+        "sourcePath": "src/types/component-picker.ts"
       },
       {
         "fromSymbol": "ManifestScreenMutationDiagnostic",
@@ -19994,6 +21053,16 @@
         "sourcePath": "src/authoring/applyAnkhMediaDraftMutation.ts"
       },
       {
+        "fromSymbol": "applyAnkhScreenDraftMutation",
+        "toType": "ApplyAnkhScreenDraftMutationInput",
+        "sourcePath": "src/authoring/applyAnkhScreenDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "applyAnkhScreenDraftMutation",
+        "toType": "ApplyAnkhScreenDraftMutationResult",
+        "sourcePath": "src/authoring/applyAnkhScreenDraftMutation.ts"
+      },
+      {
         "fromSymbol": "applyManifestScreenMutation",
         "toType": "ApplyManifestScreenMutationInput",
         "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
@@ -20032,6 +21101,16 @@
         "fromSymbol": "collectMediaAssetUsages",
         "toType": "MediaAssetUsage",
         "sourcePath": "src/authoring/collectMediaAssetUsages.ts"
+      },
+      {
+        "fromSymbol": "createAnkhComponentPicker",
+        "toType": "AnkhComponentPicker",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
+      },
+      {
+        "fromSymbol": "createAnkhComponentPicker",
+        "toType": "CreateAnkhComponentPickerInput",
+        "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
       },
       {
         "fromSymbol": "createBlankScreenSpec",

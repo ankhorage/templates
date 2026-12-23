@@ -8,7 +8,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 25,
+      "line": 26,
       "column": 1
     },
     "exportPaths": [
@@ -64,7 +64,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 53,
+      "line": 54,
       "column": 1
     },
     "exportPaths": [
@@ -84,7 +84,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 35,
+      "line": 36,
       "column": 1
     },
     "exportPaths": [
@@ -128,7 +128,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 87,
+      "line": 88,
       "column": 1
     },
     "exportPaths": [
@@ -170,7 +170,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 79,
+      "line": 80,
       "column": 1
     },
     "exportPaths": [
@@ -199,6 +199,50 @@
         "name": "value",
         "kind": "property",
         "type": "AnkhAuthoringMediaDraft",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "AnkhAuthoringScreenDraftContext",
+    "description": "Host-owned blank screen draft. The host capability receives ZORA's Structure mutations with\n`draftPath`, applies them with `applyAnkhScreenDraftMutation`, and supplies the value again.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/ankh-authoring-inputs.ts",
+    "sourceLocation": {
+      "filePath": "src/types/ankh-authoring-inputs.ts",
+      "line": 109,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CreateBlankScreenInput"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "capability",
+        "kind": "property",
+        "type": "`${string}.${string}`",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "statePath",
+        "kind": "property",
+        "type": "readonly string[]",
+        "required": true,
+        "description": "Runtime state path exposing `value`."
+      },
+      {
+        "name": "value",
+        "kind": "property",
+        "type": "CreateBlankScreenInput",
         "required": true,
         "description": null
       }
@@ -243,6 +287,117 @@
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "AnkhComponentPicker",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/component-picker.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-picker.ts",
+      "line": 27,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "AnkhComponentPickerPlacement",
+    "description": "Owner-supplied identity and destination of the node a picker selection inserts.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/component-picker.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-picker.ts",
+      "line": 5,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "index",
+        "kind": "property",
+        "type": "number",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "nodeId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "parentId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "screenId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "slot",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "AnkhComponentPickerRequest",
+    "description": "One host capability and the request context it requires beside the composed input.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/component-picker.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-picker.ts",
+      "line": 14,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "capability",
+        "kind": "property",
+        "type": "`${string}.${string}`",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "input",
+        "kind": "property",
+        "type": "Readonly<Record<string, import(\"/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/bindings\").BindingExpression>>",
+        "required": false,
+        "description": null
+      }
+    ],
     "structuredRows": []
   },
   {
@@ -383,7 +538,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 63,
+      "line": 64,
       "column": 1
     },
     "exportPaths": [
@@ -435,7 +590,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 71,
+      "line": 72,
       "column": 1
     },
     "exportPaths": [
@@ -455,7 +610,7 @@
     "modulePath": "src/authoring/applyAnkhMediaDraftMutation.ts",
     "sourceLocation": {
       "filePath": "src/authoring/applyAnkhMediaDraftMutation.ts",
-      "line": 18,
+      "line": 13,
       "column": 1
     },
     "exportPaths": [
@@ -492,7 +647,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 94,
+      "line": 95,
       "column": 1
     },
     "exportPaths": [
@@ -529,7 +684,101 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 100,
+      "line": 101,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "applyAnkhScreenDraftMutation",
+    "description": "Apply one ZORA-emitted mutation to the blank screen draft. The host keeps the draft: nothing is\nstored here and the manifest does not change until the host applies `createScreen`.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/applyAnkhScreenDraftMutation.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/applyAnkhScreenDraftMutation.ts",
+      "line": 13,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ApplyAnkhScreenDraftMutationInput",
+      "ApplyAnkhScreenDraftMutationResult"
+    ],
+    "signatures": [
+      {
+        "label": "(input: ApplyAnkhScreenDraftMutationInput) => ApplyAnkhScreenDraftMutationResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "ApplyAnkhScreenDraftMutationInput",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ApplyAnkhScreenDraftMutationResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "ApplyAnkhScreenDraftMutationInput",
+    "description": "One emitted screen draft mutation with the draft its controls were composed from.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/ankh-authoring-inputs.ts",
+    "sourceLocation": {
+      "filePath": "src/types/ankh-authoring-inputs.ts",
+      "line": 117,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "AnkhAuthoringScreenDraftContext"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "draft",
+        "kind": "property",
+        "type": "AnkhAuthoringScreenDraftContext",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "request",
+        "kind": "property",
+        "type": "StructureMutation & { readonly draftPath: readonly string[]; }",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "ApplyAnkhScreenDraftMutationResult",
+    "description": "The next screen draft for the host to store, or why nothing changed.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/ankh-authoring-inputs.ts",
+    "sourceLocation": {
+      "filePath": "src/types/ankh-authoring-inputs.ts",
+      "line": 123,
       "column": 1
     },
     "exportPaths": [
@@ -1720,6 +1969,88 @@
         "type": "string",
         "required": false,
         "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "createAnkhComponentPicker",
+    "description": "Compose the searchable component picker as manifest nodes and bindings. Selecting a component\nsubmits one `InsertManifestUiNodeInput` through the host's capability; the capability owner\nvalidates the placement. The host owns the search query and recomposes the picker when it changes.\nWithout mutation authority or a placement, the picker only states why it is unavailable.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/createAnkhComponentPicker.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/createAnkhComponentPicker.ts",
+      "line": 24,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "AnkhComponentPicker",
+      "CreateAnkhComponentPickerInput"
+    ],
+    "signatures": [
+      {
+        "label": "(input: CreateAnkhComponentPickerInput) => AnkhComponentPicker",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "CreateAnkhComponentPickerInput",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "AnkhComponentPicker",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "CreateAnkhComponentPickerInput",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/component-picker.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-picker.ts",
+      "line": 19,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "AnkhComponentPickerPlacement",
+      "AnkhComponentPickerRequest"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "mutation",
+        "kind": "property",
+        "type": "AnkhComponentPickerRequest",
+        "required": false,
+        "description": "Authority that applies `InsertManifestUiNodeInput`."
+      },
+      {
+        "name": "placement",
+        "kind": "property",
+        "type": "AnkhComponentPickerPlacement",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "search",
+        "kind": "property",
+        "type": "AnkhComponentPickerRequest & { readonly value: string; }",
+        "required": true,
+        "description": "Current query and the host capability that receives its next `value`."
       }
     ],
     "structuredRows": []

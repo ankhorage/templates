@@ -35,6 +35,7 @@ export interface AnkhAuthoringMutationCapabilities {
   readonly instancePropertyUpdate?: Capability['id'];
   readonly mediaRemove?: Capability['id'];
   readonly mediaUrlRegister?: Capability['id'];
+  readonly screenCreate?: Capability['id'];
   readonly screenMetadata?: Capability['id'];
   readonly screenRemove?: Capability['id'];
   readonly screenRequirements?: Capability['id'];

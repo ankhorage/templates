@@ -20,6 +20,13 @@ export const CAPABILITIES = [
     binding: { kind: 'action', bindableAs: ['target'] },
   },
   {
+    id: 'templates.manifest.screen.create',
+    owner: '@ankhorage/templates',
+    access: ['invoke'],
+    binding: { kind: 'action', bindableAs: ['target'] },
+    description: 'Request a host-authorized immutable blank screen creation.',
+  },
+  {
     id: 'templates.manifest.screen.upsert',
     owner: '@ankhorage/templates',
     access: ['invoke'],
