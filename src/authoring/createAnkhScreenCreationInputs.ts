@@ -18,9 +18,9 @@ import { createAnkhAuthoringActionControl } from './createAnkhAuthoringActionCon
 import { toStructureValue } from './toStructureValue.js';
 
 interface ScreenCreationInput {
+  readonly statePaths: { readonly screenRegistry?: readonly string[] };
   readonly mutationCapabilities?: AnkhAuthoringMutationCapabilities;
   readonly mutationContext?: AnkhAuthoringMutationContext;
-  readonly statePaths: { readonly screenRegistry?: readonly string[] };
   readonly screenDraft?: AnkhAuthoringScreenDraftContext;
   readonly screenRegistry?: ScreenRegistry;
 }
