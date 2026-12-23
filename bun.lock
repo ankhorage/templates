@@ -10,7 +10,7 @@
         "@ankhorage/contracts": "^29.27.1",
         "@ankhorage/data-sources": "^2.6.16",
         "@ankhorage/navigator": "^3.14.5",
-        "@ankhorage/runtime": "^6.8.2",
+        "@ankhorage/runtime": "^6.8.4",
         "@ankhorage/structure": "^0.5.1",
         "@ankhorage/utility": "^1.14.0",
         "@ankhorage/zora": "^33.11.0",
@@ -104,7 +104,7 @@
 
     "@ankhorage/rules-repository-legacy": ["@ankhorage/rules-repository@0.7.0", "", { "dependencies": { "@ankhorage/contracts": "^28.7.0", "@ankhorage/rules": "^0.6.0" } }, "sha512-yjZiacE1X6c1G5BrtKrCUJKVOMTMPydy92KEzSuc5av2ZXpzb4Y6RJrLs/W73ZXHsD2T8Z9oZUx6qx2zwlrRxA=="],
 
-    "@ankhorage/runtime": ["@ankhorage/runtime@6.8.2", "", { "dependencies": { "@ankhorage/capability": "^0.2.3", "@ankhorage/contracts": "^29.27.1", "@ankhorage/data-sources": "^2.6.15", "@ankhorage/flow": "^0.12.0", "@ankhorage/utility": "^1.14.0" }, "peerDependencies": { "react": ">=19.2.0 <20", "react-native": ">=0.86.0 <0.89", "react-native-web": "~0.21.4" }, "optionalPeers": ["react-native-web"] }, "sha512-E+2LBv9mqcRKE+YR0byKJImQtmDs50X+AhQDWA3XFzI0ChzIzMHiP9fheA73hCWDO3yqyPlZlty6y+PIVsWeog=="],
+    "@ankhorage/runtime": ["@ankhorage/runtime@6.8.4", "", { "dependencies": { "@ankhorage/capability": "^0.2.3", "@ankhorage/contracts": "^30.0.0", "@ankhorage/data-sources": "^2.6.16", "@ankhorage/flow": "^0.12.0", "@ankhorage/utility": "^1.14.0" }, "peerDependencies": { "react": ">=19.2.0 <20", "react-native": ">=0.86.0 <0.89", "react-native-web": "~0.21.4" }, "optionalPeers": ["react-native-web"] }, "sha512-DCaYahOhAcilrhMHWhZ2dgz5pRDnRIbjFY9RIBMEycgEqmpexhVKIHlsy6HrWWsXYHqLXpXAv0cuVul8GNVqCQ=="],
 
     "@ankhorage/secrets": ["@ankhorage/secrets@0.3.2", "", { "dependencies": { "@ankhorage/capability": "^0.2.2", "@ankhorage/contracts": "^26.0.0" } }, "sha512-W6+LozWv47Qqiv4nZLlHHNLfvwbpGpshTLSR0a6YzwiTQc3kOpnQln0MuNAPcEWtuHMxdMleUm0U78nc49X6FQ=="],
 
@@ -2386,6 +2386,8 @@
 
     "@ankhorage/rules-repository-legacy/@ankhorage/rules": ["@ankhorage/rules@0.6.0", "", { "dependencies": { "@ankhorage/ankh": "^0.13.1", "@ankhorage/capability": "^0.2.1", "@ankhorage/contracts": "^26.0.0", "@ankhorage/utility": "^1.9.0" }, "bin": { "ankhorage-rules": "dist/cli/standalone.js" } }, "sha512-wb8mqMW1EB7cPV40bu5B8T1KOHXzhnfi153ztj8OUTEb25jzhDTrsY/rgztLZiZMn7qnmWjckgRof/mY7SPvbQ=="],
 
+    "@ankhorage/runtime/@ankhorage/contracts": ["@ankhorage/contracts@30.0.0", "", { "dependencies": { "@ankhorage/color-theory": "^0.5.0", "@ankhorage/structure": "^0.5.1", "@ankhorage/utility": "^1.14.0" } }, "sha512-im18wTYTV6toEm5PkeB7FJDRGrZbfZN5yHJrN8yCZxtzb5Zn0gFKkrQa5e9MlcCYkOStMqFT8gY9r0AhSU3wkw=="],
+
     "@ankhorage/secrets/@ankhorage/contracts": ["@ankhorage/contracts@26.20.1", "", { "dependencies": { "@ankhorage/color-theory": "^0.3.4", "@ankhorage/utility": "^1.11.0" } }, "sha512-CfEQFqpsxk0FM9zkL8sP40E96tJRpIsAVk+NcHt4y2Y8KWjdxVrrhp38ZjMVwcCi6Wt112FqsCvA61Op6W5hdw=="],
 
     "@ankhorage/studio-authoring/@ankhorage/contracts": ["@ankhorage/contracts@27.1.0", "", { "dependencies": { "@ankhorage/color-theory": "^0.3.4", "@ankhorage/utility": "^1.11.0" } }, "sha512-unGdCNFTRN2Vk+fzWPHghJPoI24lauI150Lcb5Pv5PdMJaZOk7BnsDUYyiFaovIcgKqHDYSTR5r6qKa5hX5rtg=="],
@@ -2693,6 +2695,8 @@
     "@ankhorage/rules-repository/@ankhorage/rules/@ankhorage/contracts": ["@ankhorage/contracts@26.20.1", "", { "dependencies": { "@ankhorage/color-theory": "^0.3.4", "@ankhorage/utility": "^1.11.0" } }, "sha512-CfEQFqpsxk0FM9zkL8sP40E96tJRpIsAVk+NcHt4y2Y8KWjdxVrrhp38ZjMVwcCi6Wt112FqsCvA61Op6W5hdw=="],
 
     "@ankhorage/rules/@ankhorage/contracts/@ankhorage/color-theory": ["@ankhorage/color-theory@0.3.4", "", { "dependencies": { "@types/culori": "^4.0.1", "culori": "^4.0.2" } }, "sha512-zM4GfmwJFXolPElp9gaGCZ7syIYAq8a1NFsLO9SSgjnrL6ceCsmsko58iFqAXe5XeXe7rsj4ON33dSwJRjeygA=="],
+
+    "@ankhorage/runtime/@ankhorage/contracts/@ankhorage/color-theory": ["@ankhorage/color-theory@0.5.0", "", { "dependencies": { "@types/culori": "^4.0.1", "culori": "^4.0.2" } }, "sha512-bntJmQQbez8CEGuG3gllumVQZQ18cuaU1rrcbnaU07ulDmJ1E2Jn5+ScAl77SSVrbC9/adyQTwusCibey6fjNw=="],
 
     "@ankhorage/secrets/@ankhorage/contracts/@ankhorage/color-theory": ["@ankhorage/color-theory@0.3.4", "", { "dependencies": { "@types/culori": "^4.0.1", "culori": "^4.0.2" } }, "sha512-zM4GfmwJFXolPElp9gaGCZ7syIYAq8a1NFsLO9SSgjnrL6ceCsmsko58iFqAXe5XeXe7rsj4ON33dSwJRjeygA=="],
 
