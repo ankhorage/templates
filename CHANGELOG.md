@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.22.1
+
+### Patch Changes
+
+- 3f987db: Update dependencies: `@ankhorage/data-sources`.
+
 ## 13.22.0
 
 ### Minor Changes
