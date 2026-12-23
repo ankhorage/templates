@@ -5,7 +5,7 @@ import type { StructureProjectionInput } from '@ankhorage/zora/structure-project
 export interface ComponentRecipeDescriptor {
   /*** Owner labels, descriptions and defaults for the projected fields. */
   readonly presentation: NonNullable<StructureProjectionInput['presentation']>;
-  /*** Token fields: the owner publishes a token family but no options, so they cannot be edited. */
+  /*** Token fields without selectable references, either unsupported or described without a theme. */
   readonly readOnlyFields: readonly string[];
   readonly recipeName: string;
   /*** Optional persisted fields of `ThemeConfig.recipes.components[recipeName]`. */

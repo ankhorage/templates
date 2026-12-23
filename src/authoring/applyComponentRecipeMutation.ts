@@ -21,7 +21,7 @@ export function applyComponentRecipeMutation(
   theme: ThemeConfig,
   mutation: StructureMutation,
 ): ComponentRecipeMutationResult {
-  const target = editableField(mutation.path);
+  const target = editableField(theme, mutation.path);
   if (target === undefined || (mutation.kind !== 'set' && mutation.kind !== 'unset'))
     return reject('out-of-scope-mutation', 'Theme recipe mutation is not supported.');
   const { descriptor, field, fieldName } = target;
@@ -44,11 +44,11 @@ export function applyComponentRecipeMutation(
   );
 }
 
-/*** Resolve a mutation path to an owner-declared field that its metadata makes editable. */
-function editableField(path: readonly string[]) {
+/*** Resolve a mutation path to an owner-declared field that its metadata and this theme make editable. */
+function editableField(theme: ThemeConfig, path: readonly string[]) {
   const [, kind, recipeName, fieldName, ...rest] = path;
   if (kind !== 'components' || fieldName === undefined || rest.length > 0) return undefined;
-  const descriptor = listComponentRecipeDescriptors().find(
+  const descriptor = listComponentRecipeDescriptors(theme).find(
     (candidate) => candidate.recipeName === recipeName,
   );
   if (descriptor === undefined || descriptor.readOnlyFields.includes(fieldName)) return undefined;

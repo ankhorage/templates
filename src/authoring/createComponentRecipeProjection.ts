@@ -32,7 +32,7 @@ export function createComponentRecipeProjection(input: {
   readonly themeStatePath: readonly string[];
   readonly mutationContext?: StructureProjectionInput['mutationContext'];
 }): ComponentRecipeProjection {
-  const descriptor = listComponentRecipeDescriptors().find(
+  const descriptor = listComponentRecipeDescriptors(input.theme).find(
     (candidate) => candidate.recipeName === input.recipeName,
   );
   if (descriptor === undefined)
