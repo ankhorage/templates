@@ -1270,12 +1270,10 @@ function draftSignature(fields: {
   text: BindingExpression;
   title: BindingExpression;
 }): BindingExpression {
-  const { connectionId, targetId } = fields;
-  const destination = matched(
-    matchingRecords({ connectionId, targetId }),
-    { kind: 'string', parts: [connectionId, literal('@'), targetId] },
-    literal(''),
-  );
+  const destination: BindingExpression = {
+    kind: 'string',
+    parts: [fields.connectionId, literal('@'), fields.targetId],
+  };
   return {
     kind: 'string',
     parts: [fields.title, fields.text, fields.mediaId, destination].flatMap((part) => [
@@ -1299,16 +1297,6 @@ function composerSignature(): BindingExpression {
 /*** Read the draft identity of the current editor, empty before its first save. */
 function currentDraftId(): BindingExpression {
   return withFallback(stateValue('draft.id'), '');
-}
-
-/*** Report whether the composer holds anything a draft would persist. */
-function composerHasContent(): BindingExpression {
-  return {
-    kind: 'lookup',
-    source: composerSignature(),
-    cases: [{ key: EMPTY_SIGNATURE, value: literal(false) }],
-    fallback: literal(true),
-  };
 }
 
 /*** Identify the saved revision a host preview or publication response belongs to. */
@@ -1427,7 +1415,7 @@ function composerFeedback(): BindingExpression {
   const response = currentResponse('publication.key', status, literal(''));
   return draftOperationState(
     {
-      loading: response,
+      loading: literal(''),
       error: literal(
         'Your changes could not be saved, so nothing was sent. They are kept here; edit again to retry.',
       ),
@@ -1449,19 +1437,16 @@ function draftOperationState(
   states: { error: BindingExpression; loading: BindingExpression },
   fallback: BindingExpression,
 ): BindingExpression {
-  const write: BindingExpression = {
-    kind: 'lookup',
-    source: eventOperationValue('status'),
-    cases: [
-      { key: 'loading', value: states.loading },
-      { key: 'error', value: states.error },
-    ],
-    fallback,
-  };
   return {
     kind: 'lookup',
-    source: eventOperationValue('capability'),
-    cases: DRAFT_WRITES.map((operationId) => ({ key: apiCapability(operationId), value: write })),
+    source: {
+      kind: 'string',
+      parts: [eventOperationValue('capability'), literal(' '), eventOperationValue('status')],
+    },
+    cases: DRAFT_WRITES.flatMap((operationId) => [
+      { key: `${apiCapability(operationId)} loading`, value: states.loading },
+      { key: `${apiCapability(operationId)} error`, value: states.error },
+    ]),
     fallback,
   };
 }
@@ -1469,22 +1454,22 @@ function draftOperationState(
 /*** Report whether the composer draft is new, saving, saved, unsaved, or failed to save. */
 function composerDraftStatus(): BindingExpression {
   const saved = savedRequirements();
-  const records = matchingRecords(saved.values, saved.expected);
   const unsaved = literal('Draft · Unsaved changes');
-  const isSaved = literal('Draft · Saved');
   const unsavedNew: BindingExpression = {
     kind: 'lookup',
-    source: composerHasContent(),
-    cases: [{ key: false, value: literal('New draft') }],
+    source: composerSignature(),
+    cases: [{ key: EMPTY_SIGNATURE, value: literal('New draft') }],
     fallback: unsaved,
   };
   const settled = matched(
-    records,
-    isSaved,
+    matchingRecords(saved.values, saved.expected),
+    literal('Draft · Saved'),
     matched(matchingRecords({ draftId: stateValue('draft.id') }), unsaved, unsavedNew),
   );
-  const saving = matched(records, isSaved, literal('Draft · Saving…'));
-  return draftOperationState({ loading: saving, error: literal('Draft · Save failed') }, settled);
+  return draftOperationState(
+    { loading: literal('Draft · Saving…'), error: literal('Draft · Save failed') },
+    settled,
+  );
 }
 
 /*** Read the released Runtime lifecycle of the latest component-triggered operation. */
@@ -1536,8 +1521,8 @@ function loadDestinations(
 }
 
 /***
- * Store one successful write. A member whose write was skipped still runs these steps, so each one
- * requires a response that has not been stored yet and still belongs to the current editor.
+ * Store one successful write. A member whose write was skipped still reaches these steps, so the
+ * first one admits only an unstored response of the current editor and the last one closes it.
  */
 function commitDraftWrite(
   operationId: (typeof DRAFT_WRITES)[number],
@@ -1545,21 +1530,22 @@ function commitDraftWrite(
 ): readonly EventBinding[] {
   const read = (path: string) => slotValue(operationId, slot, path);
   const id = read('id');
-  const revision = read('revision');
-  const key: BindingExpression = { kind: 'string', parts: [id, literal('@'), revision] };
+  const creates = operationId === 'projects.social.drafts.create';
+  const key: BindingExpression = { kind: 'string', parts: [id, literal('@'), read('revision')] };
   const fresh = matched(
     matchingRecords({ key }, { key: stateValue('draft.committedKey') }),
     literal(false),
     literal(true),
   );
-  const current = whenAll(
-    { key, fresh, id, currentId: stateValue('draft.id') },
-    { fresh: literal(true), currentId: id },
+  const owned = whenAll(
+    { fresh, id, currentId: currentDraftId() },
+    { fresh: literal(true), currentId: creates ? literal('') : id },
   );
-  const unassigned = whenAll(
-    { key, fresh, currentId: currentDraftId() },
-    { fresh: literal(true), currentId: literal('') },
-  );
+  const when: BindingCondition = {
+    source: stateValue('draft.commit'),
+    operator: 'eq',
+    value: literal(true),
+  };
   const signature = draftSignature({
     title: read('content.title'),
     text: read('content.text'),
@@ -1567,19 +1553,52 @@ function commitDraftWrite(
     connectionId: read('content.destinations.0.connectionId'),
     targetId: read('content.destinations.0.targetId'),
   });
-  const creates = operationId === 'projects.social.drafts.create';
-  const owner = creates ? unassigned : current;
   return [
-    setState('draft.savedSignature', signature, owner),
-    setState('draft.revision', revision, owner),
+    setState('draft.commit', literal(true), owned),
+    setState('draft.savedSignature', signature, when),
+    setState('draft.revision', read('revision'), when),
     ...(creates
-      ? [
-          setState('content.editorMode', literal('draft'), unassigned),
-          setState('draft.id', id, unassigned),
-        ]
+      ? [setState('content.editorMode', literal('draft'), when), setState('draft.id', id, when)]
       : []),
-    setState('draft.committedKey', key, current),
+    setState('draft.committedKey', key, when),
+    deleteState('draft.commit', when),
   ];
+}
+
+/*** Create only for an editor without a draft that holds content, after any required value. */
+function createNeeded(requires: readonly BindingExpression[]): BindingCondition {
+  const content: BindingExpression = {
+    kind: 'lookup',
+    source: currentDraftId(),
+    cases: [{ key: '', value: composerSignature() }],
+    fallback: literal(EMPTY_SIGNATURE),
+  };
+  const source: BindingExpression =
+    requires.length === 0
+      ? content
+      : {
+          kind: 'lookup',
+          source: withFallback({ kind: 'string', parts: [...requires, literal('')] }, ''),
+          cases: [{ key: '', value: literal(EMPTY_SIGNATURE) }],
+          fallback: content,
+        };
+  return { source, operator: 'neq', value: literal(EMPTY_SIGNATURE) };
+}
+
+/***
+ * Update only a changed, existing draft. Both sides are missing without a draft or a required
+ * value, which makes them equal and skips the write.
+ */
+function updateNeeded(requires: readonly BindingExpression[]): BindingCondition {
+  const versioned = (signature: BindingExpression): BindingExpression => ({
+    kind: 'string',
+    parts: [...requires, stateValue('draft.id'), signature],
+  });
+  return {
+    source: versioned(composerSignature()),
+    operator: 'neq',
+    value: versioned(stateValue('draft.savedSignature')),
+  };
 }
 
 /***
@@ -1587,7 +1606,7 @@ function commitDraftWrite(
  * coalesce, writes never overlap, and inputs resolve against the last stored revision. The update
  * stays last: it may replace a newer pending member, so it must persist the whole current editor.
  */
-function autosaveDraft(requires: Record<string, BindingExpression> = {}): readonly EventBinding[] {
+function autosaveDraft(requires: readonly BindingExpression[] = []): readonly EventBinding[] {
   const schedule = (delayMs: number) => ({
     kind: 'debounce' as const,
     delayMs,
@@ -1601,10 +1620,7 @@ function autosaveDraft(requires: Record<string, BindingExpression> = {}): readon
         result: SLOTS.draftCreated,
         schedule: schedule(AUTOSAVE_DELAY_MS),
       },
-      when: whenAll(
-        { ...requires, currentId: currentDraftId(), meaningful: composerHasContent() },
-        { currentId: literal(''), meaningful: literal(true) },
-      ),
+      when: createNeeded(requires),
     },
     ...commitDraftWrite('projects.social.drafts.create', SLOTS.draftCreated),
     {
@@ -1623,14 +1639,7 @@ function autosaveDraft(requires: Record<string, BindingExpression> = {}): readon
         result: SLOTS.draftUpdated,
         schedule: schedule(1),
       },
-      when: whenAll(
-        {
-          ...requires,
-          draftId: stateValue('draft.id'),
-          clean: matchingRecords(savedRequirements().values, savedRequirements().expected),
-        },
-        { clean: literal(0) },
-      ),
+      when: updateNeeded(requires),
     },
     ...commitDraftWrite('projects.social.drafts.update', SLOTS.draftUpdated),
   ];
@@ -2780,7 +2789,7 @@ function composerUpload(): readonly EventBinding[] {
       { result: SLOTS.selectedMediaContent, when: uploaded },
     ),
     setState('content.selected-media', url, whenAll({ mediaId, url })),
-    ...autosaveDraft({ uploaded: mediaId }),
+    ...autosaveDraft([mediaId]),
   ];
 }
 
