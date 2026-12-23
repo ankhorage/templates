@@ -1,15 +1,16 @@
 import type { AppManifest, ScreenSpec, UiNode } from '@ankhorage/contracts';
-import type { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
-type ComponentMeta = (typeof ZORA_COMPONENT_META)[string];
-
-/*** One authorable component as presented by a component picker. */
+/***
+ * One authorable component as presented by a component picker. Category and icon are declared here so
+ * that the published declarations do not load ZORA metadata declarations; typecheck keeps them in
+ * step with the published metadata.
+ */
 export interface ComponentPickerCatalogEntry {
-  readonly category: ComponentMeta['category'];
+  readonly category: 'component' | 'foundation' | 'layout' | 'pattern';
   readonly label: string;
   readonly type: string;
   readonly description?: string;
-  readonly icon?: NonNullable<ComponentMeta['blueprint']>['icon'];
+  readonly icon?: { readonly name: string; readonly provider?: string };
 }
 
 /*** Explicit identity and component type of one unattached node. */
