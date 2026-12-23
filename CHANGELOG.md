@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.22.4
+
+### Patch Changes
+
+- 5f04eb6: Update dependencies: `@ankhorage/zora`.
+
 ## 13.22.3
 
 ### Patch Changes
