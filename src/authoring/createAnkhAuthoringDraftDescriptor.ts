@@ -19,9 +19,9 @@ type DraftDescriptor =
   | { readonly ok: false; readonly reason: string }
   | {
       readonly ok: true;
-      readonly presentation?: StructureProjectionInput['presentation'];
       readonly resolveReference: NonNullable<StructureProjectionInput['resolveReference']>;
       readonly structure: StructureProjectionInput['structure'];
+      readonly presentation?: StructureProjectionInput['presentation'];
     };
 
 /***

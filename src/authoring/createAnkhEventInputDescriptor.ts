@@ -27,7 +27,9 @@ export function createAnkhEventInputDescriptor(
     .map((name) => [name, { optional: true, value: expression }] as const);
   return {
     presentation: Object.fromEntries(
-      fields.flatMap((field) => fieldPresentation(field, readOwnProperty(values, field.name))),
+      fields.flatMap((field) =>
+        fieldPresentation(field, readOwnProperty<unknown>(values, field.name)),
+      ),
     ),
     structure: { kind: 'object', fields: Object.fromEntries([...declared, ...undeclared]) },
   };
@@ -56,7 +58,10 @@ function inputField(
 }
 
 /*** Label one field with its required marker and say why it has no typed editor. */
-function fieldPresentation(field: InputField, value: unknown) {
+function fieldPresentation(
+  field: InputField,
+  value: unknown,
+): readonly (readonly [string, Presentation[string]])[] {
   const path = `target/input/${encodeURIComponent(field.name)}`;
   const label = field.required ? `${field.label} (required)` : field.label;
   const type = scalarType(field);
@@ -64,13 +69,13 @@ function fieldPresentation(field: InputField, value: unknown) {
     return [
       [path, { label }],
       [`${path}/kind`, { readOnly: true }],
-    ] as const;
+    ];
   }
   const reason = `No typed editor is available for ${field.value.type} values.`;
-  if (value === undefined) return [[path, { inherited: reason, label }]] as const;
+  if (value === undefined) return [[path, { inherited: reason, label }]];
   const description =
     type === undefined ? reason : `The existing expression is not a ${type} literal and is kept.`;
-  return [[path, { description, label }]] as const;
+  return [[path, { description, label }]];
 }
 
 /*** Recognize the field types that have a typed literal editor. */

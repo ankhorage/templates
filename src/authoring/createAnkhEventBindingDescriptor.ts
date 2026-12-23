@@ -1,5 +1,6 @@
 import { STRUCTURE_DESCRIPTOR } from '@ankhorage/contracts';
 import { collectBindingCapabilityOptions } from '@ankhorage/runtime/bindings';
+import type { StructureDescriptor } from '@ankhorage/structure';
 import { isRecord, readOwnProperty } from '@ankhorage/utility/object';
 import type { StructureProjectionInput } from '@ankhorage/zora/structure-projection';
 
@@ -27,17 +28,7 @@ export function createAnkhEventBindingDescriptor(
     ...published,
     fields: { ...published.fields, capability: { value: { kind: 'enum', values } } },
   } as const;
-  const target: unknown = isRecord(draft) ? readOwnProperty(draft, 'target') : undefined;
-  const selected: unknown = isRecord(target) ? readOwnProperty(target, 'capability') : undefined;
-  const fields = options.find(({ capability }) => capability.id === selected)?.inputFields;
-  const input =
-    fields === undefined || fields.length === 0
-      ? undefined
-      : createAnkhEventInputDescriptor(
-          fields,
-          isRecord(target) ? readOwnProperty(target, 'input') : undefined,
-          published.fields.input.value.value,
-        );
+  const input = selectedInput(options, draft, published.fields.input.value.value);
   const event = STRUCTURE_DESCRIPTOR.descriptors.EventBinding.descriptor;
   return {
     presentation: input?.presentation ?? {},
@@ -65,4 +56,19 @@ export function createAnkhEventBindingDescriptor(
             },
           },
   };
+}
+
+/*** Describe the drafted input map only when the selected capability declares input fields. */
+function selectedInput(
+  options: ReturnType<typeof collectBindingCapabilityOptions>,
+  draft: unknown,
+  expression: StructureDescriptor,
+) {
+  const target: unknown = isRecord(draft) ? readOwnProperty(draft, 'target') : undefined;
+  if (!isRecord(target)) return undefined;
+  const selected: unknown = readOwnProperty(target, 'capability');
+  const fields = options.find(({ capability }) => capability.id === selected)?.inputFields;
+  return fields === undefined || fields.length === 0
+    ? undefined
+    : createAnkhEventInputDescriptor(fields, readOwnProperty(target, 'input'), expression);
 }
