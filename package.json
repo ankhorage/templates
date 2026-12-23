@@ -268,7 +268,7 @@
   "dependencies": {
     "@ankhorage/capability": "^0.2.3",
     "@ankhorage/color-theory": "^0.4.0",
-    "@ankhorage/contracts": "^29.26.0",
+    "@ankhorage/contracts": "^29.26.1",
     "@ankhorage/data-sources": "^2.6.12",
     "@ankhorage/navigator": "^3.14.2",
     "@ankhorage/runtime": "^6.6.4",
