@@ -33,10 +33,10 @@ export function createAnkhAuthoringDraftInput(
 ): AnkhAuthoringInputFragment {
   const { draft } = target;
   const { name } = input.identity;
-  const described = createAnkhAuthoringDraftDescriptor(target, input.section, name);
+  const value = readOwnProperty<unknown>(draft?.[input.section] ?? {}, name);
+  const described = createAnkhAuthoringDraftDescriptor(target, input.section, name, value);
   if (!described.ok) return unavailable(input, described.reason);
   if (draft === undefined) return unavailable(input, 'The host has not supplied draft context.');
-  const value = readOwnProperty<unknown>(draft[input.section] ?? {}, name);
   if (value === undefined) return unavailable(input, 'The host has not supplied a draft value.');
   const statePath = [...draft.statePath, input.section, name];
   const submit = createAnkhAuthoringRequestInput(
@@ -72,7 +72,9 @@ export function createAnkhAuthoringDraftInput(
 function projectDraft(
   target: AnkhAuthoringInputTarget,
   input: DraftInput,
-  described: Pick<Required<StructureProjectionInput>, 'resolveReference' | 'structure'>,
+  described: Pick<Required<StructureProjectionInput>, 'resolveReference' | 'structure'> & {
+    readonly presentation?: StructureProjectionInput['presentation'] | undefined;
+  },
   draft: AnkhAuthoringDraftContext,
   statePath: readonly string[],
   value: unknown,
@@ -90,7 +92,7 @@ function projectDraft(
     mode: 'edit',
     mutationCapability: draft.capability,
     mutationContext,
-    presentation: { '': { label: name } },
+    presentation: { ...described.presentation, '': { label: name } },
     resolveReference: described.resolveReference,
     statePath,
     structure: described.structure,

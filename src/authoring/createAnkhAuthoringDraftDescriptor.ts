@@ -21,13 +21,19 @@ type DraftDescriptor =
       readonly ok: true;
       readonly resolveReference: NonNullable<StructureProjectionInput['resolveReference']>;
       readonly structure: StructureProjectionInput['structure'];
+      readonly accepted?: StructureProjectionInput['structure'];
+      readonly presentation?: StructureProjectionInput['presentation'];
     };
 
-/*** Derive the one descriptor that both projects a draft and validates the mutations it emits. */
+/***
+ * Derive the one descriptor that both projects a draft and validates the mutations it emits. An event
+ * descriptor follows the current draft value, because its input fields depend on the selection.
+ */
 export function createAnkhAuthoringDraftDescriptor(
   target: DraftTarget,
   section: AnkhAuthoringDraftSection,
   name: string,
+  value: unknown,
 ): DraftDescriptor {
   switch (section) {
     case 'properties':
@@ -35,7 +41,7 @@ export function createAnkhAuthoringDraftDescriptor(
     case 'propBindings':
       return propBindingDescriptor(target, name);
     case 'eventBindings':
-      return eventBindingDescriptor(target, name);
+      return eventBindingDescriptor(target, name, value);
   }
 }
 
@@ -87,12 +93,16 @@ function propBindingDescriptor(target: DraftTarget, name: string): DraftDescript
 }
 
 /*** Describe an EventBinding draft only for a published event with a Runtime-offered target. */
-function eventBindingDescriptor(target: DraftTarget, name: string): DraftDescriptor {
+function eventBindingDescriptor(
+  target: DraftTarget,
+  name: string,
+  value: unknown,
+): DraftDescriptor {
   const component = ZORA_COMPONENT_META[target.node.type];
   if (!Object.hasOwn({ ...component?.events, ...component?.bindings?.events }, name)) {
     return rejected(`ZORA publishes no event "${name}" for "${target.node.type}".`);
   }
-  const event = createAnkhEventBindingDescriptor(target.bindingCapabilities);
+  const event = createAnkhEventBindingDescriptor(target.bindingCapabilities, value);
   return event
     ? { ok: true, ...event }
     : rejected('The host has not supplied any bindable target capability.');
