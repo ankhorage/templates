@@ -1,5 +1,6 @@
 export { createComponentNode } from '../features/component-authoring/domain/createComponentNode.js';
 export { createComponentPickerCatalog } from '../features/component-authoring/domain/createComponentPickerCatalog.js';
+export { createAnkhLayerTree } from '../features/layer-tree/domain/createAnkhLayerTree.js';
 export { createBlankScreenSpec } from '../features/screen-management/domain/createBlankScreenSpec.js';
 export { createScreen } from '../features/screen-management/domain/createScreen.js';
 export type {
@@ -52,6 +53,12 @@ export type {
   CreateAnkhComponentPickerInput,
 } from '../types/component-picker.js';
 export type { ComponentRecipeDescriptor } from '../types/component-recipe-authoring.js';
+export type {
+  AnkhLayerTree,
+  AnkhLayerTreeOperation,
+  AnkhLayerTreeRequest,
+  CreateAnkhLayerTreeInput,
+} from '../types/layer-tree.js';
 export type {
   AnkhAuthoringScreenMutationRequest,
   AnkhAuthoringThemeMutationRequest,
