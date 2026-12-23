@@ -206,6 +206,26 @@
     "structuredRows": []
   },
   {
+    "name": "AnkhAuthoringScreenMutationRequest",
+    "description": "Resolved input of one screen-detail projection event: the flat Structure mutation whose `path` is\nrelative to the projected descriptor, the immutable screen identity, and the ScreenSpec path of that\ndescriptor. Host-supplied context fields arrive beside these and stay host-owned.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 68,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "AnkhAuthoringThemeMutationRequest",
     "description": "Resolved input of one Theme projection event: the flat Structure mutation whose `path` is relative\nto the projected descriptor, the canonical theme identity, and the ThemeConfig path of that\ndescriptor. Host-supplied context fields arrive beside these and stay host-owned.",
     "isReadme": false,
@@ -510,6 +530,104 @@
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
       "line": 100,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "applyManifestScreenMutation",
+    "description": "Apply one screen-detail Structure mutation to a single screen without changing its identity or UI tree.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/applyManifestScreenMutation.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/applyManifestScreenMutation.ts",
+      "line": 30,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ApplyManifestScreenMutationInput",
+      "ApplyManifestScreenMutationResult"
+    ],
+    "signatures": [
+      {
+        "label": "(manifest: AppManifest, input: ApplyManifestScreenMutationInput) => ApplyManifestScreenMutationResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "ApplyManifestScreenMutationInput",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "manifest",
+            "type": "AppManifest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ApplyManifestScreenMutationResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "ApplyManifestScreenMutationInput",
+    "description": "Resolved Structure mutation for one manifest screen, with its path relative to ScreenSpec.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 58,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "mutation",
+        "kind": "property",
+        "type": "StructureMutation",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "screenId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "ApplyManifestScreenMutationResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 73,
       "column": 1
     },
     "exportPaths": [
@@ -1495,6 +1613,43 @@
     "structuredRows": []
   },
   {
+    "name": "createManifestScreenMutationInput",
+    "description": "Rebase one screen-detail projection request onto ScreenSpec for `applyManifestScreenMutation`.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/createManifestScreenMutationInput.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/createManifestScreenMutationInput.ts",
+      "line": 9,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "AnkhAuthoringScreenMutationRequest",
+      "ApplyManifestScreenMutationInput"
+    ],
+    "signatures": [
+      {
+        "label": "(request: AnkhAuthoringScreenMutationRequest) => ApplyManifestScreenMutationInput",
+        "parameters": [
+          {
+            "name": "request",
+            "type": "AnkhAuthoringScreenMutationRequest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ApplyManifestScreenMutationInput",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "createMediaAssetId",
     "description": "Create a slug-like media id from a name that is unique within the keyed registry.",
     "isReadme": false,
@@ -1862,6 +2017,63 @@
     "structuredRows": []
   },
   {
+    "name": "ManifestScreenMutationDiagnostic",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 52,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ManifestScreenMutationDiagnosticCode"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "code",
+        "kind": "property",
+        "type": "ManifestScreenMutationDiagnosticCode",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "message",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "ManifestScreenMutationDiagnosticCode",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 44,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "ManifestThemeMutationDiagnostic",
     "description": null,
     "isReadme": false,
@@ -1927,7 +2139,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 55,
+      "line": 95,
       "column": 1
     },
     "exportPaths": [
@@ -1978,7 +2190,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 44,
+      "line": 84,
       "column": 1
     },
     "exportPaths": [
@@ -2086,7 +2298,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 111,
+      "line": 151,
       "column": 1
     },
     "exportPaths": [
@@ -2106,7 +2318,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 102,
+      "line": 142,
       "column": 1
     },
     "exportPaths": [
@@ -2647,7 +2859,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 62,
+      "line": 102,
       "column": 1
     },
     "exportPaths": [
@@ -2737,7 +2949,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 68,
+      "line": 108,
       "column": 1
     },
     "exportPaths": [
@@ -2835,7 +3047,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 98,
+      "line": 138,
       "column": 1
     },
     "exportPaths": [
@@ -3335,7 +3547,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 79,
+      "line": 119,
       "column": 1
     },
     "exportPaths": [
@@ -3384,7 +3596,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 86,
+      "line": 126,
       "column": 1
     },
     "exportPaths": [
@@ -3634,7 +3846,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 123,
+      "line": 163,
       "column": 1
     },
     "exportPaths": [
@@ -3654,7 +3866,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 119,
+      "line": 159,
       "column": 1
     },
     "exportPaths": [

@@ -81,6 +81,16 @@ Host-owned URL registration draft. The host capability receives ZORA's Structure
 | statePath | property | `readonly string[]` | yes | Runtime state path exposing `value`. |
 | value | property | `AnkhAuthoringMediaDraft` | yes |  |
 
+## AnkhAuthoringScreenMutationRequest
+
+Kind: `unknown`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:68:1`
+
+Resolved input of one screen-detail projection event: the flat Structure mutation whose `path` is
+relative to the projected descriptor, the immutable screen identity, and the ScreenSpec path of that
+descriptor. Host-supplied context fields arrive beside these and stay host-owned.
+
 ## AnkhAuthoringThemeMutationRequest
 
 Kind: `unknown`
@@ -197,6 +207,42 @@ Module: `src/types/ankh-authoring-inputs.ts`
 Source: `src/types/ankh-authoring-inputs.ts:100:1`
 
 The next media draft for the host to store, or why nothing changed.
+
+## applyManifestScreenMutation
+
+Kind: `function`
+Module: `src/authoring/applyManifestScreenMutation.ts`
+Source: `src/authoring/applyManifestScreenMutation.ts:30:1`
+
+Apply one screen-detail Structure mutation to a single screen without changing its identity or UI tree.
+
+### Signatures
+
+- `(manifest: AppManifest, input: ApplyManifestScreenMutationInput) => ApplyManifestScreenMutationResult`
+  - input: `ApplyManifestScreenMutationInput`
+  - manifest: `AppManifest`
+  - returns: `ApplyManifestScreenMutationResult`
+
+## ApplyManifestScreenMutationInput
+
+Kind: `type`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:58:1`
+
+Resolved Structure mutation for one manifest screen, with its path relative to ScreenSpec.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| mutation | property | `StructureMutation` | yes |  |
+| screenId | property | `string` | yes |  |
+
+## ApplyManifestScreenMutationResult
+
+Kind: `unknown`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:73:1`
 
 ## applyManifestThemeMutation
 
@@ -472,6 +518,20 @@ Source: `src/authoring/compose-category-manifest.ts:45:1`
 | theme | property | `CategoryDesignOverrides` | no |  |
 | version | property | `string` | no |  |
 
+## createManifestScreenMutationInput
+
+Kind: `function`
+Module: `src/authoring/createManifestScreenMutationInput.ts`
+Source: `src/authoring/createManifestScreenMutationInput.ts:9:1`
+
+Rebase one screen-detail projection request onto ScreenSpec for `applyManifestScreenMutation`.
+
+### Signatures
+
+- `(request: AnkhAuthoringScreenMutationRequest) => ApplyManifestScreenMutationInput`
+  - request: `AnkhAuthoringScreenMutationRequest`
+  - returns: `ApplyManifestScreenMutationInput`
+
 ## createMediaAssetId
 
 Kind: `function`
@@ -606,6 +666,25 @@ List the standalone templates discovered from the canonical template directory t
   - category: `"books_reading" | "business_productivity" | "developer_tools" | "education_learning" | "entertainment_media" | "finance_money" | "food_drink" | "games" | "graphics_design" | "health_fitness" | "kids_family" | "lifestyle" | "medical" | "music_audio" | "navigation_travel" | "news_magazines" | "photo_video" | "reference" | "shopping_commerce" | "social_community" | "sports" | "utilities_tools" | "weather" | undefined` (optional)
   - returns: `readonly TemplateCatalogEntry[]`
 
+## ManifestScreenMutationDiagnostic
+
+Kind: `type`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:52:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| code | property | `ManifestScreenMutationDiagnosticCode` | yes |  |
+| message | property | `string` | yes |  |
+
+## ManifestScreenMutationDiagnosticCode
+
+Kind: `unknown`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:44:1`
+
 ## ManifestThemeMutationDiagnostic
 
 Kind: `type`
@@ -629,7 +708,7 @@ Source: `src/types/manifest-authoring.ts:4:1`
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:55:1`
+Source: `src/types/manifest-authoring.ts:95:1`
 
 ### Members
 
@@ -644,7 +723,7 @@ Source: `src/types/manifest-authoring.ts:55:1`
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:44:1`
+Source: `src/types/manifest-authoring.ts:84:1`
 
 ## materializeTemplateRevision
 
@@ -679,13 +758,13 @@ Source: `src/projectSeed.ts:46:1`
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:111:1`
+Source: `src/types/manifest-authoring.ts:151:1`
 
 ## MediaAssetUsage
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:102:1`
+Source: `src/types/manifest-authoring.ts:142:1`
 
 ## moveBindingEvent
 
@@ -855,7 +934,7 @@ Source: `src/presets/category-design.ts:43:1`
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:62:1`
+Source: `src/types/manifest-authoring.ts:102:1`
 
 ### Members
 
@@ -885,7 +964,7 @@ Resolve one unambiguous UI node, optionally within one explicit canonical manife
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:68:1`
+Source: `src/types/manifest-authoring.ts:108:1`
 
 ## resolveOAuthFixture
 
@@ -918,7 +997,7 @@ Resolve one standalone template by category and slug.
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:98:1`
+Source: `src/types/manifest-authoring.ts:138:1`
 
 ## searchTemplates
 
@@ -1070,7 +1149,7 @@ Immutably update one literal instance-authorable manifest property through ZORA 
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:79:1`
+Source: `src/types/manifest-authoring.ts:119:1`
 
 ### Members
 
@@ -1085,7 +1164,7 @@ Source: `src/types/manifest-authoring.ts:79:1`
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:86:1`
+Source: `src/types/manifest-authoring.ts:126:1`
 
 ## updateScreenMetadata
 
@@ -1170,13 +1249,13 @@ Immutably add or replace one screen registry entry using its Contracts-owned ide
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:123:1`
+Source: `src/types/manifest-authoring.ts:163:1`
 
 ## UrlMediaRegistrationResult
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:119:1`
+Source: `src/types/manifest-authoring.ts:159:1`
 
 ## validateTemplateManifest
 

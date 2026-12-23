@@ -3,7 +3,7 @@
 
 # @ankhorage/templates
 
-![license: MIT](././docs/badges/license.svg) ![npm: v13.21.5](././docs/badges/npm.svg) ![runtime: bun](././docs/badges/runtime.svg) ![typescript: strict](././docs/badges/typescript.svg) ![eslint: checked](././docs/badges/eslint.svg) ![prettier: checked](././docs/badges/prettier.svg) ![build: checked](././docs/badges/build.svg) ![tests: configured](././docs/badges/tests.svg) ![docs: paradox](././docs/badges/docs.svg)
+![license: MIT](././docs/badges/license.svg) ![npm: v13.22.0](././docs/badges/npm.svg) ![runtime: bun](././docs/badges/runtime.svg) ![typescript: strict](././docs/badges/typescript.svg) ![eslint: checked](././docs/badges/eslint.svg) ![prettier: checked](././docs/badges/prettier.svg) ![build: checked](././docs/badges/build.svg) ![tests: configured](././docs/badges/tests.svg) ![docs: paradox](././docs/badges/docs.svg)
 
 Portable Ankhorage app templates, presets, and manifest authoring helpers.
 
@@ -25,6 +25,7 @@ bunx @ankhorage/templates
 - [appendBindingEvent sequence](././docs/diagrams/sequences/append-binding-event.mmd)
 - [applyAnkhMediaDraftMutation sequence](././docs/diagrams/sequences/apply-ankh-media-draft-mutation.mmd)
 - [collectMediaAssetUsages sequence](././docs/diagrams/sequences/collect-media-asset-usages.mmd)
+- [createManifestScreenMutationInput sequence](././docs/diagrams/sequences/create-manifest-screen-mutation-input.mmd)
 - [createMediaAssetId sequence](././docs/diagrams/sequences/create-media-asset-id.mmd)
 - [createUrlMediaAsset sequence](././docs/diagrams/sequences/create-url-media-asset.mmd)
 - [listMediaAssets sequence](././docs/diagrams/sequences/list-media-assets.mmd)

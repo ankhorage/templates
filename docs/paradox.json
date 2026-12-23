@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.21.5",
+      "value": "v13.22.0",
       "color": "cb3837"
     },
     {
@@ -119,6 +119,21 @@
       ]
     },
     {
+      "path": "src/authoring/applyManifestScreenMutation.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/isStructureMutation.ts",
+        "src/authoring/materializeScreenRequirements.ts",
+        "src/authoring/toStructureValue.ts",
+        "src/authoring/updateScreenMetadata.ts",
+        "src/authoring/updateScreenRequirements.ts",
+        "src/types/manifest-authoring.ts"
+      ],
+      "exports": [
+        "applyManifestScreenMutation"
+      ]
+    },
+    {
       "path": "src/authoring/applyManifestThemeMutation.ts",
       "isEntrypoint": false,
       "dependencies": [
@@ -214,6 +229,7 @@
         "src/authoring/createAnkhMediaPoolInputs.ts",
         "src/authoring/createAnkhMediaPoolProjection.ts",
         "src/authoring/createThemeProjections.ts",
+        "src/authoring/materializeScreenRequirements.ts",
         "src/authoring/projectAnkhAuthoringStructure.ts",
         "src/types/ankh-authoring-inputs.ts",
         "src/types/ankh-authoring.ts"
@@ -387,6 +403,17 @@
       ]
     },
     {
+      "path": "src/authoring/createManifestScreenMutationInput.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/toStructureMutation.ts",
+        "src/types/manifest-authoring.ts"
+      ],
+      "exports": [
+        "createManifestScreenMutationInput"
+      ]
+    },
+    {
       "path": "src/authoring/createManifestThemeMutationInput.ts",
       "isEntrypoint": false,
       "dependencies": [
@@ -458,6 +485,7 @@
         "AnkhAuthoringRoute",
         "AnkhAuthoringRouteAvailability",
         "AnkhAuthoringRouteId",
+        "AnkhAuthoringScreenMutationRequest",
         "AnkhAuthoringScreenRemoveAction",
         "AnkhAuthoringScreens",
         "AnkhAuthoringScreenUpsertAction",
@@ -469,16 +497,22 @@
         "applyAnkhMediaDraftMutation",
         "ApplyAnkhMediaDraftMutationInput",
         "ApplyAnkhMediaDraftMutationResult",
+        "applyManifestScreenMutation",
+        "ApplyManifestScreenMutationInput",
+        "ApplyManifestScreenMutationResult",
         "applyManifestThemeMutation",
         "ApplyManifestThemeMutationInput",
         "ApplyManifestThemeMutationResult",
         "collectMediaAssetUsages",
         "createAnkhAuthoringConfiguration",
+        "createManifestScreenMutationInput",
         "createManifestThemeMutationInput",
         "createMediaAssetId",
         "createMediaAssetReference",
         "createUrlMediaAsset",
         "listMediaAssets",
+        "ManifestScreenMutationDiagnostic",
+        "ManifestScreenMutationDiagnosticCode",
         "ManifestThemeMutationDiagnostic",
         "ManifestThemeMutationDiagnosticCode",
         "ManifestUiNodeAuthoringDiagnostic",
@@ -521,6 +555,14 @@
       "dependencies": [],
       "exports": [
         "listMediaAssets"
+      ]
+    },
+    {
+      "path": "src/authoring/materializeScreenRequirements.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "materializeScreenRequirements"
       ]
     },
     {
@@ -849,6 +891,7 @@
         "AnkhAuthoringInputContext",
         "AnkhAuthoringMediaDraft",
         "AnkhAuthoringMediaDraftContext",
+        "AnkhAuthoringScreenMutationRequest",
         "AnkhAuthoringThemeMutationRequest",
         "APP_CATEGORIES",
         "AppCategory",
@@ -859,6 +902,9 @@
         "applyAnkhMediaDraftMutation",
         "ApplyAnkhMediaDraftMutationInput",
         "ApplyAnkhMediaDraftMutationResult",
+        "applyManifestScreenMutation",
+        "ApplyManifestScreenMutationInput",
+        "ApplyManifestScreenMutationResult",
         "applyManifestThemeMutation",
         "ApplyManifestThemeMutationInput",
         "ApplyManifestThemeMutationResult",
@@ -879,6 +925,7 @@
         "CompiledCategoryDesign",
         "composeCategoryAppManifest",
         "ComposeCategoryAppManifestInput",
+        "createManifestScreenMutationInput",
         "createMediaAssetId",
         "createMediaAssetReference",
         "CreateProjectSeedResult",
@@ -891,6 +938,8 @@
         "listMediaAssets",
         "listOAuthFixtures",
         "listTemplates",
+        "ManifestScreenMutationDiagnostic",
+        "ManifestScreenMutationDiagnosticCode",
         "ManifestThemeMutationDiagnostic",
         "ManifestThemeMutationDiagnosticCode",
         "ManifestUiNodeAuthoringDiagnostic",
@@ -1244,9 +1293,14 @@
       "isEntrypoint": false,
       "dependencies": [],
       "exports": [
+        "AnkhAuthoringScreenMutationRequest",
         "AnkhAuthoringThemeMutationRequest",
+        "ApplyManifestScreenMutationInput",
+        "ApplyManifestScreenMutationResult",
         "ApplyManifestThemeMutationInput",
         "ApplyManifestThemeMutationResult",
+        "ManifestScreenMutationDiagnostic",
+        "ManifestScreenMutationDiagnosticCode",
         "ManifestThemeMutationDiagnostic",
         "ManifestThemeMutationDiagnosticCode",
         "ManifestUiNodeAuthoringDiagnostic",
@@ -1468,6 +1522,26 @@
           "description": null
         }
       ],
+      "structuredRows": []
+    },
+    {
+      "name": "AnkhAuthoringScreenMutationRequest",
+      "description": "Resolved input of one screen-detail projection event: the flat Structure mutation whose `path` is\nrelative to the projected descriptor, the immutable screen identity, and the ScreenSpec path of that\ndescriptor. Host-supplied context fields arrive beside these and stay host-owned.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 68,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
       "structuredRows": []
     },
     {
@@ -1775,6 +1849,104 @@
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
         "line": 100,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "applyManifestScreenMutation",
+      "description": "Apply one screen-detail Structure mutation to a single screen without changing its identity or UI tree.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/applyManifestScreenMutation.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestScreenMutation.ts",
+        "line": 30,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "ApplyManifestScreenMutationInput",
+        "ApplyManifestScreenMutationResult"
+      ],
+      "signatures": [
+        {
+          "label": "(manifest: AppManifest, input: ApplyManifestScreenMutationInput) => ApplyManifestScreenMutationResult",
+          "parameters": [
+            {
+              "name": "input",
+              "type": "ApplyManifestScreenMutationInput",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "manifest",
+              "type": "AppManifest",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "ApplyManifestScreenMutationResult",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "ApplyManifestScreenMutationInput",
+      "description": "Resolved Structure mutation for one manifest screen, with its path relative to ScreenSpec.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 58,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [
+        {
+          "name": "mutation",
+          "kind": "property",
+          "type": "StructureMutation",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "screenId",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        }
+      ],
+      "structuredRows": []
+    },
+    {
+      "name": "ApplyManifestScreenMutationResult",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 73,
         "column": 1
       },
       "exportPaths": [
@@ -2760,6 +2932,43 @@
       "structuredRows": []
     },
     {
+      "name": "createManifestScreenMutationInput",
+      "description": "Rebase one screen-detail projection request onto ScreenSpec for `applyManifestScreenMutation`.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/createManifestScreenMutationInput.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/createManifestScreenMutationInput.ts",
+        "line": 9,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "AnkhAuthoringScreenMutationRequest",
+        "ApplyManifestScreenMutationInput"
+      ],
+      "signatures": [
+        {
+          "label": "(request: AnkhAuthoringScreenMutationRequest) => ApplyManifestScreenMutationInput",
+          "parameters": [
+            {
+              "name": "request",
+              "type": "AnkhAuthoringScreenMutationRequest",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "ApplyManifestScreenMutationInput",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
       "name": "createMediaAssetId",
       "description": "Create a slug-like media id from a name that is unique within the keyed registry.",
       "isReadme": false,
@@ -3127,6 +3336,63 @@
       "structuredRows": []
     },
     {
+      "name": "ManifestScreenMutationDiagnostic",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 52,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "ManifestScreenMutationDiagnosticCode"
+      ],
+      "signatures": [],
+      "members": [
+        {
+          "name": "code",
+          "kind": "property",
+          "type": "ManifestScreenMutationDiagnosticCode",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "message",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        }
+      ],
+      "structuredRows": []
+    },
+    {
+      "name": "ManifestScreenMutationDiagnosticCode",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 44,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
       "name": "ManifestThemeMutationDiagnostic",
       "description": null,
       "isReadme": false,
@@ -3192,7 +3458,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 55,
+        "line": 95,
         "column": 1
       },
       "exportPaths": [
@@ -3243,7 +3509,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 44,
+        "line": 84,
         "column": 1
       },
       "exportPaths": [
@@ -3351,7 +3617,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 111,
+        "line": 151,
         "column": 1
       },
       "exportPaths": [
@@ -3371,7 +3637,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 102,
+        "line": 142,
         "column": 1
       },
       "exportPaths": [
@@ -3912,7 +4178,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 62,
+        "line": 102,
         "column": 1
       },
       "exportPaths": [
@@ -4002,7 +4268,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 68,
+        "line": 108,
         "column": 1
       },
       "exportPaths": [
@@ -4100,7 +4366,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 98,
+        "line": 138,
         "column": 1
       },
       "exportPaths": [
@@ -4600,7 +4866,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 79,
+        "line": 119,
         "column": 1
       },
       "exportPaths": [
@@ -4649,7 +4915,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 86,
+        "line": 126,
         "column": 1
       },
       "exportPaths": [
@@ -4899,7 +5165,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 123,
+        "line": 163,
         "column": 1
       },
       "exportPaths": [
@@ -4919,7 +5185,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 119,
+        "line": 159,
         "column": 1
       },
       "exportPaths": [
@@ -5018,6 +5284,69 @@
       "sourceLocation": {
         "filePath": "src/authoring/applyAnkhMediaDraftMutation.ts",
         "line": 18,
+        "column": 1
+      }
+    },
+    {
+      "name": "applyManifestScreenMutation",
+      "description": "Apply one screen-detail Structure mutation to a single screen without changing its identity or UI tree.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestScreenMutation.ts",
+        "line": 30,
+        "column": 1
+      }
+    },
+    {
+      "name": "applyMetadataMutation",
+      "description": "Apply a mutation to the screen's metadata fields through the canonical metadata operation.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestScreenMutation.ts",
+        "line": 47,
+        "column": 1
+      }
+    },
+    {
+      "name": "applyRequirementsMutation",
+      "description": "Apply a mutation below `requires` through the canonical requirements operation.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestScreenMutation.ts",
+        "line": 60,
+        "column": 1
+      }
+    },
+    {
+      "name": "metadataOf",
+      "description": "Select the published ScreenMetadataSpec fields and omit absent optional ones.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestScreenMutation.ts",
+        "line": 77,
+        "column": 1
+      }
+    },
+    {
+      "name": "accept",
+      "description": "Accept the screen operation's manifest only when Contracts validates it.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestScreenMutation.ts",
+        "line": 87,
+        "column": 1
+      }
+    },
+    {
+      "name": "mutationScopeDiagnostic",
+      "description": "Reject malformed payloads and paths outside screen metadata and requirement entries.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestScreenMutation.ts",
+        "line": 96,
+        "column": 1
+      }
+    },
+    {
+      "name": "reject",
+      "description": "Return one immutable rejection with the original manifest intentionally omitted.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestScreenMutation.ts",
+        "line": 118,
         "column": 1
       }
     },
@@ -5251,7 +5580,7 @@
       "description": "Compose the portable `/ankh` routes that Templates can truthfully project from supplied canonical state.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 101,
+        "line": 102,
         "column": 1
       }
     },
@@ -5260,7 +5589,7 @@
       "description": "Project every supplied Contracts root through the released ZORA projection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 148,
+        "line": 149,
         "column": 1
       }
     },
@@ -5269,7 +5598,7 @@
       "description": "Project the Theme root and sections, editable only with host capability and request context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 184,
+        "line": 185,
         "column": 1
       }
     },
@@ -5278,7 +5607,16 @@
       "description": "Project selected-screen context only when the host supplied both independent owner values and paths.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 209,
+        "line": 210,
+        "column": 1
+      }
+    },
+    {
+      "name": "screenMutationContext",
+      "description": "Attach immutable screen identity and the projection's ScreenSpec path to the host request context.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "line": 245,
         "column": 1
       }
     },
@@ -5287,7 +5625,7 @@
       "description": "Attach canonical theme identity and the projection's ThemeConfig path to the host request context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 231,
+        "line": 258,
         "column": 1
       }
     },
@@ -5296,7 +5634,7 @@
       "description": "Expose only the operation-specific mutation authority the host explicitly supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 244,
+        "line": 271,
         "column": 1
       }
     },
@@ -5305,7 +5643,7 @@
       "description": "Project an optional owner value only when its Runtime state path is supplied with it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 263,
+        "line": 290,
         "column": 1
       }
     },
@@ -5314,7 +5652,7 @@
       "description": "Project one Contracts-owned structure through ZORA without introducing a second authoring model.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 277,
+        "line": 305,
         "column": 1
       }
     },
@@ -5895,6 +6233,15 @@
       }
     },
     {
+      "name": "createManifestScreenMutationInput",
+      "description": "Rebase one screen-detail projection request onto ScreenSpec for `applyManifestScreenMutation`.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createManifestScreenMutationInput.ts",
+        "line": 9,
+        "column": 1
+      }
+    },
+    {
       "name": "createManifestThemeMutationInput",
       "description": "Rebase one Theme projection request onto ThemeConfig for `applyManifestThemeMutation`.",
       "sourceLocation": {
@@ -5990,6 +6337,15 @@
       "sourceLocation": {
         "filePath": "src/authoring/listMediaAssets.ts",
         "line": 5,
+        "column": 1
+      }
+    },
+    {
+      "name": "materializeScreenRequirements",
+      "description": "Make both requirement families explicit so each member stays editable while a family is empty.",
+      "sourceLocation": {
+        "filePath": "src/authoring/materializeScreenRequirements.ts",
+        "line": 4,
         "column": 1
       }
     },
@@ -9377,6 +9733,14 @@
     },
     {
       "kind": "export",
+      "name": "applyManifestScreenMutation",
+      "sourcePath": "src/authoring/applyManifestScreenMutation.ts",
+      "symbolName": "applyManifestScreenMutation",
+      "description": "Apply one screen-detail Structure mutation to a single screen without changing its identity or UI tree.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
       "name": "applyManifestThemeMutation",
       "sourcePath": "src/authoring/applyManifestThemeMutation.ts",
       "symbolName": "applyManifestThemeMutation",
@@ -9413,6 +9777,14 @@
       "sourcePath": "src/authoring/compose-category-manifest.ts",
       "symbolName": "composeCategoryAppManifest",
       "description": "Compose canonical manifest inputs with a category/theme shell and explicit diagnostics.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
+      "name": "createManifestScreenMutationInput",
+      "sourcePath": "src/authoring/createManifestScreenMutationInput.ts",
+      "symbolName": "createManifestScreenMutationInput",
+      "description": "Rebase one screen-detail projection request onto ScreenSpec for `applyManifestScreenMutation`.",
       "isReadme": false
     },
     {
@@ -9812,6 +10184,36 @@
         "sourcePath": "src/authoring/applyAnkhMediaDraftMutation.ts"
       },
       {
+        "fromPath": "src/authoring/applyManifestScreenMutation.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyManifestScreenMutation.ts",
+        "toPath": "src/authoring/isStructureMutation.ts",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyManifestScreenMutation.ts",
+        "toPath": "src/authoring/materializeScreenRequirements.ts",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyManifestScreenMutation.ts",
+        "toPath": "src/authoring/toStructureValue.ts",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyManifestScreenMutation.ts",
+        "toPath": "src/authoring/updateScreenMetadata.ts",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyManifestScreenMutation.ts",
+        "toPath": "src/authoring/updateScreenRequirements.ts",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
         "fromPath": "src/authoring/applyManifestThemeMutation.ts",
         "toPath": "src/types/manifest-authoring.ts",
         "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
@@ -9919,6 +10321,11 @@
       {
         "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
         "toPath": "src/authoring/createThemeProjections.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "toPath": "src/authoring/materializeScreenRequirements.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
@@ -10152,6 +10559,16 @@
         "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
       },
       {
+        "fromPath": "src/authoring/createManifestScreenMutationInput.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/createManifestScreenMutationInput.ts"
+      },
+      {
+        "fromPath": "src/authoring/createManifestScreenMutationInput.ts",
+        "toPath": "src/authoring/toStructureMutation.ts",
+        "sourcePath": "src/authoring/createManifestScreenMutationInput.ts"
+      },
+      {
         "fromPath": "src/authoring/createManifestThemeMutationInput.ts",
         "toPath": "src/types/manifest-authoring.ts",
         "sourcePath": "src/authoring/createManifestThemeMutationInput.ts"
@@ -10198,6 +10615,11 @@
       },
       {
         "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/applyManifestScreenMutation.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
         "toPath": "src/authoring/applyManifestThemeMutation.ts",
         "sourcePath": "src/authoring/index.ts"
       },
@@ -10209,6 +10631,11 @@
       {
         "fromPath": "src/authoring/index.ts",
         "toPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/createManifestScreenMutationInput.ts",
         "sourcePath": "src/authoring/index.ts"
       },
       {
@@ -11034,6 +11461,126 @@
         "sourcePath": "src/authoring/applyAnkhMediaDraftMutation.ts"
       },
       {
+        "fromSymbol": "applyManifestScreenMutation",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyManifestScreenMutation",
+        "toSymbol": "reject",
+        "callExpression": "reject",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyManifestScreenMutation",
+        "toSymbol": "mutationScopeDiagnostic",
+        "callExpression": "mutationScopeDiagnostic",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyManifestScreenMutation",
+        "toSymbol": "applyRequirementsMutation",
+        "callExpression": "applyRequirementsMutation",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyManifestScreenMutation",
+        "toSymbol": "applyMetadataMutation",
+        "callExpression": "applyMetadataMutation",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyMetadataMutation",
+        "toSymbol": "applyMutation",
+        "callExpression": "applyMutation",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyMetadataMutation",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyMetadataMutation",
+        "toSymbol": "metadataOf",
+        "callExpression": "metadataOf",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyMetadataMutation",
+        "toSymbol": "reject",
+        "callExpression": "reject",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyMetadataMutation",
+        "toSymbol": "accept",
+        "callExpression": "accept",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyMetadataMutation",
+        "toSymbol": "updateScreenMetadata",
+        "callExpression": "updateScreenMetadata",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyRequirementsMutation",
+        "toSymbol": "applyMutation",
+        "callExpression": "applyMutation",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyRequirementsMutation",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyRequirementsMutation",
+        "toSymbol": "materializeScreenRequirements",
+        "callExpression": "materializeScreenRequirements",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyRequirementsMutation",
+        "toSymbol": "reject",
+        "callExpression": "reject",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyRequirementsMutation",
+        "toSymbol": "accept",
+        "callExpression": "accept",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyRequirementsMutation",
+        "toSymbol": "updateScreenRequirements",
+        "callExpression": "updateScreenRequirements",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "accept",
+        "toSymbol": "reject",
+        "callExpression": "reject",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "accept",
+        "toSymbol": "parseAppManifest",
+        "callExpression": "parseAppManifest",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "mutationScopeDiagnostic",
+        "toSymbol": "isStructureMutation",
+        "callExpression": "isStructureMutation",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
         "fromSymbol": "src/authoring/applyManifestThemeMutation.ts",
         "toSymbol": "createStructureReferenceResolver",
         "callExpression": "createStructureReferenceResolver",
@@ -11371,8 +11918,20 @@
       },
       {
         "fromSymbol": "projectScreenContext",
+        "toSymbol": "screenMutationContext",
+        "callExpression": "screenMutationContext",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "projectScreenContext",
         "toSymbol": "projectOptional",
         "callExpression": "projectOptional",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "projectScreenContext",
+        "toSymbol": "materializeScreenRequirements",
+        "callExpression": "materializeScreenRequirements",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
@@ -12004,6 +12563,12 @@
         "toSymbol": "collectMediaAssetUsages",
         "callExpression": "collectMediaAssetUsages",
         "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
+      },
+      {
+        "fromSymbol": "createManifestScreenMutationInput",
+        "toSymbol": "toStructureMutation",
+        "callExpression": "toStructureMutation",
+        "sourcePath": "src/authoring/createManifestScreenMutationInput.ts"
       },
       {
         "fromSymbol": "createManifestThemeMutationInput",
@@ -16823,8 +17388,18 @@
         "sourcePath": "src/types/ankh-authoring-inputs.ts"
       },
       {
+        "fromSymbol": "ApplyManifestScreenMutationInput",
+        "toType": "StructureMutation",
+        "sourcePath": "src/types/manifest-authoring.ts"
+      },
+      {
         "fromSymbol": "ApplyManifestThemeMutationInput",
         "toType": "StructureMutation",
+        "sourcePath": "src/types/manifest-authoring.ts"
+      },
+      {
+        "fromSymbol": "ManifestScreenMutationDiagnostic",
+        "toType": "ManifestScreenMutationDiagnosticCode",
         "sourcePath": "src/types/manifest-authoring.ts"
       },
       {
@@ -16868,6 +17443,21 @@
         "sourcePath": "src/authoring/applyAnkhMediaDraftMutation.ts"
       },
       {
+        "fromSymbol": "applyManifestScreenMutation",
+        "toType": "ApplyManifestScreenMutationInput",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyManifestScreenMutation",
+        "toType": "ApplyManifestScreenMutationResult",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
+        "fromSymbol": "applyManifestScreenMutation",
+        "toType": "AppManifest",
+        "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
+      },
+      {
         "fromSymbol": "applyManifestThemeMutation",
         "toType": "ApplyManifestThemeMutationInput",
         "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
@@ -16891,6 +17481,16 @@
         "fromSymbol": "collectMediaAssetUsages",
         "toType": "MediaAssetUsage",
         "sourcePath": "src/authoring/collectMediaAssetUsages.ts"
+      },
+      {
+        "fromSymbol": "createManifestScreenMutationInput",
+        "toType": "AnkhAuthoringScreenMutationRequest",
+        "sourcePath": "src/authoring/createManifestScreenMutationInput.ts"
+      },
+      {
+        "fromSymbol": "createManifestScreenMutationInput",
+        "toType": "ApplyManifestScreenMutationInput",
+        "sourcePath": "src/authoring/createManifestScreenMutationInput.ts"
       },
       {
         "fromSymbol": "createMediaAssetId",
