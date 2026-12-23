@@ -637,9 +637,10 @@ One component recipe derived from the metadata its UI owner publishes.
 | --- | --- | --- | --- | --- |
 | description | property | `string` | no |  |
 | presentation | property | `Readonly<Record<string, import("/home/runner/work/templates/templates/node_modules/@ankhorage/zora/dist/types/structure-projection").StructurePresentationHint>>` | yes | Owner labels, descriptions and defaults for the projected fields. |
-| readOnlyFields | property | `readonly string[]` | yes | Token fields without selectable references, either unsupported or described without a theme. |
+| readOnlyFields | property | `readonly string[]` | yes | Token fields without selectable references: unsupported, no theme, or an uncompilable theme. |
 | recipeName | property | `string` | yes |  |
 | structure | property | `StructureObjectDescriptor` | yes | Optional persisted fields of `ThemeConfig.recipes.components[recipeName]`. |
+| tokenDiagnostic | property | `string` | no | Owner error that left the token fields without references, when the theme does not compile. |
 
 ## composeCategoryAppManifest
 
@@ -998,10 +999,11 @@ named `slot` when given.
 
 Kind: `function`
 Module: `src/authoring/listComponentRecipeDescriptors.ts`
-Source: `src/authoring/listComponentRecipeDescriptors.ts:15:1`
+Source: `src/authoring/listComponentRecipeDescriptors.ts:16:1`
 
 List the component recipes that the published ZORA theme recipe metadata declares. Token fields
-are editable only when a theme is given, because their selectable references come from it.
+are editable only when a theme that ZORA can compile is given, because their selectable references
+come from it.
 
 ### Signatures
 

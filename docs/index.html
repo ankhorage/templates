@@ -344,7 +344,7 @@
   </li><li>
     <button class="nav-button" type="button" data-target="src/authoring/listComponentRecipeDescriptors.ts">
       src/authoring/listComponentRecipeDescriptors.ts
-      <small>5 functions</small>
+      <small>6 functions</small>
     </button>
   </li><li>
     <button class="nav-button" type="button" data-target="src/authoring/listMediaAssets.ts">
@@ -2021,11 +2021,12 @@ Without mutation authority or a placement, the picker only states why it is unav
             </section>
             <section>
               <h3>src/authoring/listComponentRecipeDescriptors.ts</h3>
-              <article class="item" id="symbol-listcomponentrecipedescriptors" data-search="listComponentRecipeDescriptors function src/authoring/listComponentRecipeDescriptors.ts List the component recipes that the published ZORA theme recipe metadata declares. Token fields&#10;are editable only when a theme is given, because their selectable references come from it. ComponentRecipeDescriptor (theme?: ThemeConfig | undefined) =&gt; readonly ComponentRecipeDescriptor[]">
+              <article class="item" id="symbol-listcomponentrecipedescriptors" data-search="listComponentRecipeDescriptors function src/authoring/listComponentRecipeDescriptors.ts List the component recipes that the published ZORA theme recipe metadata declares. Token fields&#10;are editable only when a theme that ZORA can compile is given, because their selectable references&#10;come from it. ComponentRecipeDescriptor (theme?: ThemeConfig | undefined) =&gt; readonly ComponentRecipeDescriptor[]">
     <h4>listComponentRecipeDescriptors</h4>
-    <p class="muted">function • <code>src/authoring/listComponentRecipeDescriptors.ts:15:1</code></p>
+    <p class="muted">function • <code>src/authoring/listComponentRecipeDescriptors.ts:16:1</code></p>
     <p>List the component recipes that the published ZORA theme recipe metadata declares. Token fields
-are editable only when a theme is given, because their selectable references come from it.</p>
+are editable only when a theme that ZORA can compile is given, because their selectable references
+come from it.</p>
     <p><strong>Export paths:</strong> <code>src/index.ts</code></p>
     <div><strong>Related symbols:</strong> <ul class="chips"><li class="chip">ComponentRecipeDescriptor</li></ul></div>
     <div>
@@ -4327,7 +4328,7 @@ step with the published metadata.</p>
             <td>property</td>
             <td><code>readonly string[]</code></td>
             <td>yes</td>
-            <td>Token fields without selectable references, either unsupported or described without a theme.</td>
+            <td>Token fields without selectable references: unsupported, no theme, or an uncompilable theme.</td>
           </tr><tr>
             <td><code>recipeName</code></td>
             <td>property</td>
@@ -4340,6 +4341,12 @@ step with the published metadata.</p>
             <td><code>StructureObjectDescriptor</code></td>
             <td>yes</td>
             <td>Optional persisted fields of `ThemeConfig.recipes.components[recipeName]`.</td>
+          </tr><tr>
+            <td><code>tokenDiagnostic</code></td>
+            <td>property</td>
+            <td><code>string</code></td>
+            <td>no</td>
+            <td>Owner error that left the token fields without references, when the theme does not compile.</td>
           </tr>
     </tbody>
   </table>
@@ -8921,51 +8928,51 @@ descriptor follows the current draft value, because its input fields depend on t
     <p>Create the portable route catalogue and owner gaps from the values the host supplied.</p>
   </article><article class="item" data-search="routes src/authoring/createAnkhAuthoringRoutes.ts Keep routes unavailable until the host supplies both the owner value and its Runtime state path.">
     <h3>routes</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:39:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:43:1</code></p>
     <p>Keep routes unavailable until the host supplies both the owner value and its Runtime state path.</p>
   </article><article class="item" data-search="ownerGaps src/authoring/createAnkhAuthoringRoutes.ts Report only the owner values that remain unavailable to this portable configuration.">
     <h3>ownerGaps</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:89:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:93:1</code></p>
     <p>Report only the owner values that remain unavailable to this portable configuration.</p>
   </article><article class="item" data-search="componentRecipeRoute src/authoring/createAnkhAuthoringRoutes.ts Make the component recipe route available only for a projected, route-selected recipe.">
     <h3>componentRecipeRoute</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:130:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:134:1</code></p>
     <p>Make the component recipe route available only for a projected, route-selected recipe.</p>
   </article><article class="item" data-search="componentRecipeGaps src/authoring/createAnkhAuthoringRoutes.ts Report an unprojected recipe, or the token fields its owner metadata cannot make editable.">
     <h3>componentRecipeGaps</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:145:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:149:1</code></p>
     <p>Report an unprojected recipe, or the token fields its owner metadata cannot make editable.</p>
   </article><article class="item" data-search="themeSectionGaps src/authoring/createAnkhAuthoringRoutes.ts Keep each absent optional ThemeConfig token section visible as its own owner gap.">
     <h3>themeSectionGaps</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:163:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:171:1</code></p>
     <p>Keep each absent optional ThemeConfig token section visible as its own owner gap.</p>
   </article><article class="item" data-search="themeSectionGapInputs src/authoring/createAnkhAuthoringRoutes.ts Associate each optional ThemeConfig token projection with its route identity.">
     <h3>themeSectionGapInputs</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:176:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:184:1</code></p>
     <p>Associate each optional ThemeConfig token projection with its route identity.</p>
   </article><article class="item" data-search="screenDetailRoute src/authoring/createAnkhAuthoringRoutes.ts Make screen detail available only when the host supplies its actual selected-screen context.">
     <h3>screenDetailRoute</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:190:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:198:1</code></p>
     <p>Make screen detail available only when the host supplies its actual selected-screen context.</p>
   </article><article class="item" data-search="screenDetailReady src/authoring/createAnkhAuthoringRoutes.ts Check the precise pair of owner projections that define selected-screen detail.">
     <h3>screenDetailReady</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:203:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:211:1</code></p>
     <p>Check the precise pair of owner projections that define selected-screen detail.</p>
   </article><article class="item" data-search="missingScreenDetailGap src/authoring/createAnkhAuthoringRoutes.ts Report the exact selected-screen context that remains absent from a screen-detail route.">
     <h3>missingScreenDetailGap</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:208:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:216:1</code></p>
     <p>Report the exact selected-screen context that remains absent from a screen-detail route.</p>
   </article><article class="item" data-search="themeSectionRoute src/authoring/createAnkhAuthoringRoutes.ts Make a theme section available only when its optional ThemeConfig value is actually supplied.">
     <h3>themeSectionRoute</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:223:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:231:1</code></p>
     <p>Make a theme section available only when its optional ThemeConfig value is actually supplied.</p>
   </article><article class="item" data-search="missingGap src/authoring/createAnkhAuthoringRoutes.ts Produce one owner gap only when the corresponding canonical owner value was not supplied.">
     <h3>missingGap</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:235:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:243:1</code></p>
     <p>Produce one owner gap only when the corresponding canonical owner value was not supplied.</p>
   </article><article class="item" data-search="unavailable src/authoring/createAnkhAuthoringRoutes.ts Record one route that remains unavailable until its responsible owner publishes the missing boundary.">
     <h3>unavailable</h3>
-    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:244:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhAuthoringRoutes.ts:252:1</code></p>
     <p>Record one route that remains unavailable until its responsible owner publishes the missing boundary.</p>
   </article>
     </section>
@@ -9233,25 +9240,25 @@ the `CreateBlankScreenInput` members beside the host context, for the host to ap
       <h2>src/authoring/createComponentRecipeProjection.ts</h2>
       <article class="item" data-search="createComponentRecipeProjection src/authoring/createComponentRecipeProjection.ts Project the selected component recipe of one theme, or say why it cannot be projected.">
     <h3>createComponentRecipeProjection</h3>
-    <p class="muted"><code>src/authoring/createComponentRecipeProjection.ts:30:1</code></p>
+    <p class="muted"><code>src/authoring/createComponentRecipeProjection.ts:31:1</code></p>
     <p>Project the selected component recipe of one theme, or say why it cannot be projected.</p>
   </article><article class="item" data-search="findStaleToken src/authoring/createComponentRecipeProjection.ts Describe a string reference that a token field of this theme no longer offers, together with an&#10;offered one to project it with. Any other value, valid or not, returns `undefined`.">
     <h3>findStaleToken</h3>
-    <p class="muted"><code>src/authoring/createComponentRecipeProjection.ts:84:1</code></p>
+    <p class="muted"><code>src/authoring/createComponentRecipeProjection.ts:88:1</code></p>
     <p>Describe a string reference that a token field of this theme no longer offers, together with an
 offered one to project it with. Any other value, valid or not, returns `undefined`.</p>
   </article><article class="item" data-search="projectableValue src/authoring/createComponentRecipeProjection.ts ZORA validates the projected value but binds its controls to the state path, so a stand-in lets a&#10;stale reference keep its Select and remove control while the theme and displayed state stay as is.">
     <h3>projectableValue</h3>
-    <p class="muted"><code>src/authoring/createComponentRecipeProjection.ts:101:1</code></p>
+    <p class="muted"><code>src/authoring/createComponentRecipeProjection.ts:105:1</code></p>
     <p>ZORA validates the projected value but binds its controls to the state path, so a stand-in lets a
 stale reference keep its Select and remove control while the theme and displayed state stay as is.</p>
   </article><article class="item" data-search="presentStaleTokens src/authoring/createComponentRecipeProjection.ts Tell the author which fields hold a stale reference and how to recover.">
     <h3>presentStaleTokens</h3>
-    <p class="muted"><code>src/authoring/createComponentRecipeProjection.ts:116:1</code></p>
+    <p class="muted"><code>src/authoring/createComponentRecipeProjection.ts:120:1</code></p>
     <p>Tell the author which fields hold a stale reference and how to recover.</p>
   </article><article class="item" data-search="declaredOverrides src/authoring/createComponentRecipeProjection.ts Keep the overrides of declared fields; undeclared keys stay in the theme and are not projected.">
     <h3>declaredOverrides</h3>
-    <p class="muted"><code>src/authoring/createComponentRecipeProjection.ts:143:1</code></p>
+    <p class="muted"><code>src/authoring/createComponentRecipeProjection.ts:147:1</code></p>
     <p>Keep the overrides of declared fields; undeclared keys stay in the theme and are not projected.</p>
   </article>
     </section>
@@ -9359,26 +9366,33 @@ stale reference keep its Select and remove control while the theme and displayed
   </section><section id="view-src-authoring-listcomponentrecipedescriptors-ts" class="view" data-view="src/authoring/listComponentRecipeDescriptors.ts" hidden>
     <section class="panel">
       <h2>src/authoring/listComponentRecipeDescriptors.ts</h2>
-      <article class="item" data-search="listComponentRecipeDescriptors src/authoring/listComponentRecipeDescriptors.ts List the component recipes that the published ZORA theme recipe metadata declares. Token fields&#10;are editable only when a theme is given, because their selectable references come from it.">
+      <article class="item" data-search="listComponentRecipeDescriptors src/authoring/listComponentRecipeDescriptors.ts List the component recipes that the published ZORA theme recipe metadata declares. Token fields&#10;are editable only when a theme that ZORA can compile is given, because their selectable references&#10;come from it.">
     <h3>listComponentRecipeDescriptors</h3>
-    <p class="muted"><code>src/authoring/listComponentRecipeDescriptors.ts:15:1</code></p>
+    <p class="muted"><code>src/authoring/listComponentRecipeDescriptors.ts:16:1</code></p>
     <p>List the component recipes that the published ZORA theme recipe metadata declares. Token fields
-are editable only when a theme is given, because their selectable references come from it.</p>
+are editable only when a theme that ZORA can compile is given, because their selectable references
+come from it.</p>
   </article><article class="item" data-search="describeRecipe src/authoring/listComponentRecipeDescriptors.ts Translate one owner recipe into its persisted structure and presentation.">
     <h3>describeRecipe</h3>
-    <p class="muted"><code>src/authoring/listComponentRecipeDescriptors.ts:24:1</code></p>
+    <p class="muted"><code>src/authoring/listComponentRecipeDescriptors.ts:25:1</code></p>
     <p>Translate one owner recipe into its persisted structure and presentation.</p>
-  </article><article class="item" data-search="resolveTokenFields src/authoring/listComponentRecipeDescriptors.ts Map each token field that has selectable references in the compiled theme to those references.">
+  </article><article class="item" data-search="resolveTokenFields src/authoring/listComponentRecipeDescriptors.ts Map each token field that has selectable references in the compiled theme to those references, or&#10;report why the theme could not be compiled.">
     <h3>resolveTokenFields</h3>
-    <p class="muted"><code>src/authoring/listComponentRecipeDescriptors.ts:56:1</code></p>
-    <p>Map each token field that has selectable references in the compiled theme to those references.</p>
+    <p class="muted"><code>src/authoring/listComponentRecipeDescriptors.ts:65:1</code></p>
+    <p>Map each token field that has selectable references in the compiled theme to those references, or
+report why the theme could not be compiled.</p>
+  </article><article class="item" data-search="compileTokenTheme src/authoring/listComponentRecipeDescriptors.ts Compile the theme that token references come from. A theme its owners reject only makes token&#10;fields unavailable, so their error is returned instead of failing every recipe field.">
+    <h3>compileTokenTheme</h3>
+    <p class="muted"><code>src/authoring/listComponentRecipeDescriptors.ts:89:1</code></p>
+    <p>Compile the theme that token references come from. A theme its owners reject only makes token
+fields unavailable, so their error is returned instead of failing every recipe field.</p>
   </article><article class="item" data-search="fieldStructure src/authoring/listComponentRecipeDescriptors.ts Close choices and resolved token fields to their options; other values stay plain strings.">
     <h3>fieldStructure</h3>
-    <p class="muted"><code>src/authoring/listComponentRecipeDescriptors.ts:75:1</code></p>
+    <p class="muted"><code>src/authoring/listComponentRecipeDescriptors.ts:100:1</code></p>
     <p>Close choices and resolved token fields to their options; other values stay plain strings.</p>
   </article><article class="item" data-search="fieldPresentation src/authoring/listComponentRecipeDescriptors.ts Show the owner default as inherited text so it never needs to be persisted.">
     <h3>fieldPresentation</h3>
-    <p class="muted"><code>src/authoring/listComponentRecipeDescriptors.ts:85:1</code></p>
+    <p class="muted"><code>src/authoring/listComponentRecipeDescriptors.ts:110:1</code></p>
     <p>Show the owner default as inherited text so it never needs to be persisted.</p>
   </article>
     </section>

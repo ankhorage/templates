@@ -1891,7 +1891,7 @@
         "kind": "property",
         "type": "readonly string[]",
         "required": true,
-        "description": "Token fields without selectable references, either unsupported or described without a theme."
+        "description": "Token fields without selectable references: unsupported, no theme, or an uncompilable theme."
       },
       {
         "name": "recipeName",
@@ -1906,6 +1906,13 @@
         "type": "StructureObjectDescriptor",
         "required": true,
         "description": "Optional persisted fields of `ThemeConfig.recipes.components[recipeName]`."
+      },
+      {
+        "name": "tokenDiagnostic",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": "Owner error that left the token fields without references, when the theme does not compile."
       }
     ],
     "structuredRows": []
@@ -2929,14 +2936,14 @@
   },
   {
     "name": "listComponentRecipeDescriptors",
-    "description": "List the component recipes that the published ZORA theme recipe metadata declares. Token fields\nare editable only when a theme is given, because their selectable references come from it.",
+    "description": "List the component recipes that the published ZORA theme recipe metadata declares. Token fields\nare editable only when a theme that ZORA can compile is given, because their selectable references\ncome from it.",
     "isReadme": false,
     "examples": [],
     "kind": "function",
     "modulePath": "src/authoring/listComponentRecipeDescriptors.ts",
     "sourceLocation": {
       "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-      "line": 15,
+      "line": 16,
       "column": 1
     },
     "exportPaths": [

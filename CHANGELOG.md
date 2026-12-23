@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.29.4
+
+### Patch Changes
+
+- ccfa31a: Keep component recipe projection and editing working when ZORA cannot compile the theme. Only the
+  token fields turn read-only, with the compilation error as the reason.
+
 ## 13.29.3
 
 ### Patch Changes

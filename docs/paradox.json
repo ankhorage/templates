@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.29.3",
+      "value": "v13.29.4",
       "color": "cb3837"
     },
     {
@@ -3666,7 +3666,7 @@
           "kind": "property",
           "type": "readonly string[]",
           "required": true,
-          "description": "Token fields without selectable references, either unsupported or described without a theme."
+          "description": "Token fields without selectable references: unsupported, no theme, or an uncompilable theme."
         },
         {
           "name": "recipeName",
@@ -3681,6 +3681,13 @@
           "type": "StructureObjectDescriptor",
           "required": true,
           "description": "Optional persisted fields of `ThemeConfig.recipes.components[recipeName]`."
+        },
+        {
+          "name": "tokenDiagnostic",
+          "kind": "property",
+          "type": "string",
+          "required": false,
+          "description": "Owner error that left the token fields without references, when the theme does not compile."
         }
       ],
       "structuredRows": []
@@ -4704,14 +4711,14 @@
     },
     {
       "name": "listComponentRecipeDescriptors",
-      "description": "List the component recipes that the published ZORA theme recipe metadata declares. Token fields\nare editable only when a theme is given, because their selectable references come from it.",
+      "description": "List the component recipes that the published ZORA theme recipe metadata declares. Token fields\nare editable only when a theme that ZORA can compile is given, because their selectable references\ncome from it.",
       "isReadme": false,
       "examples": [],
       "kind": "function",
       "modulePath": "src/authoring/listComponentRecipeDescriptors.ts",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 15,
+        "line": 16,
         "column": 1
       },
       "exportPaths": [
@@ -7708,7 +7715,7 @@
       "description": "Keep routes unavailable until the host supplies both the owner value and its Runtime state path.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 39,
+        "line": 43,
         "column": 1
       }
     },
@@ -7717,7 +7724,7 @@
       "description": "Report only the owner values that remain unavailable to this portable configuration.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 89,
+        "line": 93,
         "column": 1
       }
     },
@@ -7726,7 +7733,7 @@
       "description": "Make the component recipe route available only for a projected, route-selected recipe.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 130,
+        "line": 134,
         "column": 1
       }
     },
@@ -7735,7 +7742,7 @@
       "description": "Report an unprojected recipe, or the token fields its owner metadata cannot make editable.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 145,
+        "line": 149,
         "column": 1
       }
     },
@@ -7744,7 +7751,7 @@
       "description": "Keep each absent optional ThemeConfig token section visible as its own owner gap.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 163,
+        "line": 171,
         "column": 1
       }
     },
@@ -7753,7 +7760,7 @@
       "description": "Associate each optional ThemeConfig token projection with its route identity.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 176,
+        "line": 184,
         "column": 1
       }
     },
@@ -7762,7 +7769,7 @@
       "description": "Make screen detail available only when the host supplies its actual selected-screen context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 190,
+        "line": 198,
         "column": 1
       }
     },
@@ -7771,7 +7778,7 @@
       "description": "Check the precise pair of owner projections that define selected-screen detail.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 203,
+        "line": 211,
         "column": 1
       }
     },
@@ -7780,7 +7787,7 @@
       "description": "Report the exact selected-screen context that remains absent from a screen-detail route.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 208,
+        "line": 216,
         "column": 1
       }
     },
@@ -7789,7 +7796,7 @@
       "description": "Make a theme section available only when its optional ThemeConfig value is actually supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 223,
+        "line": 231,
         "column": 1
       }
     },
@@ -7798,7 +7805,7 @@
       "description": "Produce one owner gap only when the corresponding canonical owner value was not supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 235,
+        "line": 243,
         "column": 1
       }
     },
@@ -7807,7 +7814,7 @@
       "description": "Record one route that remains unavailable until its responsible owner publishes the missing boundary.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 244,
+        "line": 252,
         "column": 1
       }
     },
@@ -8275,7 +8282,7 @@
       "description": "Project the selected component recipe of one theme, or say why it cannot be projected.",
       "sourceLocation": {
         "filePath": "src/authoring/createComponentRecipeProjection.ts",
-        "line": 30,
+        "line": 31,
         "column": 1
       }
     },
@@ -8284,7 +8291,7 @@
       "description": "Describe a string reference that a token field of this theme no longer offers, together with an\noffered one to project it with. Any other value, valid or not, returns `undefined`.",
       "sourceLocation": {
         "filePath": "src/authoring/createComponentRecipeProjection.ts",
-        "line": 84,
+        "line": 88,
         "column": 1
       }
     },
@@ -8293,7 +8300,7 @@
       "description": "ZORA validates the projected value but binds its controls to the state path, so a stand-in lets a\nstale reference keep its Select and remove control while the theme and displayed state stay as is.",
       "sourceLocation": {
         "filePath": "src/authoring/createComponentRecipeProjection.ts",
-        "line": 101,
+        "line": 105,
         "column": 1
       }
     },
@@ -8302,7 +8309,7 @@
       "description": "Tell the author which fields hold a stale reference and how to recover.",
       "sourceLocation": {
         "filePath": "src/authoring/createComponentRecipeProjection.ts",
-        "line": 116,
+        "line": 120,
         "column": 1
       }
     },
@@ -8311,7 +8318,7 @@
       "description": "Keep the overrides of declared fields; undeclared keys stay in the theme and are not projected.",
       "sourceLocation": {
         "filePath": "src/authoring/createComponentRecipeProjection.ts",
-        "line": 143,
+        "line": 147,
         "column": 1
       }
     },
@@ -8443,10 +8450,10 @@
     },
     {
       "name": "listComponentRecipeDescriptors",
-      "description": "List the component recipes that the published ZORA theme recipe metadata declares. Token fields\nare editable only when a theme is given, because their selectable references come from it.",
+      "description": "List the component recipes that the published ZORA theme recipe metadata declares. Token fields\nare editable only when a theme that ZORA can compile is given, because their selectable references\ncome from it.",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 15,
+        "line": 16,
         "column": 1
       }
     },
@@ -8455,16 +8462,25 @@
       "description": "Translate one owner recipe into its persisted structure and presentation.",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 24,
+        "line": 25,
         "column": 1
       }
     },
     {
       "name": "resolveTokenFields",
-      "description": "Map each token field that has selectable references in the compiled theme to those references.",
+      "description": "Map each token field that has selectable references in the compiled theme to those references, or\nreport why the theme could not be compiled.",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 56,
+        "line": 65,
+        "column": 1
+      }
+    },
+    {
+      "name": "compileTokenTheme",
+      "description": "Compile the theme that token references come from. A theme its owners reject only makes token\nfields unavailable, so their error is returned instead of failing every recipe field.",
+      "sourceLocation": {
+        "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
+        "line": 89,
         "column": 1
       }
     },
@@ -8473,7 +8489,7 @@
       "description": "Close choices and resolved token fields to their options; other values stay plain strings.",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 75,
+        "line": 100,
         "column": 1
       }
     },
@@ -8482,7 +8498,7 @@
       "description": "Show the owner default as inherited text so it never needs to be persisted.",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 85,
+        "line": 110,
         "column": 1
       }
     },
@@ -12628,7 +12644,7 @@
       "name": "listComponentRecipeDescriptors",
       "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts",
       "symbolName": "listComponentRecipeDescriptors",
-      "description": "List the component recipes that the published ZORA theme recipe metadata declares. Token fields\nare editable only when a theme is given, because their selectable references come from it.",
+      "description": "List the component recipes that the published ZORA theme recipe metadata declares. Token fields\nare editable only when a theme that ZORA can compile is given, because their selectable references\ncome from it.",
       "isReadme": false
     },
     {
@@ -16565,14 +16581,20 @@
       },
       {
         "fromSymbol": "resolveTokenFields",
-        "toSymbol": "compileZoraTheme",
-        "callExpression": "compileZoraTheme",
+        "toSymbol": "compileTokenTheme",
+        "callExpression": "compileTokenTheme",
         "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
       },
       {
         "fromSymbol": "src/authoring/listComponentRecipeDescriptors.ts",
         "toSymbol": "resolveRecipeTokenOptions",
         "callExpression": "resolveRecipeTokenOptions",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
+        "fromSymbol": "compileTokenTheme",
+        "toSymbol": "compileZoraTheme",
+        "callExpression": "compileZoraTheme",
         "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
       },
       {
