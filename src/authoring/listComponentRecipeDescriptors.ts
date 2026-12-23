@@ -10,7 +10,8 @@ import { resolveRecipeTokenOptions } from './resolveRecipeTokenOptions.js';
 
 /***
  * List the component recipes that the published ZORA theme recipe metadata declares. Token fields
- * are editable only when a theme is given, because their selectable references come from it.
+ * are editable only when a theme that ZORA can compile is given, because their selectable references
+ * come from it.
  */
 export function listComponentRecipeDescriptors(
   theme?: ThemeConfig,
@@ -26,7 +27,7 @@ function describeRecipe(
   theme: ThemeConfig | undefined,
 ): ComponentRecipeDescriptor {
   const fields = Object.entries(meta.fields);
-  const tokenOptions = resolveTokenFields(fields, theme);
+  const { diagnostic, options: tokenOptions } = resolveTokenFields(fields, theme);
   const readOnlyFields = fields
     .filter(([name, field]) => field.type === 'token' && !tokenOptions.has(name))
     .map(([name]) => name);
@@ -45,30 +46,54 @@ function describeRecipe(
     presentation: Object.fromEntries(
       fields.map(([name, field]) => [
         name,
-        fieldPresentation(field, readOnlyFields.includes(name)),
+        fieldPresentation(
+          field,
+          readOnlyFields.includes(name),
+          field.type === 'token' ? diagnostic : undefined,
+        ),
       ]),
     ),
     readOnlyFields,
+    ...(diagnostic === undefined ? {} : { tokenDiagnostic: diagnostic }),
   };
 }
 
-/*** Map each token field that has selectable references in the compiled theme to those references. */
+/***
+ * Map each token field that has selectable references in the compiled theme to those references, or
+ * report why the theme could not be compiled.
+ */
 function resolveTokenFields(
   fields: readonly (readonly [string, ZoraThemeRecipeFieldMeta])[],
   theme: ThemeConfig | undefined,
-): ReadonlyMap<string, readonly string[]> {
+): { readonly options: ReadonlyMap<string, readonly string[]>; readonly diagnostic?: string } {
   const tokenFields = fields.flatMap(([name, field]) =>
     field.type === 'token' ? [{ field, name }] : [],
   );
-  if (theme === undefined || tokenFields.length === 0) return new Map();
-  // Token references do not differ between modes, so the light theme covers both.
-  const { surfaceTheme } = compileZoraTheme(theme).light;
-  return new Map(
-    tokenFields.flatMap(({ field, name }) => {
-      const options = resolveRecipeTokenOptions(surfaceTheme, field);
-      return options === undefined ? [] : [[name, options] as const];
-    }),
-  );
+  if (theme === undefined || tokenFields.length === 0) return { options: new Map() };
+  const compiled = compileTokenTheme(theme);
+  if ('diagnostic' in compiled) return { diagnostic: compiled.diagnostic, options: new Map() };
+  return {
+    options: new Map(
+      tokenFields.flatMap(({ field, name }) => {
+        const options = resolveRecipeTokenOptions(compiled.surfaceTheme, field);
+        return options === undefined ? [] : [[name, options] as const];
+      }),
+    ),
+  };
+}
+
+/***
+ * Compile the theme that token references come from. A theme its owners reject only makes token
+ * fields unavailable, so their error is returned instead of failing every recipe field.
+ */
+function compileTokenTheme(theme: ThemeConfig) {
+  try {
+    // Token references do not differ between modes, so the light theme covers both.
+    return { surfaceTheme: compileZoraTheme(theme).light.surfaceTheme };
+  } catch (error) {
+    if (error instanceof Error) return { diagnostic: error.message };
+    throw error;
+  }
 }
 
 /*** Close choices and resolved token fields to their options; other values stay plain strings. */
@@ -82,11 +107,18 @@ function fieldStructure(
 }
 
 /*** Show the owner default as inherited text so it never needs to be persisted. */
-function fieldPresentation(field: ZoraThemeRecipeFieldMeta, readOnly: boolean) {
+function fieldPresentation(
+  field: ZoraThemeRecipeFieldMeta,
+  readOnly: boolean,
+  diagnostic: string | undefined,
+) {
   return {
     label: field.label,
     ...(field.description === undefined ? {} : { description: field.description }),
     ...(field.default === undefined ? {} : { inherited: String(field.default) }),
     ...(readOnly ? { readOnly: true } : {}),
+    ...(diagnostic === undefined
+      ? {}
+      : { helperText: `Token options are unavailable: ${diagnostic}` }),
   };
 }
