@@ -21,6 +21,7 @@ type DraftDescriptor =
       readonly ok: true;
       readonly resolveReference: NonNullable<StructureProjectionInput['resolveReference']>;
       readonly structure: StructureProjectionInput['structure'];
+      readonly accepted?: StructureProjectionInput['structure'];
       readonly presentation?: StructureProjectionInput['presentation'];
     };
 

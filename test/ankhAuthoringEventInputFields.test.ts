@@ -178,3 +178,79 @@ test('keeps existing input when the selected capability declares other fields', 
     value: { target: { capability: 'host.save', input: { title: KEPT } } },
   });
 });
+
+type ReplaceValue = Extract<AnkhAuthoringDraftMutationRequest, { kind: 'set' }>['value'];
+
+const replace = (
+  path: readonly string[],
+  value: ReplaceValue,
+): AnkhAuthoringDraftMutationRequest => ({
+  draftPath: DRAFT_PATH,
+  eventName: 'press',
+  kind: 'set',
+  nodeId: 'cta',
+  path,
+  screenId: 'home',
+  value,
+});
+
+/*** Address the input map through itself, its target and the draft root. */
+function replacements(input: ReplaceValue) {
+  const target = { capability: 'host.save', input };
+  return [
+    replace(['target', 'input'], input),
+    replace(['target'], target),
+    replace([], { target }),
+  ];
+}
+
+test('rejects an ancestor replacement that carries an invalid expression', () => {
+  const inputs = inputsFor({});
+
+  for (const request of replacements({ meta: 'not-a-binding-expression' })) {
+    expect(apply(inputs, request).status).toBe('rejected');
+  }
+});
+
+test('does not introduce an absent unsupported field through an ancestor', () => {
+  for (const inputs of [inputsFor(), inputsFor({})]) {
+    for (const request of replacements({ meta: KEPT })) {
+      expect(apply(inputs, request).status).toBe('rejected');
+    }
+  }
+  // Only a target or root replacement can also switch away from a capability without fields.
+  for (const request of replacements({ meta: KEPT }).slice(1)) {
+    expect(apply(inputsFor(undefined, 'host.ping'), request).status).toBe('rejected');
+  }
+});
+
+test('accepts valid replacements and removals while unsupported fields are absent', () => {
+  const inputs = inputsFor({});
+  const input = { title: { kind: 'literal', value: 'New' } };
+  const value = { target: { capability: 'host.save', input } };
+
+  for (const request of replacements(input)) {
+    expect(apply(inputs, request)).toEqual({ status: 'updated', value });
+  }
+  expect(
+    apply(inputsFor({ title: KEPT }), {
+      draftPath: DRAFT_PATH,
+      eventName: 'press',
+      kind: 'unset',
+      nodeId: 'cta',
+      path: ['target', 'input'],
+      screenId: 'home',
+    }),
+  ).toEqual({ status: 'updated', value: { target: { capability: 'host.save' } } });
+});
+
+test('keeps an existing unsupported expression through ancestor replacements', () => {
+  const inputs = inputsFor({ meta: KEPT });
+
+  for (const request of replacements({ meta: KEPT })) {
+    expect(apply(inputs, request)).toEqual({
+      status: 'updated',
+      value: { target: { capability: 'host.save', input: { meta: KEPT } } },
+    });
+  }
+});

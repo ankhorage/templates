@@ -11,12 +11,17 @@ type Presentation = NonNullable<StructureProjectionInput['presentation']>;
  * String, number and boolean fields take a typed literal. A current value that is anything else,
  * including an undeclared key, keeps the published expression descriptor so it is never dropped. An
  * absent field of another type is opaque: it is named as having no editor and cannot be written.
+ * The accepted structure omits it, so no replacement of an ancestor can introduce it either.
  */
 export function createAnkhEventInputDescriptor(
   fields: readonly InputField[],
   current: unknown,
   expression: StructureDescriptor,
-): { readonly presentation: Presentation; readonly structure: StructureDescriptor } {
+): {
+  readonly accepted: StructureDescriptor;
+  readonly presentation: Presentation;
+  readonly structure: StructureDescriptor;
+} {
   const values = isRecord(current) ? current : {};
   const declared = fields.map((field) => {
     const value = readOwnProperty<unknown>(values, field.name);
@@ -25,13 +30,18 @@ export function createAnkhEventInputDescriptor(
   const undeclared = Object.keys(values)
     .filter((name) => !fields.some((field) => field.name === name))
     .map((name) => [name, { optional: true, value: expression }] as const);
+  const entries = [...declared, ...undeclared];
   return {
+    accepted: {
+      kind: 'object',
+      fields: Object.fromEntries(entries.filter(([, field]) => field.value.kind !== 'opaque')),
+    },
     presentation: Object.fromEntries(
       fields.flatMap((field) =>
         fieldPresentation(field, readOwnProperty<unknown>(values, field.name)),
       ),
     ),
-    structure: { kind: 'object', fields: Object.fromEntries([...declared, ...undeclared]) },
+    structure: { kind: 'object', fields: Object.fromEntries(entries) },
   };
 }
 
