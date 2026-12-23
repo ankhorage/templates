@@ -61,22 +61,56 @@ const AUTHORED = createAnkhAuthoringConfiguration({
   uiNode: NODE,
 });
 
+/*** Find the composed control that carries one Runtime binding. */
+function findControl(value: unknown, id: string): UiNode | undefined {
+  if (isUiNode(value) && value.id === id) return value;
+  const children = Array.isArray(value) ? value : isRecord(value) ? Object.values(value) : [];
+  return children.map((child) => findControl(child, id)).find((node) => node !== undefined);
+}
+
+/*** Recognize a composed node inside the authoring configuration. */
+function isUiNode(value: unknown): value is UiNode {
+  return isRecord(value) && typeof value.id === 'string' && typeof value.type === 'string';
+}
+
+/***
+ * List the payloads one control can emit: a Select reports one of its declared option values, a text
+ * input reports the typed text and a button press carries no value.
+ */
+function payloads(control: UiNode, eventName: string, text: string) {
+  if (eventName === 'press') return [{}];
+  if (control.type === 'TextInput') return [{ value: text }];
+  const options: unknown = control.props?.options;
+  if (control.type !== 'Select' || !Array.isArray(options)) {
+    throw new Error(`No payload contract is described for ${control.type}.${eventName}.`);
+  }
+  return options
+    .filter(isRecord)
+    .map(({ value }) => value)
+    .filter((value) => typeof value === 'string')
+    .map((value) => ({ value }));
+}
+
 /*** Resolve every draft mutation emitted for one draft exactly as Runtime would dispatch it. */
-function emitted(section: string, name: string, eventValue: boolean | string) {
+function emitted(section: string, name: string, text = '') {
   const draftPath = ['authoring', 'draft', section, name];
   return Object.values(AUTHORED.dataBindings)
-    .flatMap(({ events }) => Object.values(events ?? {}).flat())
-    .filter(({ target }) => target.capability === 'host.draft.apply')
-    .map(({ target }) => {
-      const event = { payload: { value: eventValue } };
-      return resolveBindingInputMapSync(target.input, {
-        capabilityValues: {
-          'select.valueChange': event,
-          'switch.valueChange': event,
-          'textInput.changeText': event,
-        },
-      });
-    })
+    .flatMap(({ componentId, events }) =>
+      Object.entries(events ?? {}).flatMap(([eventName, bindings]) =>
+        bindings
+          .filter(({ target }) => target.capability === 'host.draft.apply')
+          .flatMap(({ target }) => {
+            const control = findControl(AUTHORED, componentId);
+            if (!control) throw new Error(`No control was composed for ${componentId}.`);
+            const source = `${control.type.charAt(0).toLowerCase()}${control.type.slice(1)}`;
+            return payloads(control, eventName, text).map((payload) =>
+              resolveBindingInputMapSync(target.input, {
+                capabilityValues: { [`${source}.${eventName}`]: { payload } },
+              }),
+            );
+          }),
+      ),
+    )
     .filter(isRequest)
     .filter((request) => request.draftPath.join('.') === draftPath.join('.'));
 }
@@ -109,13 +143,13 @@ const eventCapability = (value: string): AnkhAuthoringDraftMutationRequest => ({
   value,
 });
 
-for (const [section, name, eventValue] of [
+for (const [section, name, text] of [
   ['properties', 'children', 'Stop'],
-  ['propBindings', 'disabled', false],
-  ['eventBindings', 'press', 'navigator.navigate'],
+  ['propBindings', 'disabled', ''],
+  ['eventBindings', 'press', ''],
 ] as const) {
   test(`applies every emitted ${section} draft mutation`, () => {
-    const requests = emitted(section, name, eventValue);
+    const requests = emitted(section, name, text);
 
     expect(requests.length).toBeGreaterThan(0);
     expect(requests.map((request) => apply(request).status)).toEqual(requests.map(() => 'updated'));
