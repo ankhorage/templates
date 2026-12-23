@@ -245,7 +245,8 @@ const SOCIAL_MANAGER_OPERATIONS = {
     intent: 'create',
     method: 'POST',
     path: '/publications/schedule',
-    request: publicationRequest(true),
+    request: publicationScheduleRequest(),
+    validationError: publicationScheduleValidationError(),
   },
   'projects.social.publications.cancel': {
     intent: 'delete',
@@ -636,6 +637,38 @@ function publicationRequest(scheduled: boolean) {
         runAt: { type: 'string' as const, format: 'date-time' },
       },
     },
+  };
+}
+
+/*** Declare the host's local civil schedule request; the host alone resolves it to an instant. */
+function publicationScheduleRequest() {
+  const { contentType, schema } = publicationRequest(false);
+  return {
+    contentType,
+    schema: {
+      ...schema,
+      required: [...schema.required, 'localDate', 'localTime', 'timeZone'],
+      properties: {
+        ...schema.properties,
+        localDate: { type: 'string' as const, format: 'date' },
+        localTime: { type: 'string' as const },
+        timeZone: { type: 'string' as const },
+      },
+    },
+  };
+}
+
+/*** Allow only the local-schedule rejection codes declared by the Projects host to become bindable. */
+function publicationScheduleValidationError() {
+  return {
+    codePath: 'error.code',
+    codes: [
+      'invalid_local_time',
+      'invalid_time_zone',
+      'nonexistent_local_time',
+      'ambiguous_local_time',
+      'past_local_time',
+    ],
   };
 }
 
@@ -1332,7 +1365,7 @@ function requestPrerequisites(mode?: 'later' | 'now'): {
       connectionId: stateValue('draft.connectionId'),
       targetId: stateValue('draft.targetId'),
       ...(mode === undefined ? {} : { mode: sessionValue('publish.mode', 'later') }),
-      ...(mode === 'later' ? { runAt: schedulePublishAt() } : {}),
+      ...(mode === 'later' ? localSchedule() : {}),
     },
     expected: mode === undefined ? {} : { mode: literal(mode) },
   };
@@ -1381,7 +1414,7 @@ function composerRequirementHint(): BindingExpression {
       {
         key: 'later',
         value: matched(
-          matchingRecords({ runAt: schedulePublishAt() }),
+          matchingRecords(localSchedule()),
           literal(''),
           literal('Choose a date and time to schedule.'),
         ),
@@ -1425,7 +1458,7 @@ function composerFeedback(): BindingExpression {
       source: eventOperationValue('status'),
       cases: [
         { key: 'loading', value: literal('Working…') },
-        { key: 'error', value: eventOperationValue('errorMessage') },
+        { key: 'error', value: operationFailureMessage() },
       ],
       fallback: response,
     },
@@ -1474,7 +1507,7 @@ function composerDraftStatus(): BindingExpression {
 
 /*** Read the released Runtime lifecycle of the latest component-triggered operation. */
 function eventOperationValue(
-  path: 'capability' | 'errorMessage' | 'nodeId' | 'status',
+  path: 'capability' | 'errorCode' | 'errorMessage' | 'nodeId' | 'status',
 ): BindingExpression {
   return withFallback({ capability: 'runtime.eventOperation' as Capability['id'], path }, '');
 }
@@ -2667,7 +2700,7 @@ function composerColumn(): UiNode {
           presentation: 'text',
         },
       },
-      field('composer-schedule-field', 'Date & time (UTC)', [
+      field('composer-schedule-field', 'Date & time', [
         view('composer-schedule-pickers', { direction: { base: 'column', sm: 'row' }, gap: 's' }, [
           {
             id: 'schedule-date',
@@ -2685,6 +2718,7 @@ function composerColumn(): UiNode {
             },
           },
         ]),
+        copy('composer-schedule-time-zone', 'Time zone: Europe/Zurich', 'caption'),
       ]),
       view('composer-preview-panel', {}, [
         {
@@ -2756,19 +2790,60 @@ function publicationDetailsColumn(): UiNode {
   ]);
 }
 
-/*** Serialize independently selected UTC calendar fields into the host's required timestamp contract. */
-function schedulePublishAt(): BindingExpression {
+/*** Read the one workspace time zone shared by the zone selection, the Calendar, and scheduling. */
+function workspaceTimeZone(): BindingExpression {
+  return sessionValue('workspace.timeZone', 'Europe/Zurich');
+}
+
+/*** Send the selected civil date and time with their zone, leaving instant resolution to the host. */
+function localSchedule(): Record<'localDate' | 'localTime' | 'timeZone', BindingExpression> {
   return {
-    kind: 'string',
-    parts: [
-      stateValue('schedule.date'),
-      literal('T'),
-      stateValue('schedule.time'),
-      literal(':00.000Z'),
-    ],
+    localDate: stateValue('schedule.date'),
+    localTime: stateValue('schedule.time'),
+    timeZone: workspaceTimeZone(),
   };
 }
 
+/*** Explain a declared schedule rejection; every other failure keeps Runtime's generic message. */
+function operationFailureMessage(): BindingExpression {
+  const inZone = (before: string, after: string): BindingExpression => ({
+    kind: 'string',
+    parts: [literal(before), workspaceTimeZone(), literal(after)],
+  });
+  return {
+    kind: 'lookup',
+    source: eventOperationValue('errorCode'),
+    cases: [
+      {
+        key: 'invalid_local_time',
+        value: literal('This date or time is not valid. Choose the date and time again.'),
+      },
+      {
+        key: 'invalid_time_zone',
+        value: inZone('The time zone ', ' is not supported. Choose another workspace time zone.'),
+      },
+      {
+        key: 'nonexistent_local_time',
+        value: inZone(
+          'This time does not exist in ',
+          ' because the clocks skip it. Choose another time.',
+        ),
+      },
+      {
+        key: 'ambiguous_local_time',
+        value: inZone(
+          'This time occurs twice in ',
+          ' because the clocks are set back. Choose a time outside the repeated period.',
+        ),
+      },
+      {
+        key: 'past_local_time',
+        value: inZone('This time has already passed in ', '. Choose a future date and time.'),
+      },
+    ],
+    fallback: eventOperationValue('errorMessage'),
+  };
+}
 /*** Upload one image and attach it to the current draft only after the host accepted it. */
 function composerUpload(): readonly EventBinding[] {
   const mediaId = slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId');
@@ -2832,7 +2907,7 @@ function publicationRequestEvents(
     setState('publication.requested', revisionKey(), ready),
     invoke(
       operationId,
-      { ...savedDraftSelection(), ...(mode === 'later' ? { runAt: schedulePublishAt() } : {}) },
+      { ...savedDraftSelection(), ...(mode === 'later' ? localSchedule() : {}) },
       { result: SLOTS.publication, when: ready },
     ),
     setState(
@@ -3212,6 +3287,7 @@ const bindings: ComponentDataBindingRegistry = {
     componentType: 'Calendar',
     props: {
       events: { value: calendarPublicationEvents() },
+      timeZone: { value: workspaceTimeZone() },
       view: {
         value: {
           kind: 'fallback',
@@ -3416,6 +3492,19 @@ const bindings: ComponentDataBindingRegistry = {
     'payload.value',
     'schedule.time',
     null,
+  ),
+  'composer-schedule-time-zone': textBinding('composer-schedule-time-zone', {
+    kind: 'string',
+    parts: [literal('Time zone: '), workspaceTimeZone()],
+  }),
+  'workspace-timezone': setSessionValue(
+    'workspace-timezone',
+    'Select',
+    'valueChange',
+    'select.valueChange',
+    'payload.value',
+    'workspace.timeZone',
+    'Europe/Zurich',
   ),
   'composer-connection-choice': {
     componentId: 'composer-connection-choice',
