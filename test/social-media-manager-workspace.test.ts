@@ -190,7 +190,7 @@ test('Social Media Manager owns the responsive media library through released ex
   expect(library.root.props).toMatchObject({ scroll: false, width: 'wide' });
   expect(findNode(library.root, 'library-media-search')).toMatchObject({
     type: 'SearchInput',
-    props: { clearable: true, placeholder: 'Search assets by exact name' },
+    props: { clearable: true, placeholder: 'Search by exact file name' },
   });
   expect(masterDetail).toMatchObject({
     type: 'View',
