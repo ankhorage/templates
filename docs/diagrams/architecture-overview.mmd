@@ -135,8 +135,11 @@ graph TD
   module_src_authoring_createAnkhAuthoringScreens_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhEventBindingDescriptor_ts["src/authoring/createAnkhEventBindingDescriptor.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhEventBindingDescriptor_ts
+  module_src_authoring_createAnkhEventBindingDescriptor_ts --> module_src_authoring_createAnkhEventInputDescriptor_ts
   module_src_authoring_createAnkhEventBindingDescriptor_ts --> module_src_authoring_resolveContractReference_ts
   module_src_authoring_createAnkhEventBindingDescriptor_ts --> module_src_types_ankh_authoring_inputs_ts
+  module_src_authoring_createAnkhEventInputDescriptor_ts["src/authoring/createAnkhEventInputDescriptor.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createAnkhEventInputDescriptor_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts["src/authoring/createAnkhMediaPoolInputs.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhMediaPoolInputs_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_collectMediaAssetUsages_ts

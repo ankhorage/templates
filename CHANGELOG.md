@@ -1,5 +1,18 @@
 # @ankhorage/templates
 
+## 13.26.0
+
+### Minor Changes
+
+- 89cd5bb: Author the declared input fields of the selected capability in the canonical event-binding draft.
+  Runtime `inputFields` metadata narrows `target.input` in the descriptor shared by the authoring
+  projection and `applyAnkhAuthoringDraftMutation`. String, number and boolean fields are edited as
+  literals; other types are named as having no typed editor, and existing expressions are kept.
+
+### Patch Changes
+
+- e6f4dac: Update dependencies: `@ankhorage/contracts`.
+
 ## 13.25.2
 
 ### Patch Changes
