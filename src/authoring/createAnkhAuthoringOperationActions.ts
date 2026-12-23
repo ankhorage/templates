@@ -10,6 +10,8 @@ import type {
   AnkhAuthoringOperationActionConfiguration,
 } from '../types/ankh-authoring.js';
 
+import { createAnkhAuthoringActionControl } from './createAnkhAuthoringActionControl.js';
+
 type AuthoringActionSurface = 'bindings' | 'properties' | 'screens';
 
 interface AuthoringActionInput {
@@ -135,24 +137,14 @@ function createOperationAction(
       definition,
       'The owner has not supplied the corresponding projected authoring surface.',
     );
-  const node: UiNode = { id: action.id, type: 'Button', props: { children: action.label } };
   return {
     availability: 'available',
-    binding: {
-      componentId: action.id,
-      componentType: 'Button',
-      events: {
-        press: [
-          {
-            target: {
-              capability,
-              input: { ...input.mutationContext.input, ...action.input },
-            },
-          },
-        ],
-      },
-    },
-    node,
+    ...createAnkhAuthoringActionControl({
+      capability,
+      id: action.id,
+      input: { ...input.mutationContext.input, ...action.input },
+      label: action.label,
+    }),
     operation: definition.operation,
     surface: definition.surface,
   };

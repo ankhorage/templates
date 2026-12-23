@@ -75,4 +75,18 @@ export const CAPABILITIES = [
     binding: { kind: 'action', bindableAs: ['target'] },
     description: 'Request a host-authorized immutable event action move.',
   },
+  {
+    id: 'templates.manifest.media.url.register',
+    owner: '@ankhorage/templates',
+    access: ['invoke'],
+    binding: { kind: 'action', bindableAs: ['target'] },
+    description: 'Request a host-authorized immutable URL media registration.',
+  },
+  {
+    id: 'templates.manifest.media.remove',
+    owner: '@ankhorage/templates',
+    access: ['invoke'],
+    binding: { kind: 'action', bindableAs: ['target'] },
+    description: 'Request a host-authorized immutable unused media entry removal.',
+  },
 ] as const satisfies readonly Capability[];

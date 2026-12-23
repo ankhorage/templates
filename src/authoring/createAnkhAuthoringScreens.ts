@@ -25,10 +25,10 @@ interface Projections {
 /*** Place owner-projected regions in the authoring screens that own their presentation. */
 export function createAnkhAuthoringScreens(
   projections: Projections,
-  actions: Readonly<Record<'bindings' | 'properties' | 'screens', readonly UiNode[]>>,
+  actions: Readonly<Record<'bindings' | 'media' | 'properties' | 'screens', readonly UiNode[]>>,
 ): AnkhAuthoringScreens {
   return {
-    ...media(projections),
+    ...media(projections, actions.media),
     ...screenRegistry(projections, actions.screens),
     ...screenDetail(projections),
     theme: screen('ankh-theme', 'Theme', [projections.theme.node]),
@@ -43,8 +43,12 @@ export function createAnkhAuthoringScreens(
 }
 
 /*** Render the media pool whenever the host supplied the manifest authority that owns its inventory. */
-function media(projections: Projections): Readonly<Record<string, UiNode>> {
-  return projections.media ? { media: projections.media } : {};
+function media(
+  projections: Projections,
+  actions: readonly UiNode[],
+): Readonly<Record<string, UiNode>> {
+  const pool = projections.media;
+  return pool ? { media: { ...pool, children: [...(pool.children ?? []), ...actions] } } : {};
 }
 
 /*** Render screen collection actions only beside the supplied screen registry. */

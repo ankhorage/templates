@@ -2,6 +2,7 @@ import type {
   ApiDefinitionRegistry,
   ComponentDataBindingRegistry,
   EventBinding,
+  MediaAssetKind,
   PropBinding,
   UiNode,
 } from '@ankhorage/contracts';
@@ -71,10 +72,39 @@ export type ApplyAnkhAuthoringDraftMutationResult =
   | { readonly reason: string; readonly status: 'rejected' }
   | { readonly status: 'updated'; readonly value: StructureValue };
 
-/*** Availability of one control, identified by operation, property or event name and action index. */
+/***
+ * Host-owned URL registration draft. The host capability receives ZORA's Structure mutations with
+ * `draftPath`, applies them with `applyAnkhMediaDraftMutation`, and supplies the value again.
+ */
+export interface AnkhAuthoringMediaDraftContext {
+  readonly capability: Capability['id'];
+  /*** Runtime state path exposing `value`. */
+  readonly statePath: readonly string[];
+  readonly value: AnkhAuthoringMediaDraft;
+}
+
+/*** Values of one URL media registration before it is submitted. */
+export interface AnkhAuthoringMediaDraft {
+  readonly kind: MediaAssetKind;
+  readonly name: string;
+  readonly url: string;
+}
+
+/*** One emitted media draft mutation with the draft its controls were composed from. */
+export interface ApplyAnkhMediaDraftMutationInput {
+  readonly draft: AnkhAuthoringMediaDraftContext;
+  readonly request: StructureMutation & { readonly draftPath: readonly string[] };
+}
+
+/*** The next media draft for the host to store, or why nothing changed. */
+export type ApplyAnkhMediaDraftMutationResult =
+  | { readonly reason: string; readonly status: 'rejected' }
+  | { readonly status: 'updated'; readonly value: StructureValue };
+
+/*** Availability of one control, identified by operation, property, event or media name and index. */
 export interface AnkhAuthoringInputConfiguration {
   readonly availability: 'available' | 'unavailable';
-  readonly operation: AnkhAuthoringManifestMutationOperation;
+  readonly operation: 'mediaRemove' | 'mediaUrlRegister' | AnkhAuthoringManifestMutationOperation;
   readonly index?: number;
   readonly name?: string;
   readonly reason?: string;

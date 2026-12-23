@@ -116,6 +116,10 @@ export type MediaAssetRemovalResult =
       readonly usages: readonly MediaAssetUsage[];
     };
 
+export type UrlMediaRegistrationResult =
+  | { readonly asset: MediaAsset; readonly manifest: AppManifest; readonly ok: true }
+  | { readonly error: 'invalid-url'; readonly ok: false };
+
 export type UrlMediaAssetResult =
   | { readonly asset: MediaAsset; readonly ok: true }
   | { readonly error: 'invalid-url'; readonly ok: false };
