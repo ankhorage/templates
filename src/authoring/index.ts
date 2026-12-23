@@ -1,3 +1,7 @@
+export { createComponentNode } from '../features/component-authoring/domain/createComponentNode.js';
+export { createComponentPickerCatalog } from '../features/component-authoring/domain/createComponentPickerCatalog.js';
+export { createBlankScreenSpec } from '../features/screen-management/domain/createBlankScreenSpec.js';
+export { createScreen } from '../features/screen-management/domain/createScreen.js';
 export type {
   AnkhAuthoringDraftContext,
   AnkhAuthoringDraftMutationRequest,
@@ -30,6 +34,14 @@ export type {
   AnkhAuthoringScreens,
   AnkhAuthoringScreenUpsertAction,
 } from '../types/ankh-authoring.js';
+export type {
+  ComponentPickerCatalogEntry,
+  CreateBlankScreenInput,
+  CreateBlankScreenSpecResult,
+  CreateComponentNodeInput,
+  CreateComponentNodeResult,
+  CreateScreenResult,
+} from '../types/component-authoring.js';
 export type { ComponentRecipeDescriptor } from '../types/component-recipe-authoring.js';
 export type {
   AnkhAuthoringScreenMutationRequest,
