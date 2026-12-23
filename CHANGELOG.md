@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.21.5
+
+### Patch Changes
+
+- c4c3340: Update dependencies: `@ankhorage/zora`.
+- 8501b69: Update dependencies: `@ankhorage/doctor`, `@ankhorage/navigator`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
 ## 13.21.4
 
 ### Patch Changes
