@@ -1554,8 +1554,9 @@ function loadDestinations(
 }
 
 /***
- * Store one successful write. A member whose write was skipped still reaches these steps, so the
- * first one admits only an unstored response of the current editor and the last one closes it.
+ * Store one successful write. A member whose write was skipped still reaches these steps while its
+ * result slot keeps an earlier response, so each slot acknowledges its own stored response. The
+ * first step admits only an unstored response of the current editor and the last one closes it.
  */
 function commitDraftWrite(
   operationId: (typeof DRAFT_WRITES)[number],
@@ -1564,9 +1565,10 @@ function commitDraftWrite(
   const read = (path: string) => slotValue(operationId, slot, path);
   const id = read('id');
   const creates = operationId === 'projects.social.drafts.create';
+  const committedKey = creates ? 'draft.createdKey' : 'draft.updatedKey';
   const key: BindingExpression = { kind: 'string', parts: [id, literal('@'), read('revision')] };
   const fresh = matched(
-    matchingRecords({ key }, { key: stateValue('draft.committedKey') }),
+    matchingRecords({ key }, { key: stateValue(committedKey) }),
     literal(false),
     literal(true),
   );
@@ -1593,7 +1595,7 @@ function commitDraftWrite(
     ...(creates
       ? [setState('content.editorMode', literal('draft'), when), setState('draft.id', id, when)]
       : []),
-    setState('draft.committedKey', key, when),
+    setState(committedKey, key, when),
     deleteState('draft.commit', when),
   ];
 }

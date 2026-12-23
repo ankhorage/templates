@@ -194,3 +194,26 @@ test('The composer offers no manual save action', () => {
   expect(manifest.dataBindings?.['composer-save-draft']).toBeUndefined();
   expect(JSON.stringify(manifest.screens)).not.toContain('composer-save-draft');
 });
+
+test('New post after create and update never reactivates an earlier write response', async () => {
+  const host = createHost({ 'content.list': [] });
+
+  await type(host, 'composer-title-input', 'First');
+  await type(host, 'composer-title-input', 'First updated');
+  await host.dispatch('content-new-post');
+  host.calls.length = 0;
+
+  await host.dispatch('composer-remove-media');
+
+  expect(host.operations()).toEqual([]);
+  expect(host.read('draft.id')).toBeUndefined();
+  expect(host.read('draft.revision')).toBeUndefined();
+  expect(host.prop('composer-draft-status', 'children')).toBe('New draft');
+
+  await type(host, 'composer-title-input', 'Second');
+
+  expect(host.operations()).toEqual(['drafts.create']);
+  expect(lastInput(host, 'drafts.create')).toMatchObject({ body: { title: 'Second' } });
+  expect(host.read('draft.id')).toBe('draft-2');
+  expect(host.read('draft.revision')).toBe(1);
+});
