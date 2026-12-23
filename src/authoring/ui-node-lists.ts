@@ -7,6 +7,12 @@ export type UiNodeListLocation =
   | { readonly kind: 'empty' }
   | { readonly kind: 'slot'; readonly slot: string };
 
+/*** One exact structural step from a node into one of its ordered child lists. */
+export interface UiNodeStep {
+  readonly index: number;
+  readonly location: UiNodeListLocation;
+}
+
 export interface UiNodeList {
   readonly location: UiNodeListLocation;
   readonly nodes: readonly UiNode[];
@@ -60,6 +66,20 @@ export function updateUiNode(
       ? current
       : writeUiNodeList(current, location, updated);
   }, node);
+}
+
+/*** Immutably update the node at one structural path, regardless of repeated identities. */
+export function updateUiNodeAt(
+  node: UiNode,
+  path: readonly UiNodeStep[],
+  update: (node: UiNode) => UiNode,
+): UiNode {
+  const [step, ...rest] = path;
+  if (!step) return update(node);
+  const nodes = readUiNodeList(node, step.location).map((child, index) =>
+    index === step.index ? updateUiNodeAt(child, rest, update) : child,
+  );
+  return writeUiNodeList(node, step.location, nodes);
 }
 
 /*** Copy a list with one node added at a position. */

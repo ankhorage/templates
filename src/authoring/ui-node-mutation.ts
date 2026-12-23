@@ -12,29 +12,32 @@ import type {
 } from '../types/manifest-authoring.js';
 
 import { visitUiNode } from './component-validation.js';
-import { listUiNodeLists, type UiNodeListLocation } from './ui-node-lists.js';
+import { listUiNodeLists, type UiNodeListLocation, type UiNodeStep } from './ui-node-lists.js';
 
 /*** Position of one non-root node, with the repeat item scopes that surround it. */
 export interface UiNodePosition {
   readonly index: number;
   readonly location: UiNodeListLocation;
   readonly parent: UiNode;
-  readonly repeatScope: readonly string[];
+  readonly parentPath: readonly UiNodeStep[];
+  readonly repeatScope: readonly UiNode[];
 }
 
-/*** Find the unique parent list that holds a node below one screen root. */
+/*** Find the exact structural position of a uniquely identified node below one screen root. */
 export function findUiNodePosition(
   node: UiNode,
   nodeId: string,
-  outerScope: readonly string[] = [],
+  outerScope: readonly UiNode[] = [],
+  parentPath: readonly UiNodeStep[] = [],
 ): UiNodePosition | undefined {
   for (const { location, nodes } of listUiNodeLists(node)) {
     // Only default children receive repeat item context; slots and empty states do not.
     const repeatScope =
-      node.repeat && location.kind === 'children' ? [...outerScope, node.id] : outerScope;
+      node.repeat && location.kind === 'children' ? [...outerScope, node] : outerScope;
     for (const [index, child] of nodes.entries()) {
-      if (child.id === nodeId) return { index, location, parent: node, repeatScope };
-      const found = findUiNodePosition(child, nodeId, repeatScope);
+      if (child.id === nodeId) return { index, location, parent: node, parentPath, repeatScope };
+      const childPath = [...parentPath, { index, location }];
+      const found = findUiNodePosition(child, nodeId, repeatScope, childPath);
       if (found) return found;
     }
   }

@@ -14,6 +14,7 @@ import {
   removeUiNodeAt,
   type UiNodeListLocation,
   updateUiNode,
+  updateUiNodeAt,
   writeUiNodeList,
 } from './ui-node-lists.js';
 import {
@@ -89,7 +90,7 @@ function relocateUiNode(
   { destination, location, node, source }: UiNodeMove,
   index: number,
 ): UiNode {
-  const detached = updateUiNode(root, source.parent.id, (parent) =>
+  const detached = updateUiNodeAt(root, source.parentPath, (parent) =>
     writeUiNodeList(
       parent,
       source.location,
@@ -117,8 +118,11 @@ function getMoveDiagnostic(
     return placement(node.id, 'A node cannot be moved into its own subtree.');
   const parentScope = findUiNodePosition(root, parent.id)?.repeatScope ?? [];
   const targetScope =
-    parent.repeat && location.kind === 'children' ? [...parentScope, parent.id] : parentScope;
-  if (targetScope.join('\u0000') !== source.repeatScope.join('\u0000'))
+    parent.repeat && location.kind === 'children' ? [...parentScope, parent] : parentScope;
+  const sameScope =
+    targetScope.length === source.repeatScope.length &&
+    targetScope.every((owner, index) => owner === source.repeatScope.at(index));
+  if (!sameScope)
     return placement(node.id, 'A node cannot be moved into or out of a repeat item scope.');
   const isReorder =
     parent.id === source.parent.id &&

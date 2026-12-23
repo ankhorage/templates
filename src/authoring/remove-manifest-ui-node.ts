@@ -6,7 +6,12 @@ import type {
 } from '../types/manifest-authoring.js';
 
 import { resolveManifestUiNode } from './resolve-manifest-ui-node.js';
-import { readUiNodeList, removeUiNodeAt, updateUiNode, writeUiNodeList } from './ui-node-lists.js';
+import {
+  readUiNodeList,
+  removeUiNodeAt,
+  updateUiNodeAt,
+  writeUiNodeList,
+} from './ui-node-lists.js';
 import {
   acceptUiNodeMutation,
   collectUiNodeIds,
@@ -34,7 +39,7 @@ export function removeManifestUiNode(
       path,
     });
   }
-  const updated = updateUiNode(root, position.parent.id, (parent) =>
+  const updated = updateUiNodeAt(root, position.parentPath, (parent) =>
     writeUiNodeList(
       parent,
       position.location,

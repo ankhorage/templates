@@ -171,6 +171,115 @@ describe('removeManifestUiNode', () => {
   });
 });
 
+const view = (id: string, children: UiNode[]): UiNode => ({ id, type: 'View', children });
+
+/*** Build a manifest whose two same-named parents each own one uniquely named child. */
+function twins(root: UiNode): AppManifest {
+  const base = manifest();
+  return {
+    ...base,
+    screens: { ...base.screens, tree: { id: 'tree', name: 'Tree', root } },
+  };
+}
+
+const siblings: UiNode = {
+  id: 'root',
+  type: 'Screen',
+  children: [view('box', [text('a')]), view('box', [text('b')]), view('target', [])],
+};
+const nested: UiNode = view('root', [view('box', [view('box', [text('a')]), text('b')])]);
+const slotted: UiNode = view('root', [
+  { id: 'bar', type: 'AppBar', slots: { branding: [text('b')] } },
+  { id: 'bar', type: 'AppBar', slots: { branding: [text('a')] } },
+]);
+
+const repeated = (id: string, children: UiNode[]): UiNode => ({
+  ...view(id, children),
+  repeat: { source: { kind: 'literal', value: [] } },
+});
+
+describe('repeated parent identities', () => {
+  test.each([
+    ['sibling', siblings, [view('box', []), view('box', [text('b')]), view('target', [])]],
+    ['nested', nested, [view('box', [view('box', []), text('b')])]],
+    [
+      'slot',
+      slotted,
+      [
+        { id: 'bar', type: 'AppBar', slots: { branding: [text('b')] } },
+        { id: 'bar', type: 'AppBar', slots: { branding: [] } },
+      ],
+    ],
+  ])('removes only from the exact %s parent', (_, root, children) => {
+    const input = twins(root);
+    const result = updated(removeManifestUiNode(input, { nodeId: 'a', screenId: 'tree' }));
+    expect(result.screens.tree?.root.children).toEqual(children);
+    expect(Object.keys(result.dataBindings ?? {})).toEqual(['brand', 'b']);
+    expect(input.screens.tree?.root).toEqual(root);
+  });
+
+  test('moves only from the exact source parent', () => {
+    const input = twins(siblings);
+    const result = updated(
+      moveManifestUiNode(input, { nodeId: 'b', parentId: 'target', index: 0, screenId: 'tree' }),
+    );
+    expect(result.screens.tree?.root.children).toEqual([
+      view('box', [text('a')]),
+      view('box', []),
+      view('target', [text('b')]),
+    ]);
+    expect(result.dataBindings).toEqual(input.dataBindings);
+  });
+
+  test('rejects an ambiguous destination parent', () => {
+    expect(
+      moveManifestUiNode(twins(siblings), {
+        nodeId: 'a',
+        parentId: 'box',
+        index: 0,
+        screenId: 'tree',
+      }),
+    ).toMatchObject({ status: 'rejected', diagnostics: [{ code: 'ambiguous-node' }] });
+  });
+});
+
+describe('repeat scopes with shared identities', () => {
+  test.each([
+    [
+      'two repeat owners sharing an identity',
+      [repeated('list', [view('from', [text('a')])]), repeated('list', [view('to', [])])],
+    ],
+    [
+      'identities that only match once joined',
+      [
+        repeated('x\u0000y', [view('from', [text('a')])]),
+        repeated('x', [repeated('y', [view('to', [])])]),
+      ],
+    ],
+  ])('rejects a move across %s', (_, children) => {
+    const input = twins(view('root', children));
+    expect(
+      moveManifestUiNode(input, { nodeId: 'a', parentId: 'to', index: 0, screenId: 'tree' }),
+    ).toMatchObject({ status: 'rejected', diagnostics: [{ code: 'unsupported-placement' }] });
+  });
+
+  test('moves within one repeat scope whose identity is shared', () => {
+    const input = twins(
+      view('root', [
+        repeated('list', [view('from', [text('a')]), view('to', [])]),
+        repeated('list', [text('b')]),
+      ]),
+    );
+    const result = updated(
+      moveManifestUiNode(input, { nodeId: 'a', parentId: 'to', index: 0, screenId: 'tree' }),
+    );
+    expect(result.screens.tree?.root.children).toEqual([
+      repeated('list', [view('from', []), view('to', [text('a')])]),
+      repeated('list', [text('b')]),
+    ]);
+  });
+});
+
 test('property updates reach nodes inside named slots', () => {
   const result = updateManifestUiNodeProperty(
     { ...manifest(), dataBindings: {} },
