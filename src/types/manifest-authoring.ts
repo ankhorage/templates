@@ -41,16 +41,59 @@ export type ApplyManifestThemeMutationResult =
       readonly status: 'rejected';
     };
 
+export type ManifestScreenMutationDiagnosticCode =
+  | 'identity-changing-mutation'
+  | 'invalid-manifest'
+  | 'invalid-mutation'
+  | 'missing-screen'
+  | 'out-of-scope-mutation'
+  | 'structure-mutation-rejected';
+
+export interface ManifestScreenMutationDiagnostic {
+  readonly code: ManifestScreenMutationDiagnosticCode;
+  readonly message: string;
+}
+
+/*** Resolved Structure mutation for one manifest screen, with its path relative to ScreenSpec. */
+export interface ApplyManifestScreenMutationInput {
+  readonly mutation: StructureMutation;
+  readonly screenId: string;
+}
+
+/***
+ * Resolved input of one screen-detail projection event: the flat Structure mutation whose `path` is
+ * relative to the projected descriptor, the immutable screen identity, and the ScreenSpec path of that
+ * descriptor. Host-supplied context fields arrive beside these and stay host-owned.
+ */
+export type AnkhAuthoringScreenMutationRequest = StructureMutation & {
+  readonly pathPrefix: readonly string[];
+  readonly screenId: string;
+};
+
+export type ApplyManifestScreenMutationResult =
+  | {
+      readonly diagnostics: readonly [];
+      readonly manifest: AppManifest;
+      readonly status: 'updated';
+    }
+  | {
+      readonly diagnostics: readonly ManifestScreenMutationDiagnostic[];
+      readonly status: 'rejected';
+    };
+
 export type ManifestUiNodeAuthoringDiagnosticCode =
   | 'ambiguous-node'
   | 'bound-property'
+  | 'duplicate-node-id'
+  | 'invalid-index'
   | 'invalid-manifest'
   | 'invalid-property-value'
   | 'missing-node'
   | 'missing-screen'
   | 'non-instance-property'
   | 'unknown-component'
-  | 'unknown-property';
+  | 'unknown-property'
+  | 'unsupported-placement';
 
 export interface ManifestUiNodeAuthoringDiagnostic {
   readonly code: ManifestUiNodeAuthoringDiagnosticCode;
@@ -88,6 +131,46 @@ export type UpdateManifestUiNodePropertyResult =
       readonly diagnostics: readonly [];
       readonly manifest: AppManifest;
       readonly resolved: ResolvedManifestUiNode;
+      readonly status: 'updated';
+    }
+  | {
+      readonly diagnostics: readonly ManifestUiNodeAuthoringDiagnostic[];
+      readonly status: 'rejected';
+    };
+
+/***
+ * Insertion of one explicitly supplied node. `index` addresses the parent's default children, or the
+ * named `slot` when given.
+ */
+export interface InsertManifestUiNodeInput {
+  readonly index: number;
+  readonly node: UiNode;
+  readonly parentId: string;
+  readonly screenId?: string;
+  readonly slot?: string;
+}
+
+/***
+ * Move of one node within its screen. `index` addresses the destination list as it is after the node
+ * has been taken out of its current position.
+ */
+export interface MoveManifestUiNodeInput {
+  readonly index: number;
+  readonly nodeId: string;
+  readonly parentId: string;
+  readonly screenId?: string;
+  readonly slot?: string;
+}
+
+export interface RemoveManifestUiNodeInput {
+  readonly nodeId: string;
+  readonly screenId?: string;
+}
+
+export type ManifestUiNodeTreeMutationResult =
+  | {
+      readonly diagnostics: readonly [];
+      readonly manifest: AppManifest;
       readonly status: 'updated';
     }
   | {

@@ -9,6 +9,8 @@ interface Projection {
 
 interface Projections {
   readonly componentDataBindingRegistry: Projection | undefined;
+  readonly componentRecipe:
+    (Projection & { readonly recipeName: string }) | undefined | { readonly reason: string };
   readonly media: UiNode | undefined;
   readonly metadata: Projection | undefined;
   readonly requirements: Projection | undefined;
@@ -37,6 +39,7 @@ export function createAnkhAuthoringScreens(
     ...themeSection(projections.themeSpacing, 'spacing'),
     ...themeSection(projections.themeRadii, 'radii'),
     ...themeSection(projections.themeShadows, 'shadows'),
+    ...componentRecipe(projections),
     ...properties(projections, actions.properties),
     ...bindings(projections, actions.bindings),
   };
@@ -83,6 +86,18 @@ function themeSection(
     ? {
         [`theme-${section}`]: screen(`ankh-theme-${section}`, `Theme ${section}`, [
           projection.node,
+        ]),
+      }
+    : {};
+}
+
+/*** Render the selected component recipe only when it could be projected. */
+function componentRecipe(projections: Projections): Readonly<Record<string, UiNode>> {
+  const recipe = projections.componentRecipe;
+  return recipe && 'node' in recipe
+    ? {
+        'theme-component': screen('ankh-theme-component', `${recipe.recipeName} recipe`, [
+          recipe.node,
         ]),
       }
     : {};

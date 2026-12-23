@@ -1,4 +1,4 @@
-import { type AppManifest, type UiNode } from '@ankhorage/contracts';
+import { type AppManifest } from '@ankhorage/contracts';
 import type { UiComponentPropSchema } from '@ankhorage/contracts/ui';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
@@ -10,6 +10,7 @@ import type {
 } from '../types/manifest-authoring.js';
 
 import { resolveManifestUiNode } from './resolve-manifest-ui-node.js';
+import { updateUiNode } from './ui-node-lists.js';
 
 /*** Immutably update one literal instance-authorable manifest property through ZORA metadata. */
 export function updateManifestUiNodeProperty(
@@ -105,39 +106,12 @@ function createUpdatedManifest(
       ...manifest.screens,
       [resolved.screenId]: {
         ...screen,
-        root: updateNodeProperty(screen.root, input.nodeId, input.property, input.value),
+        root: updateUiNode(screen.root, input.nodeId, (node) => ({
+          ...node,
+          props: { ...node.props, [input.property]: input.value },
+        })),
       },
     },
-  };
-}
-
-/*** Copy only the selected node's branch while retaining every unrelated manifest value. */
-function updateNodeProperty(
-  node: UiNode,
-  nodeId: string,
-  property: string,
-  value: unknown,
-): UiNode {
-  if (node.id === nodeId) return { ...node, props: { ...node.props, [property]: value } };
-  return {
-    ...node,
-    ...(node.children
-      ? {
-          children: node.children.map((child) =>
-            updateNodeProperty(child, nodeId, property, value),
-          ),
-        }
-      : {}),
-    ...(node.repeat?.empty
-      ? {
-          repeat: {
-            ...node.repeat,
-            empty: node.repeat.empty.map((child) =>
-              updateNodeProperty(child, nodeId, property, value),
-            ),
-          },
-        }
-      : {}),
   };
 }
 

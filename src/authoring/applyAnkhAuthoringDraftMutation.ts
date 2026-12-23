@@ -1,5 +1,5 @@
-import { applyMutation } from '@ankhorage/structure';
-import { isDeepEqual, readOwnProperty } from '@ankhorage/utility/object';
+import { applyMutation, validateValue } from '@ankhorage/structure';
+import { isDeepEqual, isRecord, readOwnProperty } from '@ankhorage/utility/object';
 
 import { ANKH_AUTHORING_DRAFT_NAME_KEYS } from '../constants/ankhAuthoringDraft.js';
 import type {
@@ -37,17 +37,14 @@ export function applyAnkhAuthoringDraftMutation(
   ) {
     return rejected('The request does not address a draft of the supplied context.');
   }
-  const described = createAnkhAuthoringDraftDescriptor(
-    {
-      bindingCapabilities: authoringInputs.bindingCapabilities,
-      node,
-      registry: input.componentDataBindingRegistry,
-    },
-    section,
-    name,
-  );
-  if (!described.ok) return rejected(described.reason);
   const value = readOwnProperty<unknown>(readOwnProperty(draft, section) ?? {}, name);
+  const target = {
+    bindingCapabilities: authoringInputs.bindingCapabilities,
+    node,
+    registry: input.componentDataBindingRegistry,
+  };
+  const described = createAnkhAuthoringDraftDescriptor(target, section, name, value);
+  if (!described.ok) return rejected(described.reason);
   if (value === undefined) return rejected('The host has not supplied a draft value.');
   const applied = applyMutation(
     described.structure,
@@ -55,9 +52,35 @@ export function applyAnkhAuthoringDraftMutation(
     toStructureMutation(request, request.path),
     { resolveReference: described.resolveReference },
   );
-  return applied.ok
+  if (!applied.ok) return rejected(applied.diagnostic.message);
+  // An ancestor replacement can carry fields the control itself cannot write, so check the result.
+  const resulting = createAnkhAuthoringDraftDescriptor(
+    target,
+    section,
+    name,
+    resultingSelection(value, applied.value),
+  );
+  if (!resulting.ok) return rejected(resulting.reason);
+  const validation = validateValue(resulting.accepted ?? resulting.structure, applied.value, {
+    resolveReference: resulting.resolveReference,
+  });
+  return validation.ok
     ? { status: 'updated', value: applied.value }
-    : rejected(applied.diagnostic.message);
+    : rejected(validation.diagnostics.map(({ message }) => message).join(' '));
+}
+
+/***
+ * Pair the capability a result selects with the input the draft already holds, so the result is held
+ * to that capability's fields while existing expressions stay accepted.
+ */
+function resultingSelection(current: unknown, next: unknown) {
+  const invocation = (draft: unknown, key: 'capability' | 'input'): unknown => {
+    const target: unknown = isRecord(draft) ? readOwnProperty(draft, 'target') : undefined;
+    return isRecord(target) ? readOwnProperty(target, key) : undefined;
+  };
+  return {
+    target: { capability: invocation(next, 'capability'), input: invocation(current, 'input') },
+  };
 }
 
 /*** Recognize the draft collections a control can address. */

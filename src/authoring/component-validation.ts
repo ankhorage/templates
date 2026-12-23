@@ -2,6 +2,7 @@ import type { ScreenSpec, UiNode } from '@ankhorage/contracts';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
 import type { TemplateCompositionDiagnostic } from './compose-category-manifest.js';
+import { listUiNodeLists } from './ui-node-lists.js';
 
 const TEMPLATE_ZORA_COMPONENT_META = ZORA_COMPONENT_META;
 
@@ -35,17 +36,20 @@ export function collectComponentDiagnostics(
   return diagnostics;
 }
 
-/*** Visit every manifest child branch, including repeat empty-state nodes. */
+/*** Visit every manifest child branch, including named slots and repeat empty-state nodes. */
 export function visitUiNode(
   node: UiNode,
   path: string,
   visitor: (node: UiNode, path: string) => void,
 ): void {
   visitor(node, path);
-  node.children?.forEach((child, index) =>
-    visitUiNode(child, `${path}.children[${index}]`, visitor),
-  );
-  node.repeat?.empty?.forEach((child, index) =>
-    visitUiNode(child, `${path}.repeat.empty[${index}]`, visitor),
-  );
+  listUiNodeLists(node).forEach(({ location, nodes }) => {
+    const segment =
+      location.kind === 'slot'
+        ? `slots.${location.slot}`
+        : location.kind === 'empty'
+          ? 'repeat.empty'
+          : 'children';
+    nodes.forEach((child, index) => visitUiNode(child, `${path}.${segment}[${index}]`, visitor));
+  });
 }

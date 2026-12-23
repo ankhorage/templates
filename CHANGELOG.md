@@ -1,5 +1,119 @@
 # @ankhorage/templates
 
+## 13.25.2
+
+### Patch Changes
+
+- 17ade97: Update dependencies: `@ankhorage/runtime`.
+
+## 13.25.1
+
+### Patch Changes
+
+- 2c410f8: Update dependencies: `@ankhorage/structure`.
+
+## 13.25.0
+
+### Minor Changes
+
+- 5d44419: Add a component picker catalog, blueprint-based UiNode construction and blank screen creation: `createComponentPickerCatalog`, `createComponentNode`, `createBlankScreenSpec` and `createScreen`.
+
+## 13.24.0
+
+### Minor Changes
+
+- f46cbb0: Add `insertManifestUiNode`, `moveManifestUiNode` and `removeManifestUiNode` immutable manifest UI
+  tree operations. Node resolution, property updates, media usage collection and component validation
+  now also cover nodes inside named slots.
+
+## 13.23.1
+
+### Patch Changes
+
+- 2fd29ef: Update dependencies: `@ankhorage/contracts`.
+
+## 13.23.0
+
+### Minor Changes
+
+- 11de15f: Add component recipe authoring from the published ZORA theme recipe metadata: `listComponentRecipeDescriptors`, the `componentRecipeName` authoring input for `/ankh/theme/components/:recipeName`, and validated `recipes.components` theme mutations. Authoring configuration no longer throws for themes that already have recipe overrides.
+
+### Patch Changes
+
+- 65a773f: Update dependencies: `@ankhorage/runtime`.
+
+## 13.22.5
+
+### Patch Changes
+
+- 2294658: Update dependencies: `@ankhorage/runtime`.
+
+## 13.22.4
+
+### Patch Changes
+
+- 5f04eb6: Update dependencies: `@ankhorage/zora`.
+
+## 13.22.3
+
+### Patch Changes
+
+- 4d40740: Update dependencies: `@ankhorage/zora`.
+
+## 13.22.2
+
+### Patch Changes
+
+- 11476b3: Update dependencies: `@ankhorage/runtime`.
+
+## 13.22.1
+
+### Patch Changes
+
+- 3f987db: Update dependencies: `@ankhorage/data-sources`.
+
+## 13.22.0
+
+### Minor Changes
+
+- ca60038: Complete the screen-detail mutation contract. Screen metadata and requirement projections now emit
+  `screenId`, `pathPrefix` and the host mutation context, and `createManifestScreenMutationInput` with
+  `applyManifestScreenMutation` apply those requests through the existing screen operations.
+
+  Screen-detail projections are now read-only unless the host supplies both the mutation capability and
+  `mutationContext`. Screen identity is read-only.
+
+## 13.21.5
+
+### Patch Changes
+
+- c4c3340: Update dependencies: `@ankhorage/zora`.
+- 8501b69: Update dependencies: `@ankhorage/doctor`, `@ankhorage/navigator`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
+## 13.21.4
+
+### Patch Changes
+
+- 4f6a1d3: Update dependencies: `@ankhorage/runtime`.
+
+## 13.21.3
+
+### Patch Changes
+
+- 250ec39: Update dependencies: `@ankhorage/contracts`.
+
+## 13.21.2
+
+### Patch Changes
+
+- 2a7e7ad: Update dependencies: `@ankhorage/navigator`.
+
+## 13.21.1
+
+### Patch Changes
+
+- 21a8931: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/navigator`, `@ankhorage/runtime`, `@ankhorage/structure`, `@ankhorage/zora`.
+
 ## 13.21.0
 
 ### Minor Changes

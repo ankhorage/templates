@@ -164,6 +164,7 @@ export type AnkhAuthoringScreens = Readonly<
       | 'properties'
       | 'screen-detail'
       | 'screens'
+      | 'theme-component'
       | 'theme-radii'
       | 'theme-shadows'
       | 'theme-spacing'

@@ -1,0 +1,5 @@
+sequenceDiagram
+  participant participant_createManifestScreenMutationInput as createManifestScreenMutationInput
+  participant participant_toStructureMutation as toStructureMutation
+  participant_createManifestScreenMutationInput->>participant_toStructureMutation: toStructureMutation()
+  participant_toStructureMutation-->>participant_createManifestScreenMutationInput: return

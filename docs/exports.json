@@ -206,6 +206,26 @@
     "structuredRows": []
   },
   {
+    "name": "AnkhAuthoringScreenMutationRequest",
+    "description": "Resolved input of one screen-detail projection event: the flat Structure mutation whose `path` is\nrelative to the projected descriptor, the immutable screen identity, and the ScreenSpec path of that\ndescriptor. Host-supplied context fields arrive beside these and stay host-owned.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 68,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "AnkhAuthoringThemeMutationRequest",
     "description": "Resolved input of one Theme projection event: the flat Structure mutation whose `path` is relative\nto the projected descriptor, the canonical theme identity, and the ThemeConfig path of that\ndescriptor. Host-supplied context fields arrive beside these and stay host-owned.",
     "isReadme": false,
@@ -521,6 +541,104 @@
     "structuredRows": []
   },
   {
+    "name": "applyManifestScreenMutation",
+    "description": "Apply one screen-detail Structure mutation to a single screen without changing its identity or UI tree.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/applyManifestScreenMutation.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/applyManifestScreenMutation.ts",
+      "line": 30,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ApplyManifestScreenMutationInput",
+      "ApplyManifestScreenMutationResult"
+    ],
+    "signatures": [
+      {
+        "label": "(manifest: AppManifest, input: ApplyManifestScreenMutationInput) => ApplyManifestScreenMutationResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "ApplyManifestScreenMutationInput",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "manifest",
+            "type": "AppManifest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ApplyManifestScreenMutationResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "ApplyManifestScreenMutationInput",
+    "description": "Resolved Structure mutation for one manifest screen, with its path relative to ScreenSpec.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 58,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "mutation",
+        "kind": "property",
+        "type": "StructureMutation",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "screenId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "ApplyManifestScreenMutationResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 73,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "applyManifestThemeMutation",
     "description": "Apply one ZORA-emitted Structure mutation to a single manifest theme without changing registry identity.",
     "isReadme": false,
@@ -529,7 +647,7 @@
     "modulePath": "src/authoring/applyManifestThemeMutation.ts",
     "sourceLocation": {
       "filePath": "src/authoring/applyManifestThemeMutation.ts",
-      "line": 27,
+      "line": 28,
       "column": 1
     },
     "exportPaths": [
@@ -1357,6 +1475,118 @@
     "structuredRows": []
   },
   {
+    "name": "ComponentPickerCatalogEntry",
+    "description": "One authorable component as presented by a component picker. Category and icon are declared here so\nthat the published declarations do not load ZORA metadata declarations; typecheck keeps them in\nstep with the published metadata.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/component-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-authoring.ts",
+      "line": 8,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "category",
+        "kind": "property",
+        "type": "\"component\" | \"foundation\" | \"layout\" | \"pattern\"",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "description",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "icon",
+        "kind": "property",
+        "type": "{ readonly name: string; readonly provider?: string; }",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "label",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "type",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "ComponentRecipeDescriptor",
+    "description": "One component recipe derived from the metadata its UI owner publishes.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/component-recipe-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-recipe-authoring.ts",
+      "line": 5,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "description",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "presentation",
+        "kind": "property",
+        "type": "Readonly<Record<string, import(\"/home/runner/work/templates/templates/node_modules/@ankhorage/zora/dist/types/structure-projection\").StructurePresentationHint>>",
+        "required": true,
+        "description": "Owner labels, descriptions and defaults for the projected fields."
+      },
+      {
+        "name": "readOnlyFields",
+        "kind": "property",
+        "type": "readonly string[]",
+        "required": true,
+        "description": "Token fields: the owner publishes a token family but no options, so they cannot be edited."
+      },
+      {
+        "name": "recipeName",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "structure",
+        "kind": "property",
+        "type": "StructureObjectDescriptor",
+        "required": true,
+        "description": "Optional persisted fields of `ThemeConfig.recipes.components[recipeName]`."
+      }
+    ],
+    "structuredRows": []
+  },
+  {
     "name": "composeCategoryAppManifest",
     "description": "Compose canonical manifest inputs with a category/theme shell and explicit diagnostics.",
     "isReadme": false,
@@ -1495,6 +1725,263 @@
     "structuredRows": []
   },
   {
+    "name": "CreateBlankScreenInput",
+    "description": "Explicit identities and display name of one blank screen.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/component-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-authoring.ts",
+      "line": 27,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "id",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "name",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "rootNodeId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "createBlankScreenSpec",
+    "description": "Construct an unattached ScreenSpec whose root is the published Screen blueprint.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/features/screen-management/domain/createBlankScreenSpec.ts",
+    "sourceLocation": {
+      "filePath": "src/features/screen-management/domain/createBlankScreenSpec.ts",
+      "line": 9,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CreateBlankScreenInput",
+      "CreateBlankScreenSpecResult"
+    ],
+    "signatures": [
+      {
+        "label": "(input: CreateBlankScreenInput) => CreateBlankScreenSpecResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "CreateBlankScreenInput",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "CreateBlankScreenSpecResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "CreateBlankScreenSpecResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/component-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-authoring.ts",
+      "line": 33,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "createComponentNode",
+    "description": "Construct one unattached UiNode from a published component blueprint. The caller owns the node\nidentity and where the node is placed; blueprint defaults are copied, never shared.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/features/component-authoring/domain/createComponentNode.ts",
+    "sourceLocation": {
+      "filePath": "src/features/component-authoring/domain/createComponentNode.ts",
+      "line": 14,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CreateComponentNodeInput",
+      "CreateComponentNodeResult"
+    ],
+    "signatures": [
+      {
+        "label": "(input: CreateComponentNodeInput) => CreateComponentNodeResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "CreateComponentNodeInput",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "CreateComponentNodeResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "CreateComponentNodeInput",
+    "description": "Explicit identity and component type of one unattached node.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/component-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-authoring.ts",
+      "line": 17,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "id",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "type",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "CreateComponentNodeResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/component-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-authoring.ts",
+      "line": 22,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "createComponentPickerCatalog",
+    "description": "List every authorable component for a picker, ordered by label and then component type.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/features/component-authoring/domain/createComponentPickerCatalog.ts",
+    "sourceLocation": {
+      "filePath": "src/features/component-authoring/domain/createComponentPickerCatalog.ts",
+      "line": 7,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ComponentPickerCatalogEntry"
+    ],
+    "signatures": [
+      {
+        "label": "() => readonly ComponentPickerCatalogEntry[]",
+        "parameters": [],
+        "returnType": "readonly ComponentPickerCatalogEntry[]",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "createManifestScreenMutationInput",
+    "description": "Rebase one screen-detail projection request onto ScreenSpec for `applyManifestScreenMutation`.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/createManifestScreenMutationInput.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/createManifestScreenMutationInput.ts",
+      "line": 9,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "AnkhAuthoringScreenMutationRequest",
+      "ApplyManifestScreenMutationInput"
+    ],
+    "signatures": [
+      {
+        "label": "(request: AnkhAuthoringScreenMutationRequest) => ApplyManifestScreenMutationInput",
+        "parameters": [
+          {
+            "name": "request",
+            "type": "AnkhAuthoringScreenMutationRequest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ApplyManifestScreenMutationInput",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "createMediaAssetId",
     "description": "Create a slug-like media id from a name that is unique within the keyed registry.",
     "isReadme": false,
@@ -1601,6 +2088,69 @@
         "description": null
       }
     ],
+    "structuredRows": []
+  },
+  {
+    "name": "createScreen",
+    "description": "Add a blank screen to the screen registry without ever replacing an existing screen or claiming a\nnode identity that a screen tree or retained data binding already owns. Navigator routes and screen\nordering are not touched.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/features/screen-management/domain/createScreen.ts",
+    "sourceLocation": {
+      "filePath": "src/features/screen-management/domain/createScreen.ts",
+      "line": 17,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CreateBlankScreenInput",
+      "CreateScreenResult"
+    ],
+    "signatures": [
+      {
+        "label": "(manifest: TManifest, input: CreateBlankScreenInput) => CreateScreenResult<TManifest>",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "CreateBlankScreenInput",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "manifest",
+            "type": "TManifest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "CreateScreenResult<TManifest>",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "CreateScreenResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/component-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-authoring.ts",
+      "line": 41,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
     "structuredRows": []
   },
   {
@@ -1757,6 +2307,134 @@
     "structuredRows": []
   },
   {
+    "name": "insertManifestUiNode",
+    "description": "Immutably insert one explicitly supplied node, keeping every supplied identity.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/insert-manifest-ui-node.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/insert-manifest-ui-node.ts",
+      "line": 22,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "InsertManifestUiNodeInput",
+      "ManifestUiNodeTreeMutationResult"
+    ],
+    "signatures": [
+      {
+        "label": "(manifest: AppManifest, input: InsertManifestUiNodeInput) => ManifestUiNodeTreeMutationResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "InsertManifestUiNodeInput",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "manifest",
+            "type": "AppManifest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ManifestUiNodeTreeMutationResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "InsertManifestUiNodeInput",
+    "description": "Insertion of one explicitly supplied node. `index` addresses the parent's default children, or the\nnamed `slot` when given.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 145,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "index",
+        "kind": "property",
+        "type": "number",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "node",
+        "kind": "property",
+        "type": "UiNode",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "parentId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "screenId",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "slot",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "listComponentRecipeDescriptors",
+    "description": "List the component recipes that the published ZORA theme recipe metadata declares.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/listComponentRecipeDescriptors.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
+      "line": 8,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ComponentRecipeDescriptor"
+    ],
+    "signatures": [
+      {
+        "label": "() => readonly ComponentRecipeDescriptor[]",
+        "parameters": [],
+        "returnType": "readonly ComponentRecipeDescriptor[]",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "listMediaAssets",
     "description": "List manifest media assets, optionally filtered by kind, sorted by name.",
     "isReadme": false,
@@ -1862,6 +2540,63 @@
     "structuredRows": []
   },
   {
+    "name": "ManifestScreenMutationDiagnostic",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 52,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ManifestScreenMutationDiagnosticCode"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "code",
+        "kind": "property",
+        "type": "ManifestScreenMutationDiagnosticCode",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "message",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "ManifestScreenMutationDiagnosticCode",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 44,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "ManifestThemeMutationDiagnostic",
     "description": null,
     "isReadme": false,
@@ -1927,7 +2662,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 55,
+      "line": 98,
       "column": 1
     },
     "exportPaths": [
@@ -1978,7 +2713,27 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 44,
+      "line": 84,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "ManifestUiNodeTreeMutationResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 170,
       "column": 1
     },
     "exportPaths": [
@@ -2086,7 +2841,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 111,
+      "line": 194,
       "column": 1
     },
     "exportPaths": [
@@ -2106,7 +2861,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 102,
+      "line": 185,
       "column": 1
     },
     "exportPaths": [
@@ -2173,6 +2928,105 @@
       }
     ],
     "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "moveManifestUiNode",
+    "description": "Immutably reorder or reparent one node within the ordered lists of its own screen.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/move-manifest-ui-node.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/move-manifest-ui-node.ts",
+      "line": 40,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ManifestUiNodeTreeMutationResult",
+      "MoveManifestUiNodeInput"
+    ],
+    "signatures": [
+      {
+        "label": "(manifest: AppManifest, input: MoveManifestUiNodeInput) => ManifestUiNodeTreeMutationResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "MoveManifestUiNodeInput",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "manifest",
+            "type": "AppManifest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ManifestUiNodeTreeMutationResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "MoveManifestUiNodeInput",
+    "description": "Move of one node within its screen. `index` addresses the destination list as it is after the node\nhas been taken out of its current position.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 157,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "index",
+        "kind": "property",
+        "type": "number",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "nodeId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "parentId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "screenId",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "slot",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      }
+    ],
     "structuredRows": []
   },
   {
@@ -2425,6 +3279,84 @@
     "structuredRows": []
   },
   {
+    "name": "removeManifestUiNode",
+    "description": "Immutably remove one non-root subtree together with the data bindings it alone owned.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/remove-manifest-ui-node.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/remove-manifest-ui-node.ts",
+      "line": 25,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ManifestUiNodeTreeMutationResult",
+      "RemoveManifestUiNodeInput"
+    ],
+    "signatures": [
+      {
+        "label": "(manifest: AppManifest, input: RemoveManifestUiNodeInput) => ManifestUiNodeTreeMutationResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "RemoveManifestUiNodeInput",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "manifest",
+            "type": "AppManifest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ManifestUiNodeTreeMutationResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "RemoveManifestUiNodeInput",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 165,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "nodeId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "screenId",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
     "name": "removeMediaAsset",
     "description": "Remove an unused media asset; reject when it is missing or still referenced by a node property, splash screen, or navigator branding or icon.",
     "isReadme": false,
@@ -2647,7 +3579,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 62,
+      "line": 105,
       "column": 1
     },
     "exportPaths": [
@@ -2737,7 +3669,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 68,
+      "line": 111,
       "column": 1
     },
     "exportPaths": [
@@ -2835,7 +3767,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 98,
+      "line": 181,
       "column": 1
     },
     "exportPaths": [
@@ -3292,7 +4224,7 @@
     "modulePath": "src/authoring/update-manifest-ui-node-property.ts",
     "sourceLocation": {
       "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-      "line": 15,
+      "line": 16,
       "column": 1
     },
     "exportPaths": [
@@ -3335,7 +4267,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 79,
+      "line": 122,
       "column": 1
     },
     "exportPaths": [
@@ -3384,7 +4316,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 86,
+      "line": 129,
       "column": 1
     },
     "exportPaths": [
@@ -3634,7 +4566,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 123,
+      "line": 206,
       "column": 1
     },
     "exportPaths": [
@@ -3654,7 +4586,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 119,
+      "line": 202,
       "column": 1
     },
     "exportPaths": [

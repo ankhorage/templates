@@ -1,3 +1,7 @@
+export { createComponentNode } from '../features/component-authoring/domain/createComponentNode.js';
+export { createComponentPickerCatalog } from '../features/component-authoring/domain/createComponentPickerCatalog.js';
+export { createBlankScreenSpec } from '../features/screen-management/domain/createBlankScreenSpec.js';
+export { createScreen } from '../features/screen-management/domain/createScreen.js';
 export type {
   AnkhAuthoringDraftContext,
   AnkhAuthoringDraftMutationRequest,
@@ -31,15 +35,33 @@ export type {
   AnkhAuthoringScreenUpsertAction,
 } from '../types/ankh-authoring.js';
 export type {
+  ComponentPickerCatalogEntry,
+  CreateBlankScreenInput,
+  CreateBlankScreenSpecResult,
+  CreateComponentNodeInput,
+  CreateComponentNodeResult,
+  CreateScreenResult,
+} from '../types/component-authoring.js';
+export type { ComponentRecipeDescriptor } from '../types/component-recipe-authoring.js';
+export type {
+  AnkhAuthoringScreenMutationRequest,
   AnkhAuthoringThemeMutationRequest,
+  ApplyManifestScreenMutationInput,
+  ApplyManifestScreenMutationResult,
   ApplyManifestThemeMutationInput,
   ApplyManifestThemeMutationResult,
+  InsertManifestUiNodeInput,
+  ManifestScreenMutationDiagnostic,
+  ManifestScreenMutationDiagnosticCode,
   ManifestThemeMutationDiagnostic,
   ManifestThemeMutationDiagnosticCode,
   ManifestUiNodeAuthoringDiagnostic,
   ManifestUiNodeAuthoringDiagnosticCode,
+  ManifestUiNodeTreeMutationResult,
   MediaAssetRemovalResult,
   MediaAssetUsage,
+  MoveManifestUiNodeInput,
+  RemoveManifestUiNodeInput,
   ResolvedManifestUiNode,
   ResolveManifestUiNodeResult,
   ScreenAuthoringResult,
@@ -51,16 +73,22 @@ export type {
 export { appendBindingEvent } from './appendBindingEvent.js';
 export { applyAnkhAuthoringDraftMutation } from './applyAnkhAuthoringDraftMutation.js';
 export { applyAnkhMediaDraftMutation } from './applyAnkhMediaDraftMutation.js';
+export { applyManifestScreenMutation } from './applyManifestScreenMutation.js';
 export { applyManifestThemeMutation } from './applyManifestThemeMutation.js';
 export { collectMediaAssetUsages } from './collectMediaAssetUsages.js';
 export { createAnkhAuthoringConfiguration } from './createAnkhAuthoringConfiguration.js';
+export { createManifestScreenMutationInput } from './createManifestScreenMutationInput.js';
 export { createManifestThemeMutationInput } from './createManifestThemeMutationInput.js';
 export { createMediaAssetId } from './createMediaAssetId.js';
 export { createMediaAssetReference } from './createMediaAssetReference.js';
 export { createUrlMediaAsset } from './createUrlMediaAsset.js';
+export { insertManifestUiNode } from './insert-manifest-ui-node.js';
+export { listComponentRecipeDescriptors } from './listComponentRecipeDescriptors.js';
 export { listMediaAssets } from './listMediaAssets.js';
+export { moveManifestUiNode } from './move-manifest-ui-node.js';
 export { moveBindingEvent } from './moveBindingEvent.js';
 export { registerUrlMediaAsset } from './registerUrlMediaAsset.js';
+export { removeManifestUiNode } from './remove-manifest-ui-node.js';
 export { removeBindingEvent } from './removeBindingEvent.js';
 export { removeBindingProp } from './removeBindingProp.js';
 export { removeMediaAsset } from './removeMediaAsset.js';
