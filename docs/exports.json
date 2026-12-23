@@ -647,7 +647,7 @@
     "modulePath": "src/authoring/applyManifestThemeMutation.ts",
     "sourceLocation": {
       "filePath": "src/authoring/applyManifestThemeMutation.ts",
-      "line": 27,
+      "line": 28,
       "column": 1
     },
     "exportPaths": [
@@ -1475,6 +1475,62 @@
     "structuredRows": []
   },
   {
+    "name": "ComponentRecipeDescriptor",
+    "description": "One component recipe derived from the metadata its UI owner publishes.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/component-recipe-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-recipe-authoring.ts",
+      "line": 5,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "description",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "presentation",
+        "kind": "property",
+        "type": "Readonly<Record<string, import(\"/home/runner/work/templates/templates/node_modules/@ankhorage/zora/dist/types/structure-projection\").StructurePresentationHint>>",
+        "required": true,
+        "description": "Owner labels, descriptions and defaults for the projected fields."
+      },
+      {
+        "name": "readOnlyFields",
+        "kind": "property",
+        "type": "readonly string[]",
+        "required": true,
+        "description": "Token fields: the owner publishes a token family but no options, so they cannot be edited."
+      },
+      {
+        "name": "recipeName",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "structure",
+        "kind": "property",
+        "type": "StructureObjectDescriptor",
+        "required": true,
+        "description": "Optional persisted fields of `ThemeConfig.recipes.components[recipeName]`."
+      }
+    ],
+    "structuredRows": []
+  },
+  {
     "name": "composeCategoryAppManifest",
     "description": "Compose canonical manifest inputs with a category/theme shell and explicit diagnostics.",
     "isReadme": false,
@@ -1908,6 +1964,35 @@
     ],
     "relatedSymbols": [],
     "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "listComponentRecipeDescriptors",
+    "description": "List the component recipes that the published ZORA theme recipe metadata declares.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/listComponentRecipeDescriptors.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
+      "line": 8,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ComponentRecipeDescriptor"
+    ],
+    "signatures": [
+      {
+        "label": "() => readonly ComponentRecipeDescriptor[]",
+        "parameters": [],
+        "returnType": "readonly ComponentRecipeDescriptor[]",
+        "returnDescription": null
+      }
+    ],
     "members": [],
     "structuredRows": []
   },

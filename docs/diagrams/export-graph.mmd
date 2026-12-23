@@ -3,6 +3,7 @@ graph LR
   module_src_authoring_appendBindingEvent_ts["src/authoring/appendBindingEvent.ts"]
   module_src_authoring_applyAnkhAuthoringDraftMutation_ts["src/authoring/applyAnkhAuthoringDraftMutation.ts"]
   module_src_authoring_applyAnkhMediaDraftMutation_ts["src/authoring/applyAnkhMediaDraftMutation.ts"]
+  module_src_authoring_applyComponentRecipeMutation_ts["src/authoring/applyComponentRecipeMutation.ts"]
   module_src_authoring_applyManifestScreenMutation_ts["src/authoring/applyManifestScreenMutation.ts"]
   module_src_authoring_applyManifestThemeMutation_ts["src/authoring/applyManifestThemeMutation.ts"]
   module_src_authoring_collectMediaAssetUsages_ts["src/authoring/collectMediaAssetUsages.ts"]
@@ -25,6 +26,7 @@ graph LR
   module_src_authoring_createAnkhEventBindingDescriptor_ts["src/authoring/createAnkhEventBindingDescriptor.ts"]
   module_src_authoring_createAnkhMediaPoolInputs_ts["src/authoring/createAnkhMediaPoolInputs.ts"]
   module_src_authoring_createAnkhMediaPoolProjection_ts["src/authoring/createAnkhMediaPoolProjection.ts"]
+  module_src_authoring_createComponentRecipeProjection_ts["src/authoring/createComponentRecipeProjection.ts"]
   module_src_authoring_createManifestScreenMutationInput_ts["src/authoring/createManifestScreenMutationInput.ts"]
   module_src_authoring_createManifestThemeMutationInput_ts["src/authoring/createManifestThemeMutationInput.ts"]
   module_src_authoring_createMediaAssetId_ts["src/authoring/createMediaAssetId.ts"]
@@ -32,11 +34,14 @@ graph LR
   module_src_authoring_createThemeProjections_ts["src/authoring/createThemeProjections.ts"]
   module_src_authoring_createUrlMediaAsset_ts["src/authoring/createUrlMediaAsset.ts"]
   module_src_authoring_index_ts["src/authoring/index.ts"]
+  module_src_authoring_isComponentRecipeFieldValue_ts["src/authoring/isComponentRecipeFieldValue.ts"]
   module_src_authoring_isStructureMutation_ts["src/authoring/isStructureMutation.ts"]
+  module_src_authoring_listComponentRecipeDescriptors_ts["src/authoring/listComponentRecipeDescriptors.ts"]
   module_src_authoring_listMediaAssets_ts["src/authoring/listMediaAssets.ts"]
   module_src_authoring_materializeScreenRequirements_ts["src/authoring/materializeScreenRequirements.ts"]
   module_src_authoring_moveBindingEvent_ts["src/authoring/moveBindingEvent.ts"]
   module_src_authoring_projectAnkhAuthoringStructure_ts["src/authoring/projectAnkhAuthoringStructure.ts"]
+  module_src_authoring_projectAnkhAuthoringTheme_ts["src/authoring/projectAnkhAuthoringTheme.ts"]
   module_src_authoring_registerUrlMediaAsset_ts["src/authoring/registerUrlMediaAsset.ts"]
   module_src_authoring_removeBindingEvent_ts["src/authoring/removeBindingEvent.ts"]
   module_src_authoring_removeBindingProp_ts["src/authoring/removeBindingProp.ts"]
@@ -88,6 +93,7 @@ graph LR
   module_src_templateSelector_ts["src/templateSelector.ts"]
   module_src_types_ankh_authoring_inputs_ts["src/types/ankh-authoring-inputs.ts"]
   module_src_types_ankh_authoring_ts["src/types/ankh-authoring.ts"]
+  module_src_types_component_recipe_authoring_ts["src/types/component-recipe-authoring.ts"]
   module_src_types_manifest_authoring_ts["src/types/manifest-authoring.ts"]
   export_AnkhAuthoringDraftContext["AnkhAuthoringDraftContext"]
   module_src_types_ankh_authoring_inputs_ts --> export_AnkhAuthoringDraftContext
@@ -188,6 +194,8 @@ graph LR
   module_src_presets_category_design_ts --> export_CompiledCategoryDesign
   export_CompiledCategoryDesign -.-> export_CategoryDesignDiagnostic
   export_CompiledCategoryDesign -.-> export_CategoryPreset
+  export_ComponentRecipeDescriptor["ComponentRecipeDescriptor"]
+  module_src_types_component_recipe_authoring_ts --> export_ComponentRecipeDescriptor
   export_composeCategoryAppManifest["composeCategoryAppManifest"]
   module_src_authoring_compose_category_manifest_ts --> export_composeCategoryAppManifest
   export_composeCategoryAppManifest -.-> export_CategoryAppManifestComposition
@@ -221,6 +229,9 @@ graph LR
   module_src_design_category_types_ts --> export_DesignDensity
   export_DesignShape["DesignShape"]
   module_src_design_category_types_ts --> export_DesignShape
+  export_listComponentRecipeDescriptors["listComponentRecipeDescriptors"]
+  module_src_authoring_listComponentRecipeDescriptors_ts --> export_listComponentRecipeDescriptors
+  export_listComponentRecipeDescriptors -.-> export_ComponentRecipeDescriptor
   export_listMediaAssets["listMediaAssets"]
   module_src_authoring_listMediaAssets_ts --> export_listMediaAssets
   export_listOAuthFixtures["listOAuthFixtures"]

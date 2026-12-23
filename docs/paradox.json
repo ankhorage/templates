@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.22.5",
+      "value": "v13.23.0",
       "color": "cb3837"
     },
     {
@@ -119,6 +119,18 @@
       ]
     },
     {
+      "path": "src/authoring/applyComponentRecipeMutation.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/isComponentRecipeFieldValue.ts",
+        "src/authoring/listComponentRecipeDescriptors.ts",
+        "src/types/manifest-authoring.ts"
+      ],
+      "exports": [
+        "applyComponentRecipeMutation"
+      ]
+    },
+    {
       "path": "src/authoring/applyManifestScreenMutation.ts",
       "isEntrypoint": false,
       "dependencies": [
@@ -137,6 +149,7 @@
       "path": "src/authoring/applyManifestThemeMutation.ts",
       "isEntrypoint": false,
       "dependencies": [
+        "src/authoring/applyComponentRecipeMutation.ts",
         "src/authoring/isStructureMutation.ts",
         "src/authoring/toStructureValue.ts",
         "src/types/manifest-authoring.ts"
@@ -228,9 +241,10 @@
         "src/authoring/createAnkhAuthoringScreens.ts",
         "src/authoring/createAnkhMediaPoolInputs.ts",
         "src/authoring/createAnkhMediaPoolProjection.ts",
-        "src/authoring/createThemeProjections.ts",
+        "src/authoring/createComponentRecipeProjection.ts",
         "src/authoring/materializeScreenRequirements.ts",
         "src/authoring/projectAnkhAuthoringStructure.ts",
+        "src/authoring/projectAnkhAuthoringTheme.ts",
         "src/types/ankh-authoring-inputs.ts",
         "src/types/ankh-authoring.ts"
       ],
@@ -403,6 +417,19 @@
       ]
     },
     {
+      "path": "src/authoring/createComponentRecipeProjection.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/isComponentRecipeFieldValue.ts",
+        "src/authoring/listComponentRecipeDescriptors.ts",
+        "src/authoring/toStructureValue.ts",
+        "src/types/component-recipe-authoring.ts"
+      ],
+      "exports": [
+        "createComponentRecipeProjection"
+      ]
+    },
+    {
       "path": "src/authoring/createManifestScreenMutationInput.ts",
       "isEntrypoint": false,
       "dependencies": [
@@ -504,12 +531,14 @@
         "ApplyManifestThemeMutationInput",
         "ApplyManifestThemeMutationResult",
         "collectMediaAssetUsages",
+        "ComponentRecipeDescriptor",
         "createAnkhAuthoringConfiguration",
         "createManifestScreenMutationInput",
         "createManifestThemeMutationInput",
         "createMediaAssetId",
         "createMediaAssetReference",
         "createUrlMediaAsset",
+        "listComponentRecipeDescriptors",
         "listMediaAssets",
         "ManifestScreenMutationDiagnostic",
         "ManifestScreenMutationDiagnosticCode",
@@ -542,11 +571,29 @@
       ]
     },
     {
+      "path": "src/authoring/isComponentRecipeFieldValue.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "isComponentRecipeFieldValue"
+      ]
+    },
+    {
       "path": "src/authoring/isStructureMutation.ts",
       "isEntrypoint": false,
       "dependencies": [],
       "exports": [
         "isStructureMutation"
+      ]
+    },
+    {
+      "path": "src/authoring/listComponentRecipeDescriptors.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/types/component-recipe-authoring.ts"
+      ],
+      "exports": [
+        "listComponentRecipeDescriptors"
       ]
     },
     {
@@ -584,6 +631,19 @@
       ],
       "exports": [
         "projectAnkhAuthoringStructure"
+      ]
+    },
+    {
+      "path": "src/authoring/projectAnkhAuthoringTheme.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/createComponentRecipeProjection.ts",
+        "src/authoring/createThemeProjections.ts",
+        "src/authoring/projectAnkhAuthoringStructure.ts",
+        "src/types/ankh-authoring.ts"
+      ],
+      "exports": [
+        "projectAnkhAuthoringTheme"
       ]
     },
     {
@@ -923,6 +983,7 @@
         "collectMediaAssetUsages",
         "compileCategoryDesign",
         "CompiledCategoryDesign",
+        "ComponentRecipeDescriptor",
         "composeCategoryAppManifest",
         "ComposeCategoryAppManifestInput",
         "createManifestScreenMutationInput",
@@ -935,6 +996,7 @@
         "DESIGN_SHAPES",
         "DesignDensity",
         "DesignShape",
+        "listComponentRecipeDescriptors",
         "listMediaAssets",
         "listOAuthFixtures",
         "listTemplates",
@@ -1286,6 +1348,14 @@
         "AnkhAuthoringScreenRemoveAction",
         "AnkhAuthoringScreens",
         "AnkhAuthoringScreenUpsertAction"
+      ]
+    },
+    {
+      "path": "src/types/component-recipe-authoring.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "ComponentRecipeDescriptor"
       ]
     },
     {
@@ -1966,7 +2036,7 @@
       "modulePath": "src/authoring/applyManifestThemeMutation.ts",
       "sourceLocation": {
         "filePath": "src/authoring/applyManifestThemeMutation.ts",
-        "line": 27,
+        "line": 28,
         "column": 1
       },
       "exportPaths": [
@@ -2794,6 +2864,62 @@
       "structuredRows": []
     },
     {
+      "name": "ComponentRecipeDescriptor",
+      "description": "One component recipe derived from the metadata its UI owner publishes.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/component-recipe-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/component-recipe-authoring.ts",
+        "line": 5,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [
+        {
+          "name": "description",
+          "kind": "property",
+          "type": "string",
+          "required": false,
+          "description": null
+        },
+        {
+          "name": "presentation",
+          "kind": "property",
+          "type": "Readonly<Record<string, import(\"/home/runner/work/templates/templates/node_modules/@ankhorage/zora/dist/types/structure-projection\").StructurePresentationHint>>",
+          "required": true,
+          "description": "Owner labels, descriptions and defaults for the projected fields."
+        },
+        {
+          "name": "readOnlyFields",
+          "kind": "property",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "Token fields: the owner publishes a token family but no options, so they cannot be edited."
+        },
+        {
+          "name": "recipeName",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "structure",
+          "kind": "property",
+          "type": "StructureObjectDescriptor",
+          "required": true,
+          "description": "Optional persisted fields of `ThemeConfig.recipes.components[recipeName]`."
+        }
+      ],
+      "structuredRows": []
+    },
+    {
       "name": "composeCategoryAppManifest",
       "description": "Compose canonical manifest inputs with a category/theme shell and explicit diagnostics.",
       "isReadme": false,
@@ -3227,6 +3353,35 @@
       ],
       "relatedSymbols": [],
       "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "listComponentRecipeDescriptors",
+      "description": "List the component recipes that the published ZORA theme recipe metadata declares.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/listComponentRecipeDescriptors.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
+        "line": 8,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "ComponentRecipeDescriptor"
+      ],
+      "signatures": [
+        {
+          "label": "() => readonly ComponentRecipeDescriptor[]",
+          "parameters": [],
+          "returnType": "readonly ComponentRecipeDescriptor[]",
+          "returnDescription": null
+        }
+      ],
       "members": [],
       "structuredRows": []
     },
@@ -5288,6 +5443,42 @@
       }
     },
     {
+      "name": "applyComponentRecipeMutation",
+      "description": "Set or unset one owner-declared component recipe field at `recipes/components/:name/:field`.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyComponentRecipeMutation.ts",
+        "line": 20,
+        "column": 1
+      }
+    },
+    {
+      "name": "editableField",
+      "description": "Resolve a mutation path to an owner-declared field that its metadata makes editable.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyComponentRecipeMutation.ts",
+        "line": 48,
+        "column": 1
+      }
+    },
+    {
+      "name": "accept",
+      "description": "Replace one component's overrides, dropping containers that the removal left empty.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyComponentRecipeMutation.ts",
+        "line": 63,
+        "column": 1
+      }
+    },
+    {
+      "name": "reject",
+      "description": "Return one immutable rejection.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyComponentRecipeMutation.ts",
+        "line": 78,
+        "column": 1
+      }
+    },
+    {
       "name": "applyManifestScreenMutation",
       "description": "Apply one screen-detail Structure mutation to a single screen without changing its identity or UI tree.",
       "sourceLocation": {
@@ -5355,25 +5546,34 @@
       "description": "Apply one ZORA-emitted Structure mutation to a single manifest theme without changing registry identity.",
       "sourceLocation": {
         "filePath": "src/authoring/applyManifestThemeMutation.ts",
-        "line": 27,
+        "line": 28,
+        "column": 1
+      }
+    },
+    {
+      "name": "parseTheme",
+      "description": "Accept a changed theme only when the complete manifest still parses.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyManifestThemeMutation.ts",
+        "line": 55,
         "column": 1
       }
     },
     {
       "name": "structureValue",
-      "description": "Retain only ThemeConfig fields that the published descriptor can resolve without recipe-owner metadata.",
+      "description": "Retain only ThemeConfig fields that the published Contracts descriptor can resolve.",
       "sourceLocation": {
         "filePath": "src/authoring/applyManifestThemeMutation.ts",
-        "line": 56,
+        "line": 70,
         "column": 1
       }
     },
     {
       "name": "restoreRecipes",
-      "description": "Restore recipe values unchanged because their component and pattern schema remains outside this boundary.",
+      "description": "Restore recipe values unchanged because this mutation does not address them.",
       "sourceLocation": {
         "filePath": "src/authoring/applyManifestThemeMutation.ts",
-        "line": 62,
+        "line": 76,
         "column": 1
       }
     },
@@ -5382,7 +5582,7 @@
       "description": "Reject malformed ZORA payloads and paths that exceed the manifest theme mutation boundary.",
       "sourceLocation": {
         "filePath": "src/authoring/applyManifestThemeMutation.ts",
-        "line": 68,
+        "line": 82,
         "column": 1
       }
     },
@@ -5391,7 +5591,7 @@
       "description": "Return one immutable rejection with the original manifest intentionally omitted.",
       "sourceLocation": {
         "filePath": "src/authoring/applyManifestThemeMutation.ts",
-        "line": 93,
+        "line": 105,
         "column": 1
       }
     },
@@ -5580,7 +5780,7 @@
       "description": "Compose the portable `/ankh` routes that Templates can truthfully project from supplied canonical state.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 102,
+        "line": 106,
         "column": 1
       }
     },
@@ -5589,16 +5789,7 @@
       "description": "Project every supplied Contracts root through the released ZORA projection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 149,
-        "column": 1
-      }
-    },
-    {
-      "name": "projectTheme",
-      "description": "Project the Theme root and sections, editable only with host capability and request context.",
-      "sourceLocation": {
-        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 185,
+        "line": 156,
         "column": 1
       }
     },
@@ -5607,7 +5798,7 @@
       "description": "Project selected-screen context only when the host supplied both independent owner values and paths.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 210,
+        "line": 193,
         "column": 1
       }
     },
@@ -5616,16 +5807,7 @@
       "description": "Attach immutable screen identity and the projection's ScreenSpec path to the host request context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 245,
-        "column": 1
-      }
-    },
-    {
-      "name": "themeMutationContext",
-      "description": "Attach canonical theme identity and the projection's ThemeConfig path to the host request context.",
-      "sourceLocation": {
-        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 258,
+        "line": 228,
         "column": 1
       }
     },
@@ -5634,7 +5816,7 @@
       "description": "Expose only the operation-specific mutation authority the host explicitly supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 271,
+        "line": 241,
         "column": 1
       }
     },
@@ -5643,7 +5825,7 @@
       "description": "Project an optional owner value only when its Runtime state path is supplied with it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 290,
+        "line": 260,
         "column": 1
       }
     },
@@ -5652,7 +5834,7 @@
       "description": "Project one Contracts-owned structure through ZORA without introducing a second authoring model.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 305,
+        "line": 275,
         "column": 1
       }
     },
@@ -5931,7 +6113,7 @@
       "description": "Keep routes unavailable until the host supplies both the owner value and its Runtime state path.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 42,
+        "line": 39,
         "column": 1
       }
     },
@@ -5940,7 +6122,25 @@
       "description": "Report only the owner values that remain unavailable to this portable configuration.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 91,
+        "line": 89,
+        "column": 1
+      }
+    },
+    {
+      "name": "componentRecipeRoute",
+      "description": "Make the component recipe route available only for a projected, route-selected recipe.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "line": 130,
+        "column": 1
+      }
+    },
+    {
+      "name": "componentRecipeGaps",
+      "description": "Report an unprojected recipe, or the token fields its owner metadata cannot make editable.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
+        "line": 145,
         "column": 1
       }
     },
@@ -5949,7 +6149,7 @@
       "description": "Keep each absent optional ThemeConfig token section visible as its own owner gap.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 135,
+        "line": 163,
         "column": 1
       }
     },
@@ -5958,7 +6158,7 @@
       "description": "Associate each optional ThemeConfig token projection with its route identity.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 148,
+        "line": 176,
         "column": 1
       }
     },
@@ -5967,7 +6167,7 @@
       "description": "Make screen detail available only when the host supplies its actual selected-screen context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 162,
+        "line": 190,
         "column": 1
       }
     },
@@ -5976,7 +6176,7 @@
       "description": "Check the precise pair of owner projections that define selected-screen detail.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 175,
+        "line": 203,
         "column": 1
       }
     },
@@ -5985,7 +6185,7 @@
       "description": "Report the exact selected-screen context that remains absent from a screen-detail route.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 180,
+        "line": 208,
         "column": 1
       }
     },
@@ -5994,7 +6194,7 @@
       "description": "Make a theme section available only when its optional ThemeConfig value is actually supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 195,
+        "line": 223,
         "column": 1
       }
     },
@@ -6003,7 +6203,7 @@
       "description": "Produce one owner gap only when the corresponding canonical owner value was not supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 207,
+        "line": 235,
         "column": 1
       }
     },
@@ -6012,7 +6212,7 @@
       "description": "Record one route that remains unavailable until its responsible owner publishes the missing boundary.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringRoutes.ts",
-        "line": 216,
+        "line": 244,
         "column": 1
       }
     },
@@ -6021,7 +6221,7 @@
       "description": "Place owner-projected regions in the authoring screens that own their presentation.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 26,
+        "line": 28,
         "column": 1
       }
     },
@@ -6030,7 +6230,7 @@
       "description": "Render the media pool whenever the host supplied the manifest authority that owns its inventory.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 46,
+        "line": 49,
         "column": 1
       }
     },
@@ -6039,7 +6239,7 @@
       "description": "Render screen collection actions only beside the supplied screen registry.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 55,
+        "line": 58,
         "column": 1
       }
     },
@@ -6048,7 +6248,7 @@
       "description": "Require both selected-screen owner values before representing screen detail as available.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 65,
+        "line": 68,
         "column": 1
       }
     },
@@ -6057,7 +6257,16 @@
       "description": "Render one supplied optional theme section without fabricating an absent token value.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 78,
+        "line": 81,
+        "column": 1
+      }
+    },
+    {
+      "name": "componentRecipe",
+      "description": "Render the selected component recipe only when it could be projected.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
+        "line": 95,
         "column": 1
       }
     },
@@ -6066,7 +6275,7 @@
       "description": "Render property actions only with the selected node that owns their value path.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 92,
+        "line": 107,
         "column": 1
       }
     },
@@ -6075,7 +6284,7 @@
       "description": "Render binding actions only with the binding registry that owns their value paths.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 102,
+        "line": 117,
         "column": 1
       }
     },
@@ -6084,7 +6293,7 @@
       "description": "Select one projected node for normal screen composition.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 117,
+        "line": 132,
         "column": 1
       }
     },
@@ -6093,7 +6302,7 @@
       "description": "Create a normal manifest UI root around one or more owner-projected regions.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 122,
+        "line": 137,
         "column": 1
       }
     },
@@ -6233,6 +6442,24 @@
       }
     },
     {
+      "name": "createComponentRecipeProjection",
+      "description": "Project the selected component recipe of one theme, or say why it cannot be projected.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createComponentRecipeProjection.ts",
+        "line": 28,
+        "column": 1
+      }
+    },
+    {
+      "name": "declaredOverrides",
+      "description": "Keep the overrides of declared fields; undeclared keys stay in the theme and are not projected.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createComponentRecipeProjection.ts",
+        "line": 75,
+        "column": 1
+      }
+    },
+    {
       "name": "createManifestScreenMutationInput",
       "description": "Rebase one screen-detail projection request onto ScreenSpec for `applyManifestScreenMutation`.",
       "sourceLocation": {
@@ -6314,6 +6541,15 @@
       }
     },
     {
+      "name": "isComponentRecipeFieldValue",
+      "description": "Check one value against a field structure produced by `listComponentRecipeDescriptors`.",
+      "sourceLocation": {
+        "filePath": "src/authoring/isComponentRecipeFieldValue.ts",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
       "name": "isStructureMutation",
       "description": "Verify a resolved event payload shape before Structure evaluates its path or operation fields.",
       "sourceLocation": {
@@ -6328,6 +6564,42 @@
       "sourceLocation": {
         "filePath": "src/authoring/isStructureMutation.ts",
         "line": 21,
+        "column": 1
+      }
+    },
+    {
+      "name": "listComponentRecipeDescriptors",
+      "description": "List the component recipes that the published ZORA theme recipe metadata declares.",
+      "sourceLocation": {
+        "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
+        "line": 8,
+        "column": 1
+      }
+    },
+    {
+      "name": "describeRecipe",
+      "description": "Translate one owner recipe into its persisted structure and presentation.",
+      "sourceLocation": {
+        "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
+        "line": 15,
+        "column": 1
+      }
+    },
+    {
+      "name": "fieldStructure",
+      "description": "Keep choices closed to the owner's options; token values stay plain persisted strings.",
+      "sourceLocation": {
+        "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
+        "line": 34,
+        "column": 1
+      }
+    },
+    {
+      "name": "fieldPresentation",
+      "description": "Show the owner default as inherited text so it never needs to be persisted.",
+      "sourceLocation": {
+        "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
+        "line": 40,
         "column": 1
       }
     },
@@ -6400,6 +6672,24 @@
       "sourceLocation": {
         "filePath": "src/authoring/projectAnkhAuthoringStructure.ts",
         "line": 56,
+        "column": 1
+      }
+    },
+    {
+      "name": "projectAnkhAuthoringTheme",
+      "description": "Project the Theme root, sections and selected recipe, editable only with host capability and context.",
+      "sourceLocation": {
+        "filePath": "src/authoring/projectAnkhAuthoringTheme.ts",
+        "line": 23,
+        "column": 1
+      }
+    },
+    {
+      "name": "themeMutationContext",
+      "description": "Attach canonical theme identity and the projection's ThemeConfig path to the host request context.",
+      "sourceLocation": {
+        "filePath": "src/authoring/projectAnkhAuthoringTheme.ts",
+        "line": 74,
         "column": 1
       }
     },
@@ -9821,6 +10111,14 @@
     },
     {
       "kind": "export",
+      "name": "listComponentRecipeDescriptors",
+      "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts",
+      "symbolName": "listComponentRecipeDescriptors",
+      "description": "List the component recipes that the published ZORA theme recipe metadata declares.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
       "name": "listMediaAssets",
       "sourcePath": "src/authoring/listMediaAssets.ts",
       "symbolName": "listMediaAssets",
@@ -10184,6 +10482,21 @@
         "sourcePath": "src/authoring/applyAnkhMediaDraftMutation.ts"
       },
       {
+        "fromPath": "src/authoring/applyComponentRecipeMutation.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyComponentRecipeMutation.ts",
+        "toPath": "src/authoring/isComponentRecipeFieldValue.ts",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyComponentRecipeMutation.ts",
+        "toPath": "src/authoring/listComponentRecipeDescriptors.ts",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
         "fromPath": "src/authoring/applyManifestScreenMutation.ts",
         "toPath": "src/types/manifest-authoring.ts",
         "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
@@ -10216,6 +10529,11 @@
       {
         "fromPath": "src/authoring/applyManifestThemeMutation.ts",
         "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyManifestThemeMutation.ts",
+        "toPath": "src/authoring/applyComponentRecipeMutation.ts",
         "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
       },
       {
@@ -10320,7 +10638,7 @@
       },
       {
         "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "toPath": "src/authoring/createThemeProjections.ts",
+        "toPath": "src/authoring/createComponentRecipeProjection.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
@@ -10331,6 +10649,11 @@
       {
         "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
         "toPath": "src/authoring/projectAnkhAuthoringStructure.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "toPath": "src/authoring/projectAnkhAuthoringTheme.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
@@ -10559,6 +10882,26 @@
         "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
       },
       {
+        "fromPath": "src/authoring/createComponentRecipeProjection.ts",
+        "toPath": "src/types/component-recipe-authoring.ts",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
+        "fromPath": "src/authoring/createComponentRecipeProjection.ts",
+        "toPath": "src/authoring/isComponentRecipeFieldValue.ts",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
+        "fromPath": "src/authoring/createComponentRecipeProjection.ts",
+        "toPath": "src/authoring/listComponentRecipeDescriptors.ts",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
+        "fromPath": "src/authoring/createComponentRecipeProjection.ts",
+        "toPath": "src/authoring/toStructureValue.ts",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
         "fromPath": "src/authoring/createManifestScreenMutationInput.ts",
         "toPath": "src/types/manifest-authoring.ts",
         "sourcePath": "src/authoring/createManifestScreenMutationInput.ts"
@@ -10591,6 +10934,11 @@
       {
         "fromPath": "src/authoring/index.ts",
         "toPath": "src/types/ankh-authoring.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/types/component-recipe-authoring.ts",
         "sourcePath": "src/authoring/index.ts"
       },
       {
@@ -10656,6 +11004,11 @@
       {
         "fromPath": "src/authoring/index.ts",
         "toPath": "src/authoring/createUrlMediaAsset.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/listComponentRecipeDescriptors.ts",
         "sourcePath": "src/authoring/index.ts"
       },
       {
@@ -10729,6 +11082,11 @@
         "sourcePath": "src/authoring/index.ts"
       },
       {
+        "fromPath": "src/authoring/listComponentRecipeDescriptors.ts",
+        "toPath": "src/types/component-recipe-authoring.ts",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
         "fromPath": "src/authoring/moveBindingEvent.ts",
         "toPath": "src/authoring/writeComponentDataBinding.ts",
         "sourcePath": "src/authoring/moveBindingEvent.ts"
@@ -10742,6 +11100,26 @@
         "fromPath": "src/authoring/projectAnkhAuthoringStructure.ts",
         "toPath": "src/authoring/toStructureValue.ts",
         "sourcePath": "src/authoring/projectAnkhAuthoringStructure.ts"
+      },
+      {
+        "fromPath": "src/authoring/projectAnkhAuthoringTheme.ts",
+        "toPath": "src/types/ankh-authoring.ts",
+        "sourcePath": "src/authoring/projectAnkhAuthoringTheme.ts"
+      },
+      {
+        "fromPath": "src/authoring/projectAnkhAuthoringTheme.ts",
+        "toPath": "src/authoring/createComponentRecipeProjection.ts",
+        "sourcePath": "src/authoring/projectAnkhAuthoringTheme.ts"
+      },
+      {
+        "fromPath": "src/authoring/projectAnkhAuthoringTheme.ts",
+        "toPath": "src/authoring/createThemeProjections.ts",
+        "sourcePath": "src/authoring/projectAnkhAuthoringTheme.ts"
+      },
+      {
+        "fromPath": "src/authoring/projectAnkhAuthoringTheme.ts",
+        "toPath": "src/authoring/projectAnkhAuthoringStructure.ts",
+        "sourcePath": "src/authoring/projectAnkhAuthoringTheme.ts"
       },
       {
         "fromPath": "src/authoring/registerUrlMediaAsset.ts",
@@ -11461,6 +11839,78 @@
         "sourcePath": "src/authoring/applyAnkhMediaDraftMutation.ts"
       },
       {
+        "fromSymbol": "applyComponentRecipeMutation",
+        "toSymbol": "editableField",
+        "callExpression": "editableField",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyComponentRecipeMutation",
+        "toSymbol": "reject",
+        "callExpression": "reject",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyComponentRecipeMutation",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyComponentRecipeMutation",
+        "toSymbol": "accept",
+        "callExpression": "accept",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyComponentRecipeMutation",
+        "toSymbol": "withoutOwnProperty",
+        "callExpression": "withoutOwnProperty",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyComponentRecipeMutation",
+        "toSymbol": "isComponentRecipeFieldValue",
+        "callExpression": "isComponentRecipeFieldValue",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyComponentRecipeMutation",
+        "toSymbol": "withOwnProperty",
+        "callExpression": "withOwnProperty",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromSymbol": "editableField",
+        "toSymbol": "listComponentRecipeDescriptors",
+        "callExpression": "listComponentRecipeDescriptors",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromSymbol": "editableField",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromSymbol": "accept",
+        "toSymbol": "isEmptyRecord",
+        "callExpression": "isEmptyRecord",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromSymbol": "accept",
+        "toSymbol": "withoutOwnProperty",
+        "callExpression": "withoutOwnProperty",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromSymbol": "accept",
+        "toSymbol": "withOwnProperty",
+        "callExpression": "withOwnProperty",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
         "fromSymbol": "applyManifestScreenMutation",
         "toSymbol": "readOwnProperty",
         "callExpression": "readOwnProperty",
@@ -11600,6 +12050,18 @@
       },
       {
         "fromSymbol": "applyManifestThemeMutation",
+        "toSymbol": "applyComponentRecipeMutation",
+        "callExpression": "applyComponentRecipeMutation",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyManifestThemeMutation",
+        "toSymbol": "parseTheme",
+        "callExpression": "parseTheme",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyManifestThemeMutation",
         "toSymbol": "applyMutation",
         "callExpression": "applyMutation",
         "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
@@ -11612,14 +12074,20 @@
       },
       {
         "fromSymbol": "applyManifestThemeMutation",
+        "toSymbol": "restoreRecipes",
+        "callExpression": "restoreRecipes",
+        "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
+      },
+      {
+        "fromSymbol": "parseTheme",
         "toSymbol": "parseAppManifest",
         "callExpression": "parseAppManifest",
         "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
       },
       {
-        "fromSymbol": "applyManifestThemeMutation",
-        "toSymbol": "restoreRecipes",
-        "callExpression": "restoreRecipes",
+        "fromSymbol": "parseTheme",
+        "toSymbol": "reject",
+        "callExpression": "reject",
         "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
       },
       {
@@ -11870,8 +12338,8 @@
       },
       {
         "fromSymbol": "createProjections",
-        "toSymbol": "projectTheme",
-        "callExpression": "projectTheme",
+        "toSymbol": "projectAnkhAuthoringTheme",
+        "callExpression": "projectAnkhAuthoringTheme",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
@@ -11884,36 +12352,6 @@
         "fromSymbol": "createProjections",
         "toSymbol": "createAnkhMediaPoolProjection",
         "callExpression": "createAnkhMediaPoolProjection",
-        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
-      },
-      {
-        "fromSymbol": "projectTheme",
-        "toSymbol": "project",
-        "callExpression": "project",
-        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
-      },
-      {
-        "fromSymbol": "projectTheme",
-        "toSymbol": "themeMutationContext",
-        "callExpression": "themeMutationContext",
-        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
-      },
-      {
-        "fromSymbol": "projectTheme",
-        "toSymbol": "createThemeProjections",
-        "callExpression": "createThemeProjections",
-        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
-      },
-      {
-        "fromSymbol": "project",
-        "toSymbol": "projectAnkhAuthoringStructure",
-        "callExpression": "projectAnkhAuthoringStructure",
-        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
-      },
-      {
-        "fromSymbol": "project",
-        "toSymbol": "themeMutationContext",
-        "callExpression": "themeMutationContext",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
@@ -11938,6 +12376,12 @@
         "fromSymbol": "projectOptional",
         "toSymbol": "project",
         "callExpression": "project",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "project",
+        "toSymbol": "projectAnkhAuthoringStructure",
+        "callExpression": "projectAnkhAuthoringStructure",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
       {
@@ -12283,6 +12727,12 @@
         "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
       },
       {
+        "fromSymbol": "routes",
+        "toSymbol": "componentRecipeRoute",
+        "callExpression": "componentRecipeRoute",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
         "fromSymbol": "ownerGaps",
         "toSymbol": "missingScreenDetailGap",
         "callExpression": "missingScreenDetailGap",
@@ -12296,8 +12746,20 @@
       },
       {
         "fromSymbol": "ownerGaps",
+        "toSymbol": "componentRecipeGaps",
+        "callExpression": "componentRecipeGaps",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromSymbol": "ownerGaps",
         "toSymbol": "missingGap",
         "callExpression": "missingGap",
+        "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
+      },
+      {
+        "fromSymbol": "componentRecipeRoute",
+        "toSymbol": "unavailable",
+        "callExpression": "unavailable",
         "sourcePath": "src/authoring/createAnkhAuthoringRoutes.ts"
       },
       {
@@ -12368,6 +12830,12 @@
       },
       {
         "fromSymbol": "createAnkhAuthoringScreens",
+        "toSymbol": "componentRecipe",
+        "callExpression": "componentRecipe",
+        "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringScreens",
         "toSymbol": "properties",
         "callExpression": "properties",
         "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
@@ -12392,6 +12860,12 @@
       },
       {
         "fromSymbol": "themeSection",
+        "toSymbol": "screen",
+        "callExpression": "screen",
+        "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
+      },
+      {
+        "fromSymbol": "componentRecipe",
         "toSymbol": "screen",
         "callExpression": "screen",
         "sourcePath": "src/authoring/createAnkhAuthoringScreens.ts"
@@ -12565,6 +13039,48 @@
         "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
       },
       {
+        "fromSymbol": "createComponentRecipeProjection",
+        "toSymbol": "listComponentRecipeDescriptors",
+        "callExpression": "listComponentRecipeDescriptors",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
+        "fromSymbol": "createComponentRecipeProjection",
+        "toSymbol": "declaredOverrides",
+        "callExpression": "declaredOverrides",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createComponentRecipeProjection.ts",
+        "toSymbol": "isComponentRecipeFieldValue",
+        "callExpression": "isComponentRecipeFieldValue",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
+        "fromSymbol": "createComponentRecipeProjection",
+        "toSymbol": "projectStructure",
+        "callExpression": "projectStructure",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
+        "fromSymbol": "createComponentRecipeProjection",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
+        "fromSymbol": "declaredOverrides",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createComponentRecipeProjection.ts",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
         "fromSymbol": "createManifestScreenMutationInput",
         "toSymbol": "toStructureMutation",
         "callExpression": "toStructureMutation",
@@ -12637,6 +13153,18 @@
         "sourcePath": "src/authoring/isStructureMutation.ts"
       },
       {
+        "fromSymbol": "src/authoring/listComponentRecipeDescriptors.ts",
+        "toSymbol": "fieldStructure",
+        "callExpression": "fieldStructure",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/listComponentRecipeDescriptors.ts",
+        "toSymbol": "fieldPresentation",
+        "callExpression": "fieldPresentation",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
         "fromSymbol": "listMediaAssets",
         "toSymbol": "filterAndSort",
         "callExpression": "filterAndSort",
@@ -12695,6 +13223,42 @@
         "toSymbol": "themeTokenStructure",
         "callExpression": "themeTokenStructure",
         "sourcePath": "src/authoring/projectAnkhAuthoringStructure.ts"
+      },
+      {
+        "fromSymbol": "projectAnkhAuthoringTheme",
+        "toSymbol": "projectAnkhAuthoringStructure",
+        "callExpression": "projectAnkhAuthoringStructure",
+        "sourcePath": "src/authoring/projectAnkhAuthoringTheme.ts"
+      },
+      {
+        "fromSymbol": "projectAnkhAuthoringTheme",
+        "toSymbol": "themeMutationContext",
+        "callExpression": "themeMutationContext",
+        "sourcePath": "src/authoring/projectAnkhAuthoringTheme.ts"
+      },
+      {
+        "fromSymbol": "projectAnkhAuthoringTheme",
+        "toSymbol": "createThemeProjections",
+        "callExpression": "createThemeProjections",
+        "sourcePath": "src/authoring/projectAnkhAuthoringTheme.ts"
+      },
+      {
+        "fromSymbol": "project",
+        "toSymbol": "projectAnkhAuthoringStructure",
+        "callExpression": "projectAnkhAuthoringStructure",
+        "sourcePath": "src/authoring/projectAnkhAuthoringTheme.ts"
+      },
+      {
+        "fromSymbol": "project",
+        "toSymbol": "themeMutationContext",
+        "callExpression": "themeMutationContext",
+        "sourcePath": "src/authoring/projectAnkhAuthoringTheme.ts"
+      },
+      {
+        "fromSymbol": "projectAnkhAuthoringTheme",
+        "toSymbol": "createComponentRecipeProjection",
+        "callExpression": "createComponentRecipeProjection",
+        "sourcePath": "src/authoring/projectAnkhAuthoringTheme.ts"
       },
       {
         "fromSymbol": "registerUrlMediaAsset",
@@ -17398,6 +17962,21 @@
         "sourcePath": "src/types/manifest-authoring.ts"
       },
       {
+        "fromSymbol": "ComponentRecipeDescriptor",
+        "toType": "Readonly",
+        "sourcePath": "src/types/component-recipe-authoring.ts"
+      },
+      {
+        "fromSymbol": "ComponentRecipeDescriptor",
+        "toType": "StructureObjectDescriptor",
+        "sourcePath": "src/types/component-recipe-authoring.ts"
+      },
+      {
+        "fromSymbol": "ComponentRecipeDescriptor",
+        "toType": "StructurePresentationHint",
+        "sourcePath": "src/types/component-recipe-authoring.ts"
+      },
+      {
         "fromSymbol": "ManifestScreenMutationDiagnostic",
         "toType": "ManifestScreenMutationDiagnosticCode",
         "sourcePath": "src/types/manifest-authoring.ts"
@@ -17511,6 +18090,11 @@
         "fromSymbol": "createUrlMediaAsset",
         "toType": "UrlMediaAssetResult",
         "sourcePath": "src/authoring/createUrlMediaAsset.ts"
+      },
+      {
+        "fromSymbol": "listComponentRecipeDescriptors",
+        "toType": "ComponentRecipeDescriptor",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
       },
       {
         "fromSymbol": "listMediaAssets",

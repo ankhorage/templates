@@ -248,7 +248,7 @@ Source: `src/types/manifest-authoring.ts:73:1`
 
 Kind: `function`
 Module: `src/authoring/applyManifestThemeMutation.ts`
-Source: `src/authoring/applyManifestThemeMutation.ts:27:1`
+Source: `src/authoring/applyManifestThemeMutation.ts:28:1`
 
 Apply one ZORA-emitted Structure mutation to a single manifest theme without changing registry identity.
 
@@ -482,6 +482,24 @@ Source: `src/presets/category-design.ts:55:1`
 | themeConfig | property | `ThemeConfig` | yes |  |
 | tonePairs | property | `Readonly<Record<ThemeMode, TonePairDefinition \| null>>` | yes |  |
 
+## ComponentRecipeDescriptor
+
+Kind: `type`
+Module: `src/types/component-recipe-authoring.ts`
+Source: `src/types/component-recipe-authoring.ts:5:1`
+
+One component recipe derived from the metadata its UI owner publishes.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| description | property | `string` | no |  |
+| presentation | property | `Readonly<Record<string, import("/home/runner/work/templates/templates/node_modules/@ankhorage/zora/dist/types/structure-projection").StructurePresentationHint>>` | yes | Owner labels, descriptions and defaults for the projected fields. |
+| readOnlyFields | property | `readonly string[]` | yes | Token fields: the owner publishes a token family but no options, so they cannot be edited. |
+| recipeName | property | `string` | yes |  |
+| structure | property | `StructureObjectDescriptor` | yes | Optional persisted fields of `ThemeConfig.recipes.components[recipeName]`. |
+
 ## composeCategoryAppManifest
 
 Kind: `function`
@@ -625,6 +643,19 @@ Source: `src/design/category-types.ts:5:1`
 Kind: `unknown`
 Module: `src/design/category-types.ts`
 Source: `src/design/category-types.ts:8:1`
+
+## listComponentRecipeDescriptors
+
+Kind: `function`
+Module: `src/authoring/listComponentRecipeDescriptors.ts`
+Source: `src/authoring/listComponentRecipeDescriptors.ts:8:1`
+
+List the component recipes that the published ZORA theme recipe metadata declares.
+
+### Signatures
+
+- `() => readonly ComponentRecipeDescriptor[]`
+  - returns: `readonly ComponentRecipeDescriptor[]`
 
 ## listMediaAssets
 
