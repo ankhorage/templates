@@ -84,13 +84,16 @@ export type ApplyManifestScreenMutationResult =
 export type ManifestUiNodeAuthoringDiagnosticCode =
   | 'ambiguous-node'
   | 'bound-property'
+  | 'duplicate-node-id'
+  | 'invalid-index'
   | 'invalid-manifest'
   | 'invalid-property-value'
   | 'missing-node'
   | 'missing-screen'
   | 'non-instance-property'
   | 'unknown-component'
-  | 'unknown-property';
+  | 'unknown-property'
+  | 'unsupported-placement';
 
 export interface ManifestUiNodeAuthoringDiagnostic {
   readonly code: ManifestUiNodeAuthoringDiagnosticCode;
@@ -128,6 +131,46 @@ export type UpdateManifestUiNodePropertyResult =
       readonly diagnostics: readonly [];
       readonly manifest: AppManifest;
       readonly resolved: ResolvedManifestUiNode;
+      readonly status: 'updated';
+    }
+  | {
+      readonly diagnostics: readonly ManifestUiNodeAuthoringDiagnostic[];
+      readonly status: 'rejected';
+    };
+
+/***
+ * Insertion of one explicitly supplied node. `index` addresses the parent's default children, or the
+ * named `slot` when given.
+ */
+export interface InsertManifestUiNodeInput {
+  readonly index: number;
+  readonly node: UiNode;
+  readonly parentId: string;
+  readonly screenId?: string;
+  readonly slot?: string;
+}
+
+/***
+ * Move of one node within its screen. `index` addresses the destination list as it is after the node
+ * has been taken out of its current position.
+ */
+export interface MoveManifestUiNodeInput {
+  readonly index: number;
+  readonly nodeId: string;
+  readonly parentId: string;
+  readonly screenId?: string;
+  readonly slot?: string;
+}
+
+export interface RemoveManifestUiNodeInput {
+  readonly nodeId: string;
+  readonly screenId?: string;
+}
+
+export type ManifestUiNodeTreeMutationResult =
+  | {
+      readonly diagnostics: readonly [];
+      readonly manifest: AppManifest;
       readonly status: 'updated';
     }
   | {
