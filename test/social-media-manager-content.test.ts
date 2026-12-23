@@ -71,7 +71,7 @@ test('Social Media Manager projects authoritative Content Hub rows with actual s
   });
   expect(resolveContentRows('')).toHaveLength(2);
   expect(JSON.stringify(resolveContentRows('Product tip'))).toBe(
-    '[{"draftId":"draft-product-tip","id":"draft:draft-product-tip","kind":"draft","mediaIds":["media-product-tip"],"revision":1,"thumbnail":"https://media.example.test/product-tip","title":"Product tip"}]',
+    '[{"draftId":"draft-product-tip","id":"draft:draft-product-tip","kind":"draft","mediaIds":["media-product-tip"],"revision":1,"status":"draft","thumbnail":"https://media.example.test/product-tip","title":"Product tip"}]',
   );
   expect(resolveContentRows('', 'drafts')).toHaveLength(1);
   expect(JSON.stringify(resolveContentRows('', 'scheduled'))).toBe(
@@ -245,13 +245,13 @@ test('Social Media Manager carries selected media into an explicit composer sess
       },
     },
     when: {
-      operator: 'neq',
+      operator: 'eq',
       source: {
         kind: 'fallback',
         value: { capability: 'state.social-media-manager', path: 'content.editorMode' },
         fallback: { kind: 'literal', value: 'new' },
       },
-      value: { kind: 'literal', value: 'draft' },
+      value: { kind: 'literal', value: 'publication' },
     },
   });
 });
