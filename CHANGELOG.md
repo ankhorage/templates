@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.25.1
+
+### Patch Changes
+
+- 2c410f8: Update dependencies: `@ankhorage/structure`.
+
 ## 13.25.0
 
 ### Minor Changes
