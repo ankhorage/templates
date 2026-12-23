@@ -913,12 +913,12 @@ function workspaceAppBar(
                       id: `${id}-brand-mark`,
                       type: 'Image',
                       props: {
-                        alt: 'Ankhorage Flow',
+                        alt: 'Social Media Manager',
                         fit: 'contain',
                         source: { mediaId: 'social-manager-flow-mark' },
                       },
                     },
-                    heading(`${id}-brand`, 'ankhorage/flow', 2),
+                    heading(`${id}-brand`, 'Social Media Manager', 3),
                   ],
                 }
               : {}),
@@ -927,6 +927,29 @@ function workspaceAppBar(
         }
       : {}),
   };
+}
+
+/*** Keep the workspace header edge to edge above the padded, width-constrained screen content. */
+function workspaceRoot(
+  id: string,
+  appBar: UiNode,
+  props: Record<string, unknown>,
+  children: readonly UiNode[],
+): UiNode {
+  return view(
+    `${id}-root`,
+    {},
+    [
+      appBar,
+      {
+        id: `${id}-screen`,
+        type: 'Screen',
+        props: { ...props, safeArea: ['left', 'right', 'bottom'] },
+        children: [...children],
+      },
+    ],
+    { flex: 1, minHeight: 0 },
+  );
 }
 
 /*** Create the released Navigator invocation for one canonical workspace path. */
@@ -1527,12 +1550,11 @@ function channelsScreen(): ScreenSpec {
         result: SLOTS.connections,
       },
     ],
-    root: {
-      id: 'channels-root',
-      type: 'Screen',
-      props: { width: 'wide' },
-      children: [
-        workspaceAppBar('channels-workspace-header'),
+    root: workspaceRoot(
+      'channels',
+      workspaceAppBar('channels-workspace-header'),
+      { width: 'wide' },
+      [
         {
           id: 'channels-master-detail',
           type: 'MasterDetail',
@@ -1700,7 +1722,7 @@ function channelsScreen(): ScreenSpec {
           ],
         },
       ],
-    },
+    ),
   };
 }
 
@@ -3385,12 +3407,11 @@ function analyticsScreen(): ScreenSpec {
         result: SLOTS.analyticsCapabilities,
       },
     ],
-    root: {
-      id: 'analytics-root',
-      type: 'Screen',
-      props: { scroll: true, width: 'wide' },
-      children: [
-        workspaceAppBar('analytics-workspace-header'),
+    root: workspaceRoot(
+      'analytics',
+      workspaceAppBar('analytics-workspace-header'),
+      { scroll: true, width: 'wide' },
+      [
         view(
           'analytics-header',
           { direction: { base: 'column', md: 'row' }, justify: 'space-between', gap: 'm' },
@@ -3532,7 +3553,7 @@ function analyticsScreen(): ScreenSpec {
         ]),
         action('analytics-open-audit', 'Open analytics integration status', { variant: 'outline' }),
       ],
-    },
+    ),
   };
 }
 
@@ -3557,14 +3578,13 @@ function calendarScreen(): ScreenSpec {
         result: SLOTS.receipts,
       },
     ],
-    root: {
-      id: 'calendar-root',
-      type: 'Screen',
-      props: { scroll: true, width: 'wide' },
-      children: [
-        workspaceAppBar('calendar-workspace-header', 'Social Media Manager', false, [
-          action('calendar-new-post', 'New post'),
-        ]),
+    root: workspaceRoot(
+      'calendar',
+      workspaceAppBar('calendar-workspace-header', 'Social Media Manager', false, [
+        action('calendar-new-post', 'New post'),
+      ]),
+      { scroll: true, width: 'wide' },
+      [
         view(
           'calendar-dashboard',
           {
@@ -3576,7 +3596,7 @@ function calendarScreen(): ScreenSpec {
           [calendarColumn(), historyColumn()],
         ),
       ],
-    },
+    ),
   };
 }
 
@@ -3599,12 +3619,11 @@ function contentScreen(): ScreenSpec {
       },
       mediaListLoader(),
     ],
-    root: {
-      id: 'content-root',
-      type: 'Screen',
-      props: { scroll: false, width: 'wide' },
-      children: [
-        workspaceAppBar('content-workspace-header'),
+    root: workspaceRoot(
+      'content',
+      workspaceAppBar('content-workspace-header'),
+      { scroll: false, width: 'wide' },
+      [
         {
           id: 'content-master-detail',
           type: 'MasterDetail',
@@ -3711,7 +3730,7 @@ function contentScreen(): ScreenSpec {
           ],
         },
       ],
-    },
+    ),
   };
 }
 
@@ -3722,12 +3741,11 @@ function moreScreen(): ScreenSpec {
     name: 'More',
     title: 'More',
     description: 'Open the remaining Social Media Manager workspace destinations.',
-    root: {
-      id: 'more-root',
-      type: 'Screen',
-      props: { scroll: true, width: 'narrow' },
-      children: [
-        workspaceAppBar('more-workspace-header', 'More', true),
+    root: workspaceRoot(
+      'more',
+      workspaceAppBar('more-workspace-header', 'More', true),
+      { scroll: true, width: 'narrow' },
+      [
         card('more-destinations', [
           view('more-channels-row', { gap: 'xs' }, [
             action('more-channels', 'Channels', {
@@ -3755,7 +3773,7 @@ function moreScreen(): ScreenSpec {
           ]),
         ]),
       ],
-    },
+    ),
   };
 }
 
@@ -3911,18 +3929,17 @@ function libraryScreen(): ScreenSpec {
     title: 'Media library',
     description: 'Upload, select, preview, and use persisted media through the trusted host.',
     dataLoaders: [mediaListLoader()],
-    root: {
-      id: 'library-root',
-      type: 'Screen',
-      props: { scroll: false, width: 'wide' },
-      children: [
-        workspaceAppBar('library-workspace-header'),
+    root: workspaceRoot(
+      'library',
+      workspaceAppBar('library-workspace-header'),
+      { scroll: false, width: 'wide' },
+      [
         view('library-workspace', { direction: { base: 'column', lg: 'row' }, gap: 'm' }, [
           libraryMasterPane(),
           libraryDetailPane(),
         ]),
       ],
-    },
+    ),
   };
 }
 
@@ -3939,12 +3956,11 @@ function approvalsScreen(): ScreenSpec {
         result: SLOTS.scheduled,
       },
     ],
-    root: {
-      id: 'approvals-root',
-      type: 'Screen',
-      props: { scroll: false, width: 'default' },
-      children: [
-        workspaceAppBar('approvals-workspace-header'),
+    root: workspaceRoot(
+      'approvals',
+      workspaceAppBar('approvals-workspace-header'),
+      { scroll: false, width: 'wide' },
+      [
         {
           id: 'approvals-master-detail',
           type: 'MasterDetail',
@@ -4062,7 +4078,7 @@ function approvalsScreen(): ScreenSpec {
           ],
         },
       ],
-    },
+    ),
   };
 }
 
@@ -4091,7 +4107,7 @@ const manifest = {
     assets: {
       'social-manager-flow-mark': {
         id: 'social-manager-flow-mark',
-        name: 'Ankhorage Flow mark',
+        name: 'Social Media Manager mark',
         kind: 'image',
         contentType: 'image/svg+xml',
         source: { kind: 'bundled', path: 'assets/images/svg/social-manager-flow-mark.svg' },
@@ -4103,7 +4119,7 @@ const manifest = {
         kind: 'image',
         contentType: 'image/svg+xml',
         source: { kind: 'bundled', path: 'assets/images/svg/social-manager-sidebar-wave.svg' },
-        metadata: { width: 320, height: 720 },
+        metadata: { width: 480, height: 480 },
       },
     },
   },
@@ -4139,7 +4155,7 @@ const manifest = {
             branding: {
               inline: true,
               logo: { mediaId: 'social-manager-flow-mark' },
-              label: 'ankhorage/flow',
+              label: 'Social Media Manager',
             },
             sidebarBackground: { mediaId: 'social-manager-sidebar-wave' },
             interaction: {

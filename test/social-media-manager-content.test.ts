@@ -61,7 +61,9 @@ test('Social Media Manager projects authoritative Content Hub rows with actual s
   const { content } = manifest.screens;
   if (content === undefined) throw new Error('Missing Social Media Manager content screen.');
 
-  const statusTabs = content.root.children?.find(({ id }) => id === 'content-master-detail');
+  const statusTabs = content.root.children?.[1]?.children?.find(
+    ({ id }) => id === 'content-master-detail',
+  );
   expect(JSON.stringify(statusTabs)).toContain('"value":"all","label":"All"');
   expect(JSON.stringify(statusTabs)).toContain('"value":"scheduled","label":"Scheduled"');
   expect(

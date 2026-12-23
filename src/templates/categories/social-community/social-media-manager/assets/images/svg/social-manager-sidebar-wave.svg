@@ -1,17 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 720" role="img" aria-label="Decorative violet workspace sidebar waves">
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" role="img" aria-label="Decorative violet workspace sidebar waves">
   <defs>
-    <linearGradient id="sidebar" x1="0" x2="1" y1="0" y2="1">
-      <stop offset="0" stop-color="#170B3D"/>
-      <stop offset="0.56" stop-color="#28105F"/>
-      <stop offset="1" stop-color="#4C1D95"/>
-    </linearGradient>
-    <linearGradient id="wave" x1="0" x2="1" y1="0" y2="0">
-      <stop stop-color="#6D28D9"/>
-      <stop offset="1" stop-color="#C084FC"/>
+    <linearGradient id="fade" x1="0" x2="0" y1="264" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7C3AED" stop-opacity="0"/>
+      <stop offset="0.55" stop-color="#7C3AED" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7C3AED" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <rect width="320" height="720" fill="url(#sidebar)"/>
-  <path fill="url(#wave)" opacity=".72" d="M0 590c63-51 103-34 152-12 65 30 102-48 168-42v184H0Z"/>
-  <path fill="#7C3AED" opacity=".76" d="M0 624c70-45 117-9 164 8 54 20 93-37 156-29v117H0Z"/>
-  <path fill="#A855F7" opacity=".42" d="M0 671c76-25 128 6 177 9 56 4 90-23 143-15v55H0Z"/>
+  <path fill="url(#fade)" d="M0 340c95-76 155-51 228-18 97 45 153-72 252-63v221H0Z"/>
+  <path fill="url(#fade)" d="M0 391c105-67 176-13 246 12 81 30 139-55 234-43v120H0Z"/>
 </svg>
