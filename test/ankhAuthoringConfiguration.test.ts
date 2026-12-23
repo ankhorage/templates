@@ -250,11 +250,11 @@ function expectAuthoringSurfaces(authored: ReturnType<typeof ownerValuesConfigur
   expect(authored.screens.screens).toMatchObject({ id: 'ankh-screens', type: 'Screen' });
   expect(authored.screens.properties).toMatchObject({ id: 'ankh-properties', type: 'Screen' });
   expect(authored.screens.bindings).toMatchObject({ id: 'ankh-bindings', type: 'Screen' });
-  expect(authored.dataBindings['ankh-screen-registry/home/name:control']?.props?.value).toEqual({
-    value: {
-      kind: 'state',
-      path: { kind: 'literal', value: ['authoring', 'screens', 'home', 'name'] },
-    },
+  expect(
+    authored.dataBindings['ankh-screen-remove-desktop-home']?.events?.press?.[0]?.target,
+  ).toEqual({
+    capability: 'templates.manifest.screen.remove',
+    input: { ...MUTATION_CONTEXT.input, screenId: { kind: 'literal', value: 'home' } },
   });
   expect(authored.dataBindings['ankh-ui-node/props:control']).toBeUndefined();
   expect(authored.manifestMutationCapabilities).toEqual([
