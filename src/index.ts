@@ -61,6 +61,9 @@ export {
   upsertMediaAsset,
   upsertScreen,
 } from './authoring/index.js';
+export { insertManifestUiNode } from './authoring/insert-manifest-ui-node.js';
+export { moveManifestUiNode } from './authoring/move-manifest-ui-node.js';
+export { removeManifestUiNode } from './authoring/remove-manifest-ui-node.js';
 export { resolveManifestUiNode } from './authoring/resolve-manifest-ui-node.js';
 export { updateManifestUiNodeProperty } from './authoring/update-manifest-ui-node-property.js';
 export { CAPABILITIES } from './capabilities/index.js';
@@ -111,8 +114,12 @@ export {
   type TemplateImageAsset,
 } from './templates/catalog.js';
 export type {
+  InsertManifestUiNodeInput,
   ManifestUiNodeAuthoringDiagnostic,
   ManifestUiNodeAuthoringDiagnosticCode,
+  ManifestUiNodeTreeMutationResult,
+  MoveManifestUiNodeInput,
+  RemoveManifestUiNodeInput,
   ResolvedManifestUiNode,
   ResolveManifestUiNodeResult,
   UpdateManifestUiNodePropertyInput,

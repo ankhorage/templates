@@ -38,14 +38,18 @@ export type {
   ApplyManifestScreenMutationResult,
   ApplyManifestThemeMutationInput,
   ApplyManifestThemeMutationResult,
+  InsertManifestUiNodeInput,
   ManifestScreenMutationDiagnostic,
   ManifestScreenMutationDiagnosticCode,
   ManifestThemeMutationDiagnostic,
   ManifestThemeMutationDiagnosticCode,
   ManifestUiNodeAuthoringDiagnostic,
   ManifestUiNodeAuthoringDiagnosticCode,
+  ManifestUiNodeTreeMutationResult,
   MediaAssetRemovalResult,
   MediaAssetUsage,
+  MoveManifestUiNodeInput,
+  RemoveManifestUiNodeInput,
   ResolvedManifestUiNode,
   ResolveManifestUiNodeResult,
   ScreenAuthoringResult,
@@ -66,10 +70,13 @@ export { createManifestThemeMutationInput } from './createManifestThemeMutationI
 export { createMediaAssetId } from './createMediaAssetId.js';
 export { createMediaAssetReference } from './createMediaAssetReference.js';
 export { createUrlMediaAsset } from './createUrlMediaAsset.js';
+export { insertManifestUiNode } from './insert-manifest-ui-node.js';
 export { listComponentRecipeDescriptors } from './listComponentRecipeDescriptors.js';
 export { listMediaAssets } from './listMediaAssets.js';
+export { moveManifestUiNode } from './move-manifest-ui-node.js';
 export { moveBindingEvent } from './moveBindingEvent.js';
 export { registerUrlMediaAsset } from './registerUrlMediaAsset.js';
+export { removeManifestUiNode } from './remove-manifest-ui-node.js';
 export { removeBindingEvent } from './removeBindingEvent.js';
 export { removeBindingProp } from './removeBindingProp.js';
 export { removeMediaAsset } from './removeMediaAsset.js';
