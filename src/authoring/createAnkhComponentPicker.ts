@@ -10,8 +10,7 @@ import type {
 } from '../types/component-picker.js';
 import type { InsertManifestUiNodeInput } from '../types/manifest-authoring.js';
 import { isValidManifestIdentity } from '../utils/isValidManifestIdentity.js';
-
-import { toStructureValue } from './toStructureValue.js';
+import { toLiteralBindingInput } from '../utils/toLiteralBindingInput.js';
 
 const PICKER_ID = 'ankh-component-picker';
 
@@ -133,12 +132,7 @@ function insertionInput(type: string, placement: AnkhComponentPickerPlacement): 
     screenId,
     ...(slot === undefined ? {} : { slot }),
   };
-  return Object.fromEntries(
-    Object.entries(insertion).map(([key, value]) => [
-      key,
-      { kind: 'literal' as const, value: toStructureValue(value) },
-    ]),
-  );
+  return toLiteralBindingInput(insertion);
 }
 
 /*** State why no component can be inserted, without rendering any insertion control. */
