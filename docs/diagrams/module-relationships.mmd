@@ -34,15 +34,18 @@ graph LR
   module_src_authoring_createThemeProjections_ts["src/authoring/createThemeProjections.ts"]
   module_src_authoring_createUrlMediaAsset_ts["src/authoring/createUrlMediaAsset.ts"]
   module_src_authoring_index_ts["src/authoring/index.ts"]
+  module_src_authoring_insert_manifest_ui_node_ts["src/authoring/insert-manifest-ui-node.ts"]
   module_src_authoring_isComponentRecipeFieldValue_ts["src/authoring/isComponentRecipeFieldValue.ts"]
   module_src_authoring_isStructureMutation_ts["src/authoring/isStructureMutation.ts"]
   module_src_authoring_listComponentRecipeDescriptors_ts["src/authoring/listComponentRecipeDescriptors.ts"]
   module_src_authoring_listMediaAssets_ts["src/authoring/listMediaAssets.ts"]
   module_src_authoring_materializeScreenRequirements_ts["src/authoring/materializeScreenRequirements.ts"]
+  module_src_authoring_move_manifest_ui_node_ts["src/authoring/move-manifest-ui-node.ts"]
   module_src_authoring_moveBindingEvent_ts["src/authoring/moveBindingEvent.ts"]
   module_src_authoring_projectAnkhAuthoringStructure_ts["src/authoring/projectAnkhAuthoringStructure.ts"]
   module_src_authoring_projectAnkhAuthoringTheme_ts["src/authoring/projectAnkhAuthoringTheme.ts"]
   module_src_authoring_registerUrlMediaAsset_ts["src/authoring/registerUrlMediaAsset.ts"]
+  module_src_authoring_remove_manifest_ui_node_ts["src/authoring/remove-manifest-ui-node.ts"]
   module_src_authoring_removeBindingEvent_ts["src/authoring/removeBindingEvent.ts"]
   module_src_authoring_removeBindingProp_ts["src/authoring/removeBindingProp.ts"]
   module_src_authoring_removeMediaAsset_ts["src/authoring/removeMediaAsset.ts"]
@@ -52,6 +55,9 @@ graph LR
   module_src_authoring_splash_screen_ts["src/authoring/splash-screen.ts"]
   module_src_authoring_toStructureMutation_ts["src/authoring/toStructureMutation.ts"]
   module_src_authoring_toStructureValue_ts["src/authoring/toStructureValue.ts"]
+  module_src_authoring_ui_node_lists_ts["src/authoring/ui-node-lists.ts"]
+  module_src_authoring_ui_node_mutation_ts["src/authoring/ui-node-mutation.ts"]
+  module_src_authoring_ui_node_placement_ts["src/authoring/ui-node-placement.ts"]
   module_src_authoring_update_manifest_ui_node_property_ts["src/authoring/update-manifest-ui-node-property.ts"]
   module_src_authoring_updateScreenMetadata_ts["src/authoring/updateScreenMetadata.ts"]
   module_src_authoring_updateScreenRequirements_ts["src/authoring/updateScreenRequirements.ts"]
@@ -124,6 +130,7 @@ graph LR
   module_src_authoring_collectMediaAssetUsages_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_combineAnkhAuthoringInputs_ts --> module_src_types_ankh_authoring_inputs_ts
   module_src_authoring_component_validation_ts --> module_src_authoring_compose_category_manifest_ts
+  module_src_authoring_component_validation_ts --> module_src_authoring_ui_node_lists_ts
   module_src_authoring_compose_category_manifest_ts --> module_src_authoring_component_validation_ts
   module_src_authoring_compose_category_manifest_ts --> module_src_authoring_create_manifest_shell_ts
   module_src_authoring_compose_category_manifest_ts --> module_src_internal_defaults_ts
@@ -196,7 +203,17 @@ graph LR
   module_src_authoring_createManifestThemeMutationInput_ts --> module_src_authoring_toStructureMutation_ts
   module_src_authoring_createManifestThemeMutationInput_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_createUrlMediaAsset_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_insert_manifest_ui_node_ts --> module_src_authoring_resolve_manifest_ui_node_ts
+  module_src_authoring_insert_manifest_ui_node_ts --> module_src_authoring_ui_node_lists_ts
+  module_src_authoring_insert_manifest_ui_node_ts --> module_src_authoring_ui_node_mutation_ts
+  module_src_authoring_insert_manifest_ui_node_ts --> module_src_authoring_ui_node_placement_ts
+  module_src_authoring_insert_manifest_ui_node_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_listComponentRecipeDescriptors_ts --> module_src_types_component_recipe_authoring_ts
+  module_src_authoring_move_manifest_ui_node_ts --> module_src_authoring_resolve_manifest_ui_node_ts
+  module_src_authoring_move_manifest_ui_node_ts --> module_src_authoring_ui_node_lists_ts
+  module_src_authoring_move_manifest_ui_node_ts --> module_src_authoring_ui_node_mutation_ts
+  module_src_authoring_move_manifest_ui_node_ts --> module_src_authoring_ui_node_placement_ts
+  module_src_authoring_move_manifest_ui_node_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_moveBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_projectAnkhAuthoringStructure_ts --> module_src_authoring_resolveContractReference_ts
   module_src_authoring_projectAnkhAuthoringStructure_ts --> module_src_authoring_toStructureValue_ts
@@ -208,6 +225,10 @@ graph LR
   module_src_authoring_registerUrlMediaAsset_ts --> module_src_authoring_createUrlMediaAsset_ts
   module_src_authoring_registerUrlMediaAsset_ts --> module_src_authoring_upsertMediaAsset_ts
   module_src_authoring_registerUrlMediaAsset_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_remove_manifest_ui_node_ts --> module_src_authoring_resolve_manifest_ui_node_ts
+  module_src_authoring_remove_manifest_ui_node_ts --> module_src_authoring_ui_node_lists_ts
+  module_src_authoring_remove_manifest_ui_node_ts --> module_src_authoring_ui_node_mutation_ts
+  module_src_authoring_remove_manifest_ui_node_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_removeBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeBindingProp_ts --> module_src_authoring_writeComponentDataBinding_ts
   module_src_authoring_removeMediaAsset_ts --> module_src_authoring_collectMediaAssetUsages_ts
@@ -215,7 +236,13 @@ graph LR
   module_src_authoring_removeScreen_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_resolve_manifest_ui_node_ts --> module_src_authoring_component_validation_ts
   module_src_authoring_resolve_manifest_ui_node_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_ui_node_mutation_ts --> module_src_authoring_component_validation_ts
+  module_src_authoring_ui_node_mutation_ts --> module_src_authoring_ui_node_lists_ts
+  module_src_authoring_ui_node_mutation_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_ui_node_placement_ts --> module_src_authoring_ui_node_lists_ts
+  module_src_authoring_ui_node_placement_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_update_manifest_ui_node_property_ts --> module_src_authoring_resolve_manifest_ui_node_ts
+  module_src_authoring_update_manifest_ui_node_property_ts --> module_src_authoring_ui_node_lists_ts
   module_src_authoring_update_manifest_ui_node_property_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_updateScreenMetadata_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_updateScreenRequirements_ts --> module_src_types_manifest_authoring_ts

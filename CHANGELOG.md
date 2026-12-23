@@ -1,5 +1,13 @@
 # @ankhorage/templates
 
+## 13.24.0
+
+### Minor Changes
+
+- f46cbb0: Add `insertManifestUiNode`, `moveManifestUiNode` and `removeManifestUiNode` immutable manifest UI
+  tree operations. Node resolution, property updates, media usage collection and component validation
+  now also cover nodes inside named slots.
+
 ## 13.23.1
 
 ### Patch Changes

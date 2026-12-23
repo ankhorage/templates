@@ -644,6 +644,40 @@ Kind: `unknown`
 Module: `src/design/category-types.ts`
 Source: `src/design/category-types.ts:8:1`
 
+## insertManifestUiNode
+
+Kind: `function`
+Module: `src/authoring/insert-manifest-ui-node.ts`
+Source: `src/authoring/insert-manifest-ui-node.ts:21:1`
+
+Immutably insert one explicitly supplied node, keeping every supplied identity.
+
+### Signatures
+
+- `(manifest: AppManifest, input: InsertManifestUiNodeInput) => ManifestUiNodeTreeMutationResult`
+  - input: `InsertManifestUiNodeInput`
+  - manifest: `AppManifest`
+  - returns: `ManifestUiNodeTreeMutationResult`
+
+## InsertManifestUiNodeInput
+
+Kind: `type`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:145:1`
+
+Insertion of one explicitly supplied node. `index` addresses the parent's default children, or the
+named `slot` when given.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| index | property | `number` | yes |  |
+| node | property | `UiNode` | yes |  |
+| parentId | property | `string` | yes |  |
+| screenId | property | `string` | no |  |
+| slot | property | `string` | no |  |
+
 ## listComponentRecipeDescriptors
 
 Kind: `function`
@@ -739,7 +773,7 @@ Source: `src/types/manifest-authoring.ts:4:1`
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:95:1`
+Source: `src/types/manifest-authoring.ts:98:1`
 
 ### Members
 
@@ -755,6 +789,12 @@ Source: `src/types/manifest-authoring.ts:95:1`
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
 Source: `src/types/manifest-authoring.ts:84:1`
+
+## ManifestUiNodeTreeMutationResult
+
+Kind: `unknown`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:170:1`
 
 ## materializeTemplateRevision
 
@@ -789,13 +829,13 @@ Source: `src/projectSeed.ts:46:1`
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:151:1`
+Source: `src/types/manifest-authoring.ts:194:1`
 
 ## MediaAssetUsage
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:142:1`
+Source: `src/types/manifest-authoring.ts:185:1`
 
 ## moveBindingEvent
 
@@ -814,6 +854,40 @@ Immutably move one action within an event's explicitly ordered binding sequence.
   - registry: `ComponentDataBindingRegistry`
   - sourceIndex: `number`
   - returns: `ComponentDataBindingRegistry`
+
+## moveManifestUiNode
+
+Kind: `function`
+Module: `src/authoring/move-manifest-ui-node.ts`
+Source: `src/authoring/move-manifest-ui-node.ts:40:1`
+
+Immutably reorder or reparent one node within the ordered lists of its own screen.
+
+### Signatures
+
+- `(manifest: AppManifest, input: MoveManifestUiNodeInput) => ManifestUiNodeTreeMutationResult`
+  - input: `MoveManifestUiNodeInput`
+  - manifest: `AppManifest`
+  - returns: `ManifestUiNodeTreeMutationResult`
+
+## MoveManifestUiNodeInput
+
+Kind: `type`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:157:1`
+
+Move of one node within its screen. `index` addresses the destination list as it is after the node
+has been taken out of its current position.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| index | property | `number` | yes |  |
+| nodeId | property | `string` | yes |  |
+| parentId | property | `string` | yes |  |
+| screenId | property | `string` | no |  |
+| slot | property | `string` | no |  |
 
 ## OAUTH_CALLBACK_ROUTE
 
@@ -896,6 +970,34 @@ Immutably remove one prop binding and delete an otherwise empty component regist
   - registry: `ComponentDataBindingRegistry`
   - returns: `ComponentDataBindingRegistry`
 
+## removeManifestUiNode
+
+Kind: `function`
+Module: `src/authoring/remove-manifest-ui-node.ts`
+Source: `src/authoring/remove-manifest-ui-node.ts:25:1`
+
+Immutably remove one non-root subtree together with the data bindings it alone owned.
+
+### Signatures
+
+- `(manifest: AppManifest, input: RemoveManifestUiNodeInput) => ManifestUiNodeTreeMutationResult`
+  - input: `RemoveManifestUiNodeInput`
+  - manifest: `AppManifest`
+  - returns: `ManifestUiNodeTreeMutationResult`
+
+## RemoveManifestUiNodeInput
+
+Kind: `type`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:165:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| nodeId | property | `string` | yes |  |
+| screenId | property | `string` | no |  |
+
 ## removeMediaAsset
 
 Kind: `function`
@@ -965,7 +1067,7 @@ Source: `src/presets/category-design.ts:43:1`
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:102:1`
+Source: `src/types/manifest-authoring.ts:105:1`
 
 ### Members
 
@@ -995,7 +1097,7 @@ Resolve one unambiguous UI node, optionally within one explicit canonical manife
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:108:1`
+Source: `src/types/manifest-authoring.ts:111:1`
 
 ## resolveOAuthFixture
 
@@ -1028,7 +1130,7 @@ Resolve one standalone template by category and slug.
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:138:1`
+Source: `src/types/manifest-authoring.ts:181:1`
 
 ## searchTemplates
 
@@ -1165,7 +1267,7 @@ Source: `src/templates/catalog.ts:17:1`
 
 Kind: `function`
 Module: `src/authoring/update-manifest-ui-node-property.ts`
-Source: `src/authoring/update-manifest-ui-node-property.ts:15:1`
+Source: `src/authoring/update-manifest-ui-node-property.ts:16:1`
 
 Immutably update one literal instance-authorable manifest property through ZORA metadata.
 
@@ -1180,7 +1282,7 @@ Immutably update one literal instance-authorable manifest property through ZORA 
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:119:1`
+Source: `src/types/manifest-authoring.ts:122:1`
 
 ### Members
 
@@ -1195,7 +1297,7 @@ Source: `src/types/manifest-authoring.ts:119:1`
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:126:1`
+Source: `src/types/manifest-authoring.ts:129:1`
 
 ## updateScreenMetadata
 
@@ -1280,13 +1382,13 @@ Immutably add or replace one screen registry entry using its Contracts-owned ide
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:163:1`
+Source: `src/types/manifest-authoring.ts:206:1`
 
 ## UrlMediaRegistrationResult
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:159:1`
+Source: `src/types/manifest-authoring.ts:202:1`
 
 ## validateTemplateManifest
 

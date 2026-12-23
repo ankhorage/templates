@@ -1,12 +1,15 @@
 sequenceDiagram
   participant participant_collectMediaAssetUsages as collectMediaAssetUsages
   participant participant_collectReferencePaths as collectReferencePaths
+  participant participant_listUiNodeLists as listUiNodeLists
   participant participant_visitor as visitor
   participant participant_visitUiNode as visitUiNode
   participant participant_walkNestedValues as walkNestedValues
   participant_collectMediaAssetUsages->>participant_visitUiNode: visitUiNode()
   participant_visitUiNode->>participant_visitor: visitor()
   participant_visitor-->>participant_visitUiNode: return
+  participant_visitUiNode->>participant_listUiNodeLists: listUiNodeLists()
+  participant_listUiNodeLists-->>participant_visitUiNode: return
   participant_visitUiNode-->>participant_collectMediaAssetUsages: return
   participant_collectMediaAssetUsages->>participant_collectReferencePaths: collectReferencePaths()
   participant_collectReferencePaths->>participant_walkNestedValues: walkNestedValues()

@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.23.1",
+      "value": "v13.24.0",
       "color": "cb3837"
     },
     {
@@ -183,7 +183,8 @@
       "path": "src/authoring/component-validation.ts",
       "isEntrypoint": false,
       "dependencies": [
-        "src/authoring/compose-category-manifest.ts"
+        "src/authoring/compose-category-manifest.ts",
+        "src/authoring/ui-node-lists.ts"
       ],
       "exports": [
         "collectComponentDiagnostics",
@@ -538,6 +539,8 @@
         "createMediaAssetId",
         "createMediaAssetReference",
         "createUrlMediaAsset",
+        "insertManifestUiNode",
+        "InsertManifestUiNodeInput",
         "listComponentRecipeDescriptors",
         "listMediaAssets",
         "ManifestScreenMutationDiagnostic",
@@ -546,12 +549,17 @@
         "ManifestThemeMutationDiagnosticCode",
         "ManifestUiNodeAuthoringDiagnostic",
         "ManifestUiNodeAuthoringDiagnosticCode",
+        "ManifestUiNodeTreeMutationResult",
         "MediaAssetRemovalResult",
         "MediaAssetUsage",
         "moveBindingEvent",
+        "moveManifestUiNode",
+        "MoveManifestUiNodeInput",
         "registerUrlMediaAsset",
         "removeBindingEvent",
         "removeBindingProp",
+        "removeManifestUiNode",
+        "RemoveManifestUiNodeInput",
         "removeMediaAsset",
         "removeScreen",
         "ResolvedManifestUiNode",
@@ -568,6 +576,20 @@
         "upsertScreen",
         "UrlMediaAssetResult",
         "UrlMediaRegistrationResult"
+      ]
+    },
+    {
+      "path": "src/authoring/insert-manifest-ui-node.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/resolve-manifest-ui-node.ts",
+        "src/authoring/ui-node-lists.ts",
+        "src/authoring/ui-node-mutation.ts",
+        "src/authoring/ui-node-placement.ts",
+        "src/types/manifest-authoring.ts"
+      ],
+      "exports": [
+        "insertManifestUiNode"
       ]
     },
     {
@@ -610,6 +632,20 @@
       "dependencies": [],
       "exports": [
         "materializeScreenRequirements"
+      ]
+    },
+    {
+      "path": "src/authoring/move-manifest-ui-node.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/resolve-manifest-ui-node.ts",
+        "src/authoring/ui-node-lists.ts",
+        "src/authoring/ui-node-mutation.ts",
+        "src/authoring/ui-node-placement.ts",
+        "src/types/manifest-authoring.ts"
+      ],
+      "exports": [
+        "moveManifestUiNode"
       ]
     },
     {
@@ -657,6 +693,19 @@
       ],
       "exports": [
         "registerUrlMediaAsset"
+      ]
+    },
+    {
+      "path": "src/authoring/remove-manifest-ui-node.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/resolve-manifest-ui-node.ts",
+        "src/authoring/ui-node-lists.ts",
+        "src/authoring/ui-node-mutation.ts",
+        "src/types/manifest-authoring.ts"
+      ],
+      "exports": [
+        "removeManifestUiNode"
       ]
     },
     {
@@ -745,10 +794,59 @@
       ]
     },
     {
+      "path": "src/authoring/ui-node-lists.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "insertUiNodeAt",
+        "listUiNodeLists",
+        "readUiNodeList",
+        "removeUiNodeAt",
+        "UiNodeList",
+        "UiNodeListLocation",
+        "UiNodeStep",
+        "updateUiNode",
+        "updateUiNodeAt",
+        "writeUiNodeList"
+      ]
+    },
+    {
+      "path": "src/authoring/ui-node-mutation.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/component-validation.ts",
+        "src/authoring/ui-node-lists.ts",
+        "src/types/manifest-authoring.ts"
+      ],
+      "exports": [
+        "acceptUiNodeMutation",
+        "collectUiNodeIds",
+        "findUiNodePosition",
+        "isInsertionIndex",
+        "readScreenRoot",
+        "rejectUiNodeMutation",
+        "UiNodePosition",
+        "withScreenRoot"
+      ]
+    },
+    {
+      "path": "src/authoring/ui-node-placement.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/ui-node-lists.ts",
+        "src/types/manifest-authoring.ts"
+      ],
+      "exports": [
+        "getPlacementDiagnostic",
+        "getSubtreeDiagnostic"
+      ]
+    },
+    {
       "path": "src/authoring/update-manifest-ui-node-property.ts",
       "isEntrypoint": false,
       "dependencies": [
         "src/authoring/resolve-manifest-ui-node.ts",
+        "src/authoring/ui-node-lists.ts",
         "src/types/manifest-authoring.ts"
       ],
       "exports": [
@@ -996,6 +1094,8 @@
         "DESIGN_SHAPES",
         "DesignDensity",
         "DesignShape",
+        "insertManifestUiNode",
+        "InsertManifestUiNodeInput",
         "listComponentRecipeDescriptors",
         "listMediaAssets",
         "listOAuthFixtures",
@@ -1006,11 +1106,14 @@
         "ManifestThemeMutationDiagnosticCode",
         "ManifestUiNodeAuthoringDiagnostic",
         "ManifestUiNodeAuthoringDiagnosticCode",
+        "ManifestUiNodeTreeMutationResult",
         "materializeTemplateRevision",
         "MaterializeTemplateRevisionRequest",
         "MediaAssetRemovalResult",
         "MediaAssetUsage",
         "moveBindingEvent",
+        "moveManifestUiNode",
+        "MoveManifestUiNodeInput",
         "OAUTH_CALLBACK_ROUTE",
         "OAUTH_FIXTURE_IDS",
         "OAuthFixtureDefinition",
@@ -1018,6 +1121,8 @@
         "registerUrlMediaAsset",
         "removeBindingEvent",
         "removeBindingProp",
+        "removeManifestUiNode",
+        "RemoveManifestUiNodeInput",
         "removeMediaAsset",
         "removeScreen",
         "resolveCategoryDesignPreset",
@@ -1369,14 +1474,18 @@
         "ApplyManifestScreenMutationResult",
         "ApplyManifestThemeMutationInput",
         "ApplyManifestThemeMutationResult",
+        "InsertManifestUiNodeInput",
         "ManifestScreenMutationDiagnostic",
         "ManifestScreenMutationDiagnosticCode",
         "ManifestThemeMutationDiagnostic",
         "ManifestThemeMutationDiagnosticCode",
         "ManifestUiNodeAuthoringDiagnostic",
         "ManifestUiNodeAuthoringDiagnosticCode",
+        "ManifestUiNodeTreeMutationResult",
         "MediaAssetRemovalResult",
         "MediaAssetUsage",
+        "MoveManifestUiNodeInput",
+        "RemoveManifestUiNodeInput",
         "ResolvedManifestUiNode",
         "ResolveManifestUiNodeResult",
         "ScreenAuthoringResult",
@@ -3357,6 +3466,105 @@
       "structuredRows": []
     },
     {
+      "name": "insertManifestUiNode",
+      "description": "Immutably insert one explicitly supplied node, keeping every supplied identity.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/insert-manifest-ui-node.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/insert-manifest-ui-node.ts",
+        "line": 21,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "InsertManifestUiNodeInput",
+        "ManifestUiNodeTreeMutationResult"
+      ],
+      "signatures": [
+        {
+          "label": "(manifest: AppManifest, input: InsertManifestUiNodeInput) => ManifestUiNodeTreeMutationResult",
+          "parameters": [
+            {
+              "name": "input",
+              "type": "InsertManifestUiNodeInput",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "manifest",
+              "type": "AppManifest",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "ManifestUiNodeTreeMutationResult",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "InsertManifestUiNodeInput",
+      "description": "Insertion of one explicitly supplied node. `index` addresses the parent's default children, or the\nnamed `slot` when given.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 145,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [
+        {
+          "name": "index",
+          "kind": "property",
+          "type": "number",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "node",
+          "kind": "property",
+          "type": "UiNode",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "parentId",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "screenId",
+          "kind": "property",
+          "type": "string",
+          "required": false,
+          "description": null
+        },
+        {
+          "name": "slot",
+          "kind": "property",
+          "type": "string",
+          "required": false,
+          "description": null
+        }
+      ],
+      "structuredRows": []
+    },
+    {
       "name": "listComponentRecipeDescriptors",
       "description": "List the component recipes that the published ZORA theme recipe metadata declares.",
       "isReadme": false,
@@ -3613,7 +3821,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 95,
+        "line": 98,
         "column": 1
       },
       "exportPaths": [
@@ -3665,6 +3873,26 @@
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
         "line": 84,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "ManifestUiNodeTreeMutationResult",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 170,
         "column": 1
       },
       "exportPaths": [
@@ -3772,7 +4000,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 151,
+        "line": 194,
         "column": 1
       },
       "exportPaths": [
@@ -3792,7 +4020,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 142,
+        "line": 185,
         "column": 1
       },
       "exportPaths": [
@@ -3859,6 +4087,105 @@
         }
       ],
       "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "moveManifestUiNode",
+      "description": "Immutably reorder or reparent one node within the ordered lists of its own screen.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/move-manifest-ui-node.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/move-manifest-ui-node.ts",
+        "line": 40,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "ManifestUiNodeTreeMutationResult",
+        "MoveManifestUiNodeInput"
+      ],
+      "signatures": [
+        {
+          "label": "(manifest: AppManifest, input: MoveManifestUiNodeInput) => ManifestUiNodeTreeMutationResult",
+          "parameters": [
+            {
+              "name": "input",
+              "type": "MoveManifestUiNodeInput",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "manifest",
+              "type": "AppManifest",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "ManifestUiNodeTreeMutationResult",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "MoveManifestUiNodeInput",
+      "description": "Move of one node within its screen. `index` addresses the destination list as it is after the node\nhas been taken out of its current position.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 157,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [
+        {
+          "name": "index",
+          "kind": "property",
+          "type": "number",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "nodeId",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "parentId",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "screenId",
+          "kind": "property",
+          "type": "string",
+          "required": false,
+          "description": null
+        },
+        {
+          "name": "slot",
+          "kind": "property",
+          "type": "string",
+          "required": false,
+          "description": null
+        }
+      ],
       "structuredRows": []
     },
     {
@@ -4111,6 +4438,84 @@
       "structuredRows": []
     },
     {
+      "name": "removeManifestUiNode",
+      "description": "Immutably remove one non-root subtree together with the data bindings it alone owned.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/authoring/remove-manifest-ui-node.ts",
+      "sourceLocation": {
+        "filePath": "src/authoring/remove-manifest-ui-node.ts",
+        "line": 25,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "ManifestUiNodeTreeMutationResult",
+        "RemoveManifestUiNodeInput"
+      ],
+      "signatures": [
+        {
+          "label": "(manifest: AppManifest, input: RemoveManifestUiNodeInput) => ManifestUiNodeTreeMutationResult",
+          "parameters": [
+            {
+              "name": "input",
+              "type": "RemoveManifestUiNodeInput",
+              "required": true,
+              "description": null
+            },
+            {
+              "name": "manifest",
+              "type": "AppManifest",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "ManifestUiNodeTreeMutationResult",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "RemoveManifestUiNodeInput",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/manifest-authoring.ts",
+      "sourceLocation": {
+        "filePath": "src/types/manifest-authoring.ts",
+        "line": 165,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [
+        {
+          "name": "nodeId",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "screenId",
+          "kind": "property",
+          "type": "string",
+          "required": false,
+          "description": null
+        }
+      ],
+      "structuredRows": []
+    },
+    {
       "name": "removeMediaAsset",
       "description": "Remove an unused media asset; reject when it is missing or still referenced by a node property, splash screen, or navigator branding or icon.",
       "isReadme": false,
@@ -4333,7 +4738,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 102,
+        "line": 105,
         "column": 1
       },
       "exportPaths": [
@@ -4423,7 +4828,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 108,
+        "line": 111,
         "column": 1
       },
       "exportPaths": [
@@ -4521,7 +4926,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 138,
+        "line": 181,
         "column": 1
       },
       "exportPaths": [
@@ -4978,7 +5383,7 @@
       "modulePath": "src/authoring/update-manifest-ui-node-property.ts",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 15,
+        "line": 16,
         "column": 1
       },
       "exportPaths": [
@@ -5021,7 +5426,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 119,
+        "line": 122,
         "column": 1
       },
       "exportPaths": [
@@ -5070,7 +5475,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 126,
+        "line": 129,
         "column": 1
       },
       "exportPaths": [
@@ -5320,7 +5725,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 163,
+        "line": 206,
         "column": 1
       },
       "exportPaths": [
@@ -5340,7 +5745,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 159,
+        "line": 202,
         "column": 1
       },
       "exportPaths": [
@@ -5627,7 +6032,7 @@
       "description": "Ask composed ZORA metadata whether a manifest node is the canonical draft placeholder.",
       "sourceLocation": {
         "filePath": "src/authoring/component-validation.ts",
-        "line": 9,
+        "line": 10,
         "column": 1
       }
     },
@@ -5636,16 +6041,16 @@
       "description": "Validate component availability through canonical core ZORA metadata.",
       "sourceLocation": {
         "filePath": "src/authoring/component-validation.ts",
-        "line": 16,
+        "line": 17,
         "column": 1
       }
     },
     {
       "name": "visitUiNode",
-      "description": "Visit every manifest child branch, including repeat empty-state nodes.",
+      "description": "Visit every manifest child branch, including named slots and repeat empty-state nodes.",
       "sourceLocation": {
         "filePath": "src/authoring/component-validation.ts",
-        "line": 39,
+        "line": 40,
         "column": 1
       }
     },
@@ -6541,6 +6946,24 @@
       }
     },
     {
+      "name": "insertManifestUiNode",
+      "description": "Immutably insert one explicitly supplied node, keeping every supplied identity.",
+      "sourceLocation": {
+        "filePath": "src/authoring/insert-manifest-ui-node.ts",
+        "line": 21,
+        "column": 1
+      }
+    },
+    {
+      "name": "getIdentityDiagnostic",
+      "description": "Reject identities already owned by a node or a retained binding anywhere in the manifest.",
+      "sourceLocation": {
+        "filePath": "src/authoring/insert-manifest-ui-node.ts",
+        "line": 70,
+        "column": 1
+      }
+    },
+    {
       "name": "isComponentRecipeFieldValue",
       "description": "Check one value against a field structure produced by `listComponentRecipeDescriptors`.",
       "sourceLocation": {
@@ -6622,6 +7045,51 @@
       }
     },
     {
+      "name": "moveManifestUiNode",
+      "description": "Immutably reorder or reparent one node within the ordered lists of its own screen.",
+      "sourceLocation": {
+        "filePath": "src/authoring/move-manifest-ui-node.ts",
+        "line": 40,
+        "column": 1
+      }
+    },
+    {
+      "name": "readDestinationList",
+      "description": "Read the destination list as it is once the moved node has left its current position.",
+      "sourceLocation": {
+        "filePath": "src/authoring/move-manifest-ui-node.ts",
+        "line": 74,
+        "column": 1
+      }
+    },
+    {
+      "name": "relocateUiNode",
+      "description": "Detach the node from its current list, then add it to the destination list.",
+      "sourceLocation": {
+        "filePath": "src/authoring/move-manifest-ui-node.ts",
+        "line": 88,
+        "column": 1
+      }
+    },
+    {
+      "name": "getMoveDiagnostic",
+      "description": "Reject cycles, lost repeat context and unsupported component relationships.",
+      "sourceLocation": {
+        "filePath": "src/authoring/move-manifest-ui-node.ts",
+        "line": 110,
+        "column": 1
+      }
+    },
+    {
+      "name": "placement",
+      "description": "Describe one unsupported placement.",
+      "sourceLocation": {
+        "filePath": "src/authoring/move-manifest-ui-node.ts",
+        "line": 137,
+        "column": 1
+      }
+    },
+    {
       "name": "moveBindingEvent",
       "description": "Immutably move one action within an event's explicitly ordered binding sequence.",
       "sourceLocation": {
@@ -6699,6 +7167,24 @@
       "sourceLocation": {
         "filePath": "src/authoring/registerUrlMediaAsset.ts",
         "line": 10,
+        "column": 1
+      }
+    },
+    {
+      "name": "removeManifestUiNode",
+      "description": "Immutably remove one non-root subtree together with the data bindings it alone owned.",
+      "sourceLocation": {
+        "filePath": "src/authoring/remove-manifest-ui-node.ts",
+        "line": 25,
+        "column": 1
+      }
+    },
+    {
+      "name": "withoutOrphanedBindings",
+      "description": "Drop bindings of removed identities that no remaining screen node still uses.",
+      "sourceLocation": {
+        "filePath": "src/authoring/remove-manifest-ui-node.ts",
+        "line": 56,
         "column": 1
       }
     },
@@ -6820,11 +7306,182 @@
       }
     },
     {
+      "name": "listUiNodeLists",
+      "description": "List every child branch of a node: default children, named slots and repeat empty state.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-lists.ts",
+        "line": 22,
+        "column": 1
+      }
+    },
+    {
+      "name": "readUiNodeList",
+      "description": "Read one ordered child list, treating an absent list as empty.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-lists.ts",
+        "line": 37,
+        "column": 1
+      }
+    },
+    {
+      "name": "writeUiNodeList",
+      "description": "Copy a node with one ordered child list replaced.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-lists.ts",
+        "line": 44,
+        "column": 1
+      }
+    },
+    {
+      "name": "updateUiNode",
+      "description": "Immutably update one node by identity, retaining every unrelated branch by reference.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-lists.ts",
+        "line": 57,
+        "column": 1
+      }
+    },
+    {
+      "name": "updateUiNodeAt",
+      "description": "Immutably update the node at one structural path, regardless of repeated identities.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-lists.ts",
+        "line": 72,
+        "column": 1
+      }
+    },
+    {
+      "name": "insertUiNodeAt",
+      "description": "Copy a list with one node added at a position.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-lists.ts",
+        "line": 86,
+        "column": 1
+      }
+    },
+    {
+      "name": "removeUiNodeAt",
+      "description": "Copy a list without the node at one position.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-lists.ts",
+        "line": 95,
+        "column": 1
+      }
+    },
+    {
+      "name": "findUiNodePosition",
+      "description": "Find the exact structural position of a uniquely identified node below one screen root.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-mutation.ts",
+        "line": 27,
+        "column": 1
+      }
+    },
+    {
+      "name": "collectUiNodeIds",
+      "description": "Collect the identities of one subtree in traversal order.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-mutation.ts",
+        "line": 48,
+        "column": 1
+      }
+    },
+    {
+      "name": "isInsertionIndex",
+      "description": "Accept an index that addresses an existing position or the end of a list.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-mutation.ts",
+        "line": 55,
+        "column": 1
+      }
+    },
+    {
+      "name": "readScreenRoot",
+      "description": "Read the root of a screen that node resolution has already established.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-mutation.ts",
+        "line": 60,
+        "column": 1
+      }
+    },
+    {
+      "name": "withScreenRoot",
+      "description": "Copy the manifest with one screen root replaced.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-mutation.ts",
+        "line": 65,
+        "column": 1
+      }
+    },
+    {
+      "name": "readResolvedScreen",
+      "description": "Read one resolved screen registry entry.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-mutation.ts",
+        "line": 71,
+        "column": 1
+      }
+    },
+    {
+      "name": "acceptUiNodeMutation",
+      "description": "Accept a mutated manifest only when Contracts validates it.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-mutation.ts",
+        "line": 78,
+        "column": 1
+      }
+    },
+    {
+      "name": "rejectUiNodeMutation",
+      "description": "Create the explicit rejected result shared by UI tree mutations.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-mutation.ts",
+        "line": 89,
+        "column": 1
+      }
+    },
+    {
+      "name": "getPlacementDiagnostic",
+      "description": "Check one parent and child relationship against published component metadata.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-placement.ts",
+        "line": 13,
+        "column": 1
+      }
+    },
+    {
+      "name": "getSubtreeDiagnostic",
+      "description": "Check every parent and child relationship inside an explicitly supplied subtree.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-placement.ts",
+        "line": 33,
+        "column": 1
+      }
+    },
+    {
+      "name": "getAllowedChildren",
+      "description": "Select the component types accepted by one list; undeclared slots accept nothing.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-placement.ts",
+        "line": 44,
+        "column": 1
+      }
+    },
+    {
+      "name": "unknownComponent",
+      "description": "Describe a node whose component is not published.",
+      "sourceLocation": {
+        "filePath": "src/authoring/ui-node-placement.ts",
+        "line": 59,
+        "column": 1
+      }
+    },
+    {
       "name": "updateManifestUiNodeProperty",
       "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 15,
+        "line": 16,
         "column": 1
       }
     },
@@ -6833,7 +7490,7 @@
       "description": "Reject a mutation that is not authorized by the selected component's published metadata.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 37,
+        "line": 38,
         "column": 1
       }
     },
@@ -6842,7 +7499,7 @@
       "description": "Accept only the scalar literals and exact enum members that published component metadata declares.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 82,
+        "line": 83,
         "column": 1
       }
     },
@@ -6851,16 +7508,7 @@
       "description": "Copy the selected screen root after the unique node has been resolved.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 95,
-        "column": 1
-      }
-    },
-    {
-      "name": "updateNodeProperty",
-      "description": "Copy only the selected node's branch while retaining every unrelated manifest value.",
-      "sourceLocation": {
-        "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 115,
+        "line": 96,
         "column": 1
       }
     },
@@ -6869,7 +7517,7 @@
       "description": "Identify a literal property that has a retained manifest binding.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 145,
+        "line": 119,
         "column": 1
       }
     },
@@ -6878,7 +7526,7 @@
       "description": "Build a consistent diagnostic for one rejected authoring request.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 152,
+        "line": 126,
         "column": 1
       }
     },
@@ -6887,7 +7535,7 @@
       "description": "Create the explicit rejected result returned by manifest-node authoring operations.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 162,
+        "line": 136,
         "column": 1
       }
     },
@@ -10111,6 +10759,14 @@
     },
     {
       "kind": "export",
+      "name": "insertManifestUiNode",
+      "sourcePath": "src/authoring/insert-manifest-ui-node.ts",
+      "symbolName": "insertManifestUiNode",
+      "description": "Immutably insert one explicitly supplied node, keeping every supplied identity.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
       "name": "listComponentRecipeDescriptors",
       "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts",
       "symbolName": "listComponentRecipeDescriptors",
@@ -10159,6 +10815,14 @@
     },
     {
       "kind": "export",
+      "name": "moveManifestUiNode",
+      "sourcePath": "src/authoring/move-manifest-ui-node.ts",
+      "symbolName": "moveManifestUiNode",
+      "description": "Immutably reorder or reparent one node within the ordered lists of its own screen.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
       "name": "registerUrlMediaAsset",
       "sourcePath": "src/authoring/registerUrlMediaAsset.ts",
       "symbolName": "registerUrlMediaAsset",
@@ -10179,6 +10843,14 @@
       "sourcePath": "src/authoring/removeBindingProp.ts",
       "symbolName": "removeBindingProp",
       "description": "Immutably remove one prop binding and delete an otherwise empty component registry entry; an unbound property returns the registry unchanged.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
+      "name": "removeManifestUiNode",
+      "sourcePath": "src/authoring/remove-manifest-ui-node.ts",
+      "symbolName": "removeManifestUiNode",
+      "description": "Immutably remove one non-root subtree together with the data bindings it alone owned.",
       "isReadme": false
     },
     {
@@ -10344,6 +11016,21 @@
       {
         "fromPath": "src/index.ts",
         "toPath": "src/authoring/index.ts",
+        "sourcePath": "src/index.ts"
+      },
+      {
+        "fromPath": "src/index.ts",
+        "toPath": "src/authoring/insert-manifest-ui-node.ts",
+        "sourcePath": "src/index.ts"
+      },
+      {
+        "fromPath": "src/index.ts",
+        "toPath": "src/authoring/move-manifest-ui-node.ts",
+        "sourcePath": "src/index.ts"
+      },
+      {
+        "fromPath": "src/index.ts",
+        "toPath": "src/authoring/remove-manifest-ui-node.ts",
         "sourcePath": "src/index.ts"
       },
       {
@@ -10564,6 +11251,11 @@
       {
         "fromPath": "src/authoring/component-validation.ts",
         "toPath": "src/authoring/compose-category-manifest.ts",
+        "sourcePath": "src/authoring/component-validation.ts"
+      },
+      {
+        "fromPath": "src/authoring/component-validation.ts",
+        "toPath": "src/authoring/ui-node-lists.ts",
         "sourcePath": "src/authoring/component-validation.ts"
       },
       {
@@ -11008,6 +11700,11 @@
       },
       {
         "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/insert-manifest-ui-node.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
         "toPath": "src/authoring/listComponentRecipeDescriptors.ts",
         "sourcePath": "src/authoring/index.ts"
       },
@@ -11018,12 +11715,22 @@
       },
       {
         "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/move-manifest-ui-node.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
         "toPath": "src/authoring/moveBindingEvent.ts",
         "sourcePath": "src/authoring/index.ts"
       },
       {
         "fromPath": "src/authoring/index.ts",
         "toPath": "src/authoring/registerUrlMediaAsset.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/authoring/remove-manifest-ui-node.ts",
         "sourcePath": "src/authoring/index.ts"
       },
       {
@@ -11082,9 +11789,59 @@
         "sourcePath": "src/authoring/index.ts"
       },
       {
+        "fromPath": "src/authoring/insert-manifest-ui-node.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromPath": "src/authoring/insert-manifest-ui-node.ts",
+        "toPath": "src/authoring/resolve-manifest-ui-node.ts",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromPath": "src/authoring/insert-manifest-ui-node.ts",
+        "toPath": "src/authoring/ui-node-lists.ts",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromPath": "src/authoring/insert-manifest-ui-node.ts",
+        "toPath": "src/authoring/ui-node-mutation.ts",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromPath": "src/authoring/insert-manifest-ui-node.ts",
+        "toPath": "src/authoring/ui-node-placement.ts",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
         "fromPath": "src/authoring/listComponentRecipeDescriptors.ts",
         "toPath": "src/types/component-recipe-authoring.ts",
         "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
+        "fromPath": "src/authoring/move-manifest-ui-node.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromPath": "src/authoring/move-manifest-ui-node.ts",
+        "toPath": "src/authoring/resolve-manifest-ui-node.ts",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromPath": "src/authoring/move-manifest-ui-node.ts",
+        "toPath": "src/authoring/ui-node-lists.ts",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromPath": "src/authoring/move-manifest-ui-node.ts",
+        "toPath": "src/authoring/ui-node-mutation.ts",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromPath": "src/authoring/move-manifest-ui-node.ts",
+        "toPath": "src/authoring/ui-node-placement.ts",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
       },
       {
         "fromPath": "src/authoring/moveBindingEvent.ts",
@@ -11142,6 +11899,26 @@
         "sourcePath": "src/authoring/registerUrlMediaAsset.ts"
       },
       {
+        "fromPath": "src/authoring/remove-manifest-ui-node.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromPath": "src/authoring/remove-manifest-ui-node.ts",
+        "toPath": "src/authoring/resolve-manifest-ui-node.ts",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromPath": "src/authoring/remove-manifest-ui-node.ts",
+        "toPath": "src/authoring/ui-node-lists.ts",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromPath": "src/authoring/remove-manifest-ui-node.ts",
+        "toPath": "src/authoring/ui-node-mutation.ts",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
         "fromPath": "src/authoring/removeBindingEvent.ts",
         "toPath": "src/authoring/writeComponentDataBinding.ts",
         "sourcePath": "src/authoring/removeBindingEvent.ts"
@@ -11177,6 +11954,31 @@
         "sourcePath": "src/authoring/resolve-manifest-ui-node.ts"
       },
       {
+        "fromPath": "src/authoring/ui-node-mutation.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/ui-node-mutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/ui-node-mutation.ts",
+        "toPath": "src/authoring/component-validation.ts",
+        "sourcePath": "src/authoring/ui-node-mutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/ui-node-mutation.ts",
+        "toPath": "src/authoring/ui-node-lists.ts",
+        "sourcePath": "src/authoring/ui-node-mutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/ui-node-placement.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/ui-node-placement.ts"
+      },
+      {
+        "fromPath": "src/authoring/ui-node-placement.ts",
+        "toPath": "src/authoring/ui-node-lists.ts",
+        "sourcePath": "src/authoring/ui-node-placement.ts"
+      },
+      {
         "fromPath": "src/authoring/update-manifest-ui-node-property.ts",
         "toPath": "src/types/manifest-authoring.ts",
         "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
@@ -11184,6 +11986,11 @@
       {
         "fromPath": "src/authoring/update-manifest-ui-node-property.ts",
         "toPath": "src/authoring/resolve-manifest-ui-node.ts",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromPath": "src/authoring/update-manifest-ui-node-property.ts",
+        "toPath": "src/authoring/ui-node-lists.ts",
         "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
       },
       {
@@ -12148,6 +12955,12 @@
         "fromSymbol": "visitUiNode",
         "toSymbol": "visitor",
         "callExpression": "visitor",
+        "sourcePath": "src/authoring/component-validation.ts"
+      },
+      {
+        "fromSymbol": "visitUiNode",
+        "toSymbol": "listUiNodeLists",
+        "callExpression": "listUiNodeLists",
         "sourcePath": "src/authoring/component-validation.ts"
       },
       {
@@ -13147,6 +13960,102 @@
         "sourcePath": "src/authoring/createUrlMediaAsset.ts"
       },
       {
+        "fromSymbol": "insertManifestUiNode",
+        "toSymbol": "resolveManifestUiNode",
+        "callExpression": "resolveManifestUiNode",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "insertManifestUiNode",
+        "toSymbol": "readUiNodeList",
+        "callExpression": "readUiNodeList",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "insertManifestUiNode",
+        "toSymbol": "isInsertionIndex",
+        "callExpression": "isInsertionIndex",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "insertManifestUiNode",
+        "toSymbol": "rejectUiNodeMutation",
+        "callExpression": "rejectUiNodeMutation",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "insertManifestUiNode",
+        "toSymbol": "readScreenRoot",
+        "callExpression": "readScreenRoot",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "insertManifestUiNode",
+        "toSymbol": "withScreenRoot",
+        "callExpression": "withScreenRoot",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "insertManifestUiNode",
+        "toSymbol": "updateUiNode",
+        "callExpression": "updateUiNode",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/insert-manifest-ui-node.ts",
+        "toSymbol": "writeUiNodeList",
+        "callExpression": "writeUiNodeList",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/insert-manifest-ui-node.ts",
+        "toSymbol": "insertUiNodeAt",
+        "callExpression": "insertUiNodeAt",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "insertManifestUiNode",
+        "toSymbol": "parseAppManifest",
+        "callExpression": "parseAppManifest",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "insertManifestUiNode",
+        "toSymbol": "getIdentityDiagnostic",
+        "callExpression": "getIdentityDiagnostic",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "insertManifestUiNode",
+        "toSymbol": "getPlacementDiagnostic",
+        "callExpression": "getPlacementDiagnostic",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "insertManifestUiNode",
+        "toSymbol": "getSubtreeDiagnostic",
+        "callExpression": "getSubtreeDiagnostic",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "insertManifestUiNode",
+        "toSymbol": "acceptUiNodeMutation",
+        "callExpression": "acceptUiNodeMutation",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/insert-manifest-ui-node.ts",
+        "toSymbol": "collectUiNodeIds",
+        "callExpression": "collectUiNodeIds",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "getIdentityDiagnostic",
+        "toSymbol": "collectUiNodeIds",
+        "callExpression": "collectUiNodeIds",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
         "fromSymbol": "isStructureMutation",
         "toSymbol": "isRecord",
         "callExpression": "isRecord",
@@ -13169,6 +14078,150 @@
         "toSymbol": "filterAndSort",
         "callExpression": "filterAndSort",
         "sourcePath": "src/authoring/listMediaAssets.ts"
+      },
+      {
+        "fromSymbol": "moveManifestUiNode",
+        "toSymbol": "resolveManifestUiNode",
+        "callExpression": "resolveManifestUiNode",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "moveManifestUiNode",
+        "toSymbol": "readScreenRoot",
+        "callExpression": "readScreenRoot",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "moveManifestUiNode",
+        "toSymbol": "findUiNodePosition",
+        "callExpression": "findUiNodePosition",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "moveManifestUiNode",
+        "toSymbol": "rejectUiNodeMutation",
+        "callExpression": "rejectUiNodeMutation",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "moveManifestUiNode",
+        "toSymbol": "placement",
+        "callExpression": "placement",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "moveManifestUiNode",
+        "toSymbol": "getMoveDiagnostic",
+        "callExpression": "getMoveDiagnostic",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "moveManifestUiNode",
+        "toSymbol": "readDestinationList",
+        "callExpression": "readDestinationList",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "moveManifestUiNode",
+        "toSymbol": "isInsertionIndex",
+        "callExpression": "isInsertionIndex",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "moveManifestUiNode",
+        "toSymbol": "relocateUiNode",
+        "callExpression": "relocateUiNode",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "moveManifestUiNode",
+        "toSymbol": "acceptUiNodeMutation",
+        "callExpression": "acceptUiNodeMutation",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "moveManifestUiNode",
+        "toSymbol": "withScreenRoot",
+        "callExpression": "withScreenRoot",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "readDestinationList",
+        "toSymbol": "writeUiNodeList",
+        "callExpression": "writeUiNodeList",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "readDestinationList",
+        "toSymbol": "removeUiNodeAt",
+        "callExpression": "removeUiNodeAt",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "readDestinationList",
+        "toSymbol": "readUiNodeList",
+        "callExpression": "readUiNodeList",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "relocateUiNode",
+        "toSymbol": "updateUiNodeAt",
+        "callExpression": "updateUiNodeAt",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/move-manifest-ui-node.ts",
+        "toSymbol": "writeUiNodeList",
+        "callExpression": "writeUiNodeList",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/move-manifest-ui-node.ts",
+        "toSymbol": "removeUiNodeAt",
+        "callExpression": "removeUiNodeAt",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/move-manifest-ui-node.ts",
+        "toSymbol": "readUiNodeList",
+        "callExpression": "readUiNodeList",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "relocateUiNode",
+        "toSymbol": "updateUiNode",
+        "callExpression": "updateUiNode",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/move-manifest-ui-node.ts",
+        "toSymbol": "insertUiNodeAt",
+        "callExpression": "insertUiNodeAt",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "getMoveDiagnostic",
+        "toSymbol": "placement",
+        "callExpression": "placement",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "getMoveDiagnostic",
+        "toSymbol": "collectUiNodeIds",
+        "callExpression": "collectUiNodeIds",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "getMoveDiagnostic",
+        "toSymbol": "findUiNodePosition",
+        "callExpression": "findUiNodePosition",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "getMoveDiagnostic",
+        "toSymbol": "getPlacementDiagnostic",
+        "callExpression": "getPlacementDiagnostic",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
       },
       {
         "fromSymbol": "moveBindingEvent",
@@ -13277,6 +14330,84 @@
         "toSymbol": "upsertMediaAsset",
         "callExpression": "upsertMediaAsset",
         "sourcePath": "src/authoring/registerUrlMediaAsset.ts"
+      },
+      {
+        "fromSymbol": "removeManifestUiNode",
+        "toSymbol": "resolveManifestUiNode",
+        "callExpression": "resolveManifestUiNode",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "removeManifestUiNode",
+        "toSymbol": "readScreenRoot",
+        "callExpression": "readScreenRoot",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "removeManifestUiNode",
+        "toSymbol": "findUiNodePosition",
+        "callExpression": "findUiNodePosition",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "removeManifestUiNode",
+        "toSymbol": "rejectUiNodeMutation",
+        "callExpression": "rejectUiNodeMutation",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "removeManifestUiNode",
+        "toSymbol": "updateUiNodeAt",
+        "callExpression": "updateUiNodeAt",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/remove-manifest-ui-node.ts",
+        "toSymbol": "writeUiNodeList",
+        "callExpression": "writeUiNodeList",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/remove-manifest-ui-node.ts",
+        "toSymbol": "removeUiNodeAt",
+        "callExpression": "removeUiNodeAt",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/remove-manifest-ui-node.ts",
+        "toSymbol": "readUiNodeList",
+        "callExpression": "readUiNodeList",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "removeManifestUiNode",
+        "toSymbol": "acceptUiNodeMutation",
+        "callExpression": "acceptUiNodeMutation",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "removeManifestUiNode",
+        "toSymbol": "withoutOrphanedBindings",
+        "callExpression": "withoutOrphanedBindings",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "removeManifestUiNode",
+        "toSymbol": "withScreenRoot",
+        "callExpression": "withScreenRoot",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "removeManifestUiNode",
+        "toSymbol": "collectUiNodeIds",
+        "callExpression": "collectUiNodeIds",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/remove-manifest-ui-node.ts",
+        "toSymbol": "collectUiNodeIds",
+        "callExpression": "collectUiNodeIds",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
       },
       {
         "fromSymbol": "removeBindingEvent",
@@ -13405,6 +14536,156 @@
         "sourcePath": "src/authoring/toStructureValue.ts"
       },
       {
+        "fromSymbol": "readUiNodeList",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/ui-node-lists.ts"
+      },
+      {
+        "fromSymbol": "updateUiNode",
+        "toSymbol": "update",
+        "callExpression": "update",
+        "sourcePath": "src/authoring/ui-node-lists.ts"
+      },
+      {
+        "fromSymbol": "updateUiNode",
+        "toSymbol": "listUiNodeLists",
+        "callExpression": "listUiNodeLists",
+        "sourcePath": "src/authoring/ui-node-lists.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/ui-node-lists.ts",
+        "toSymbol": "updateUiNode",
+        "callExpression": "updateUiNode",
+        "sourcePath": "src/authoring/ui-node-lists.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/ui-node-lists.ts",
+        "toSymbol": "writeUiNodeList",
+        "callExpression": "writeUiNodeList",
+        "sourcePath": "src/authoring/ui-node-lists.ts"
+      },
+      {
+        "fromSymbol": "updateUiNodeAt",
+        "toSymbol": "update",
+        "callExpression": "update",
+        "sourcePath": "src/authoring/ui-node-lists.ts"
+      },
+      {
+        "fromSymbol": "updateUiNodeAt",
+        "toSymbol": "readUiNodeList",
+        "callExpression": "readUiNodeList",
+        "sourcePath": "src/authoring/ui-node-lists.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/ui-node-lists.ts",
+        "toSymbol": "updateUiNodeAt",
+        "callExpression": "updateUiNodeAt",
+        "sourcePath": "src/authoring/ui-node-lists.ts"
+      },
+      {
+        "fromSymbol": "updateUiNodeAt",
+        "toSymbol": "writeUiNodeList",
+        "callExpression": "writeUiNodeList",
+        "sourcePath": "src/authoring/ui-node-lists.ts"
+      },
+      {
+        "fromSymbol": "findUiNodePosition",
+        "toSymbol": "listUiNodeLists",
+        "callExpression": "listUiNodeLists",
+        "sourcePath": "src/authoring/ui-node-mutation.ts"
+      },
+      {
+        "fromSymbol": "findUiNodePosition",
+        "toSymbol": "findUiNodePosition",
+        "callExpression": "findUiNodePosition",
+        "sourcePath": "src/authoring/ui-node-mutation.ts"
+      },
+      {
+        "fromSymbol": "collectUiNodeIds",
+        "toSymbol": "visitUiNode",
+        "callExpression": "visitUiNode",
+        "sourcePath": "src/authoring/ui-node-mutation.ts"
+      },
+      {
+        "fromSymbol": "readScreenRoot",
+        "toSymbol": "readResolvedScreen",
+        "callExpression": "readResolvedScreen",
+        "sourcePath": "src/authoring/ui-node-mutation.ts"
+      },
+      {
+        "fromSymbol": "withScreenRoot",
+        "toSymbol": "readResolvedScreen",
+        "callExpression": "readResolvedScreen",
+        "sourcePath": "src/authoring/ui-node-mutation.ts"
+      },
+      {
+        "fromSymbol": "withScreenRoot",
+        "toSymbol": "withOwnProperty",
+        "callExpression": "withOwnProperty",
+        "sourcePath": "src/authoring/ui-node-mutation.ts"
+      },
+      {
+        "fromSymbol": "readResolvedScreen",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/ui-node-mutation.ts"
+      },
+      {
+        "fromSymbol": "acceptUiNodeMutation",
+        "toSymbol": "parseAppManifest",
+        "callExpression": "parseAppManifest",
+        "sourcePath": "src/authoring/ui-node-mutation.ts"
+      },
+      {
+        "fromSymbol": "acceptUiNodeMutation",
+        "toSymbol": "rejectUiNodeMutation",
+        "callExpression": "rejectUiNodeMutation",
+        "sourcePath": "src/authoring/ui-node-mutation.ts"
+      },
+      {
+        "fromSymbol": "getPlacementDiagnostic",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/ui-node-placement.ts"
+      },
+      {
+        "fromSymbol": "getPlacementDiagnostic",
+        "toSymbol": "unknownComponent",
+        "callExpression": "unknownComponent",
+        "sourcePath": "src/authoring/ui-node-placement.ts"
+      },
+      {
+        "fromSymbol": "getPlacementDiagnostic",
+        "toSymbol": "getAllowedChildren",
+        "callExpression": "getAllowedChildren",
+        "sourcePath": "src/authoring/ui-node-placement.ts"
+      },
+      {
+        "fromSymbol": "getSubtreeDiagnostic",
+        "toSymbol": "listUiNodeLists",
+        "callExpression": "listUiNodeLists",
+        "sourcePath": "src/authoring/ui-node-placement.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/ui-node-placement.ts",
+        "toSymbol": "getPlacementDiagnostic",
+        "callExpression": "getPlacementDiagnostic",
+        "sourcePath": "src/authoring/ui-node-placement.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/ui-node-placement.ts",
+        "toSymbol": "getSubtreeDiagnostic",
+        "callExpression": "getSubtreeDiagnostic",
+        "sourcePath": "src/authoring/ui-node-placement.ts"
+      },
+      {
+        "fromSymbol": "getAllowedChildren",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/ui-node-placement.ts"
+      },
+      {
         "fromSymbol": "updateManifestUiNodeProperty",
         "toSymbol": "resolveManifestUiNode",
         "callExpression": "resolveManifestUiNode",
@@ -13448,14 +14729,8 @@
       },
       {
         "fromSymbol": "createUpdatedManifest",
-        "toSymbol": "updateNodeProperty",
-        "callExpression": "updateNodeProperty",
-        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
-      },
-      {
-        "fromSymbol": "src/authoring/update-manifest-ui-node-property.ts",
-        "toSymbol": "updateNodeProperty",
-        "callExpression": "updateNodeProperty",
+        "toSymbol": "updateUiNode",
+        "callExpression": "updateUiNode",
         "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
       },
       {
@@ -18242,6 +19517,51 @@
         "sourcePath": "src/authoring/upsertScreen.ts"
       },
       {
+        "fromSymbol": "insertManifestUiNode",
+        "toType": "AppManifest",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "insertManifestUiNode",
+        "toType": "InsertManifestUiNodeInput",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "insertManifestUiNode",
+        "toType": "ManifestUiNodeTreeMutationResult",
+        "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "moveManifestUiNode",
+        "toType": "AppManifest",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "moveManifestUiNode",
+        "toType": "ManifestUiNodeTreeMutationResult",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "moveManifestUiNode",
+        "toType": "MoveManifestUiNodeInput",
+        "sourcePath": "src/authoring/move-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "removeManifestUiNode",
+        "toType": "AppManifest",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "removeManifestUiNode",
+        "toType": "ManifestUiNodeTreeMutationResult",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "removeManifestUiNode",
+        "toType": "RemoveManifestUiNodeInput",
+        "sourcePath": "src/authoring/remove-manifest-ui-node.ts"
+      },
+      {
         "fromSymbol": "resolveManifestUiNode",
         "toType": "AppManifest",
         "sourcePath": "src/authoring/resolve-manifest-ui-node.ts"
@@ -18480,6 +19800,11 @@
         "fromSymbol": "TemplateDefinition",
         "toType": "AppManifest",
         "sourcePath": "src/templates/catalog.ts"
+      },
+      {
+        "fromSymbol": "InsertManifestUiNodeInput",
+        "toType": "UiNode",
+        "sourcePath": "src/types/manifest-authoring.ts"
       },
       {
         "fromSymbol": "ManifestUiNodeAuthoringDiagnostic",

@@ -34,15 +34,18 @@ graph LR
   module_src_authoring_createThemeProjections_ts["src/authoring/createThemeProjections.ts"]
   module_src_authoring_createUrlMediaAsset_ts["src/authoring/createUrlMediaAsset.ts"]
   module_src_authoring_index_ts["src/authoring/index.ts"]
+  module_src_authoring_insert_manifest_ui_node_ts["src/authoring/insert-manifest-ui-node.ts"]
   module_src_authoring_isComponentRecipeFieldValue_ts["src/authoring/isComponentRecipeFieldValue.ts"]
   module_src_authoring_isStructureMutation_ts["src/authoring/isStructureMutation.ts"]
   module_src_authoring_listComponentRecipeDescriptors_ts["src/authoring/listComponentRecipeDescriptors.ts"]
   module_src_authoring_listMediaAssets_ts["src/authoring/listMediaAssets.ts"]
   module_src_authoring_materializeScreenRequirements_ts["src/authoring/materializeScreenRequirements.ts"]
+  module_src_authoring_move_manifest_ui_node_ts["src/authoring/move-manifest-ui-node.ts"]
   module_src_authoring_moveBindingEvent_ts["src/authoring/moveBindingEvent.ts"]
   module_src_authoring_projectAnkhAuthoringStructure_ts["src/authoring/projectAnkhAuthoringStructure.ts"]
   module_src_authoring_projectAnkhAuthoringTheme_ts["src/authoring/projectAnkhAuthoringTheme.ts"]
   module_src_authoring_registerUrlMediaAsset_ts["src/authoring/registerUrlMediaAsset.ts"]
+  module_src_authoring_remove_manifest_ui_node_ts["src/authoring/remove-manifest-ui-node.ts"]
   module_src_authoring_removeBindingEvent_ts["src/authoring/removeBindingEvent.ts"]
   module_src_authoring_removeBindingProp_ts["src/authoring/removeBindingProp.ts"]
   module_src_authoring_removeMediaAsset_ts["src/authoring/removeMediaAsset.ts"]
@@ -52,6 +55,9 @@ graph LR
   module_src_authoring_splash_screen_ts["src/authoring/splash-screen.ts"]
   module_src_authoring_toStructureMutation_ts["src/authoring/toStructureMutation.ts"]
   module_src_authoring_toStructureValue_ts["src/authoring/toStructureValue.ts"]
+  module_src_authoring_ui_node_lists_ts["src/authoring/ui-node-lists.ts"]
+  module_src_authoring_ui_node_mutation_ts["src/authoring/ui-node-mutation.ts"]
+  module_src_authoring_ui_node_placement_ts["src/authoring/ui-node-placement.ts"]
   module_src_authoring_update_manifest_ui_node_property_ts["src/authoring/update-manifest-ui-node-property.ts"]
   module_src_authoring_updateScreenMetadata_ts["src/authoring/updateScreenMetadata.ts"]
   module_src_authoring_updateScreenRequirements_ts["src/authoring/updateScreenRequirements.ts"]
@@ -229,6 +235,12 @@ graph LR
   module_src_design_category_types_ts --> export_DesignDensity
   export_DesignShape["DesignShape"]
   module_src_design_category_types_ts --> export_DesignShape
+  export_insertManifestUiNode["insertManifestUiNode"]
+  module_src_authoring_insert_manifest_ui_node_ts --> export_insertManifestUiNode
+  export_insertManifestUiNode -.-> export_InsertManifestUiNodeInput
+  export_insertManifestUiNode -.-> export_ManifestUiNodeTreeMutationResult
+  export_InsertManifestUiNodeInput["InsertManifestUiNodeInput"]
+  module_src_types_manifest_authoring_ts --> export_InsertManifestUiNodeInput
   export_listComponentRecipeDescriptors["listComponentRecipeDescriptors"]
   module_src_authoring_listComponentRecipeDescriptors_ts --> export_listComponentRecipeDescriptors
   export_listComponentRecipeDescriptors -.-> export_ComponentRecipeDescriptor
@@ -255,6 +267,8 @@ graph LR
   export_ManifestUiNodeAuthoringDiagnostic -.-> export_ManifestUiNodeAuthoringDiagnosticCode
   export_ManifestUiNodeAuthoringDiagnosticCode["ManifestUiNodeAuthoringDiagnosticCode"]
   module_src_types_manifest_authoring_ts --> export_ManifestUiNodeAuthoringDiagnosticCode
+  export_ManifestUiNodeTreeMutationResult["ManifestUiNodeTreeMutationResult"]
+  module_src_types_manifest_authoring_ts --> export_ManifestUiNodeTreeMutationResult
   export_materializeTemplateRevision["materializeTemplateRevision"]
   module_src_projectSeed_ts --> export_materializeTemplateRevision
   export_materializeTemplateRevision -.-> export_CreateProjectSeedResult
@@ -268,6 +282,12 @@ graph LR
   module_src_types_manifest_authoring_ts --> export_MediaAssetUsage
   export_moveBindingEvent["moveBindingEvent"]
   module_src_authoring_moveBindingEvent_ts --> export_moveBindingEvent
+  export_moveManifestUiNode["moveManifestUiNode"]
+  module_src_authoring_move_manifest_ui_node_ts --> export_moveManifestUiNode
+  export_moveManifestUiNode -.-> export_ManifestUiNodeTreeMutationResult
+  export_moveManifestUiNode -.-> export_MoveManifestUiNodeInput
+  export_MoveManifestUiNodeInput["MoveManifestUiNodeInput"]
+  module_src_types_manifest_authoring_ts --> export_MoveManifestUiNodeInput
   export_OAUTH_CALLBACK_ROUTE["OAUTH_CALLBACK_ROUTE"]
   module_src_fixtures_oauth_ts --> export_OAUTH_CALLBACK_ROUTE
   export_OAUTH_FIXTURE_IDS["OAUTH_FIXTURE_IDS"]
@@ -283,6 +303,12 @@ graph LR
   module_src_authoring_removeBindingEvent_ts --> export_removeBindingEvent
   export_removeBindingProp["removeBindingProp"]
   module_src_authoring_removeBindingProp_ts --> export_removeBindingProp
+  export_removeManifestUiNode["removeManifestUiNode"]
+  module_src_authoring_remove_manifest_ui_node_ts --> export_removeManifestUiNode
+  export_removeManifestUiNode -.-> export_ManifestUiNodeTreeMutationResult
+  export_removeManifestUiNode -.-> export_RemoveManifestUiNodeInput
+  export_RemoveManifestUiNodeInput["RemoveManifestUiNodeInput"]
+  module_src_types_manifest_authoring_ts --> export_RemoveManifestUiNodeInput
   export_removeMediaAsset["removeMediaAsset"]
   module_src_authoring_removeMediaAsset_ts --> export_removeMediaAsset
   export_removeMediaAsset -.-> export_MediaAssetRemovalResult

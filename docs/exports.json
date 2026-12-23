@@ -1968,6 +1968,105 @@
     "structuredRows": []
   },
   {
+    "name": "insertManifestUiNode",
+    "description": "Immutably insert one explicitly supplied node, keeping every supplied identity.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/insert-manifest-ui-node.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/insert-manifest-ui-node.ts",
+      "line": 21,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "InsertManifestUiNodeInput",
+      "ManifestUiNodeTreeMutationResult"
+    ],
+    "signatures": [
+      {
+        "label": "(manifest: AppManifest, input: InsertManifestUiNodeInput) => ManifestUiNodeTreeMutationResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "InsertManifestUiNodeInput",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "manifest",
+            "type": "AppManifest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ManifestUiNodeTreeMutationResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "InsertManifestUiNodeInput",
+    "description": "Insertion of one explicitly supplied node. `index` addresses the parent's default children, or the\nnamed `slot` when given.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 145,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "index",
+        "kind": "property",
+        "type": "number",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "node",
+        "kind": "property",
+        "type": "UiNode",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "parentId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "screenId",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "slot",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
     "name": "listComponentRecipeDescriptors",
     "description": "List the component recipes that the published ZORA theme recipe metadata declares.",
     "isReadme": false,
@@ -2224,7 +2323,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 95,
+      "line": 98,
       "column": 1
     },
     "exportPaths": [
@@ -2276,6 +2375,26 @@
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
       "line": 84,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "ManifestUiNodeTreeMutationResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 170,
       "column": 1
     },
     "exportPaths": [
@@ -2383,7 +2502,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 151,
+      "line": 194,
       "column": 1
     },
     "exportPaths": [
@@ -2403,7 +2522,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 142,
+      "line": 185,
       "column": 1
     },
     "exportPaths": [
@@ -2470,6 +2589,105 @@
       }
     ],
     "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "moveManifestUiNode",
+    "description": "Immutably reorder or reparent one node within the ordered lists of its own screen.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/move-manifest-ui-node.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/move-manifest-ui-node.ts",
+      "line": 40,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ManifestUiNodeTreeMutationResult",
+      "MoveManifestUiNodeInput"
+    ],
+    "signatures": [
+      {
+        "label": "(manifest: AppManifest, input: MoveManifestUiNodeInput) => ManifestUiNodeTreeMutationResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "MoveManifestUiNodeInput",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "manifest",
+            "type": "AppManifest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ManifestUiNodeTreeMutationResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "MoveManifestUiNodeInput",
+    "description": "Move of one node within its screen. `index` addresses the destination list as it is after the node\nhas been taken out of its current position.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 157,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "index",
+        "kind": "property",
+        "type": "number",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "nodeId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "parentId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "screenId",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "slot",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      }
+    ],
     "structuredRows": []
   },
   {
@@ -2722,6 +2940,84 @@
     "structuredRows": []
   },
   {
+    "name": "removeManifestUiNode",
+    "description": "Immutably remove one non-root subtree together with the data bindings it alone owned.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/remove-manifest-ui-node.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/remove-manifest-ui-node.ts",
+      "line": 25,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ManifestUiNodeTreeMutationResult",
+      "RemoveManifestUiNodeInput"
+    ],
+    "signatures": [
+      {
+        "label": "(manifest: AppManifest, input: RemoveManifestUiNodeInput) => ManifestUiNodeTreeMutationResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "RemoveManifestUiNodeInput",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "manifest",
+            "type": "AppManifest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ManifestUiNodeTreeMutationResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "RemoveManifestUiNodeInput",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 165,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "nodeId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "screenId",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
     "name": "removeMediaAsset",
     "description": "Remove an unused media asset; reject when it is missing or still referenced by a node property, splash screen, or navigator branding or icon.",
     "isReadme": false,
@@ -2944,7 +3240,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 102,
+      "line": 105,
       "column": 1
     },
     "exportPaths": [
@@ -3034,7 +3330,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 108,
+      "line": 111,
       "column": 1
     },
     "exportPaths": [
@@ -3132,7 +3428,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 138,
+      "line": 181,
       "column": 1
     },
     "exportPaths": [
@@ -3589,7 +3885,7 @@
     "modulePath": "src/authoring/update-manifest-ui-node-property.ts",
     "sourceLocation": {
       "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-      "line": 15,
+      "line": 16,
       "column": 1
     },
     "exportPaths": [
@@ -3632,7 +3928,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 119,
+      "line": 122,
       "column": 1
     },
     "exportPaths": [
@@ -3681,7 +3977,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 126,
+      "line": 129,
       "column": 1
     },
     "exportPaths": [
@@ -3931,7 +4227,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 163,
+      "line": 206,
       "column": 1
     },
     "exportPaths": [
@@ -3951,7 +4247,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 159,
+      "line": 202,
       "column": 1
     },
     "exportPaths": [
