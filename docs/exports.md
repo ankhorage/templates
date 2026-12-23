@@ -482,6 +482,26 @@ Source: `src/presets/category-design.ts:55:1`
 | themeConfig | property | `ThemeConfig` | yes |  |
 | tonePairs | property | `Readonly<Record<ThemeMode, TonePairDefinition \| null>>` | yes |  |
 
+## ComponentPickerCatalogEntry
+
+Kind: `type`
+Module: `src/types/component-authoring.ts`
+Source: `src/types/component-authoring.ts:8:1`
+
+One authorable component as presented by a component picker. Category and icon are declared here so
+that the published declarations do not load ZORA metadata declarations; typecheck keeps them in
+step with the published metadata.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| category | property | `"component" \| "foundation" \| "layout" \| "pattern"` | yes |  |
+| description | property | `string` | no |  |
+| icon | property | `{ readonly name: string; readonly provider?: string; }` | no |  |
+| label | property | `string` | yes |  |
+| type | property | `string` | yes |  |
+
 ## ComponentRecipeDescriptor
 
 Kind: `type`
@@ -535,6 +555,91 @@ Source: `src/authoring/compose-category-manifest.ts:45:1`
 | slug | property | `string` | no |  |
 | theme | property | `CategoryDesignOverrides` | no |  |
 | version | property | `string` | no |  |
+
+## CreateBlankScreenInput
+
+Kind: `type`
+Module: `src/types/component-authoring.ts`
+Source: `src/types/component-authoring.ts:27:1`
+
+Explicit identities and display name of one blank screen.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| id | property | `string` | yes |  |
+| name | property | `string` | yes |  |
+| rootNodeId | property | `string` | yes |  |
+
+## createBlankScreenSpec
+
+Kind: `function`
+Module: `src/features/screen-management/domain/createBlankScreenSpec.ts`
+Source: `src/features/screen-management/domain/createBlankScreenSpec.ts:9:1`
+
+Construct an unattached ScreenSpec whose root is the published Screen blueprint.
+
+### Signatures
+
+- `(input: CreateBlankScreenInput) => CreateBlankScreenSpecResult`
+  - input: `CreateBlankScreenInput`
+  - returns: `CreateBlankScreenSpecResult`
+
+## CreateBlankScreenSpecResult
+
+Kind: `unknown`
+Module: `src/types/component-authoring.ts`
+Source: `src/types/component-authoring.ts:33:1`
+
+## createComponentNode
+
+Kind: `function`
+Module: `src/features/component-authoring/domain/createComponentNode.ts`
+Source: `src/features/component-authoring/domain/createComponentNode.ts:14:1`
+
+Construct one unattached UiNode from a published component blueprint. The caller owns the node
+identity and where the node is placed; blueprint defaults are copied, never shared.
+
+### Signatures
+
+- `(input: CreateComponentNodeInput) => CreateComponentNodeResult`
+  - input: `CreateComponentNodeInput`
+  - returns: `CreateComponentNodeResult`
+
+## CreateComponentNodeInput
+
+Kind: `type`
+Module: `src/types/component-authoring.ts`
+Source: `src/types/component-authoring.ts:17:1`
+
+Explicit identity and component type of one unattached node.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| id | property | `string` | yes |  |
+| type | property | `string` | yes |  |
+
+## CreateComponentNodeResult
+
+Kind: `unknown`
+Module: `src/types/component-authoring.ts`
+Source: `src/types/component-authoring.ts:22:1`
+
+## createComponentPickerCatalog
+
+Kind: `function`
+Module: `src/features/component-authoring/domain/createComponentPickerCatalog.ts`
+Source: `src/features/component-authoring/domain/createComponentPickerCatalog.ts:7:1`
+
+List every authorable component for a picker, ordered by label and then component type.
+
+### Signatures
+
+- `() => readonly ComponentPickerCatalogEntry[]`
+  - returns: `readonly ComponentPickerCatalogEntry[]`
 
 ## createManifestScreenMutationInput
 
@@ -592,6 +697,29 @@ Source: `src/projectSeed.ts:40:1`
 | createdFiles | property | `readonly string[]` | yes |  |
 | projectPath | property | `string` | yes |  |
 
+## createScreen
+
+Kind: `function`
+Module: `src/features/screen-management/domain/createScreen.ts`
+Source: `src/features/screen-management/domain/createScreen.ts:17:1`
+
+Add a blank screen to the screen registry without ever replacing an existing screen or claiming a
+node identity that a screen tree or retained data binding already owns. Navigator routes and screen
+ordering are not touched.
+
+### Signatures
+
+- `(manifest: TManifest, input: CreateBlankScreenInput) => CreateScreenResult<TManifest>`
+  - input: `CreateBlankScreenInput`
+  - manifest: `TManifest`
+  - returns: `CreateScreenResult<TManifest>`
+
+## CreateScreenResult
+
+Kind: `unknown`
+Module: `src/types/component-authoring.ts`
+Source: `src/types/component-authoring.ts:41:1`
+
 ## createTemplateArtifact
 
 Kind: `function`
@@ -648,7 +776,7 @@ Source: `src/design/category-types.ts:8:1`
 
 Kind: `function`
 Module: `src/authoring/insert-manifest-ui-node.ts`
-Source: `src/authoring/insert-manifest-ui-node.ts:21:1`
+Source: `src/authoring/insert-manifest-ui-node.ts:22:1`
 
 Immutably insert one explicitly supplied node, keeping every supplied identity.
 

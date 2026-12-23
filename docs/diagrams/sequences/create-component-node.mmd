@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant participant_createComponentNode as createComponentNode
+  participant participant_isValidManifestIdentity as isValidManifestIdentity
+  participant participant_readOwnProperty as readOwnProperty
+  participant participant_readSupportedComponent as readSupportedComponent
+  participant_createComponentNode->>participant_isValidManifestIdentity: isValidManifestIdentity()
+  participant_isValidManifestIdentity-->>participant_createComponentNode: return
+  participant_createComponentNode->>participant_readSupportedComponent: readSupportedComponent()
+  participant_readSupportedComponent->>participant_readOwnProperty: readOwnProperty()
+  participant_readOwnProperty-->>participant_readSupportedComponent: return
+  participant_readSupportedComponent-->>participant_createComponentNode: return

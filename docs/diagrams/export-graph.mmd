@@ -6,6 +6,7 @@ graph LR
   module_src_authoring_applyComponentRecipeMutation_ts["src/authoring/applyComponentRecipeMutation.ts"]
   module_src_authoring_applyManifestScreenMutation_ts["src/authoring/applyManifestScreenMutation.ts"]
   module_src_authoring_applyManifestThemeMutation_ts["src/authoring/applyManifestThemeMutation.ts"]
+  module_src_authoring_collectManifestNodeIds_ts["src/authoring/collectManifestNodeIds.ts"]
   module_src_authoring_collectMediaAssetUsages_ts["src/authoring/collectMediaAssetUsages.ts"]
   module_src_authoring_combineAnkhAuthoringInputs_ts["src/authoring/combineAnkhAuthoringInputs.ts"]
   module_src_authoring_component_validation_ts["src/authoring/component-validation.ts"]
@@ -74,6 +75,11 @@ graph LR
   module_src_constants_ankhAuthoringDraft_ts["src/constants/ankhAuthoringDraft.ts"]
   module_src_design_category_source_ts["src/design/category-source.ts"]
   module_src_design_category_types_ts["src/design/category-types.ts"]
+  module_src_features_component_authoring_domain_createComponentNode_ts["src/features/component-authoring/domain/createComponentNode.ts"]
+  module_src_features_component_authoring_domain_createComponentPickerCatalog_ts["src/features/component-authoring/domain/createComponentPickerCatalog.ts"]
+  module_src_features_component_authoring_utils_readSupportedComponent_ts["src/features/component-authoring/utils/readSupportedComponent.ts"]
+  module_src_features_screen_management_domain_createBlankScreenSpec_ts["src/features/screen-management/domain/createBlankScreenSpec.ts"]
+  module_src_features_screen_management_domain_createScreen_ts["src/features/screen-management/domain/createScreen.ts"]
   module_src_fixtures_oauth_ts["src/fixtures/oauth.ts"]
   module_src_index_ts["src/index.ts"]
   module_src_internal_createValidatedManifest_ts["src/internal/createValidatedManifest.ts"]
@@ -99,8 +105,10 @@ graph LR
   module_src_templateSelector_ts["src/templateSelector.ts"]
   module_src_types_ankh_authoring_inputs_ts["src/types/ankh-authoring-inputs.ts"]
   module_src_types_ankh_authoring_ts["src/types/ankh-authoring.ts"]
+  module_src_types_component_authoring_ts["src/types/component-authoring.ts"]
   module_src_types_component_recipe_authoring_ts["src/types/component-recipe-authoring.ts"]
   module_src_types_manifest_authoring_ts["src/types/manifest-authoring.ts"]
+  module_src_utils_isValidManifestIdentity_ts["src/utils/isValidManifestIdentity.ts"]
   export_AnkhAuthoringDraftContext["AnkhAuthoringDraftContext"]
   module_src_types_ankh_authoring_inputs_ts --> export_AnkhAuthoringDraftContext
   export_AnkhAuthoringDraftMutationRequest["AnkhAuthoringDraftMutationRequest"]
@@ -200,6 +208,8 @@ graph LR
   module_src_presets_category_design_ts --> export_CompiledCategoryDesign
   export_CompiledCategoryDesign -.-> export_CategoryDesignDiagnostic
   export_CompiledCategoryDesign -.-> export_CategoryPreset
+  export_ComponentPickerCatalogEntry["ComponentPickerCatalogEntry"]
+  module_src_types_component_authoring_ts --> export_ComponentPickerCatalogEntry
   export_ComponentRecipeDescriptor["ComponentRecipeDescriptor"]
   module_src_types_component_recipe_authoring_ts --> export_ComponentRecipeDescriptor
   export_composeCategoryAppManifest["composeCategoryAppManifest"]
@@ -210,6 +220,25 @@ graph LR
   module_src_authoring_compose_category_manifest_ts --> export_ComposeCategoryAppManifestInput
   export_ComposeCategoryAppManifestInput -.-> export_CategoryDesignOverrides
   export_ComposeCategoryAppManifestInput -.-> export_TemplateAuthoringState
+  export_CreateBlankScreenInput["CreateBlankScreenInput"]
+  module_src_types_component_authoring_ts --> export_CreateBlankScreenInput
+  export_createBlankScreenSpec["createBlankScreenSpec"]
+  module_src_features_screen_management_domain_createBlankScreenSpec_ts --> export_createBlankScreenSpec
+  export_createBlankScreenSpec -.-> export_CreateBlankScreenInput
+  export_createBlankScreenSpec -.-> export_CreateBlankScreenSpecResult
+  export_CreateBlankScreenSpecResult["CreateBlankScreenSpecResult"]
+  module_src_types_component_authoring_ts --> export_CreateBlankScreenSpecResult
+  export_createComponentNode["createComponentNode"]
+  module_src_features_component_authoring_domain_createComponentNode_ts --> export_createComponentNode
+  export_createComponentNode -.-> export_CreateComponentNodeInput
+  export_createComponentNode -.-> export_CreateComponentNodeResult
+  export_CreateComponentNodeInput["CreateComponentNodeInput"]
+  module_src_types_component_authoring_ts --> export_CreateComponentNodeInput
+  export_CreateComponentNodeResult["CreateComponentNodeResult"]
+  module_src_types_component_authoring_ts --> export_CreateComponentNodeResult
+  export_createComponentPickerCatalog["createComponentPickerCatalog"]
+  module_src_features_component_authoring_domain_createComponentPickerCatalog_ts --> export_createComponentPickerCatalog
+  export_createComponentPickerCatalog -.-> export_ComponentPickerCatalogEntry
   export_createManifestScreenMutationInput["createManifestScreenMutationInput"]
   module_src_authoring_createManifestScreenMutationInput_ts --> export_createManifestScreenMutationInput
   export_createManifestScreenMutationInput -.-> export_AnkhAuthoringScreenMutationRequest
@@ -220,6 +249,12 @@ graph LR
   module_src_authoring_createMediaAssetReference_ts --> export_createMediaAssetReference
   export_CreateProjectSeedResult["CreateProjectSeedResult"]
   module_src_projectSeed_ts --> export_CreateProjectSeedResult
+  export_createScreen["createScreen"]
+  module_src_features_screen_management_domain_createScreen_ts --> export_createScreen
+  export_createScreen -.-> export_CreateBlankScreenInput
+  export_createScreen -.-> export_CreateScreenResult
+  export_CreateScreenResult["CreateScreenResult"]
+  module_src_types_component_authoring_ts --> export_CreateScreenResult
   export_createTemplateArtifact["createTemplateArtifact"]
   module_src_templates_catalog_ts --> export_createTemplateArtifact
   export_createTemplateArtifact -.-> export_AppCategory

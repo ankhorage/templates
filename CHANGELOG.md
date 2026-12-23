@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.25.0
+
+### Minor Changes
+
+- 5d44419: Add a component picker catalog, blueprint-based UiNode construction and blank screen creation: `createComponentPickerCatalog`, `createComponentNode`, `createBlankScreenSpec` and `createScreen`.
+
 ## 13.24.0
 
 ### Minor Changes

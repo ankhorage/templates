@@ -1475,6 +1475,62 @@
     "structuredRows": []
   },
   {
+    "name": "ComponentPickerCatalogEntry",
+    "description": "One authorable component as presented by a component picker. Category and icon are declared here so\nthat the published declarations do not load ZORA metadata declarations; typecheck keeps them in\nstep with the published metadata.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/component-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-authoring.ts",
+      "line": 8,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "category",
+        "kind": "property",
+        "type": "\"component\" | \"foundation\" | \"layout\" | \"pattern\"",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "description",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "icon",
+        "kind": "property",
+        "type": "{ readonly name: string; readonly provider?: string; }",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "label",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "type",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
     "name": "ComponentRecipeDescriptor",
     "description": "One component recipe derived from the metadata its UI owner publishes.",
     "isReadme": false,
@@ -1669,6 +1725,226 @@
     "structuredRows": []
   },
   {
+    "name": "CreateBlankScreenInput",
+    "description": "Explicit identities and display name of one blank screen.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/component-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-authoring.ts",
+      "line": 27,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "id",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "name",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "rootNodeId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "createBlankScreenSpec",
+    "description": "Construct an unattached ScreenSpec whose root is the published Screen blueprint.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/features/screen-management/domain/createBlankScreenSpec.ts",
+    "sourceLocation": {
+      "filePath": "src/features/screen-management/domain/createBlankScreenSpec.ts",
+      "line": 9,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CreateBlankScreenInput",
+      "CreateBlankScreenSpecResult"
+    ],
+    "signatures": [
+      {
+        "label": "(input: CreateBlankScreenInput) => CreateBlankScreenSpecResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "CreateBlankScreenInput",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "CreateBlankScreenSpecResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "CreateBlankScreenSpecResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/component-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-authoring.ts",
+      "line": 33,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "createComponentNode",
+    "description": "Construct one unattached UiNode from a published component blueprint. The caller owns the node\nidentity and where the node is placed; blueprint defaults are copied, never shared.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/features/component-authoring/domain/createComponentNode.ts",
+    "sourceLocation": {
+      "filePath": "src/features/component-authoring/domain/createComponentNode.ts",
+      "line": 14,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CreateComponentNodeInput",
+      "CreateComponentNodeResult"
+    ],
+    "signatures": [
+      {
+        "label": "(input: CreateComponentNodeInput) => CreateComponentNodeResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "CreateComponentNodeInput",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "CreateComponentNodeResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "CreateComponentNodeInput",
+    "description": "Explicit identity and component type of one unattached node.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/component-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-authoring.ts",
+      "line": 17,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "id",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "type",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "CreateComponentNodeResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/component-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-authoring.ts",
+      "line": 22,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "createComponentPickerCatalog",
+    "description": "List every authorable component for a picker, ordered by label and then component type.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/features/component-authoring/domain/createComponentPickerCatalog.ts",
+    "sourceLocation": {
+      "filePath": "src/features/component-authoring/domain/createComponentPickerCatalog.ts",
+      "line": 7,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ComponentPickerCatalogEntry"
+    ],
+    "signatures": [
+      {
+        "label": "() => readonly ComponentPickerCatalogEntry[]",
+        "parameters": [],
+        "returnType": "readonly ComponentPickerCatalogEntry[]",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "createManifestScreenMutationInput",
     "description": "Rebase one screen-detail projection request onto ScreenSpec for `applyManifestScreenMutation`.",
     "isReadme": false,
@@ -1812,6 +2088,69 @@
         "description": null
       }
     ],
+    "structuredRows": []
+  },
+  {
+    "name": "createScreen",
+    "description": "Add a blank screen to the screen registry without ever replacing an existing screen or claiming a\nnode identity that a screen tree or retained data binding already owns. Navigator routes and screen\nordering are not touched.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/features/screen-management/domain/createScreen.ts",
+    "sourceLocation": {
+      "filePath": "src/features/screen-management/domain/createScreen.ts",
+      "line": 17,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "CreateBlankScreenInput",
+      "CreateScreenResult"
+    ],
+    "signatures": [
+      {
+        "label": "(manifest: TManifest, input: CreateBlankScreenInput) => CreateScreenResult<TManifest>",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "CreateBlankScreenInput",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "manifest",
+            "type": "TManifest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "CreateScreenResult<TManifest>",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "CreateScreenResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/component-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/component-authoring.ts",
+      "line": 41,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
     "structuredRows": []
   },
   {
@@ -1976,7 +2315,7 @@
     "modulePath": "src/authoring/insert-manifest-ui-node.ts",
     "sourceLocation": {
       "filePath": "src/authoring/insert-manifest-ui-node.ts",
-      "line": 21,
+      "line": 22,
       "column": 1
     },
     "exportPaths": [
