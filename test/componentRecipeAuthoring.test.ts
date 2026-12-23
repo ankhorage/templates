@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 
 import type { BindingExpression, ThemeConfig } from '@ankhorage/contracts';
 import { ZORA_THEME_RECIPE_META } from '@ankhorage/zora/metadata';
@@ -146,7 +146,7 @@ test.each([
   ['Hero', theme],
   ['constructor', theme],
   ['Button', { ...theme, recipes: { components: { Button: { size: 'huge' } } } }],
-  ['Card', { ...theme, recipes: { components: { Card: { padding: 'unknown' } } } }],
+  ['Card', { ...theme, recipes: { components: { Card: { padding: true } } } }],
 ] as const)('keeps the recipe route unavailable for %s', (recipeName, selectedTheme) => {
   const authored = configure(recipeName, selectedTheme);
 
@@ -192,4 +192,56 @@ test.each([
   [['recipes', 'components', 'Button', 'variant'], undefined],
 ] as const)('rejects the unsupported mutation %p', (path, value) => {
   expect(apply(path, value).status).toBe('rejected');
+});
+
+describe('a token override that the theme no longer offers', () => {
+  const staleTheme: ThemeConfig = {
+    ...baseTheme,
+    recipes: { components: { Card: { compact: true, radius: 'pill' } } },
+  };
+  const staleManifest = { ...manifest, themes: { [themeId]: staleTheme } };
+  const cardPath = ['recipes', 'components', 'Card'];
+  const radiusPath = [...cardPath, 'radius'];
+  const offered = Object.keys(compileZoraTheme(staleTheme).light.surfaceTheme.radii);
+  const [replacement] = offered;
+  if (replacement === undefined) throw new Error('Fixture theme offers no radius.');
+  const card = (target: typeof staleManifest) =>
+    Object.values(target.themes)[0]?.recipes?.components?.Card;
+
+  test('keeps the recipe editable with replace and remove controls', () => {
+    const authored = configure('Card', staleTheme);
+
+    expect(authored.routes.find(({ id }) => id === 'theme-component')?.availability).toBe(
+      'manifest-ready',
+    );
+    // One emitted event for the Select and one for the remove button.
+    expect(
+      emittedPaths(authored, 'ankh-theme-component-Card/radius').filter((entry) =>
+        Bun.deepEquals(entry, [cardPath, ['radius']]),
+      ),
+    ).toHaveLength(2);
+    expect(emittedPaths(authored, 'ankh-theme-component-Card/compact')).not.toEqual([]);
+
+    const screen = JSON.stringify(authored.screens['theme-component']);
+    expect(screen).toContain('is not a token of this theme');
+    expect(screen).not.toContain('"value":"pill"');
+    for (const option of offered) expect(screen).toContain(`"value":"${option}"`);
+    expect(staleTheme.recipes?.components?.Card?.radius).toBe('pill');
+  });
+
+  test('is removed or replaced only when the author asks', () => {
+    const other = apply([...cardPath, 'compact'], false, staleManifest);
+    if (other.status !== 'updated') throw new Error('Expected an update.');
+    expect(card(other.manifest)?.radius).toBe('pill');
+
+    expect(apply(radiusPath, 'pill', staleManifest).status).toBe('rejected');
+
+    const replaced = apply(radiusPath, replacement, staleManifest);
+    if (replaced.status !== 'updated') throw new Error('Expected an update.');
+    expect(card(replaced.manifest)).toEqual({ compact: true, radius: replacement });
+
+    const removed = apply(radiusPath, undefined, staleManifest);
+    if (removed.status !== 'updated') throw new Error('Expected an update.');
+    expect(card(removed.manifest)).toEqual({ compact: true });
+  });
 });
