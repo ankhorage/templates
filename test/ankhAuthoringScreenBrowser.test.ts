@@ -116,6 +116,45 @@ test('retains the blank screen creation controls beside the browser', () => {
   );
 });
 
+const collidingIds = [
+  'home',
+  'home-identity',
+  'home-actions',
+  'identity-desktop-home',
+  'actions-mobile-home',
+];
+const collidingRegistry = Object.fromEntries(
+  collidingIds.map((id) => [id, { id, name: id, root }]),
+);
+
+test('generates unique node IDs for screen IDs that resemble generated node roles', () => {
+  const authored = configure({ ...removal, screenRegistry: collidingRegistry, screenSelection });
+  const ids = flatten(authored.screens.screens).map(({ id }) => id);
+
+  expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
+});
+
+test('keeps exact selection and removal requests for screen IDs that resemble node roles', () => {
+  const { dataBindings } = configure({
+    ...removal,
+    screenRegistry: collidingRegistry,
+    screenSelection,
+  });
+
+  for (const surface of ['desktop', 'mobile']) {
+    for (const id of collidingIds) {
+      const input = { ...context.input, screenId: { kind: 'literal' as const, value: id } };
+
+      expect(dataBindings[`ankh-screen-select-${surface}-${id}`]?.events?.press).toEqual([
+        { target: { capability: 'host.screen.select', input } },
+      ]);
+      expect(dataBindings[`ankh-screen-remove-${surface}-${id}`]?.events?.press).toEqual([
+        { target: { capability: 'templates.manifest.screen.remove', input } },
+      ]);
+    }
+  }
+});
+
 function flatten(node: UiNode | undefined): readonly UiNode[] {
   return node ? [node, ...(node.children ?? []).flatMap(flatten)] : [];
 }

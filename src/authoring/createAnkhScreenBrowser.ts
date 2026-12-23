@@ -189,16 +189,18 @@ function createMobileCarousel(cards: readonly UiNode[]): UiNode {
   };
 }
 
-/*** Render one canonical screen identity as a card with its available actions. */
+/***
+ * Render one canonical screen identity as a card with its available actions. Every generated node ID
+ * is a fixed role and surface followed by the screen ID, so no screen ID can collide with another.
+ */
 function createCard(
   surface: Surface,
   screen: ScreenRegistry[string],
   actions: readonly ScreenAction[],
 ) {
-  const id = `ankh-screen-card-${surface}-${screen.id}`;
   const controls = actions.map((action) => createButton(surface, screen.id, action));
   const node: UiNode = {
-    id,
+    id: `ankh-screen-card-${surface}-${screen.id}`,
     type: 'Card',
     props: {
       description: screen.description ?? `Canonical screen ID: ${screen.id}`,
@@ -206,9 +208,13 @@ function createCard(
       tone: 'outline',
     },
     children: [
-      { id: `${id}-identity`, type: 'Text', props: { text: screen.id, variant: 'caption' } },
       {
-        id: `${id}-actions`,
+        id: `ankh-screen-identity-${surface}-${screen.id}`,
+        type: 'Text',
+        props: { text: screen.id, variant: 'caption' },
+      },
+      {
+        id: `ankh-screen-actions-${surface}-${screen.id}`,
         type: 'View',
         props: { direction: 'row', gap: 's' },
         children: controls.map((control) => control.node),
