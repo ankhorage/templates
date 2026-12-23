@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.21.1
+
+### Patch Changes
+
+- 21a8931: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/navigator`, `@ankhorage/runtime`, `@ankhorage/structure`, `@ankhorage/zora`.
+
 ## 13.21.0
 
 ### Minor Changes
