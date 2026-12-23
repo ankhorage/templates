@@ -31,6 +31,7 @@ graph LR
   module_src_authoring_createAnkhEventInputDescriptor_ts["src/authoring/createAnkhEventInputDescriptor.ts"]
   module_src_authoring_createAnkhMediaPoolInputs_ts["src/authoring/createAnkhMediaPoolInputs.ts"]
   module_src_authoring_createAnkhMediaPoolProjection_ts["src/authoring/createAnkhMediaPoolProjection.ts"]
+  module_src_authoring_createAnkhScreenBrowser_ts["src/authoring/createAnkhScreenBrowser.ts"]
   module_src_authoring_createAnkhScreenCreationInputs_ts["src/authoring/createAnkhScreenCreationInputs.ts"]
   module_src_authoring_createComponentRecipeProjection_ts["src/authoring/createComponentRecipeProjection.ts"]
   module_src_authoring_createManifestScreenMutationInput_ts["src/authoring/createManifestScreenMutationInput.ts"]
@@ -58,6 +59,7 @@ graph LR
   module_src_authoring_removeScreen_ts["src/authoring/removeScreen.ts"]
   module_src_authoring_resolve_manifest_ui_node_ts["src/authoring/resolve-manifest-ui-node.ts"]
   module_src_authoring_resolveContractReference_ts["src/authoring/resolveContractReference.ts"]
+  module_src_authoring_resolveRecipeTokenOptions_ts["src/authoring/resolveRecipeTokenOptions.ts"]
   module_src_authoring_splash_screen_ts["src/authoring/splash-screen.ts"]
   module_src_authoring_toStructureMutation_ts["src/authoring/toStructureMutation.ts"]
   module_src_authoring_toStructureValue_ts["src/authoring/toStructureValue.ts"]
@@ -83,6 +85,7 @@ graph LR
   module_src_features_component_authoring_domain_createComponentNode_ts["src/features/component-authoring/domain/createComponentNode.ts"]
   module_src_features_component_authoring_domain_createComponentPickerCatalog_ts["src/features/component-authoring/domain/createComponentPickerCatalog.ts"]
   module_src_features_component_authoring_utils_readSupportedComponent_ts["src/features/component-authoring/utils/readSupportedComponent.ts"]
+  module_src_features_layer_tree_domain_createAnkhLayerTree_ts["src/features/layer-tree/domain/createAnkhLayerTree.ts"]
   module_src_features_screen_management_domain_createBlankScreenSpec_ts["src/features/screen-management/domain/createBlankScreenSpec.ts"]
   module_src_features_screen_management_domain_createScreen_ts["src/features/screen-management/domain/createScreen.ts"]
   module_src_fixtures_oauth_ts["src/fixtures/oauth.ts"]
@@ -113,8 +116,10 @@ graph LR
   module_src_types_component_authoring_ts["src/types/component-authoring.ts"]
   module_src_types_component_picker_ts["src/types/component-picker.ts"]
   module_src_types_component_recipe_authoring_ts["src/types/component-recipe-authoring.ts"]
+  module_src_types_layer_tree_ts["src/types/layer-tree.ts"]
   module_src_types_manifest_authoring_ts["src/types/manifest-authoring.ts"]
   module_src_utils_isValidManifestIdentity_ts["src/utils/isValidManifestIdentity.ts"]
+  module_src_utils_toLiteralBindingInput_ts["src/utils/toLiteralBindingInput.ts"]
   export_AnkhAuthoringDraftContext["AnkhAuthoringDraftContext"]
   module_src_types_ankh_authoring_inputs_ts --> export_AnkhAuthoringDraftContext
   export_AnkhAuthoringDraftMutationRequest["AnkhAuthoringDraftMutationRequest"]
@@ -140,6 +145,12 @@ graph LR
   module_src_types_component_picker_ts --> export_AnkhComponentPickerPlacement
   export_AnkhComponentPickerRequest["AnkhComponentPickerRequest"]
   module_src_types_component_picker_ts --> export_AnkhComponentPickerRequest
+  export_AnkhLayerTree["AnkhLayerTree"]
+  module_src_types_layer_tree_ts --> export_AnkhLayerTree
+  export_AnkhLayerTreeOperation["AnkhLayerTreeOperation"]
+  module_src_types_layer_tree_ts --> export_AnkhLayerTreeOperation
+  export_AnkhLayerTreeRequest["AnkhLayerTreeRequest"]
+  module_src_types_layer_tree_ts --> export_AnkhLayerTreeRequest
   export_APP_CATEGORIES["APP_CATEGORIES"]
   module_node_modules__ankhorage_contracts_dist_types_d_ts --> export_APP_CATEGORIES
   export_AppCategory["AppCategory"]
@@ -252,6 +263,13 @@ graph LR
   module_src_types_component_picker_ts --> export_CreateAnkhComponentPickerInput
   export_CreateAnkhComponentPickerInput -.-> export_AnkhComponentPickerPlacement
   export_CreateAnkhComponentPickerInput -.-> export_AnkhComponentPickerRequest
+  export_createAnkhLayerTree["createAnkhLayerTree"]
+  module_src_features_layer_tree_domain_createAnkhLayerTree_ts --> export_createAnkhLayerTree
+  export_createAnkhLayerTree -.-> export_AnkhLayerTree
+  export_createAnkhLayerTree -.-> export_CreateAnkhLayerTreeInput
+  export_CreateAnkhLayerTreeInput["CreateAnkhLayerTreeInput"]
+  module_src_types_layer_tree_ts --> export_CreateAnkhLayerTreeInput
+  export_CreateAnkhLayerTreeInput -.-> export_AnkhLayerTreeRequest
   export_CreateBlankScreenInput["CreateBlankScreenInput"]
   module_src_types_component_authoring_ts --> export_CreateBlankScreenInput
   export_createBlankScreenSpec["createBlankScreenSpec"]

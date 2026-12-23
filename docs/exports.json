@@ -401,6 +401,81 @@
     "structuredRows": []
   },
   {
+    "name": "AnkhLayerTree",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/layer-tree.ts",
+    "sourceLocation": {
+      "filePath": "src/types/layer-tree.ts",
+      "line": 39,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "AnkhLayerTreeOperation",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/layer-tree.ts",
+    "sourceLocation": {
+      "filePath": "src/types/layer-tree.ts",
+      "line": 32,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "AnkhLayerTreeRequest",
+    "description": "One host capability and the request context it requires beside the composed input.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/layer-tree.ts",
+    "sourceLocation": {
+      "filePath": "src/types/layer-tree.ts",
+      "line": 10,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "capability",
+        "kind": "property",
+        "type": "`${string}.${string}`",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "input",
+        "kind": "property",
+        "type": "Readonly<Record<string, import(\"/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/bindings\").BindingExpression>>",
+        "required": false,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
     "name": "APP_CATEGORIES",
     "description": null,
     "isReadme": false,
@@ -1816,7 +1891,7 @@
         "kind": "property",
         "type": "readonly string[]",
         "required": true,
-        "description": "Token fields: the owner publishes a token family but no options, so they cannot be edited."
+        "description": "Token fields without selectable references, either unsupported or described without a theme."
       },
       {
         "name": "recipeName",
@@ -1982,7 +2057,7 @@
     "modulePath": "src/authoring/createAnkhComponentPicker.ts",
     "sourceLocation": {
       "filePath": "src/authoring/createAnkhComponentPicker.ts",
-      "line": 24,
+      "line": 23,
       "column": 1
     },
     "exportPaths": [
@@ -2051,6 +2126,122 @@
         "type": "AnkhComponentPickerRequest & { readonly value: string; }",
         "required": true,
         "description": "Current query and the host capability that receives its next `value`."
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "createAnkhLayerTree",
+    "description": "Compose the layer tree of one screen as manifest nodes and bindings. ZORA's `TreeView` shows every\nchild branch under its canonical node identity, and the host owns selection and expansion. Move and\nremove controls submit the published mutation inputs for the single selected node, and are offered\nonly when the host supplies the authority and the mutation accepts them.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+    "sourceLocation": {
+      "filePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+      "line": 39,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "AnkhLayerTree",
+      "CreateAnkhLayerTreeInput"
+    ],
+    "signatures": [
+      {
+        "label": "(input: CreateAnkhLayerTreeInput) => AnkhLayerTree",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "CreateAnkhLayerTreeInput",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "AnkhLayerTree",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "CreateAnkhLayerTreeInput",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/layer-tree.ts",
+    "sourceLocation": {
+      "filePath": "src/types/layer-tree.ts",
+      "line": 15,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "AnkhLayerTreeRequest"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "expandedIds",
+        "kind": "property",
+        "type": "readonly string[]",
+        "required": true,
+        "description": "Host-owned expansion, addressed by canonical node identity."
+      },
+      {
+        "name": "expansion",
+        "kind": "property",
+        "type": "AnkhLayerTreeRequest",
+        "required": true,
+        "description": "Receives the next `expandedIds`."
+      },
+      {
+        "name": "manifest",
+        "kind": "property",
+        "type": "AppManifest",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "move",
+        "kind": "property",
+        "type": "AnkhLayerTreeRequest",
+        "required": false,
+        "description": "Authority that applies `MoveManifestUiNodeInput`."
+      },
+      {
+        "name": "remove",
+        "kind": "property",
+        "type": "AnkhLayerTreeRequest",
+        "required": false,
+        "description": "Authority that applies `RemoveManifestUiNodeInput`."
+      },
+      {
+        "name": "screenId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "selectedIds",
+        "kind": "property",
+        "type": "readonly string[]",
+        "required": true,
+        "description": "Host-owned selection, addressed by canonical node identity."
+      },
+      {
+        "name": "selection",
+        "kind": "property",
+        "type": "AnkhLayerTreeRequest",
+        "required": true,
+        "description": "Receives the next `selectedIds`."
       }
     ],
     "structuredRows": []
@@ -2738,14 +2929,14 @@
   },
   {
     "name": "listComponentRecipeDescriptors",
-    "description": "List the component recipes that the published ZORA theme recipe metadata declares.",
+    "description": "List the component recipes that the published ZORA theme recipe metadata declares. Token fields\nare editable only when a theme is given, because their selectable references come from it.",
     "isReadme": false,
     "examples": [],
     "kind": "function",
     "modulePath": "src/authoring/listComponentRecipeDescriptors.ts",
     "sourceLocation": {
       "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-      "line": 8,
+      "line": 15,
       "column": 1
     },
     "exportPaths": [
@@ -2756,8 +2947,15 @@
     ],
     "signatures": [
       {
-        "label": "() => readonly ComponentRecipeDescriptor[]",
-        "parameters": [],
+        "label": "(theme?: ThemeConfig | undefined) => readonly ComponentRecipeDescriptor[]",
+        "parameters": [
+          {
+            "name": "theme",
+            "type": "ThemeConfig | undefined",
+            "required": false,
+            "description": null
+          }
+        ],
         "returnType": "readonly ComponentRecipeDescriptor[]",
         "returnDescription": null
       }

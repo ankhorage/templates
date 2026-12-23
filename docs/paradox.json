@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.27.0",
+      "value": "v13.28.0",
       "color": "cb3837"
     },
     {
@@ -275,6 +275,7 @@
         "src/authoring/createAnkhAuthoringScreens.ts",
         "src/authoring/createAnkhMediaPoolInputs.ts",
         "src/authoring/createAnkhMediaPoolProjection.ts",
+        "src/authoring/createAnkhScreenBrowser.ts",
         "src/authoring/createAnkhScreenCreationInputs.ts",
         "src/authoring/createComponentRecipeProjection.ts",
         "src/authoring/materializeScreenRequirements.ts",
@@ -415,13 +416,13 @@
       "path": "src/authoring/createAnkhComponentPicker.ts",
       "isEntrypoint": false,
       "dependencies": [
-        "src/authoring/toStructureValue.ts",
         "src/features/component-authoring/domain/createComponentNode.ts",
         "src/features/component-authoring/domain/createComponentPickerCatalog.ts",
         "src/types/component-authoring.ts",
         "src/types/component-picker.ts",
         "src/types/manifest-authoring.ts",
-        "src/utils/isValidManifestIdentity.ts"
+        "src/utils/isValidManifestIdentity.ts",
+        "src/utils/toLiteralBindingInput.ts"
       ],
       "exports": [
         "createAnkhComponentPicker"
@@ -474,6 +475,17 @@
       ],
       "exports": [
         "createAnkhMediaPoolProjection"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhScreenBrowser.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/createAnkhAuthoringActionControl.ts",
+        "src/types/ankh-authoring.ts"
+      ],
+      "exports": [
+        "createAnkhScreenBrowser"
       ]
     },
     {
@@ -591,11 +603,15 @@
         "AnkhAuthoringScreenMutationRequest",
         "AnkhAuthoringScreenRemoveAction",
         "AnkhAuthoringScreens",
+        "AnkhAuthoringScreenSelection",
         "AnkhAuthoringScreenUpsertAction",
         "AnkhAuthoringThemeMutationRequest",
         "AnkhComponentPicker",
         "AnkhComponentPickerPlacement",
         "AnkhComponentPickerRequest",
+        "AnkhLayerTree",
+        "AnkhLayerTreeOperation",
+        "AnkhLayerTreeRequest",
         "appendBindingEvent",
         "applyAnkhAuthoringDraftMutation",
         "ApplyAnkhAuthoringDraftMutationInput",
@@ -618,6 +634,8 @@
         "createAnkhAuthoringConfiguration",
         "createAnkhComponentPicker",
         "CreateAnkhComponentPickerInput",
+        "createAnkhLayerTree",
+        "CreateAnkhLayerTreeInput",
         "CreateBlankScreenInput",
         "createBlankScreenSpec",
         "CreateBlankScreenSpecResult",
@@ -706,6 +724,7 @@
       "path": "src/authoring/listComponentRecipeDescriptors.ts",
       "isEntrypoint": false,
       "dependencies": [
+        "src/authoring/resolveRecipeTokenOptions.ts",
         "src/types/component-recipe-authoring.ts"
       ],
       "exports": [
@@ -860,6 +879,14 @@
       "dependencies": [],
       "exports": [
         "resolveContractReference"
+      ]
+    },
+    {
+      "path": "src/authoring/resolveRecipeTokenOptions.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "resolveRecipeTokenOptions"
       ]
     },
     {
@@ -1153,6 +1180,23 @@
       ]
     },
     {
+      "path": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/createAnkhAuthoringActionControl.ts",
+        "src/authoring/move-manifest-ui-node.ts",
+        "src/authoring/remove-manifest-ui-node.ts",
+        "src/authoring/ui-node-lists.ts",
+        "src/authoring/ui-node-mutation.ts",
+        "src/types/layer-tree.ts",
+        "src/types/manifest-authoring.ts",
+        "src/utils/toLiteralBindingInput.ts"
+      ],
+      "exports": [
+        "createAnkhLayerTree"
+      ]
+    },
+    {
       "path": "src/features/screen-management/domain/createBlankScreenSpec.ts",
       "isEntrypoint": false,
       "dependencies": [
@@ -1206,6 +1250,9 @@
         "AnkhComponentPicker",
         "AnkhComponentPickerPlacement",
         "AnkhComponentPickerRequest",
+        "AnkhLayerTree",
+        "AnkhLayerTreeOperation",
+        "AnkhLayerTreeRequest",
         "APP_CATEGORIES",
         "AppCategory",
         "appendBindingEvent",
@@ -1245,6 +1292,8 @@
         "ComposeCategoryAppManifestInput",
         "createAnkhComponentPicker",
         "CreateAnkhComponentPickerInput",
+        "createAnkhLayerTree",
+        "CreateAnkhLayerTreeInput",
         "CreateBlankScreenInput",
         "createBlankScreenSpec",
         "CreateBlankScreenSpecResult",
@@ -1626,6 +1675,7 @@
         "AnkhAuthoringRouteId",
         "AnkhAuthoringScreenRemoveAction",
         "AnkhAuthoringScreens",
+        "AnkhAuthoringScreenSelection",
         "AnkhAuthoringScreenUpsertAction"
       ]
     },
@@ -1659,6 +1709,17 @@
       "dependencies": [],
       "exports": [
         "ComponentRecipeDescriptor"
+      ]
+    },
+    {
+      "path": "src/types/layer-tree.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "AnkhLayerTree",
+        "AnkhLayerTreeOperation",
+        "AnkhLayerTreeRequest",
+        "CreateAnkhLayerTreeInput"
       ]
     },
     {
@@ -1699,6 +1760,16 @@
       "dependencies": [],
       "exports": [
         "isValidManifestIdentity"
+      ]
+    },
+    {
+      "path": "src/utils/toLiteralBindingInput.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/toStructureValue.ts"
+      ],
+      "exports": [
+        "toLiteralBindingInput"
       ]
     }
   ],
@@ -2079,6 +2150,81 @@
       "sourceLocation": {
         "filePath": "src/types/component-picker.ts",
         "line": 14,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [
+        {
+          "name": "capability",
+          "kind": "property",
+          "type": "`${string}.${string}`",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "input",
+          "kind": "property",
+          "type": "Readonly<Record<string, import(\"/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/bindings\").BindingExpression>>",
+          "required": false,
+          "description": null
+        }
+      ],
+      "structuredRows": []
+    },
+    {
+      "name": "AnkhLayerTree",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/layer-tree.ts",
+      "sourceLocation": {
+        "filePath": "src/types/layer-tree.ts",
+        "line": 39,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "AnkhLayerTreeOperation",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "unknown",
+      "modulePath": "src/types/layer-tree.ts",
+      "sourceLocation": {
+        "filePath": "src/types/layer-tree.ts",
+        "line": 32,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "AnkhLayerTreeRequest",
+      "description": "One host capability and the request context it requires beside the composed input.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/layer-tree.ts",
+      "sourceLocation": {
+        "filePath": "src/types/layer-tree.ts",
+        "line": 10,
         "column": 1
       },
       "exportPaths": [
@@ -3520,7 +3666,7 @@
           "kind": "property",
           "type": "readonly string[]",
           "required": true,
-          "description": "Token fields: the owner publishes a token family but no options, so they cannot be edited."
+          "description": "Token fields without selectable references, either unsupported or described without a theme."
         },
         {
           "name": "recipeName",
@@ -3686,7 +3832,7 @@
       "modulePath": "src/authoring/createAnkhComponentPicker.ts",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhComponentPicker.ts",
-        "line": 24,
+        "line": 23,
         "column": 1
       },
       "exportPaths": [
@@ -3755,6 +3901,122 @@
           "type": "AnkhComponentPickerRequest & { readonly value: string; }",
           "required": true,
           "description": "Current query and the host capability that receives its next `value`."
+        }
+      ],
+      "structuredRows": []
+    },
+    {
+      "name": "createAnkhLayerTree",
+      "description": "Compose the layer tree of one screen as manifest nodes and bindings. ZORA's `TreeView` shows every\nchild branch under its canonical node identity, and the host owns selection and expansion. Move and\nremove controls submit the published mutation inputs for the single selected node, and are offered\nonly when the host supplies the authority and the mutation accepts them.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+      "sourceLocation": {
+        "filePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "line": 39,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "AnkhLayerTree",
+        "CreateAnkhLayerTreeInput"
+      ],
+      "signatures": [
+        {
+          "label": "(input: CreateAnkhLayerTreeInput) => AnkhLayerTree",
+          "parameters": [
+            {
+              "name": "input",
+              "type": "CreateAnkhLayerTreeInput",
+              "required": true,
+              "description": null
+            }
+          ],
+          "returnType": "AnkhLayerTree",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "CreateAnkhLayerTreeInput",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/layer-tree.ts",
+      "sourceLocation": {
+        "filePath": "src/types/layer-tree.ts",
+        "line": 15,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "AnkhLayerTreeRequest"
+      ],
+      "signatures": [],
+      "members": [
+        {
+          "name": "expandedIds",
+          "kind": "property",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "Host-owned expansion, addressed by canonical node identity."
+        },
+        {
+          "name": "expansion",
+          "kind": "property",
+          "type": "AnkhLayerTreeRequest",
+          "required": true,
+          "description": "Receives the next `expandedIds`."
+        },
+        {
+          "name": "manifest",
+          "kind": "property",
+          "type": "AppManifest",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "move",
+          "kind": "property",
+          "type": "AnkhLayerTreeRequest",
+          "required": false,
+          "description": "Authority that applies `MoveManifestUiNodeInput`."
+        },
+        {
+          "name": "remove",
+          "kind": "property",
+          "type": "AnkhLayerTreeRequest",
+          "required": false,
+          "description": "Authority that applies `RemoveManifestUiNodeInput`."
+        },
+        {
+          "name": "screenId",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "selectedIds",
+          "kind": "property",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "Host-owned selection, addressed by canonical node identity."
+        },
+        {
+          "name": "selection",
+          "kind": "property",
+          "type": "AnkhLayerTreeRequest",
+          "required": true,
+          "description": "Receives the next `selectedIds`."
         }
       ],
       "structuredRows": []
@@ -4442,14 +4704,14 @@
     },
     {
       "name": "listComponentRecipeDescriptors",
-      "description": "List the component recipes that the published ZORA theme recipe metadata declares.",
+      "description": "List the component recipes that the published ZORA theme recipe metadata declares. Token fields\nare editable only when a theme is given, because their selectable references come from it.",
       "isReadme": false,
       "examples": [],
       "kind": "function",
       "modulePath": "src/authoring/listComponentRecipeDescriptors.ts",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 8,
+        "line": 15,
         "column": 1
       },
       "exportPaths": [
@@ -4460,8 +4722,15 @@
       ],
       "signatures": [
         {
-          "label": "() => readonly ComponentRecipeDescriptor[]",
-          "parameters": [],
+          "label": "(theme?: ThemeConfig | undefined) => readonly ComponentRecipeDescriptor[]",
+          "parameters": [
+            {
+              "name": "theme",
+              "type": "ThemeConfig | undefined",
+              "required": false,
+              "description": null
+            }
+          ],
           "returnType": "readonly ComponentRecipeDescriptor[]",
           "returnDescription": null
         }
@@ -6770,7 +7039,7 @@
     },
     {
       "name": "editableField",
-      "description": "Resolve a mutation path to an owner-declared field that its metadata makes editable.",
+      "description": "Resolve a mutation path to an owner-declared field that its metadata and this theme make editable.",
       "sourceLocation": {
         "filePath": "src/authoring/applyComponentRecipeMutation.ts",
         "line": 48,
@@ -7106,7 +7375,7 @@
       "description": "Compose the portable `/ankh` routes that Templates can truthfully project from supplied canonical state.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 110,
+        "line": 109,
         "column": 1
       }
     },
@@ -7115,7 +7384,7 @@
       "description": "Project every supplied Contracts root through the released ZORA projection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 162,
+        "line": 161,
         "column": 1
       }
     },
@@ -7124,7 +7393,7 @@
       "description": "Project selected-screen context only when the host supplied both independent owner values and paths.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 199,
+        "line": 197,
         "column": 1
       }
     },
@@ -7133,7 +7402,7 @@
       "description": "Attach immutable screen identity and the projection's ScreenSpec path to the host request context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 234,
+        "line": 232,
         "column": 1
       }
     },
@@ -7142,7 +7411,7 @@
       "description": "Expose only the operation-specific mutation authority the host explicitly supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 247,
+        "line": 245,
         "column": 1
       }
     },
@@ -7151,7 +7420,7 @@
       "description": "Project an optional owner value only when its Runtime state path is supplied with it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 267,
+        "line": 265,
         "column": 1
       }
     },
@@ -7160,7 +7429,7 @@
       "description": "Project one Contracts-owned structure through ZORA without introducing a second authoring model.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 282,
+        "line": 280,
         "column": 1
       }
     },
@@ -7637,7 +7906,7 @@
       "description": "Compose the searchable component picker as manifest nodes and bindings. Selecting a component\nsubmits one `InsertManifestUiNodeInput` through the host's capability; the capability owner\nvalidates the placement. The host owns the search query and recomposes the picker when it changes.\nWithout mutation authority or a placement, the picker only states why it is unavailable.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhComponentPicker.ts",
-        "line": 24,
+        "line": 23,
         "column": 1
       }
     },
@@ -7646,7 +7915,7 @@
       "description": "Show the host's query and hand each change to the host's search capability.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhComponentPicker.ts",
-        "line": 66,
+        "line": 65,
         "column": 1
       }
     },
@@ -7655,7 +7924,7 @@
       "description": "Keep catalog entries whose label, type, category, or description contains the trimmed query.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhComponentPicker.ts",
-        "line": 83,
+        "line": 82,
         "column": 1
       }
     },
@@ -7664,7 +7933,7 @@
       "description": "Present one component as a card that submits its insertion request when pressed.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhComponentPicker.ts",
-        "line": 91,
+        "line": 90,
         "column": 1
       }
     },
@@ -7673,7 +7942,7 @@
       "description": "Serialize the published insertion input of one component as literal binding expressions.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhComponentPicker.ts",
-        "line": 125,
+        "line": 124,
         "column": 1
       }
     },
@@ -7682,7 +7951,7 @@
       "description": "State why no component can be inserted, without rendering any insertion control.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhComponentPicker.ts",
-        "line": 145,
+        "line": 139,
         "column": 1
       }
     },
@@ -7691,7 +7960,7 @@
       "description": "Explain an empty picker through the published empty-state component.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhComponentPicker.ts",
-        "line": 155,
+        "line": 149,
         "column": 1
       }
     },
@@ -7894,6 +8163,69 @@
       }
     },
     {
+      "name": "createAnkhScreenBrowser",
+      "description": "Present the screen registry as one card per screen, in a ContentRail from the `md` breakpoint and\na Carousel below it. Cards offer selection and removal only for the host capabilities supplied,\nand never reordering, because `ScreenRegistry` publishes no ordered semantics.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenBrowser.ts",
+        "line": 43,
+        "column": 1
+      }
+    },
+    {
+      "name": "screenActions",
+      "description": "Offer each card action only with its host capability; removal also needs its request context.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenBrowser.ts",
+        "line": 83,
+        "column": 1
+      }
+    },
+    {
+      "name": "createFeedback",
+      "description": "Show Runtime's own failure message when a screen request is rejected.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenBrowser.ts",
+        "line": 112,
+        "column": 1
+      }
+    },
+    {
+      "name": "createDesktopRail",
+      "description": "Keep the wide presentation in ContentRail from the `md` breakpoint upwards.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenBrowser.ts",
+        "line": 133,
+        "column": 1
+      }
+    },
+    {
+      "name": "createMobileCarousel",
+      "description": "Keep the narrow presentation in a swipeable, arrow-controlled Carousel below `md`.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenBrowser.ts",
+        "line": 156,
+        "column": 1
+      }
+    },
+    {
+      "name": "createCard",
+      "description": "Render one canonical screen identity as a card with its available actions. Every generated node ID\nis a fixed role and surface followed by the screen ID, so no screen ID can collide with another.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenBrowser.ts",
+        "line": 196,
+        "column": 1
+      }
+    },
+    {
+      "name": "createButton",
+      "description": "Submit one card action with its host context and the card's canonical screen ID.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenBrowser.ts",
+        "line": 228,
+        "column": 1
+      }
+    },
+    {
       "name": "createAnkhScreenCreationInputs",
       "description": "Compose the blank screen draft controls and their separate submission. The request carries exactly\nthe `CreateBlankScreenInput` members beside the host context, for the host to apply with\n`createScreen`. Without supplied authority and context no control is rendered.",
       "sourceLocation": {
@@ -7943,7 +8275,34 @@
       "description": "Project the selected component recipe of one theme, or say why it cannot be projected.",
       "sourceLocation": {
         "filePath": "src/authoring/createComponentRecipeProjection.ts",
-        "line": 28,
+        "line": 30,
+        "column": 1
+      }
+    },
+    {
+      "name": "findStaleToken",
+      "description": "Describe a string reference that a token field of this theme no longer offers, together with an\noffered one to project it with. Any other value, valid or not, returns `undefined`.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createComponentRecipeProjection.ts",
+        "line": 84,
+        "column": 1
+      }
+    },
+    {
+      "name": "projectableValue",
+      "description": "ZORA validates the projected value but binds its controls to the state path, so a stand-in lets a\nstale reference keep its Select and remove control while the theme and displayed state stay as is.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createComponentRecipeProjection.ts",
+        "line": 101,
+        "column": 1
+      }
+    },
+    {
+      "name": "presentStaleTokens",
+      "description": "Tell the author which fields hold a stale reference and how to recover.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createComponentRecipeProjection.ts",
+        "line": 116,
         "column": 1
       }
     },
@@ -7952,7 +8311,7 @@
       "description": "Keep the overrides of declared fields; undeclared keys stay in the theme and are not projected.",
       "sourceLocation": {
         "filePath": "src/authoring/createComponentRecipeProjection.ts",
-        "line": 75,
+        "line": 143,
         "column": 1
       }
     },
@@ -8084,10 +8443,10 @@
     },
     {
       "name": "listComponentRecipeDescriptors",
-      "description": "List the component recipes that the published ZORA theme recipe metadata declares.",
+      "description": "List the component recipes that the published ZORA theme recipe metadata declares. Token fields\nare editable only when a theme is given, because their selectable references come from it.",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 8,
+        "line": 15,
         "column": 1
       }
     },
@@ -8096,16 +8455,25 @@
       "description": "Translate one owner recipe into its persisted structure and presentation.",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 15,
+        "line": 24,
+        "column": 1
+      }
+    },
+    {
+      "name": "resolveTokenFields",
+      "description": "Map each token field that has selectable references in the compiled theme to those references.",
+      "sourceLocation": {
+        "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
+        "line": 56,
         "column": 1
       }
     },
     {
       "name": "fieldStructure",
-      "description": "Keep choices closed to the owner's options; token values stay plain persisted strings.",
+      "description": "Close choices and resolved token fields to their options; other values stay plain strings.",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 34,
+        "line": 75,
         "column": 1
       }
     },
@@ -8114,7 +8482,7 @@
       "description": "Show the owner default as inherited text so it never needs to be persisted.",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 40,
+        "line": 85,
         "column": 1
       }
     },
@@ -8367,6 +8735,15 @@
       "sourceLocation": {
         "filePath": "src/authoring/resolveContractReference.ts",
         "line": 5,
+        "column": 1
+      }
+    },
+    {
+      "name": "resolveRecipeTokenOptions",
+      "description": "Ask ZORA which token references a recipe field can select in a compiled theme. Returns\n`undefined` for a token family ZORA offers no options for, which keeps the field read-only.",
+      "sourceLocation": {
+        "filePath": "src/authoring/resolveRecipeTokenOptions.ts",
+        "line": 8,
         "column": 1
       }
     },
@@ -8952,6 +9329,114 @@
       "sourceLocation": {
         "filePath": "src/features/component-authoring/utils/readSupportedComponent.ts",
         "line": 8,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhLayerTree",
+      "description": "Compose the layer tree of one screen as manifest nodes and bindings. ZORA's `TreeView` shows every\nchild branch under its canonical node identity, and the host owns selection and expansion. Move and\nremove controls submit the published mutation inputs for the single selected node, and are offered\nonly when the host supplies the authority and the mutation accepts them.",
+      "sourceLocation": {
+        "filePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "line": 39,
+        "column": 1
+      }
+    },
+    {
+      "name": "createTree",
+      "description": "Show the screen hierarchy and hand selection and expansion changes to the host.",
+      "sourceLocation": {
+        "filePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "line": 76,
+        "column": 1
+      }
+    },
+    {
+      "name": "changeAction",
+      "description": "Forward one TreeView event payload to the host capability beside its request context.",
+      "sourceLocation": {
+        "filePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "line": 103,
+        "column": 1
+      }
+    },
+    {
+      "name": "toTreeItem",
+      "description": "Project one node and all of its child branches into TreeView row data.",
+      "sourceLocation": {
+        "filePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "line": 117,
+        "column": 1
+      }
+    },
+    {
+      "name": "createOperations",
+      "description": "Evaluate every layer operation against the single selected node of this screen.",
+      "sourceLocation": {
+        "filePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "line": 136,
+        "column": 1
+      }
+    },
+    {
+      "name": "rejectedAll",
+      "description": "State one reason for every operation when no single layer is addressed.",
+      "sourceLocation": {
+        "filePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "line": 156,
+        "column": 1
+      }
+    },
+    {
+      "name": "createMove",
+      "description": "Offer a one-step reorder within the node's current list when the move mutation accepts it.",
+      "sourceLocation": {
+        "filePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "line": 163,
+        "column": 1
+      }
+    },
+    {
+      "name": "createRemove",
+      "description": "Offer removal when the remove mutation accepts the selected node.",
+      "sourceLocation": {
+        "filePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "line": 192,
+        "column": 1
+      }
+    },
+    {
+      "name": "offered",
+      "description": "Create the button that submits one accepted mutation input through the host capability.",
+      "sourceLocation": {
+        "filePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "line": 207,
+        "column": 1
+      }
+    },
+    {
+      "name": "rejected",
+      "description": "State why one operation has no control.",
+      "sourceLocation": {
+        "filePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "line": 225,
+        "column": 1
+      }
+    },
+    {
+      "name": "toBindingRegistry",
+      "description": "Key every composed binding by the node that owns it.",
+      "sourceLocation": {
+        "filePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "line": 230,
+        "column": 1
+      }
+    },
+    {
+      "name": "unavailable",
+      "description": "Explain why no layers can be shown, without rendering any control.",
+      "sourceLocation": {
+        "filePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "line": 237,
         "column": 1
       }
     },
@@ -10499,7 +10984,7 @@
       "description": "Describe the opaque connection identifier required by a released host route.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 305,
+        "line": 306,
         "column": 1
       }
     },
@@ -10508,7 +10993,7 @@
       "description": "Declare the immutable media metadata returned by the trusted Social Manager host.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 310,
+        "line": 311,
         "column": 1
       }
     },
@@ -10517,7 +11002,7 @@
       "description": "Declare the host list response for immutable selectable media.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 326,
+        "line": 327,
         "column": 1
       }
     },
@@ -10526,7 +11011,7 @@
       "description": "Declare the owner-owned flat Content Hub projection without inventing publication fields.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 331,
+        "line": 332,
         "column": 1
       }
     },
@@ -10535,7 +11020,7 @@
       "description": "Project the Calendar's host-owned publication events into the reactive queue table.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 354,
+        "line": 355,
         "column": 1
       }
     },
@@ -10544,7 +11029,7 @@
       "description": "Project the authoritative flat Content Hub rows into the rendered table shape.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 377,
+        "line": 378,
         "column": 1
       }
     },
@@ -10553,7 +11038,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 401,
+        "line": 402,
         "column": 9
       }
     },
@@ -10562,7 +11047,7 @@
       "description": "Enrich the first attached media item for each Content Hub row with its authenticated URI.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 438,
+        "line": 439,
         "column": 1
       }
     },
@@ -10571,7 +11056,7 @@
       "description": "Read only publication requests that the trusted host still exposes for approval.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 452,
+        "line": 453,
         "column": 1
       }
     },
@@ -10580,7 +11065,7 @@
       "description": "Bind Calendar directly to Projects' released publication projection while preserving an empty first render.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 461,
+        "line": 462,
         "column": 1
       }
     },
@@ -10589,7 +11074,7 @@
       "description": "Declare one caller-owned connection projection without authorization material.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 473,
+        "line": 474,
         "column": 1
       }
     },
@@ -10598,7 +11083,7 @@
       "description": "Declare the completed authorization response, which carries the full trusted connection record.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 489,
+        "line": 490,
         "column": 1
       }
     },
@@ -10607,7 +11092,7 @@
       "description": "Declare the host list response for authorized account selection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 502,
+        "line": 503,
         "column": 1
       }
     },
@@ -10616,7 +11101,7 @@
       "description": "Declare one discovered target that remains scoped below its selected connection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 507,
+        "line": 508,
         "column": 1
       }
     },
@@ -10625,7 +11110,7 @@
       "description": "Declare the temporary authorization attempt returned before fixture completion.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 531,
+        "line": 532,
         "column": 1
       }
     },
@@ -10634,7 +11119,7 @@
       "description": "Declare one immutable destination payload accepted by draft create and update.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 544,
+        "line": 545,
         "column": 1
       }
     },
@@ -10643,7 +11128,7 @@
       "description": "Declare exact draft content accepted by the server-owned draft store.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 559,
+        "line": 560,
         "column": 1
       }
     },
@@ -10652,7 +11137,7 @@
       "description": "Declare the immutable draft revision returned by the trusted host.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 577,
+        "line": 578,
         "column": 1
       }
     },
@@ -10661,7 +11146,7 @@
       "description": "Declare the caller-scoped draft listing response.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 592,
+        "line": 593,
         "column": 1
       }
     },
@@ -10670,7 +11155,7 @@
       "description": "Declare an operation request containing precisely one required opaque path identifier.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 597,
+        "line": 598,
         "column": 1
       }
     },
@@ -10679,7 +11164,7 @@
       "description": "Declare the immutable draft revision and destination index accepted by host capability reads.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 602,
+        "line": 603,
         "column": 1
       }
     },
@@ -10688,7 +11173,25 @@
       "description": "Declare the host-owned publication request without a browser-supplied actor or target identity.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 611,
+        "line": 612,
+        "column": 1
+      }
+    },
+    {
+      "name": "publicationScheduleRequest",
+      "description": "Declare the host's local civil schedule request; the host alone resolves it to an instant.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 631,
+        "column": 1
+      }
+    },
+    {
+      "name": "publicationScheduleValidationError",
+      "description": "Allow only the local-schedule rejection codes declared by the Projects host to become bindable.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 649,
         "column": 1
       }
     },
@@ -10697,7 +11200,7 @@
       "description": "Declare the connection target selected only from one caller-owned connection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 630,
+        "line": 663,
         "column": 1
       }
     },
@@ -10706,7 +11209,7 @@
       "description": "Declare the complete portable operation surface implemented only by the trusted Projects host.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 643,
+        "line": 676,
         "column": 1
       }
     },
@@ -10715,7 +11218,7 @@
       "description": "Convert serializable operation input into Runtime's portable binding input map.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 676,
+        "line": 709,
         "column": 1
       }
     },
@@ -10724,7 +11227,7 @@
       "description": "Identify the portable expression shapes accepted by a Runtime operation input.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 686,
+        "line": 719,
         "column": 1
       }
     },
@@ -10733,7 +11236,7 @@
       "description": "Address one declared Projects operation through the generated Runtime capability namespace.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 725,
+        "line": 758,
         "column": 1
       }
     },
@@ -10742,7 +11245,7 @@
       "description": "Read one value from a host response retained under a named Runtime result slot.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 730,
+        "line": 763,
         "column": 1
       }
     },
@@ -10751,7 +11254,7 @@
       "description": "Read a controlled session value without a first-render fallback.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 739,
+        "line": 772,
         "column": 1
       }
     },
@@ -10760,7 +11263,7 @@
       "description": "Read a field of the current repeated host response item.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 744,
+        "line": 777,
         "column": 1
       }
     },
@@ -10769,7 +11272,7 @@
       "description": "Read a controlled session value while preserving an explicit first-render sample.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 752,
+        "line": 785,
         "column": 1
       }
     },
@@ -10778,7 +11281,7 @@
       "description": "Read an optional expression and fall back to authored copy before the host responds.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 761,
+        "line": 794,
         "column": 1
       }
     },
@@ -10787,7 +11290,7 @@
       "description": "Build one literal expression.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 766,
+        "line": 799,
         "column": 1
       }
     },
@@ -10796,7 +11299,7 @@
       "description": "Address one thumbnail held in session state by its immutable media identity.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 771,
+        "line": 804,
         "column": 1
       }
     },
@@ -10805,7 +11308,7 @@
       "description": "Match the selected session identity against the current repeated host response item.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 776,
+        "line": 809,
         "column": 1
       }
     },
@@ -10814,7 +11317,7 @@
       "description": "Map the released provider identity of a repeated host item to its operator-facing channel name.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 794,
+        "line": 827,
         "column": 1
       }
     },
@@ -10823,7 +11326,7 @@
       "description": "Create one semantic heading in the shared Studio-inspired visual hierarchy.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 809,
+        "line": 842,
         "column": 1
       }
     },
@@ -10832,7 +11335,7 @@
       "description": "Create explanatory copy, including explicit provider and runtime limitations.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 814,
+        "line": 847,
         "column": 1
       }
     },
@@ -10841,7 +11344,7 @@
       "description": "Create a touch-sized action without inventing a provider-backed result.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 824,
+        "line": 857,
         "column": 1
       }
     },
@@ -10850,7 +11353,7 @@
       "description": "Create one consistent card for the light lavender Studio shell.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 851,
+        "line": 884,
         "column": 1
       }
     },
@@ -10859,7 +11362,7 @@
       "description": "Create one vertical or horizontal layout region.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 866,
+        "line": 899,
         "column": 1
       }
     },
@@ -10868,7 +11371,7 @@
       "description": "Create a workspace card header: title and optional trailing content.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 882,
+        "line": 915,
         "column": 1
       }
     },
@@ -10877,7 +11380,7 @@
       "description": "Create one labelled group inside the composer.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 891,
+        "line": 924,
         "column": 1
       }
     },
@@ -10886,7 +11389,7 @@
       "description": "Create the shared owner-rendered workspace header without adding application-specific navigation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 896,
+        "line": 929,
         "column": 1
       }
     },
@@ -10895,7 +11398,7 @@
       "description": "Keep the workspace header edge to edge above the padded, width-constrained screen content.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 933,
+        "line": 966,
         "column": 1
       }
     },
@@ -10904,7 +11407,7 @@
       "description": "Create the released Navigator invocation for one canonical workspace path.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 956,
+        "line": 989,
         "column": 1
       }
     },
@@ -10913,7 +11416,7 @@
       "description": "Bind a released Button or Card event to an authored Navigator route.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 966,
+        "line": 999,
         "column": 1
       }
     },
@@ -10922,7 +11425,7 @@
       "description": "Create one portable state mutation invocation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 981,
+        "line": 1014,
         "column": 1
       }
     },
@@ -10931,7 +11434,7 @@
       "description": "Create one portable state deletion invocation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 996,
+        "line": 1029,
         "column": 1
       }
     },
@@ -10940,7 +11443,7 @@
       "description": "Invoke one declared Projects operation and retain only the host's response in a named slot.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1004,
+        "line": 1037,
         "column": 1
       }
     },
@@ -10949,7 +11452,7 @@
       "description": "Bind a Button to an ordered list of invocations.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1025,
+        "line": 1058,
         "column": 1
       }
     },
@@ -10958,7 +11461,7 @@
       "description": "Bind a text component's content to one expression.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1034,
+        "line": 1067,
         "column": 1
       }
     },
@@ -10967,7 +11470,7 @@
       "description": "Record the optional AI provider selection as session metadata without accepting credentials.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1044,
+        "line": 1077,
         "column": 1
       }
     },
@@ -10976,7 +11479,7 @@
       "description": "Keep one user-authored input in the active Runtime session without treating it as a draft.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1072,
+        "line": 1105,
         "column": 1
       }
     },
@@ -10985,7 +11488,7 @@
       "description": "Derive the deterministic local fixture callback only from the selected released provider.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1094,
+        "line": 1127,
         "column": 1
       }
     },
@@ -10994,7 +11497,7 @@
       "description": "Select the released delegated-authorization scopes for the provider chosen in the workspace.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1109,
+        "line": 1142,
         "column": 1
       }
     },
@@ -11003,7 +11506,7 @@
       "description": "Run the provider-owned authorization attempt and its deterministic local completion in order.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1130,
+        "line": 1163,
         "column": 1
       }
     },
@@ -11012,7 +11515,7 @@
       "description": "Run the provider-owned authorization attempt and local-fixture completion for one selected provider.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1135,
+        "line": 1168,
         "column": 1
       }
     },
@@ -11021,7 +11524,7 @@
       "description": "Build the exact draft content shared by durable create and update requests.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1158,
+        "line": 1191,
         "column": 1
       }
     },
@@ -11030,7 +11533,7 @@
       "description": "Keep one record only while every named value exists and every expected value matches exactly.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1193,
+        "line": 1226,
         "column": 1
       }
     },
@@ -11039,7 +11542,7 @@
       "description": "Require all named values and expected matches before an invocation runs.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1210,
+        "line": 1243,
         "column": 1
       }
     },
@@ -11048,7 +11551,7 @@
       "description": "Choose between two presentations from the same requirements that guard an invocation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1218,
+        "line": 1251,
         "column": 1
       }
     },
@@ -11057,7 +11560,7 @@
       "description": "Report whether a session value currently holds a non-empty string.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1227,
+        "line": 1260,
         "column": 1
       }
     },
@@ -11066,7 +11569,7 @@
       "description": "Serialize the editable composer content so unsaved changes are detected from any screen.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1241,
+        "line": 1274,
         "column": 1
       }
     },
@@ -11075,7 +11578,7 @@
       "description": "Identify the saved revision a host preview or publication response belongs to.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1256,
+        "line": 1289,
         "column": 1
       }
     },
@@ -11084,7 +11587,7 @@
       "description": "Name the values proving that the composer equals its last authoritative saved revision.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1264,
+        "line": 1297,
         "column": 1
       }
     },
@@ -11093,7 +11596,7 @@
       "description": "Name everything required before preview, immediate publication, or scheduling may be requested.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1279,
+        "line": 1312,
         "column": 1
       }
     },
@@ -11102,7 +11605,7 @@
       "description": "Show a retained host response only while it still describes the unchanged saved revision.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1297,
+        "line": 1330,
         "column": 1
       }
     },
@@ -11111,7 +11614,7 @@
       "description": "Explain the first missing requirement of the selected composer action.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1314,
+        "line": 1347,
         "column": 1
       }
     },
@@ -11120,7 +11623,7 @@
       "description": "Describe pending, failed, and accepted requests without claiming an unconfirmed publication.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1347,
+        "line": 1380,
         "column": 1
       }
     },
@@ -11129,7 +11632,7 @@
       "description": "Read the released Runtime lifecycle of the latest component-triggered operation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1374,
+        "line": 1407,
         "column": 1
       }
     },
@@ -11138,7 +11641,7 @@
       "description": "Clear every editor value so only a deliberate new post starts from a blank composer.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1379,
+        "line": 1414,
         "column": 1
       }
     },
@@ -11147,7 +11650,7 @@
       "description": "Load the publishing destinations of one channel into session state that survives navigation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1403,
+        "line": 1438,
         "column": 1
       }
     },
@@ -11156,7 +11659,7 @@
       "description": "Retain the exact durable identity returned after creating a new draft.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1420,
+        "line": 1455,
         "column": 1
       }
     },
@@ -11165,7 +11668,7 @@
       "description": "Retain the authoritative revision returned after updating the selected draft.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1442,
+        "line": 1477,
         "column": 1
       }
     },
@@ -11174,7 +11677,7 @@
       "description": "Identify the exact saved draft revision selected for preview, publication, and scheduling.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1463,
+        "line": 1498,
         "column": 1
       }
     },
@@ -11183,7 +11686,7 @@
       "description": "Re-read the publication projections after a host mutation so every bound region shows durable truth.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1472,
+        "line": 1507,
         "column": 1
       }
     },
@@ -11192,7 +11695,7 @@
       "description": "Re-read the connected provider accounts after authorization completes.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1487,
+        "line": 1522,
         "column": 1
       }
     },
@@ -11201,7 +11704,7 @@
       "description": "Read the selected host connection identity without substituting an invented account.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1492,
+        "line": 1527,
         "column": 1
       }
     },
@@ -11210,7 +11713,7 @@
       "description": "Read the selected host destination identity required by the destructive disconnect operation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1497,
+        "line": 1532,
         "column": 1
       }
     },
@@ -11219,7 +11722,7 @@
       "description": "Select a host-owned connection, then refresh its scoped health and publishing destinations.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1502,
+        "line": 1537,
         "column": 1
       }
     },
@@ -11228,7 +11731,7 @@
       "description": "Restrict a host operation to a real selected connection rather than an authored fallback.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1531,
+        "line": 1566,
         "column": 1
       }
     },
@@ -11237,7 +11740,7 @@
       "description": "Restrict disconnection to a destination returned by the selected host connection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1536,
+        "line": 1571,
         "column": 1
       }
     },
@@ -11246,7 +11749,7 @@
       "description": "Compose the responsive host-backed Channels screen without placing credentials in the manifest.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1541,
+        "line": 1576,
         "column": 1
       }
     },
@@ -11255,7 +11758,7 @@
       "description": "Enrich every host media record with its authenticated content URL without replacing host metadata.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1730,
+        "line": 1765,
         "column": 1
       }
     },
@@ -11264,7 +11767,7 @@
       "description": "Read the host media collection with its authenticated thumbnail content attached to each record.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1744,
+        "line": 1779,
         "column": 1
       }
     },
@@ -11273,7 +11776,7 @@
       "description": "Re-read and re-enrich the persisted media listing after an upload or delete completes.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1753,
+        "line": 1788,
         "column": 1
       }
     },
@@ -11282,7 +11785,7 @@
       "description": "Upload to the library without touching any draft. The refresh runs only after a stored result,\nso a failed upload stays the last reported operation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1761,
+        "line": 1796,
         "column": 1
       }
     },
@@ -11291,7 +11794,7 @@
       "description": "Attach selected host media to the in-progress draft, leaving its editor values untouched.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1776,
+        "line": 1811,
         "column": 1
       }
     },
@@ -11300,7 +11803,7 @@
       "description": "Remove the selected host media and clear only dependent local selection state.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1792,
+        "line": 1827,
         "column": 1
       }
     },
@@ -11309,7 +11812,7 @@
       "description": "Refresh the Content Hub after a host action can change its authoritative projection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1804,
+        "line": 1839,
         "column": 1
       }
     },
@@ -11318,7 +11821,7 @@
       "description": "Resolve one activated table identity against the authoritative Content Hub projection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1819,
+        "line": 1854,
         "column": 1
       }
     },
@@ -11327,7 +11830,7 @@
       "description": "Determine whether the pending Content Hub row remains an editable current draft.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1833,
+        "line": 1868,
         "column": 1
       }
     },
@@ -11336,7 +11839,7 @@
       "description": "Determine whether the pending activated Content Hub row is a read-only publication.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1842,
+        "line": 1877,
         "column": 1
       }
     },
@@ -11345,7 +11848,7 @@
       "description": "Require both the operation guard and a newly materialized host draft result before state changes.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1853,
+        "line": 1888,
         "column": 1
       }
     },
@@ -11354,7 +11857,7 @@
       "description": "Restrict composer mutations to the session explicitly established by selection or New post.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1888,
+        "line": 1923,
         "column": 1
       }
     },
@@ -11363,7 +11866,7 @@
       "description": "Resolve whether the saved-draft composer is valid for the current Content Hub selection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1899,
+        "line": 1934,
         "column": 1
       }
     },
@@ -11372,7 +11875,7 @@
       "description": "Resolve whether an authoritative publication is selected for read-only details.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1912,
+        "line": 1947,
         "column": 1
       }
     },
@@ -11381,7 +11884,7 @@
       "description": "Read one selected current draft into the shared composer without dereferencing publication rows.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1922,
+        "line": 1957,
         "column": 1
       }
     },
@@ -11390,7 +11893,7 @@
       "description": "Remove every value owned by the previously opened draft.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1958,
+        "line": 1993,
         "column": 1
       }
     },
@@ -11399,7 +11902,7 @@
       "description": "Restore the fields, media, and destination of one successfully read draft revision.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1977,
+        "line": 2012,
         "column": 1
       }
     },
@@ -11408,7 +11911,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1978,
+        "line": 2013,
         "column": 9
       }
     },
@@ -11417,7 +11920,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1981,
+        "line": 2016,
         "column": 9
       }
     },
@@ -11426,7 +11929,7 @@
       "description": "Project host metadata and Runtime-enriched authenticated URLs into released MediaExplorer items.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2017,
+        "line": 2052,
         "column": 1
       }
     },
@@ -11435,7 +11938,7 @@
       "description": "Read the persisted media listing, empty until the host has responded.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2032,
+        "line": 2067,
         "column": 1
       }
     },
@@ -11444,7 +11947,7 @@
       "description": "Select the requested host-backed media kind before presenting it through MediaExplorer.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2041,
+        "line": 2076,
         "column": 1
       }
     },
@@ -11453,7 +11956,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2043,
+        "line": 2078,
         "column": 9
       }
     },
@@ -11462,7 +11965,7 @@
       "description": "Resolve the selected asset from the listing, so a removed asset is no longer selected.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2067,
+        "line": 2102,
         "column": 1
       }
     },
@@ -11471,7 +11974,7 @@
       "description": "Choose between the selected-asset presentation and the empty state.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2076,
+        "line": 2111,
         "column": 1
       }
     },
@@ -11480,7 +11983,7 @@
       "description": "Label one kind filter, adding the host's count only once the listing has loaded.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2086,
+        "line": 2121,
         "column": 1
       }
     },
@@ -11489,7 +11992,7 @@
       "description": "Name the stored content type in readable form, keeping unknown types verbatim.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2110,
+        "line": 2145,
         "column": 1
       }
     },
@@ -11498,7 +12001,7 @@
       "description": "Read one upload lifecycle value of the library uploader only; other operations on the screen\nleave it unresolved so the authored default applies.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2132,
+        "line": 2167,
         "column": 1
       }
     },
@@ -11507,7 +12010,7 @@
       "description": "Keep selection, detail reads and the authenticated preview in step with one media grid.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2156,
+        "line": 2191,
         "column": 1
       }
     },
@@ -11516,7 +12019,7 @@
       "description": "Present the selected asset through the owner tile, which formats its stored size.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2205,
+        "line": 2240,
         "column": 1
       }
     },
@@ -11525,7 +12028,7 @@
       "description": "Show or hide one library region through a boolean Runtime binding.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2217,
+        "line": 2252,
         "column": 1
       }
     },
@@ -11534,7 +12037,7 @@
       "description": "Give the Calendar the dominant wide column, preserve its host events, and place the queue beneath it.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2225,
+        "line": 2260,
         "column": 1
       }
     },
@@ -11543,7 +12046,7 @@
       "description": "Keep publication history and provider receipts on Calendar until a dedicated released destination owns them.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2299,
+        "line": 2334,
         "column": 1
       }
     },
@@ -11552,7 +12055,7 @@
       "description": "Compose the integrated composer that creates drafts, previews channels, and requests publication.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2357,
+        "line": 2392,
         "column": 1
       }
     },
@@ -11561,17 +12064,44 @@
       "description": "Render the selected authoritative publication without exposing draft mutations.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2529,
+        "line": 2565,
         "column": 1
       }
     },
     {
-      "name": "schedulePublishAt",
-      "description": "Serialize independently selected UTC calendar fields into the host's required timestamp contract.",
+      "name": "workspaceTimeZone",
+      "description": "Read the one workspace time zone shared by the zone selection, the Calendar, and scheduling.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2554,
+        "line": 2590,
         "column": 1
+      }
+    },
+    {
+      "name": "localSchedule",
+      "description": "Send the selected civil date and time with their zone, leaving instant resolution to the host.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 2595,
+        "column": 1
+      }
+    },
+    {
+      "name": "operationFailureMessage",
+      "description": "Explain a declared schedule rejection; every other failure keeps Runtime's generic message.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 2604,
+        "column": 1
+      }
+    },
+    {
+      "name": "inZone",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 2605,
+        "column": 9
       }
     },
     {
@@ -11579,7 +12109,7 @@
       "description": "Upload one image and attach it to the current draft only after the host accepted it.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2567,
+        "line": 2644,
         "column": 1
       }
     },
@@ -11588,7 +12118,7 @@
       "description": "Prepare a host preview of the saved revision and retain it under that revision.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2590,
+        "line": 2667,
         "column": 1
       }
     },
@@ -11597,7 +12127,7 @@
       "description": "Request publication of the saved revision and refresh projections once after acceptance.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2614,
+        "line": 2691,
         "column": 1
       }
     },
@@ -11606,7 +12136,7 @@
       "description": "Disable an action until all of its requirements hold.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2643,
+        "line": 2720,
         "column": 1
       }
     },
@@ -11615,7 +12145,7 @@
       "description": "Show one publishing choice's controls only while it is selected.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2655,
+        "line": 2732,
         "column": 1
       }
     },
@@ -11624,7 +12154,7 @@
       "description": "Create the portable analytics layout without inventing provider metrics or result contracts.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3398,
+        "line": 3489,
         "column": 1
       }
     },
@@ -11633,7 +12163,7 @@
       "description": "Create the Calendar page with the durable publication information that has no dedicated route.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3561,
+        "line": 3652,
         "column": 1
       }
     },
@@ -11642,7 +12172,7 @@
       "description": "Create the responsive Content Hub that reads immutable drafts and opens the shared post editor.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3604,
+        "line": 3695,
         "column": 1
       }
     },
@@ -11651,7 +12181,7 @@
       "description": "Create the compact-only destination for primary routes that remain visible in the desktop sidebar.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3738,
+        "line": 3829,
         "column": 1
       }
     },
@@ -11660,7 +12190,7 @@
       "description": "Load the persisted media listing with the same thumbnail enrichment used by refresh actions.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3781,
+        "line": 3872,
         "column": 1
       }
     },
@@ -11669,7 +12199,7 @@
       "description": "Describe one media grid sized for its column count; host items arrive through bindings.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3786,
+        "line": 3877,
         "column": 1
       }
     },
@@ -11678,7 +12208,7 @@
       "description": "Describe the single tile that presents the selected asset at a fixed measured size.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3802,
+        "line": 3893,
         "column": 1
       }
     },
@@ -11687,7 +12217,7 @@
       "description": "Compose the library heading, upload action, filters, search and media grid.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3818,
+        "line": 3909,
         "column": 1
       }
     },
@@ -11696,7 +12226,7 @@
       "description": "Compose the wide-layout detail panel; actions exist only while an asset is selected.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3902,
+        "line": 3993,
         "column": 1
       }
     },
@@ -11705,7 +12235,7 @@
       "description": "Create the dedicated asset screen with its own draft-independent upload binding.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3925,
+        "line": 4016,
         "column": 1
       }
     },
@@ -11714,7 +12244,7 @@
       "description": "Create the approval inbox backed by the host's pending publication approvals.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3947,
+        "line": 4038,
         "column": 1
       }
     },
@@ -11778,6 +12308,15 @@
       "sourceLocation": {
         "filePath": "src/utils/isValidManifestIdentity.ts",
         "line": 2,
+        "column": 1
+      }
+    },
+    {
+      "name": "toLiteralBindingInput",
+      "description": "Serialize one serializable operation input as literal binding expressions.",
+      "sourceLocation": {
+        "filePath": "src/utils/toLiteralBindingInput.ts",
+        "line": 6,
         "column": 1
       }
     }
@@ -11881,6 +12420,14 @@
     },
     {
       "kind": "export",
+      "name": "createAnkhLayerTree",
+      "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+      "symbolName": "createAnkhLayerTree",
+      "description": "Compose the layer tree of one screen as manifest nodes and bindings. ZORA's `TreeView` shows every\nchild branch under its canonical node identity, and the host owns selection and expansion. Move and\nremove controls submit the published mutation inputs for the single selected node, and are offered\nonly when the host supplies the authority and the mutation accepts them.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
       "name": "createBlankScreenSpec",
       "sourcePath": "src/features/screen-management/domain/createBlankScreenSpec.ts",
       "symbolName": "createBlankScreenSpec",
@@ -11964,7 +12511,7 @@
       "name": "listComponentRecipeDescriptors",
       "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts",
       "symbolName": "listComponentRecipeDescriptors",
-      "description": "List the component recipes that the published ZORA theme recipe metadata declares.",
+      "description": "List the component recipes that the published ZORA theme recipe metadata declares. Token fields\nare editable only when a theme is given, because their selectable references come from it.",
       "isReadme": false
     },
     {
@@ -12554,6 +13101,11 @@
       },
       {
         "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "toPath": "src/authoring/createAnkhScreenBrowser.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringConfiguration.ts",
         "toPath": "src/authoring/createAnkhScreenCreationInputs.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
       },
@@ -12769,7 +13321,7 @@
       },
       {
         "fromPath": "src/authoring/createAnkhComponentPicker.ts",
-        "toPath": "src/authoring/toStructureValue.ts",
+        "toPath": "src/utils/toLiteralBindingInput.ts",
         "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
       },
       {
@@ -12841,6 +13393,16 @@
         "fromPath": "src/authoring/createAnkhMediaPoolProjection.ts",
         "toPath": "src/authoring/listMediaAssets.ts",
         "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhScreenBrowser.ts",
+        "toPath": "src/types/ankh-authoring.ts",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhScreenBrowser.ts",
+        "toPath": "src/authoring/createAnkhAuthoringActionControl.ts",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
       },
       {
         "fromPath": "src/authoring/createAnkhScreenCreationInputs.ts",
@@ -12929,6 +13491,11 @@
       },
       {
         "fromPath": "src/authoring/index.ts",
+        "toPath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
         "toPath": "src/features/screen-management/domain/createBlankScreenSpec.ts",
         "sourcePath": "src/authoring/index.ts"
       },
@@ -12960,6 +13527,11 @@
       {
         "fromPath": "src/authoring/index.ts",
         "toPath": "src/types/component-recipe-authoring.ts",
+        "sourcePath": "src/authoring/index.ts"
+      },
+      {
+        "fromPath": "src/authoring/index.ts",
+        "toPath": "src/types/layer-tree.ts",
         "sourcePath": "src/authoring/index.ts"
       },
       {
@@ -13160,6 +13732,11 @@
       {
         "fromPath": "src/authoring/listComponentRecipeDescriptors.ts",
         "toPath": "src/types/component-recipe-authoring.ts",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
+        "fromPath": "src/authoring/listComponentRecipeDescriptors.ts",
+        "toPath": "src/authoring/resolveRecipeTokenOptions.ts",
         "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
       },
       {
@@ -13473,6 +14050,11 @@
         "sourcePath": "src/types/ankh-authoring-inputs.ts"
       },
       {
+        "fromPath": "src/utils/toLiteralBindingInput.ts",
+        "toPath": "src/authoring/toStructureValue.ts",
+        "sourcePath": "src/utils/toLiteralBindingInput.ts"
+      },
+      {
         "fromPath": "src/features/component-authoring/domain/createComponentNode.ts",
         "toPath": "src/types/component-authoring.ts",
         "sourcePath": "src/features/component-authoring/domain/createComponentNode.ts"
@@ -13496,6 +14078,46 @@
         "fromPath": "src/features/component-authoring/domain/createComponentPickerCatalog.ts",
         "toPath": "src/features/component-authoring/utils/readSupportedComponent.ts",
         "sourcePath": "src/features/component-authoring/domain/createComponentPickerCatalog.ts"
+      },
+      {
+        "fromPath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "toPath": "src/authoring/createAnkhAuthoringActionControl.ts",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromPath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "toPath": "src/authoring/move-manifest-ui-node.ts",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromPath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "toPath": "src/authoring/remove-manifest-ui-node.ts",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromPath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "toPath": "src/authoring/ui-node-lists.ts",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromPath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "toPath": "src/authoring/ui-node-mutation.ts",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromPath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "toPath": "src/types/layer-tree.ts",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromPath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromPath": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "toPath": "src/utils/toLiteralBindingInput.ts",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
       },
       {
         "fromPath": "src/features/screen-management/domain/createBlankScreenSpec.ts",
@@ -14620,6 +15242,12 @@
       },
       {
         "fromSymbol": "createProjections",
+        "toSymbol": "createAnkhScreenBrowser",
+        "callExpression": "createAnkhScreenBrowser",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "createProjections",
         "toSymbol": "projectOptional",
         "callExpression": "projectOptional",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
@@ -15213,9 +15841,9 @@
         "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
       },
       {
-        "fromSymbol": "src/authoring/createAnkhComponentPicker.ts",
-        "toSymbol": "toStructureValue",
-        "callExpression": "toStructureValue",
+        "fromSymbol": "insertionInput",
+        "toSymbol": "toLiteralBindingInput",
+        "callExpression": "toLiteralBindingInput",
         "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
       },
       {
@@ -15471,6 +16099,48 @@
         "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
       },
       {
+        "fromSymbol": "createAnkhScreenBrowser",
+        "toSymbol": "screenActions",
+        "callExpression": "screenActions",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhScreenBrowser.ts",
+        "toSymbol": "createCard",
+        "callExpression": "createCard",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromSymbol": "createAnkhScreenBrowser",
+        "toSymbol": "createFeedback",
+        "callExpression": "createFeedback",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromSymbol": "createAnkhScreenBrowser",
+        "toSymbol": "createDesktopRail",
+        "callExpression": "createDesktopRail",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromSymbol": "createAnkhScreenBrowser",
+        "toSymbol": "createMobileCarousel",
+        "callExpression": "createMobileCarousel",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhScreenBrowser.ts",
+        "toSymbol": "createButton",
+        "callExpression": "createButton",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromSymbol": "createButton",
+        "toSymbol": "createAnkhAuthoringActionControl",
+        "callExpression": "createAnkhAuthoringActionControl",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
         "fromSymbol": "createAnkhScreenCreationInputs",
         "toSymbol": "unavailable",
         "callExpression": "unavailable",
@@ -15532,6 +16202,12 @@
       },
       {
         "fromSymbol": "src/authoring/createComponentRecipeProjection.ts",
+        "toSymbol": "findStaleToken",
+        "callExpression": "findStaleToken",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createComponentRecipeProjection.ts",
         "toSymbol": "isComponentRecipeFieldValue",
         "callExpression": "isComponentRecipeFieldValue",
         "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
@@ -15544,18 +16220,36 @@
       },
       {
         "fromSymbol": "createComponentRecipeProjection",
-        "toSymbol": "toStructureValue",
-        "callExpression": "toStructureValue",
+        "toSymbol": "presentStaleTokens",
+        "callExpression": "presentStaleTokens",
         "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
       },
       {
-        "fromSymbol": "declaredOverrides",
+        "fromSymbol": "createComponentRecipeProjection",
+        "toSymbol": "projectableValue",
+        "callExpression": "projectableValue",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
+        "fromSymbol": "findStaleToken",
         "toSymbol": "readOwnProperty",
         "callExpression": "readOwnProperty",
         "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
       },
       {
+        "fromSymbol": "projectableValue",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
         "fromSymbol": "src/authoring/createComponentRecipeProjection.ts",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
+        "fromSymbol": "declaredOverrides",
         "toSymbol": "readOwnProperty",
         "callExpression": "readOwnProperty",
         "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
@@ -15730,6 +16424,18 @@
       },
       {
         "fromSymbol": "src/authoring/listComponentRecipeDescriptors.ts",
+        "toSymbol": "describeRecipe",
+        "callExpression": "describeRecipe",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
+        "fromSymbol": "describeRecipe",
+        "toSymbol": "resolveTokenFields",
+        "callExpression": "resolveTokenFields",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/listComponentRecipeDescriptors.ts",
         "toSymbol": "fieldStructure",
         "callExpression": "fieldStructure",
         "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
@@ -15738,6 +16444,18 @@
         "fromSymbol": "src/authoring/listComponentRecipeDescriptors.ts",
         "toSymbol": "fieldPresentation",
         "callExpression": "fieldPresentation",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
+        "fromSymbol": "resolveTokenFields",
+        "toSymbol": "compileZoraTheme",
+        "callExpression": "compileZoraTheme",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/listComponentRecipeDescriptors.ts",
+        "toSymbol": "resolveRecipeTokenOptions",
+        "callExpression": "resolveRecipeTokenOptions",
         "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
       },
       {
@@ -16189,6 +16907,12 @@
         "toSymbol": "visitUiNode",
         "callExpression": "visitUiNode",
         "sourcePath": "src/authoring/resolve-manifest-ui-node.ts"
+      },
+      {
+        "fromSymbol": "resolveRecipeTokenOptions",
+        "toSymbol": "resolveZoraThemeRecipeTokenOptions",
+        "callExpression": "resolveZoraThemeRecipeTokenOptions",
+        "sourcePath": "src/authoring/resolveRecipeTokenOptions.ts"
       },
       {
         "fromSymbol": "toStructureValue",
@@ -16695,6 +17419,12 @@
         "sourcePath": "src/templates/catalog.ts"
       },
       {
+        "fromSymbol": "src/utils/toLiteralBindingInput.ts",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/utils/toLiteralBindingInput.ts"
+      },
+      {
         "fromSymbol": "createComponentNode",
         "toSymbol": "isValidManifestIdentity",
         "callExpression": "isValidManifestIdentity",
@@ -16717,6 +17447,150 @@
         "toSymbol": "readOwnProperty",
         "callExpression": "readOwnProperty",
         "sourcePath": "src/features/component-authoring/utils/readSupportedComponent.ts"
+      },
+      {
+        "fromSymbol": "createAnkhLayerTree",
+        "toSymbol": "parseAppManifest",
+        "callExpression": "parseAppManifest",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createAnkhLayerTree",
+        "toSymbol": "unavailable",
+        "callExpression": "unavailable",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createAnkhLayerTree",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createAnkhLayerTree",
+        "toSymbol": "collectUiNodeIds",
+        "callExpression": "collectUiNodeIds",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createAnkhLayerTree",
+        "toSymbol": "createOperations",
+        "callExpression": "createOperations",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createAnkhLayerTree",
+        "toSymbol": "createTree",
+        "callExpression": "createTree",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createAnkhLayerTree",
+        "toSymbol": "toBindingRegistry",
+        "callExpression": "toBindingRegistry",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createTree",
+        "toSymbol": "changeAction",
+        "callExpression": "changeAction",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createTree",
+        "toSymbol": "toTreeItem",
+        "callExpression": "toTreeItem",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "toTreeItem",
+        "toSymbol": "listUiNodeLists",
+        "callExpression": "listUiNodeLists",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "toSymbol": "toTreeItem",
+        "callExpression": "toTreeItem",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createOperations",
+        "toSymbol": "rejectedAll",
+        "callExpression": "rejectedAll",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createOperations",
+        "toSymbol": "createMove",
+        "callExpression": "createMove",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createOperations",
+        "toSymbol": "createRemove",
+        "callExpression": "createRemove",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "src/features/layer-tree/domain/createAnkhLayerTree.ts",
+        "toSymbol": "rejected",
+        "callExpression": "rejected",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createMove",
+        "toSymbol": "rejected",
+        "callExpression": "rejected",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createMove",
+        "toSymbol": "findUiNodePosition",
+        "callExpression": "findUiNodePosition",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createMove",
+        "toSymbol": "moveManifestUiNode",
+        "callExpression": "moveManifestUiNode",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createMove",
+        "toSymbol": "offered",
+        "callExpression": "offered",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createRemove",
+        "toSymbol": "rejected",
+        "callExpression": "rejected",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createRemove",
+        "toSymbol": "removeManifestUiNode",
+        "callExpression": "removeManifestUiNode",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createRemove",
+        "toSymbol": "offered",
+        "callExpression": "offered",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "offered",
+        "toSymbol": "createAnkhAuthoringActionControl",
+        "callExpression": "createAnkhAuthoringActionControl",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "offered",
+        "toSymbol": "toLiteralBindingInput",
+        "callExpression": "toLiteralBindingInput",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
       },
       {
         "fromSymbol": "createBlankScreenSpec",
@@ -18303,6 +19177,18 @@
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "publicationScheduleRequest",
+        "callExpression": "publicationScheduleRequest",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "publicationScheduleValidationError",
+        "callExpression": "publicationScheduleValidationError",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
         "fromSymbol": "mediaListSchema",
         "toSymbol": "mediaSchema",
         "callExpression": "mediaSchema",
@@ -18390,6 +19276,12 @@
         "fromSymbol": "pathRequest",
         "toSymbol": "pathParameter",
         "callExpression": "pathParameter",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "publicationScheduleRequest",
+        "toSymbol": "publicationRequest",
+        "callExpression": "publicationRequest",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -18694,8 +19586,8 @@
       },
       {
         "fromSymbol": "requestRequirements",
-        "toSymbol": "schedulePublishAt",
-        "callExpression": "schedulePublishAt",
+        "toSymbol": "localSchedule",
+        "callExpression": "localSchedule",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -18766,8 +19658,8 @@
       },
       {
         "fromSymbol": "composerRequirementHint",
-        "toSymbol": "schedulePublishAt",
-        "callExpression": "schedulePublishAt",
+        "toSymbol": "localSchedule",
+        "callExpression": "localSchedule",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -18792,6 +19684,12 @@
         "fromSymbol": "composerFeedback",
         "toSymbol": "eventOperationValue",
         "callExpression": "eventOperationValue",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "composerFeedback",
+        "toSymbol": "operationFailureMessage",
+        "callExpression": "operationFailureMessage",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -19743,15 +20641,51 @@
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
-        "fromSymbol": "schedulePublishAt",
+        "fromSymbol": "workspaceTimeZone",
+        "toSymbol": "sessionValue",
+        "callExpression": "sessionValue",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "localSchedule",
         "toSymbol": "stateValue",
         "callExpression": "stateValue",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
-        "fromSymbol": "schedulePublishAt",
+        "fromSymbol": "localSchedule",
+        "toSymbol": "workspaceTimeZone",
+        "callExpression": "workspaceTimeZone",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "inZone",
         "toSymbol": "literal",
         "callExpression": "literal",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "inZone",
+        "toSymbol": "workspaceTimeZone",
+        "callExpression": "workspaceTimeZone",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "operationFailureMessage",
+        "toSymbol": "eventOperationValue",
+        "callExpression": "eventOperationValue",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "operationFailureMessage",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "operationFailureMessage",
+        "toSymbol": "inZone",
+        "callExpression": "inZone",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -19906,8 +20840,8 @@
       },
       {
         "fromSymbol": "publicationRequestEvents",
-        "toSymbol": "schedulePublishAt",
-        "callExpression": "schedulePublishAt",
+        "toSymbol": "localSchedule",
+        "callExpression": "localSchedule",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -20160,6 +21094,12 @@
         "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
         "toSymbol": "calendarPublicationEvents",
         "callExpression": "calendarPublicationEvents",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "workspaceTimeZone",
+        "callExpression": "workspaceTimeZone",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -20933,6 +21873,16 @@
         "sourcePath": "src/types/component-picker.ts"
       },
       {
+        "fromSymbol": "AnkhLayerTreeRequest",
+        "toType": "BindingExpression",
+        "sourcePath": "src/types/layer-tree.ts"
+      },
+      {
+        "fromSymbol": "AnkhLayerTreeRequest",
+        "toType": "Readonly",
+        "sourcePath": "src/types/layer-tree.ts"
+      },
+      {
         "fromSymbol": "ApplyAnkhAuthoringDraftMutationInput",
         "toType": "AnkhAuthoringDraftMutationRequest",
         "sourcePath": "src/types/ankh-authoring-inputs.ts"
@@ -21006,6 +21956,16 @@
         "fromSymbol": "CreateAnkhComponentPickerInput",
         "toType": "AnkhComponentPickerRequest",
         "sourcePath": "src/types/component-picker.ts"
+      },
+      {
+        "fromSymbol": "CreateAnkhLayerTreeInput",
+        "toType": "AnkhLayerTreeRequest",
+        "sourcePath": "src/types/layer-tree.ts"
+      },
+      {
+        "fromSymbol": "CreateAnkhLayerTreeInput",
+        "toType": "AppManifest",
+        "sourcePath": "src/types/layer-tree.ts"
       },
       {
         "fromSymbol": "ManifestScreenMutationDiagnostic",
@@ -21113,6 +22073,16 @@
         "sourcePath": "src/authoring/createAnkhComponentPicker.ts"
       },
       {
+        "fromSymbol": "createAnkhLayerTree",
+        "toType": "AnkhLayerTree",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
+        "fromSymbol": "createAnkhLayerTree",
+        "toType": "CreateAnkhLayerTreeInput",
+        "sourcePath": "src/features/layer-tree/domain/createAnkhLayerTree.ts"
+      },
+      {
         "fromSymbol": "createBlankScreenSpec",
         "toType": "CreateBlankScreenInput",
         "sourcePath": "src/features/screen-management/domain/createBlankScreenSpec.ts"
@@ -21185,6 +22155,11 @@
       {
         "fromSymbol": "listComponentRecipeDescriptors",
         "toType": "ComponentRecipeDescriptor",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
+        "fromSymbol": "listComponentRecipeDescriptors",
+        "toType": "ThemeConfig",
         "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
       },
       {

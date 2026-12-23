@@ -157,6 +157,33 @@ One host capability and the request context it requires beside the composed inpu
 | capability | property | ``${string}.${string}`` | yes |  |
 | input | property | `Readonly<Record<string, import("/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/bindings").BindingExpression>>` | no |  |
 
+## AnkhLayerTree
+
+Kind: `unknown`
+Module: `src/types/layer-tree.ts`
+Source: `src/types/layer-tree.ts:39:1`
+
+## AnkhLayerTreeOperation
+
+Kind: `unknown`
+Module: `src/types/layer-tree.ts`
+Source: `src/types/layer-tree.ts:32:1`
+
+## AnkhLayerTreeRequest
+
+Kind: `type`
+Module: `src/types/layer-tree.ts`
+Source: `src/types/layer-tree.ts:10:1`
+
+One host capability and the request context it requires beside the composed input.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| capability | property | ``${string}.${string}`` | yes |  |
+| input | property | `Readonly<Record<string, import("/home/runner/work/templates/templates/node_modules/@ankhorage/contracts/dist/bindings").BindingExpression>>` | no |  |
+
 ## APP_CATEGORIES
 
 Kind: `value`
@@ -610,7 +637,7 @@ One component recipe derived from the metadata its UI owner publishes.
 | --- | --- | --- | --- | --- |
 | description | property | `string` | no |  |
 | presentation | property | `Readonly<Record<string, import("/home/runner/work/templates/templates/node_modules/@ankhorage/zora/dist/types/structure-projection").StructurePresentationHint>>` | yes | Owner labels, descriptions and defaults for the projected fields. |
-| readOnlyFields | property | `readonly string[]` | yes | Token fields: the owner publishes a token family but no options, so they cannot be edited. |
+| readOnlyFields | property | `readonly string[]` | yes | Token fields without selectable references, either unsupported or described without a theme. |
 | recipeName | property | `string` | yes |  |
 | structure | property | `StructureObjectDescriptor` | yes | Optional persisted fields of `ThemeConfig.recipes.components[recipeName]`. |
 
@@ -654,7 +681,7 @@ Source: `src/authoring/compose-category-manifest.ts:45:1`
 
 Kind: `function`
 Module: `src/authoring/createAnkhComponentPicker.ts`
-Source: `src/authoring/createAnkhComponentPicker.ts:24:1`
+Source: `src/authoring/createAnkhComponentPicker.ts:23:1`
 
 Compose the searchable component picker as manifest nodes and bindings. Selecting a component
 submits one `InsertManifestUiNodeInput` through the host's capability; the capability owner
@@ -680,6 +707,42 @@ Source: `src/types/component-picker.ts:19:1`
 | mutation | property | `AnkhComponentPickerRequest` | no | Authority that applies `InsertManifestUiNodeInput`. |
 | placement | property | `AnkhComponentPickerPlacement` | no |  |
 | search | property | `AnkhComponentPickerRequest & { readonly value: string; }` | yes | Current query and the host capability that receives its next `value`. |
+
+## createAnkhLayerTree
+
+Kind: `function`
+Module: `src/features/layer-tree/domain/createAnkhLayerTree.ts`
+Source: `src/features/layer-tree/domain/createAnkhLayerTree.ts:39:1`
+
+Compose the layer tree of one screen as manifest nodes and bindings. ZORA's `TreeView` shows every
+child branch under its canonical node identity, and the host owns selection and expansion. Move and
+remove controls submit the published mutation inputs for the single selected node, and are offered
+only when the host supplies the authority and the mutation accepts them.
+
+### Signatures
+
+- `(input: CreateAnkhLayerTreeInput) => AnkhLayerTree`
+  - input: `CreateAnkhLayerTreeInput`
+  - returns: `AnkhLayerTree`
+
+## CreateAnkhLayerTreeInput
+
+Kind: `type`
+Module: `src/types/layer-tree.ts`
+Source: `src/types/layer-tree.ts:15:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| expandedIds | property | `readonly string[]` | yes | Host-owned expansion, addressed by canonical node identity. |
+| expansion | property | `AnkhLayerTreeRequest` | yes | Receives the next `expandedIds`. |
+| manifest | property | `AppManifest` | yes |  |
+| move | property | `AnkhLayerTreeRequest` | no | Authority that applies `MoveManifestUiNodeInput`. |
+| remove | property | `AnkhLayerTreeRequest` | no | Authority that applies `RemoveManifestUiNodeInput`. |
+| screenId | property | `string` | yes |  |
+| selectedIds | property | `readonly string[]` | yes | Host-owned selection, addressed by canonical node identity. |
+| selection | property | `AnkhLayerTreeRequest` | yes | Receives the next `selectedIds`. |
 
 ## CreateBlankScreenInput
 
@@ -935,13 +998,15 @@ named `slot` when given.
 
 Kind: `function`
 Module: `src/authoring/listComponentRecipeDescriptors.ts`
-Source: `src/authoring/listComponentRecipeDescriptors.ts:8:1`
+Source: `src/authoring/listComponentRecipeDescriptors.ts:15:1`
 
-List the component recipes that the published ZORA theme recipe metadata declares.
+List the component recipes that the published ZORA theme recipe metadata declares. Token fields
+are editable only when a theme is given, because their selectable references come from it.
 
 ### Signatures
 
-- `() => readonly ComponentRecipeDescriptor[]`
+- `(theme?: ThemeConfig | undefined) => readonly ComponentRecipeDescriptor[]`
+  - theme: `ThemeConfig | undefined` (optional)
   - returns: `readonly ComponentRecipeDescriptor[]`
 
 ## listMediaAssets

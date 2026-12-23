@@ -1,5 +1,40 @@
 # @ankhorage/templates
 
+## 13.28.0
+
+### Minor Changes
+
+- f171228: Add `createAnkhLayerTree`, a manifest-driven layer tree composed from the ZORA `TreeView`. It shows
+  default children, named slots and repeat empty states under their canonical node identities, keeps
+  selection and expansion host-controlled, and offers authorized move up, move down and remove controls
+  that submit the published manifest mutation inputs. Requires `@ankhorage/zora` 33.12.0.
+- 3cd1fba: Present the `/ankh/screens` registry as a screen browser: one card per screen, in a ContentRail from the `md` breakpoint and a Carousel below it. The browser replaces the read-only registry field projection.
+
+  `createAnkhAuthoringConfiguration` accepts a new `screenSelection` capability and request context, offered on each card. Cards also offer removal when `mutationCapabilities.screenRemove` and `mutationContext` are supplied.
+
+- c7a6804: Card `padding` and `radius` recipe overrides are editable. Their selectable token references come
+  from the compiled theme through ZORA 33.12.0, so inherited and authored tokens are both offered, and
+  the reference is persisted rather than its value. Token families without options stay read-only.
+  `listComponentRecipeDescriptors` accepts the theme to resolve those references against. A persisted
+  `padding` or `radius` override that names no token of its theme is left unchanged and can be replaced
+  or removed in the recipe screen; setting such a reference is rejected.
+
+### Patch Changes
+
+- 270b29f: Update dependencies: `@ankhorage/color-theory` and `@ankhorage/zora`. Both now share the color-theory 0.5
+  color contracts, which fixes the incompatible `HexColor` types when ZORA 33.12 is installed.
+- cbc8646: Update dependencies: `@ankhorage/data-sources`.
+- 4c5482f: Update dependencies: `@ankhorage/runtime`.
+- 8e4f3de: Update dependencies: `@ankhorage/runtime`.
+- fe05651: Update dependencies: `@ankhorage/navigator`.
+- 7043a04: Update dependencies: `@ankhorage/navigator`.
+- d06a6d9: Update dependencies: `@ankhorage/runtime`.
+- b0fab0a: Update dependencies: `@ankhorage/data-sources`.
+- f468572: Social Media Manager schedules posts with a local date, time, and the selected workspace time zone
+  instead of treating the chosen wall time as UTC. The Calendar uses the same zone.
+  Rejected schedules explain the host-declared local time errors, and other failures keep the generic
+  message. Requires `@ankhorage/runtime` 6.8.0 or newer.
+
 ## 13.27.0
 
 ### Minor Changes
