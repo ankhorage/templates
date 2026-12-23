@@ -154,7 +154,7 @@ function componentRecipeGaps(
   return [
     {
       routeIds,
-      summary: `${recipe.recipeName} ${recipe.readOnlyFields.join(', ')} stay read-only until ZORA publishes token options.`,
+      summary: `${recipe.recipeName} ${recipe.readOnlyFields.join(', ')} stay read-only because ZORA offers no options for their token family.`,
     },
   ];
 }
