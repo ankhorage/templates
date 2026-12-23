@@ -1,7 +1,8 @@
-import { expect, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 
 import type { BindingExpression, ThemeConfig } from '@ankhorage/contracts';
 import { ZORA_THEME_RECIPE_META } from '@ankhorage/zora/metadata';
+import { compileZoraTheme } from '@ankhorage/zora/theme';
 
 import {
   applyManifestThemeMutation,
@@ -87,12 +88,57 @@ test('projects the selected recipe with owner-relative mutation paths', () => {
   ]);
 });
 
-test('never offers a mutation for token fields', () => {
-  const authored = configure('Card');
+test('offers inherited and authored token references for Card padding and radius', () => {
+  const authoredTheme = { ...theme, tokens: { spacing: { hero: 64 }, radii: { pill: 24 } } };
+  const card = listComponentRecipeDescriptors(authoredTheme).find(
+    ({ recipeName }) => recipeName === 'Card',
+  );
+  const { surfaceTheme } = compileZoraTheme(authoredTheme).light;
 
-  expect(emittedPaths(authored, 'ankh-theme-component-Card/radius')).toEqual([]);
-  expect(emittedPaths(authored, 'ankh-theme-component-Card/padding')).toEqual([]);
-  expect(authored.ownerGaps.some(({ summary }) => summary.includes('padding, radius'))).toBe(true);
+  expect(card?.readOnlyFields).toEqual([]);
+  expect(card?.structure.fields.padding?.value).toEqual({
+    kind: 'enum',
+    values: Object.keys(surfaceTheme.spacing),
+  });
+  expect(card?.structure.fields.radius?.value).toEqual({
+    kind: 'enum',
+    values: Object.keys(surfaceTheme.radii),
+  });
+  expect(Object.keys(surfaceTheme.spacing)).toContain('hero');
+  expect(Object.keys(surfaceTheme.spacing)).toContain('m');
+  expect(Object.keys(surfaceTheme.radii)).toContain('pill');
+});
+
+test('projects editable token fields and keeps an unset one optional', () => {
+  const authored = configure('Card');
+  const cardPath = ['recipes', 'components', 'Card'];
+
+  expect(emittedPaths(authored, 'ankh-theme-component-Card/radius')).toContainEqual([
+    cardPath,
+    ['radius'],
+  ]);
+  expect(emittedPaths(authored, 'ankh-theme-component-Card/padding')).toContainEqual([
+    cardPath,
+    ['padding'],
+  ]);
+  expect(authored.ownerGaps.some(({ summary }) => summary.includes('read-only'))).toBe(false);
+});
+
+test.each([
+  ['padding', 'hero'],
+  ['radius', 'pill'],
+] as const)('persists the %s token reference and unsets it again', (field, token) => {
+  const authoredTheme = { ...baseTheme, tokens: { spacing: { hero: 64 }, radii: { pill: 24 } } };
+  const path = ['recipes', 'components', 'Card', field];
+  const set = apply(path, token, { ...manifest, themes: { [themeId]: authoredTheme } });
+  if (set.status !== 'updated') throw new Error('Expected an update.');
+  expect(Object.values(set.manifest.themes)).toEqual([
+    { ...authoredTheme, recipes: { components: { Card: { [field]: token } } } },
+  ]);
+
+  const unset = apply(path, undefined, set.manifest);
+  if (unset.status !== 'updated') throw new Error('Expected an update.');
+  expect(Object.values(unset.manifest.themes)).toEqual([authoredTheme]);
 });
 
 test.each([
@@ -100,6 +146,7 @@ test.each([
   ['Hero', theme],
   ['constructor', theme],
   ['Button', { ...theme, recipes: { components: { Button: { size: 'huge' } } } }],
+  ['Card', { ...theme, recipes: { components: { Card: { padding: true } } } }],
 ] as const)('keeps the recipe route unavailable for %s', (recipeName, selectedTheme) => {
   const authored = configure(recipeName, selectedTheme);
 
@@ -139,8 +186,62 @@ test.each([
   [['recipes', 'components', 'Button', 'unknown'], 'm'],
   [['recipes', 'components', 'Button', 'size'], 'huge'],
   [['recipes', 'components', 'Card', 'compact'], 'true'],
-  [['recipes', 'components', 'Card', 'radius'], 'l'],
+  [['recipes', 'components', 'Card', 'radius'], 'unknown'],
+  [['recipes', 'components', 'Card', 'radius'], 24],
+  [['recipes', 'components', 'Card', 'padding'], 16],
   [['recipes', 'components', 'Button', 'variant'], undefined],
 ] as const)('rejects the unsupported mutation %p', (path, value) => {
   expect(apply(path, value).status).toBe('rejected');
+});
+
+describe('a token override that the theme no longer offers', () => {
+  const staleTheme: ThemeConfig = {
+    ...baseTheme,
+    recipes: { components: { Card: { compact: true, radius: 'pill' } } },
+  };
+  const staleManifest = { ...manifest, themes: { [themeId]: staleTheme } };
+  const cardPath = ['recipes', 'components', 'Card'];
+  const radiusPath = [...cardPath, 'radius'];
+  const offered = Object.keys(compileZoraTheme(staleTheme).light.surfaceTheme.radii);
+  const [replacement] = offered;
+  if (replacement === undefined) throw new Error('Fixture theme offers no radius.');
+  const card = (target: typeof staleManifest) =>
+    Object.values(target.themes)[0]?.recipes?.components?.Card;
+
+  test('keeps the recipe editable with replace and remove controls', () => {
+    const authored = configure('Card', staleTheme);
+
+    expect(authored.routes.find(({ id }) => id === 'theme-component')?.availability).toBe(
+      'manifest-ready',
+    );
+    // One emitted event for the Select and one for the remove button.
+    expect(
+      emittedPaths(authored, 'ankh-theme-component-Card/radius').filter((entry) =>
+        Bun.deepEquals(entry, [cardPath, ['radius']]),
+      ),
+    ).toHaveLength(2);
+    expect(emittedPaths(authored, 'ankh-theme-component-Card/compact')).not.toEqual([]);
+
+    const screen = JSON.stringify(authored.screens['theme-component']);
+    expect(screen).toContain('is not a token of this theme');
+    expect(screen).not.toContain('"value":"pill"');
+    for (const option of offered) expect(screen).toContain(`"value":"${option}"`);
+    expect(staleTheme.recipes?.components?.Card?.radius).toBe('pill');
+  });
+
+  test('is removed or replaced only when the author asks', () => {
+    const other = apply([...cardPath, 'compact'], false, staleManifest);
+    if (other.status !== 'updated') throw new Error('Expected an update.');
+    expect(card(other.manifest)?.radius).toBe('pill');
+
+    expect(apply(radiusPath, 'pill', staleManifest).status).toBe('rejected');
+
+    const replaced = apply(radiusPath, replacement, staleManifest);
+    if (replaced.status !== 'updated') throw new Error('Expected an update.');
+    expect(card(replaced.manifest)).toEqual({ compact: true, radius: replacement });
+
+    const removed = apply(radiusPath, undefined, staleManifest);
+    if (removed.status !== 'updated') throw new Error('Expected an update.');
+    expect(card(removed.manifest)).toEqual({ compact: true });
+  });
 });

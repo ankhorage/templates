@@ -25,6 +25,7 @@ import type {
   AnkhAuthoringOwnerGap,
   AnkhAuthoringRoute,
   AnkhAuthoringScreens,
+  AnkhAuthoringScreenSelection,
 } from '../types/ankh-authoring.js';
 
 import { createAnkhAuthoringInputs } from './createAnkhAuthoringInputs.js';
@@ -33,6 +34,7 @@ import { createAnkhAuthoringRoutes } from './createAnkhAuthoringRoutes.js';
 import { createAnkhAuthoringScreens } from './createAnkhAuthoringScreens.js';
 import { createAnkhMediaPoolInputs } from './createAnkhMediaPoolInputs.js';
 import { createAnkhMediaPoolProjection } from './createAnkhMediaPoolProjection.js';
+import { createAnkhScreenBrowser } from './createAnkhScreenBrowser.js';
 import { createAnkhScreenCreationInputs } from './createAnkhScreenCreationInputs.js';
 import type { createComponentRecipeProjection } from './createComponentRecipeProjection.js';
 import { materializeScreenRequirements } from './materializeScreenRequirements.js';
@@ -66,6 +68,8 @@ export interface CreateAnkhAuthoringConfigurationInput {
   readonly screenMetadata?: ScreenMetadataSpec;
   readonly screenRegistry?: ScreenRegistry;
   readonly screenRequirements?: ScreenRequirements;
+  /*** Host capability offered on each screen card of the screen browser. */
+  readonly screenSelection?: AnkhAuthoringScreenSelection;
   readonly uiNode?: UiNode;
 }
 
@@ -84,12 +88,7 @@ interface Projection {
   readonly node: UiNode;
 }
 type ProjectableValue =
-  | ComponentDataBindingRegistry
-  | ScreenMetadataSpec
-  | ScreenRegistry
-  | ScreenRequirements
-  | ThemeConfig
-  | UiNode;
+  ComponentDataBindingRegistry | ScreenMetadataSpec | ScreenRequirements | ThemeConfig | UiNode;
 interface Projections {
   readonly componentDataBindingRegistry: Projection | undefined;
   readonly componentRecipe: ReturnType<typeof createComponentRecipeProjection> | undefined;
@@ -162,11 +161,10 @@ export function createAnkhAuthoringConfiguration(
 function createProjections(input: CreateAnkhAuthoringConfigurationInput): Projections {
   const screenContext = projectScreenContext(input);
   const { componentRecipe, theme, themeSections } = projectAnkhAuthoringTheme(input);
-  const screenRegistry = projectOptional(
-    'screen-registry',
-    input.screenRegistry,
-    input.statePaths.screenRegistry,
-  );
+  const screenRegistry =
+    input.screenRegistry === undefined || input.statePaths.screenRegistry === undefined
+      ? undefined
+      : createAnkhScreenBrowser(input.screenRegistry, input);
   const uiNode = projectOptional('ui-node', input.uiNode, input.statePaths.uiNode, {
     presentation: { props: { readOnly: true } },
   });

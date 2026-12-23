@@ -6,6 +6,8 @@ import type {
 } from '@ankhorage/contracts';
 import type { Capability } from '@ankhorage/contracts/capability';
 import { readOwnProperty } from '@ankhorage/utility/object';
+import { ZORA_THEME_RECIPE_META } from '@ankhorage/zora/metadata';
+import type { ZoraThemeRecipeFieldMeta, ZoraThemeRecipeMeta } from '@ankhorage/zora/metadata';
 import { projectStructure } from '@ankhorage/zora/structure-projection';
 import type { StructureProjectionInput } from '@ankhorage/zora/structure-projection';
 
@@ -32,15 +34,19 @@ export function createComponentRecipeProjection(input: {
   readonly themeStatePath: readonly string[];
   readonly mutationContext?: StructureProjectionInput['mutationContext'];
 }): ComponentRecipeProjection {
-  const descriptor = listComponentRecipeDescriptors().find(
+  const descriptor = listComponentRecipeDescriptors(input.theme).find(
     (candidate) => candidate.recipeName === input.recipeName,
   );
   if (descriptor === undefined)
     return { reason: `ZORA publishes no component recipe named "${input.recipeName}".` };
 
-  const declared = declaredOverrides(input.theme, descriptor);
+  const declared = declaredOverrides(input.theme, descriptor).map((override) => ({
+    ...override,
+    stale: findStaleToken(descriptor.recipeName, override),
+  }));
   const invalid = declared.find(
-    ({ field, value }) => !isComponentRecipeFieldValue(field.value, value),
+    ({ field, stale, value }) =>
+      stale === undefined && !isComponentRecipeFieldValue(field.value, value),
   );
   if (invalid)
     return {
@@ -53,10 +59,10 @@ export function createComponentRecipeProjection(input: {
     mode: mutationCapability === undefined ? 'read' : 'edit',
     ...(mutationCapability === undefined ? {} : { mutationCapability }),
     ...(input.mutationContext === undefined ? {} : { mutationContext: input.mutationContext }),
-    presentation: descriptor.presentation,
+    presentation: presentStaleTokens(descriptor, declared),
     statePath: [...input.themeStatePath, 'recipes', 'components', descriptor.recipeName],
     structure: descriptor.structure,
-    value: toStructureValue(Object.fromEntries(declared.map(({ name, value }) => [name, value]))),
+    value: projectableValue(declared),
   });
   if (!projection.ok) {
     throw new Error(
@@ -69,6 +75,68 @@ export function createComponentRecipeProjection(input: {
     readOnlyFields: descriptor.readOnlyFields,
     recipeName: descriptor.recipeName,
   };
+}
+
+/***
+ * Describe a string reference that a token field of this theme no longer offers, together with an
+ * offered one to project it with. Any other value, valid or not, returns `undefined`.
+ */
+function findStaleToken(
+  recipeName: string,
+  { field, name, value }: ReturnType<typeof declaredOverrides>[number],
+) {
+  const meta = readOwnProperty<ZoraThemeRecipeMeta>(ZORA_THEME_RECIPE_META, recipeName);
+  const fieldMeta = readOwnProperty<ZoraThemeRecipeFieldMeta>(meta?.fields ?? {}, name);
+  if (fieldMeta?.type !== 'token' || field.value.kind !== 'enum') return undefined;
+  if (typeof value !== 'string' || field.value.values.some((option) => option === value))
+    return undefined;
+  const replacement = field.value.values.find((option) => typeof option === 'string');
+  return replacement === undefined ? undefined : { reference: value, replacement };
+}
+
+/***
+ * ZORA validates the projected value but binds its controls to the state path, so a stand-in lets a
+ * stale reference keep its Select and remove control while the theme and displayed state stay as is.
+ */
+function projectableValue(
+  declared: readonly {
+    readonly name: string;
+    readonly stale: ReturnType<typeof findStaleToken>;
+    readonly value: unknown;
+  }[],
+) {
+  return toStructureValue(
+    Object.fromEntries(
+      declared.map(({ name, stale, value }) => [name, stale?.replacement ?? value]),
+    ),
+  );
+}
+
+/*** Tell the author which fields hold a stale reference and how to recover. */
+function presentStaleTokens(
+  descriptor: ComponentRecipeDescriptor,
+  declared: readonly {
+    readonly name: string;
+    readonly stale: ReturnType<typeof findStaleToken>;
+  }[],
+): ComponentRecipeDescriptor['presentation'] {
+  const hints = declared.flatMap(({ name, stale }) =>
+    stale === undefined
+      ? []
+      : [
+          [
+            name,
+            {
+              ...readOwnProperty<ComponentRecipeDescriptor['presentation'][string]>(
+                descriptor.presentation,
+                name,
+              ),
+              helperText: `"${stale.reference}" is not a token of this theme. Choose another or remove the override.`,
+            },
+          ] as const,
+        ],
+  );
+  return { ...descriptor.presentation, ...Object.fromEntries(hints) };
 }
 
 /*** Keep the overrides of declared fields; undeclared keys stay in the theme and are not projected. */

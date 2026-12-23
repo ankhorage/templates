@@ -1,0 +1,239 @@
+import type {
+  BindingInputMap,
+  ComponentDataBinding,
+  ComponentDataBindingRegistry,
+  ScreenRegistry,
+  UiNode,
+} from '@ankhorage/contracts';
+import type { Capability } from '@ankhorage/contracts/capability';
+
+import type {
+  AnkhAuthoringMutationCapabilities,
+  AnkhAuthoringMutationContext,
+  AnkhAuthoringScreenSelection,
+} from '../types/ankh-authoring.js';
+
+import { createAnkhAuthoringActionControl } from './createAnkhAuthoringActionControl.js';
+
+interface ScreenBrowserInput {
+  readonly mutationCapabilities?: AnkhAuthoringMutationCapabilities;
+  readonly mutationContext?: AnkhAuthoringMutationContext;
+  readonly screenSelection?: AnkhAuthoringScreenSelection;
+}
+
+interface ScreenAction {
+  readonly capability: Capability['id'];
+  readonly context: BindingInputMap;
+  readonly label: string;
+  readonly operation: 'remove' | 'select';
+}
+
+interface ScreenControl {
+  readonly binding: ComponentDataBinding;
+  readonly node: UiNode;
+}
+
+type Surface = 'desktop' | 'mobile';
+
+/***
+ * Present the screen registry as one card per screen, in a ContentRail from the `md` breakpoint and
+ * a Carousel below it. Cards offer selection and removal only for the host capabilities supplied,
+ * and never reordering, because `ScreenRegistry` publishes no ordered semantics.
+ */
+export function createAnkhScreenBrowser(
+  screenRegistry: ScreenRegistry,
+  input: ScreenBrowserInput,
+): { readonly bindings: ComponentDataBindingRegistry; readonly node: UiNode } {
+  const screens = Object.values(screenRegistry).sort((left, right) =>
+    left.id.localeCompare(right.id),
+  );
+  const actions = screenActions(input);
+  const desktop = screens.map((screen) => createCard('desktop', screen, actions));
+  const mobile = screens.map((screen) => createCard('mobile', screen, actions));
+  const feedback = createFeedback();
+  return {
+    bindings: Object.fromEntries(
+      [feedback, ...[...desktop, ...mobile].flatMap((card) => card.controls)].map(({ binding }) => [
+        binding.componentId,
+        binding,
+      ]),
+    ),
+    node: {
+      id: 'ankh-screen-browser',
+      type: 'View',
+      props: { gap: 's' },
+      children: [
+        feedback.node,
+        createDesktopRail(desktop.map(({ node }) => node)),
+        createMobileCarousel(mobile.map(({ node }) => node)),
+        {
+          id: 'ankh-screen-browser-note',
+          type: 'Text',
+          props: {
+            text: 'Cards are sorted by canonical screen ID for presentation only. Reordering and drag are unavailable because ScreenRegistry does not publish ordered owner semantics.',
+            variant: 'caption',
+          },
+        },
+      ],
+    },
+  };
+}
+
+/*** Offer each card action only with its host capability; removal also needs its request context. */
+function screenActions(input: ScreenBrowserInput): readonly ScreenAction[] {
+  const { mutationCapabilities, mutationContext, screenSelection } = input;
+  const removal = mutationCapabilities?.screenRemove;
+  const select: readonly ScreenAction[] =
+    screenSelection === undefined
+      ? []
+      : [
+          {
+            capability: screenSelection.capability,
+            context: screenSelection.context?.input ?? {},
+            label: 'Edit screen',
+            operation: 'select',
+          },
+        ];
+  const remove: readonly ScreenAction[] =
+    removal === undefined || mutationContext === undefined
+      ? []
+      : [
+          {
+            capability: removal,
+            context: mutationContext.input,
+            label: 'Remove',
+            operation: 'remove',
+          },
+        ];
+  return [...select, ...remove];
+}
+
+/*** Show Runtime's own failure message when a screen request is rejected. */
+function createFeedback(): ScreenControl {
+  const id = 'ankh-screen-browser-feedback';
+  return {
+    binding: {
+      componentId: id,
+      componentType: 'Text',
+      props: {
+        text: {
+          value: {
+            kind: 'fallback',
+            value: { capability: 'runtime.eventOperation', path: 'errorMessage' },
+            fallback: { kind: 'literal', value: '' },
+          },
+        },
+      },
+    },
+    node: { id, type: 'Text' },
+  };
+}
+
+/*** Keep the wide presentation in ContentRail from the `md` breakpoint upwards. */
+function createDesktopRail(cards: readonly UiNode[]): UiNode {
+  return {
+    id: 'ankh-screen-browser-desktop',
+    type: 'View',
+    props: { when: { base: false, md: true } },
+    children: [
+      {
+        id: 'ankh-screen-rail',
+        type: 'ContentRail',
+        props: {
+          accessibilityLabel: 'Screen cards',
+          itemSize: 'wide',
+          nextLabel: 'Show next screen card',
+          previousLabel: 'Show previous screen card',
+          showControls: true,
+        },
+        children: [...cards],
+      },
+    ],
+  };
+}
+
+/*** Keep the narrow presentation in a swipeable, arrow-controlled Carousel below `md`. */
+function createMobileCarousel(cards: readonly UiNode[]): UiNode {
+  return {
+    id: 'ankh-screen-browser-mobile',
+    type: 'View',
+    props: { gap: 's', when: { base: true, md: false } },
+    children: [
+      {
+        id: 'ankh-screen-browser-hint',
+        type: 'Text',
+        props: { text: 'Swipe or use the arrows to browse screens.' },
+      },
+      {
+        id: 'ankh-screen-carousel-frame',
+        type: 'View',
+        props: { height: 320 },
+        children: [
+          {
+            id: 'ankh-screen-carousel',
+            type: 'Carousel',
+            props: {
+              autoPlay: false,
+              loop: false,
+              nextLabel: 'Show next screen',
+              previousLabel: 'Show previous screen',
+              showArrows: true,
+              showIndicators: true,
+              transition: 'none',
+            },
+            children: [...cards],
+          },
+        ],
+      },
+    ],
+  };
+}
+
+/***
+ * Render one canonical screen identity as a card with its available actions. Every generated node ID
+ * is a fixed role and surface followed by the screen ID, so no screen ID can collide with another.
+ */
+function createCard(
+  surface: Surface,
+  screen: ScreenRegistry[string],
+  actions: readonly ScreenAction[],
+) {
+  const controls = actions.map((action) => createButton(surface, screen.id, action));
+  const node: UiNode = {
+    id: `ankh-screen-card-${surface}-${screen.id}`,
+    type: 'Card',
+    props: {
+      description: screen.description ?? `Canonical screen ID: ${screen.id}`,
+      title: screen.title ?? screen.name,
+      tone: 'outline',
+    },
+    children: [
+      {
+        id: `ankh-screen-identity-${surface}-${screen.id}`,
+        type: 'Text',
+        props: { text: screen.id, variant: 'caption' },
+      },
+      {
+        id: `ankh-screen-actions-${surface}-${screen.id}`,
+        type: 'View',
+        props: { direction: 'row', gap: 's' },
+        children: controls.map((control) => control.node),
+      },
+    ],
+  };
+  return { controls, node };
+}
+
+/*** Submit one card action with its host context and the card's canonical screen ID. */
+function createButton(surface: Surface, screenId: string, action: ScreenAction): ScreenControl {
+  const control = createAnkhAuthoringActionControl({
+    capability: action.capability,
+    id: `ankh-screen-${action.operation}-${surface}-${screenId}`,
+    input: { ...action.context, screenId: { kind: 'literal', value: screenId } },
+    label: action.label,
+  });
+  return {
+    binding: control.binding,
+    node: { ...control.node, props: { ...control.node.props, size: 's', variant: 'outline' } },
+  };
+}
