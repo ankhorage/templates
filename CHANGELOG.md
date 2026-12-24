@@ -1,5 +1,17 @@
 # @ankhorage/templates
 
+## 13.30.2
+
+### Patch Changes
+
+- 72dd3c9: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/zora`.
+
+## 13.30.1
+
+### Patch Changes
+
+- b816171: Update dependencies: `@ankhorage/contracts`.
+
 ## 13.30.0
 
 ### Minor Changes
