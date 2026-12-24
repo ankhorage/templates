@@ -119,7 +119,6 @@ test('Social Media Manager keeps Calendar focused on calendar, queue, history, a
         thumbnail: 'metadata.thumbnail',
         title: 'title',
       },
-      visibleTimeRange: { end: '18:00', start: '08:00' },
     },
   });
   expectDashboardLoaders(manifest);
