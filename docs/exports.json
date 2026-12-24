@@ -258,7 +258,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 68,
+      "line": 69,
       "column": 1
     },
     "exportPaths": [
@@ -278,7 +278,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 28,
+      "line": 29,
       "column": 1
     },
     "exportPaths": [
@@ -923,7 +923,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 58,
+      "line": 59,
       "column": 1
     },
     "exportPaths": [
@@ -958,7 +958,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 73,
+      "line": 74,
       "column": 1
     },
     "exportPaths": [
@@ -978,7 +978,7 @@
     "modulePath": "src/authoring/applyManifestThemeMutation.ts",
     "sourceLocation": {
       "filePath": "src/authoring/applyManifestThemeMutation.ts",
-      "line": 28,
+      "line": 29,
       "column": 1
     },
     "exportPaths": [
@@ -1021,7 +1021,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 18,
+      "line": 19,
       "column": 1
     },
     "exportPaths": [
@@ -1056,7 +1056,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 33,
+      "line": 34,
       "column": 1
     },
     "exportPaths": [
@@ -2894,7 +2894,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 145,
+      "line": 147,
       "column": 1
     },
     "exportPaths": [
@@ -3091,7 +3091,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 52,
+      "line": 53,
       "column": 1
     },
     "exportPaths": [
@@ -3128,7 +3128,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 44,
+      "line": 45,
       "column": 1
     },
     "exportPaths": [
@@ -3148,7 +3148,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 12,
+      "line": 13,
       "column": 1
     },
     "exportPaths": [
@@ -3205,7 +3205,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 98,
+      "line": 100,
       "column": 1
     },
     "exportPaths": [
@@ -3256,7 +3256,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 84,
+      "line": 85,
       "column": 1
     },
     "exportPaths": [
@@ -3276,7 +3276,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 170,
+      "line": 172,
       "column": 1
     },
     "exportPaths": [
@@ -3384,7 +3384,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 194,
+      "line": 196,
       "column": 1
     },
     "exportPaths": [
@@ -3404,7 +3404,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 185,
+      "line": 187,
       "column": 1
     },
     "exportPaths": [
@@ -3525,7 +3525,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 157,
+      "line": 159,
       "column": 1
     },
     "exportPaths": [
@@ -3873,7 +3873,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 165,
+      "line": 167,
       "column": 1
     },
     "exportPaths": [
@@ -4122,7 +4122,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 105,
+      "line": 107,
       "column": 1
     },
     "exportPaths": [
@@ -4212,7 +4212,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 111,
+      "line": 113,
       "column": 1
     },
     "exportPaths": [
@@ -4310,7 +4310,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 181,
+      "line": 183,
       "column": 1
     },
     "exportPaths": [
@@ -4760,14 +4760,14 @@
   },
   {
     "name": "updateManifestUiNodeProperty",
-    "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata.",
+    "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata. Color\nreferences are checked in the theme and modes Contracts applies to the node, including a\nregistered `themeId` scope. ZORA does not yet fully resolve such a scope, so an accepted\nreference there does not imply that it renders from the scoped theme.",
     "isReadme": false,
     "examples": [],
     "kind": "function",
     "modulePath": "src/authoring/update-manifest-ui-node-property.ts",
     "sourceLocation": {
       "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-      "line": 17,
+      "line": 23,
       "column": 1
     },
     "exportPaths": [
@@ -4810,7 +4810,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 122,
+      "line": 124,
       "column": 1
     },
     "exportPaths": [
@@ -4859,7 +4859,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 129,
+      "line": 131,
       "column": 1
     },
     "exportPaths": [
@@ -5109,7 +5109,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 206,
+      "line": 208,
       "column": 1
     },
     "exportPaths": [
@@ -5129,7 +5129,7 @@
     "modulePath": "src/types/manifest-authoring.ts",
     "sourceLocation": {
       "filePath": "src/types/manifest-authoring.ts",
-      "line": 202,
+      "line": 204,
       "column": 1
     },
     "exportPaths": [

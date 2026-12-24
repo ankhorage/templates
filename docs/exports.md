@@ -102,7 +102,7 @@ Host-owned blank screen draft. The host capability receives ZORA's Structure mut
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:68:1`
+Source: `src/types/manifest-authoring.ts:69:1`
 
 Resolved input of one screen-detail projection event: the flat Structure mutation whose `path` is
 relative to the projected descriptor, the immutable screen identity, and the ScreenSpec path of that
@@ -112,7 +112,7 @@ descriptor. Host-supplied context fields arrive beside these and stay host-owned
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:28:1`
+Source: `src/types/manifest-authoring.ts:29:1`
 
 Resolved input of one Theme projection event: the flat Structure mutation whose `path` is relative
 to the projected descriptor, the canonical theme identity, and the ThemeConfig path of that
@@ -349,7 +349,7 @@ Apply one screen-detail Structure mutation to a single screen without changing i
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:58:1`
+Source: `src/types/manifest-authoring.ts:59:1`
 
 Resolved Structure mutation for one manifest screen, with its path relative to ScreenSpec.
 
@@ -364,13 +364,13 @@ Resolved Structure mutation for one manifest screen, with its path relative to S
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:73:1`
+Source: `src/types/manifest-authoring.ts:74:1`
 
 ## applyManifestThemeMutation
 
 Kind: `function`
 Module: `src/authoring/applyManifestThemeMutation.ts`
-Source: `src/authoring/applyManifestThemeMutation.ts:28:1`
+Source: `src/authoring/applyManifestThemeMutation.ts:29:1`
 
 Apply one ZORA-emitted Structure mutation to a single manifest theme without changing registry identity.
 
@@ -385,7 +385,7 @@ Apply one ZORA-emitted Structure mutation to a single manifest theme without cha
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:18:1`
+Source: `src/types/manifest-authoring.ts:19:1`
 
 Resolved Structure mutation payload emitted by ZORA for one manifest ThemeConfig projection.
 
@@ -400,7 +400,7 @@ Resolved Structure mutation payload emitted by ZORA for one manifest ThemeConfig
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:33:1`
+Source: `src/types/manifest-authoring.ts:34:1`
 
 ## assertTemplateManifestReady
 
@@ -981,7 +981,7 @@ Immutably insert one explicitly supplied node, keeping every supplied identity.
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:145:1`
+Source: `src/types/manifest-authoring.ts:147:1`
 
 Insertion of one explicitly supplied node. `index` addresses the parent's default children, or the
 named `slot` when given.
@@ -1056,7 +1056,7 @@ List the standalone templates discovered from the canonical template directory t
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:52:1`
+Source: `src/types/manifest-authoring.ts:53:1`
 
 ### Members
 
@@ -1069,13 +1069,13 @@ Source: `src/types/manifest-authoring.ts:52:1`
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:44:1`
+Source: `src/types/manifest-authoring.ts:45:1`
 
 ## ManifestThemeMutationDiagnostic
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:12:1`
+Source: `src/types/manifest-authoring.ts:13:1`
 
 ### Members
 
@@ -1094,7 +1094,7 @@ Source: `src/types/manifest-authoring.ts:4:1`
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:98:1`
+Source: `src/types/manifest-authoring.ts:100:1`
 
 ### Members
 
@@ -1109,13 +1109,13 @@ Source: `src/types/manifest-authoring.ts:98:1`
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:84:1`
+Source: `src/types/manifest-authoring.ts:85:1`
 
 ## ManifestUiNodeTreeMutationResult
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:170:1`
+Source: `src/types/manifest-authoring.ts:172:1`
 
 ## materializeTemplateRevision
 
@@ -1150,13 +1150,13 @@ Source: `src/projectSeed.ts:46:1`
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:194:1`
+Source: `src/types/manifest-authoring.ts:196:1`
 
 ## MediaAssetUsage
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:185:1`
+Source: `src/types/manifest-authoring.ts:187:1`
 
 ## moveBindingEvent
 
@@ -1195,7 +1195,7 @@ Immutably reorder or reparent one node within the ordered lists of its own scree
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:157:1`
+Source: `src/types/manifest-authoring.ts:159:1`
 
 Move of one node within its screen. `index` addresses the destination list as it is after the node
 has been taken out of its current position.
@@ -1310,7 +1310,7 @@ Immutably remove one non-root subtree together with the data bindings it alone o
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:165:1`
+Source: `src/types/manifest-authoring.ts:167:1`
 
 ### Members
 
@@ -1388,7 +1388,7 @@ Source: `src/presets/category-design.ts:43:1`
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:105:1`
+Source: `src/types/manifest-authoring.ts:107:1`
 
 ### Members
 
@@ -1418,7 +1418,7 @@ Resolve one unambiguous UI node, optionally within one explicit canonical manife
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:111:1`
+Source: `src/types/manifest-authoring.ts:113:1`
 
 ## resolveOAuthFixture
 
@@ -1451,7 +1451,7 @@ Resolve one standalone template by category and slug.
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:181:1`
+Source: `src/types/manifest-authoring.ts:183:1`
 
 ## searchTemplates
 
@@ -1588,9 +1588,12 @@ Source: `src/templates/catalog.ts:17:1`
 
 Kind: `function`
 Module: `src/authoring/update-manifest-ui-node-property.ts`
-Source: `src/authoring/update-manifest-ui-node-property.ts:17:1`
+Source: `src/authoring/update-manifest-ui-node-property.ts:23:1`
 
-Immutably update one literal instance-authorable manifest property through ZORA metadata.
+Immutably update one literal instance-authorable manifest property through ZORA metadata. Color
+references are checked in the theme and modes Contracts applies to the node, including a
+registered `themeId` scope. ZORA does not yet fully resolve such a scope, so an accepted
+reference there does not imply that it renders from the scoped theme.
 
 ### Signatures
 
@@ -1603,7 +1606,7 @@ Immutably update one literal instance-authorable manifest property through ZORA 
 
 Kind: `type`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:122:1`
+Source: `src/types/manifest-authoring.ts:124:1`
 
 ### Members
 
@@ -1618,7 +1621,7 @@ Source: `src/types/manifest-authoring.ts:122:1`
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:129:1`
+Source: `src/types/manifest-authoring.ts:131:1`
 
 ## updateScreenMetadata
 
@@ -1703,13 +1706,13 @@ Immutably add or replace one screen registry entry using its Contracts-owned ide
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:206:1`
+Source: `src/types/manifest-authoring.ts:208:1`
 
 ## UrlMediaRegistrationResult
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:202:1`
+Source: `src/types/manifest-authoring.ts:204:1`
 
 ## validateTemplateManifest
 

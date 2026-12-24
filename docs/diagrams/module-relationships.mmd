@@ -34,6 +34,7 @@ graph LR
   module_src_authoring_createAnkhScreenBrowser_ts["src/authoring/createAnkhScreenBrowser.ts"]
   module_src_authoring_createAnkhScreenCreationInputs_ts["src/authoring/createAnkhScreenCreationInputs.ts"]
   module_src_authoring_createColorContract_ts["src/authoring/createColorContract.ts"]
+  module_src_authoring_createColorPresentation_ts["src/authoring/createColorPresentation.ts"]
   module_src_authoring_createComponentRecipeProjection_ts["src/authoring/createComponentRecipeProjection.ts"]
   module_src_authoring_createManifestScreenMutationInput_ts["src/authoring/createManifestScreenMutationInput.ts"]
   module_src_authoring_createManifestThemeMutationInput_ts["src/authoring/createManifestThemeMutationInput.ts"]
@@ -44,6 +45,7 @@ graph LR
   module_src_authoring_createThemeColorPresentation_ts["src/authoring/createThemeColorPresentation.ts"]
   module_src_authoring_createThemeProjections_ts["src/authoring/createThemeProjections.ts"]
   module_src_authoring_createUrlMediaAsset_ts["src/authoring/createUrlMediaAsset.ts"]
+  module_src_authoring_findRejectedColorReference_ts["src/authoring/findRejectedColorReference.ts"]
   module_src_authoring_index_ts["src/authoring/index.ts"]
   module_src_authoring_insert_manifest_ui_node_ts["src/authoring/insert-manifest-ui-node.ts"]
   module_src_authoring_isComponentRecipeFieldValue_ts["src/authoring/isComponentRecipeFieldValue.ts"]
@@ -155,6 +157,7 @@ graph LR
   module_src_authoring_applyManifestScreenMutation_ts --> module_src_authoring_updateScreenRequirements_ts
   module_src_authoring_applyManifestScreenMutation_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_applyManifestThemeMutation_ts --> module_src_authoring_applyComponentRecipeMutation_ts
+  module_src_authoring_applyManifestThemeMutation_ts --> module_src_authoring_findRejectedColorReference_ts
   module_src_authoring_applyManifestThemeMutation_ts --> module_src_authoring_isStructureMutation_ts
   module_src_authoring_applyManifestThemeMutation_ts --> module_src_authoring_toStructureValue_ts
   module_src_authoring_applyManifestThemeMutation_ts --> module_src_types_manifest_authoring_ts
@@ -247,6 +250,8 @@ graph LR
   module_src_authoring_createAnkhScreenCreationInputs_ts --> module_src_types_ankh_authoring_inputs_ts
   module_src_authoring_createAnkhScreenCreationInputs_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhScreenCreationInputs_ts --> module_src_types_component_authoring_ts
+  module_src_authoring_createColorContract_ts --> module_src_authoring_createColorPresentation_ts
+  module_src_authoring_createColorPresentation_ts --> module_src_authoring_createSwatchPresentation_ts
   module_src_authoring_createComponentRecipeProjection_ts --> module_src_authoring_isComponentRecipeFieldValue_ts
   module_src_authoring_createComponentRecipeProjection_ts --> module_src_authoring_listComponentRecipeDescriptors_ts
   module_src_authoring_createComponentRecipeProjection_ts --> module_src_authoring_listThemeSwatchIds_ts
@@ -258,7 +263,6 @@ graph LR
   module_src_authoring_createManifestThemeMutationInput_ts --> module_src_authoring_toStructureMutation_ts
   module_src_authoring_createManifestThemeMutationInput_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_createPropertyContract_ts --> module_src_authoring_createColorContract_ts
-  module_src_authoring_createPropertyContract_ts --> module_src_authoring_createSwatchPresentation_ts
   module_src_authoring_createPropertyContract_ts --> module_src_authoring_resolveContractReference_ts
   module_src_authoring_createPropertyContract_ts --> module_src_authoring_toStructureValue_ts
   module_src_authoring_createThemeColorPresentation_ts --> module_src_authoring_createSwatchPresentation_ts
@@ -273,7 +277,6 @@ graph LR
   module_src_authoring_insert_manifest_ui_node_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_isComponentRecipeFieldValue_ts --> module_src_authoring_createColorContract_ts
   module_src_authoring_listComponentRecipeDescriptors_ts --> module_src_authoring_createColorContract_ts
-  module_src_authoring_listComponentRecipeDescriptors_ts --> module_src_authoring_createSwatchPresentation_ts
   module_src_authoring_listComponentRecipeDescriptors_ts --> module_src_authoring_listThemeSwatchIds_ts
   module_src_authoring_listComponentRecipeDescriptors_ts --> module_src_authoring_resolveRecipeTokenOptions_ts
   module_src_authoring_listComponentRecipeDescriptors_ts --> module_src_types_component_recipe_authoring_ts
@@ -306,11 +309,13 @@ graph LR
   module_src_authoring_resolve_manifest_ui_node_ts --> module_src_authoring_component_validation_ts
   module_src_authoring_resolve_manifest_ui_node_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_ui_node_mutation_ts --> module_src_authoring_component_validation_ts
+  module_src_authoring_ui_node_mutation_ts --> module_src_authoring_findRejectedColorReference_ts
   module_src_authoring_ui_node_mutation_ts --> module_src_authoring_ui_node_lists_ts
   module_src_authoring_ui_node_mutation_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_ui_node_placement_ts --> module_src_authoring_ui_node_lists_ts
   module_src_authoring_ui_node_placement_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_update_manifest_ui_node_property_ts --> module_src_authoring_createPropertyContract_ts
+  module_src_authoring_update_manifest_ui_node_property_ts --> module_src_authoring_findRejectedColorReference_ts
   module_src_authoring_update_manifest_ui_node_property_ts --> module_src_authoring_listThemeSwatchIds_ts
   module_src_authoring_update_manifest_ui_node_property_ts --> module_src_authoring_resolve_manifest_ui_node_ts
   module_src_authoring_update_manifest_ui_node_property_ts --> module_src_authoring_ui_node_lists_ts
