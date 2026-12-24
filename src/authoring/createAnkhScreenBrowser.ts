@@ -10,6 +10,7 @@ import type { Capability } from '@ankhorage/contracts/capability';
 import type {
   AnkhAuthoringMutationCapabilities,
   AnkhAuthoringMutationContext,
+  AnkhAuthoringScreenBrowserPresentation,
   AnkhAuthoringScreenSelection,
 } from '../types/ankh-authoring.js';
 
@@ -18,6 +19,7 @@ import { createAnkhAuthoringActionControl } from './createAnkhAuthoringActionCon
 interface ScreenBrowserInput {
   readonly mutationCapabilities?: AnkhAuthoringMutationCapabilities;
   readonly mutationContext?: AnkhAuthoringMutationContext;
+  readonly screenBrowserPresentation?: AnkhAuthoringScreenBrowserPresentation;
   readonly screenSelection?: AnkhAuthoringScreenSelection;
 }
 
@@ -36,8 +38,8 @@ interface ScreenControl {
 type Surface = 'desktop' | 'mobile';
 
 /***
- * Present the screen registry as one card per screen, in a ContentRail from the `md` breakpoint and
- * a Carousel below it. Cards offer selection and removal only for the host capabilities supplied,
+ * Present the screen registry as one card per screen, in a ContentRail or an opted-in vertical list
+ * from the `md` breakpoint and a Carousel below it. Cards offer selection and removal only for the host capabilities supplied,
  * and never reordering, because `ScreenRegistry` publishes no ordered semantics.
  */
 export function createAnkhScreenBrowser(
@@ -64,7 +66,10 @@ export function createAnkhScreenBrowser(
       props: { gap: 's' },
       children: [
         feedback.node,
-        createDesktopRail(desktop.map(({ node }) => node)),
+        createDesktopFrame(
+          input.screenBrowserPresentation,
+          desktop.map(({ node }) => node),
+        ),
         createMobileCarousel(mobile.map(({ node }) => node)),
         {
           id: 'ankh-screen-browser-note',
@@ -129,26 +134,42 @@ function createFeedback(): ScreenControl {
   };
 }
 
-/*** Keep the wide presentation in ContentRail from the `md` breakpoint upwards. */
-function createDesktopRail(cards: readonly UiNode[]): UiNode {
+/*** Keep the wide presentation from the `md` breakpoint upwards, as a rail unless a list is chosen. */
+function createDesktopFrame(
+  presentation: AnkhAuthoringScreenBrowserPresentation | undefined,
+  cards: readonly UiNode[],
+): UiNode {
   return {
     id: 'ankh-screen-browser-desktop',
     type: 'View',
     props: { when: { base: false, md: true } },
-    children: [
-      {
-        id: 'ankh-screen-rail',
-        type: 'ContentRail',
-        props: {
-          accessibilityLabel: 'Screen cards',
-          itemSize: 'wide',
-          nextLabel: 'Show next screen card',
-          previousLabel: 'Show previous screen card',
-          showControls: true,
-        },
-        children: [...cards],
-      },
-    ],
+    children: [presentation === 'vertical-list' ? createList(cards) : createRail(cards)],
+  };
+}
+
+/*** Scroll the cards horizontally with previous and next controls. */
+function createRail(cards: readonly UiNode[]): UiNode {
+  return {
+    id: 'ankh-screen-rail',
+    type: 'ContentRail',
+    props: {
+      accessibilityLabel: 'Screen cards',
+      itemSize: 'wide',
+      nextLabel: 'Show next screen card',
+      previousLabel: 'Show previous screen card',
+      showControls: true,
+    },
+    children: [...cards],
+  };
+}
+
+/*** Stack the cards at the panel width; the surrounding host owns vertical scrolling. */
+function createList(cards: readonly UiNode[]): UiNode {
+  return {
+    id: 'ankh-screen-list',
+    type: 'View',
+    props: { direction: 'column', gap: 's' },
+    children: [...cards],
   };
 }
 

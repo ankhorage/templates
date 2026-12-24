@@ -72,6 +72,12 @@ export interface AnkhAuthoringScreenSelection {
   readonly context?: AnkhAuthoringMutationContext;
 }
 
+/***
+ * Screen browser layout from the `md` breakpoint: a horizontal rail, or a vertical list suited to a
+ * narrow editor side panel.
+ */
+export type AnkhAuthoringScreenBrowserPresentation = 'content-rail' | 'vertical-list';
+
 /*** Exact published inputs for one screen upsert request. */
 export interface AnkhAuthoringScreenUpsertAction extends AnkhAuthoringMutationAction {
   readonly input: Readonly<{ readonly screen: BindingExpression }>;

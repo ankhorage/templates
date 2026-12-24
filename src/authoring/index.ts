@@ -34,6 +34,7 @@ export type {
   AnkhAuthoringRoute,
   AnkhAuthoringRouteAvailability,
   AnkhAuthoringRouteId,
+  AnkhAuthoringScreenBrowserPresentation,
   AnkhAuthoringScreenRemoveAction,
   AnkhAuthoringScreens,
   AnkhAuthoringScreenSelection,

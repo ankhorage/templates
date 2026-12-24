@@ -155,6 +155,36 @@ test('keeps exact selection and removal requests for screen IDs that resemble no
   }
 });
 
+test('stacks the desktop cards vertically when the host selects the list presentation', () => {
+  const host = { ...removal, screenSelection };
+  const rail = configure(host);
+  const list = configure({ ...host, screenBrowserPresentation: 'vertical-list' });
+  const railNodes = flatten(rail.screens.screens);
+  const listNodes = flatten(list.screens.screens);
+  const find = (nodes: readonly UiNode[], id: string) => nodes.find((node) => node.id === id);
+  const listNode = find(listNodes, 'ankh-screen-list');
+
+  expect(find(listNodes, 'ankh-screen-browser-desktop')?.props?.when).toEqual({
+    base: false,
+    md: true,
+  });
+  expect(listNode?.type).toBe('View');
+  expect(listNode?.props).toEqual({ direction: 'column', gap: 's' });
+  expect(listNode?.children).toEqual(find(railNodes, 'ankh-screen-rail')?.children);
+  expect(listNodes.some(({ type }) => type === 'ContentRail')).toBe(false);
+  expect(find(listNodes, 'ankh-screen-browser-mobile')).toEqual(
+    find(railNodes, 'ankh-screen-browser-mobile'),
+  );
+  expect(list.dataBindings).toEqual(rail.dataBindings);
+  expect(list.routes).toEqual(rail.routes);
+  expect(list.operationActions).toEqual(rail.operationActions);
+  expect(list.ownerGaps).toEqual(rail.ownerGaps);
+});
+
+test('keeps the ContentRail as the default desktop presentation', () => {
+  expect(configure({ screenBrowserPresentation: 'content-rail' })).toEqual(configure());
+});
+
 function flatten(node: UiNode | undefined): readonly UiNode[] {
   return node ? [node, ...(node.children ?? []).flatMap(flatten)] : [];
 }

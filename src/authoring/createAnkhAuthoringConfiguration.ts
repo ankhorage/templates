@@ -24,6 +24,7 @@ import type {
   AnkhAuthoringOperationActionConfiguration,
   AnkhAuthoringOwnerGap,
   AnkhAuthoringRoute,
+  AnkhAuthoringScreenBrowserPresentation,
   AnkhAuthoringScreens,
   AnkhAuthoringScreenSelection,
 } from '../types/ankh-authoring.js';
@@ -63,6 +64,8 @@ export interface CreateAnkhAuthoringConfigurationInput {
   readonly mutationActions?: AnkhAuthoringMutationActions;
   readonly mutationCapabilities?: AnkhAuthoringMutationCapabilities;
   readonly mutationContext?: AnkhAuthoringMutationContext;
+  /*** Screen browser layout from the `md` breakpoint; defaults to `content-rail`. */
+  readonly screenBrowserPresentation?: AnkhAuthoringScreenBrowserPresentation;
   /*** Host draft required for the blank screen creation controls of the screen registry. */
   readonly screenDraft?: AnkhAuthoringScreenDraftContext;
   readonly screenMetadata?: ScreenMetadataSpec;
