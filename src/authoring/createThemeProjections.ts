@@ -1,5 +1,8 @@
 import type { ComponentDataBindingRegistry, ThemeConfig, UiNode } from '@ankhorage/contracts';
 import type { Capability } from '@ankhorage/contracts/capability';
+import type { StructureProjectionInput } from '@ankhorage/zora/structure-projection';
+
+import { createThemeColorPresentation } from './createThemeColorPresentation.js';
 
 interface Projection {
   readonly bindings: ComponentDataBindingRegistry;
@@ -7,6 +10,7 @@ interface Projection {
 }
 
 export interface ThemeProjections {
+  readonly colorConfig: Projection | undefined;
   readonly colors: readonly [Projection, Projection];
   readonly radii: Projection | undefined;
   readonly shadows: Projection | undefined;
@@ -25,21 +29,37 @@ export function createThemeProjections(input: {
     statePath: readonly string[],
     mutationCapability: Capability['id'] | undefined,
     pathPrefix: readonly string[],
+    presentation?: StructureProjectionInput['presentation'],
   ) => Projection;
 }): ThemeProjections {
-  const project = (descriptorId: string, value: unknown, pathPrefix: readonly string[]) =>
+  const project = (
+    descriptorId: string,
+    value: unknown,
+    pathPrefix: readonly string[],
+    presentation?: StructureProjectionInput['presentation'],
+  ) =>
     input.project(
       descriptorId,
       value,
       [...input.statePath, ...pathPrefix],
       input.mutationCapability,
       pathPrefix,
+      presentation,
     );
   return {
     colors: [
       project('ThemeModeConfig', input.theme.light, ['light']),
       project('ThemeModeConfig', input.theme.dark, ['dark']),
     ],
+    colorConfig:
+      input.theme.colors === undefined
+        ? undefined
+        : project(
+            'ThemeColorConfig',
+            input.theme.colors,
+            ['colors'],
+            createThemeColorPresentation(input.theme, ''),
+          ),
     radii: projectOptionalToken('radii', input.theme.tokens?.radii, input, project),
     shadows: projectOptionalToken('shadows', input.theme.tokens?.shadows, input, project),
     spacing: projectOptionalToken('spacing', input.theme.tokens?.spacing, input, project),

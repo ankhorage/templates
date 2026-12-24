@@ -4,6 +4,7 @@ import type {
   EventBinding,
   MediaAssetKind,
   PropBinding,
+  ThemeConfig,
   UiNode,
 } from '@ankhorage/contracts';
 import type { Capability } from '@ankhorage/contracts/capability';
@@ -66,6 +67,8 @@ export interface ApplyAnkhAuthoringDraftMutationInput {
   readonly componentDataBindingRegistry: ComponentDataBindingRegistry;
   readonly request: AnkhAuthoringDraftMutationRequest;
   readonly uiNode: UiNode;
+  /*** Theme the controls were composed with; without it no swatch reference can be resolved. */
+  readonly theme?: ThemeConfig;
 }
 
 /*** The next value for the host to store at the request's `draftPath`, or why nothing changed. */
@@ -143,6 +146,7 @@ export interface AnkhAuthoringInputTarget {
   readonly node: UiNode;
   readonly registry: ComponentDataBindingRegistry;
   readonly screenId: string;
+  readonly theme: ThemeConfig | undefined;
 }
 
 /*** Rendered nodes, their Runtime bindings and the explicit availability of each control. */

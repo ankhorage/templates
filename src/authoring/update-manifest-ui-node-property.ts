@@ -1,5 +1,4 @@
 import { type AppManifest } from '@ankhorage/contracts';
-import type { UiComponentPropSchema } from '@ankhorage/contracts/ui';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
 import type {
@@ -9,6 +8,8 @@ import type {
   UpdateManifestUiNodePropertyResult,
 } from '../types/manifest-authoring.js';
 
+import { createPropertyContract } from './createPropertyContract.js';
+import { listThemeSwatchIds } from './listThemeSwatchIds.js';
 import { resolveManifestUiNode } from './resolve-manifest-ui-node.js';
 import { updateUiNode } from './ui-node-lists.js';
 
@@ -70,25 +71,14 @@ function getUpdateDiagnostic(
       input.nodeId,
       resolved.path,
     );
-  if (isSupportedLiteralValue(property, input.value)) return undefined;
+  const theme = manifest.themes[manifest.activeThemeId];
+  const contract = createPropertyContract(property, theme ? listThemeSwatchIds(theme) : []);
+  if (contract?.accepts(input.value, resolved.node.props?.[input.property])) return undefined;
   return diagnostic(
     'invalid-property-value',
-    `Only literal scalar values declared by ${component.name}.${input.property} are supported.`,
+    `The value does not match the published contract of ${component.name}.${input.property}.`,
     input.nodeId,
     resolved.path,
-  );
-}
-
-/*** Accept only the scalar literals and exact enum members that published component metadata declares. */
-function isSupportedLiteralValue(property: UiComponentPropSchema, value: unknown): boolean {
-  const { type: propertyType } = property;
-  return (
-    (propertyType === 'enum' && property.enum?.some((member) => member === value) === true) ||
-    (propertyType === 'string' &&
-      typeof value === 'string' &&
-      (property.enum === undefined || property.enum.some((member) => member === value))) ||
-    (propertyType === 'boolean' && typeof value === 'boolean') ||
-    (propertyType === 'number' && typeof value === 'number' && Number.isFinite(value))
   );
 }
 

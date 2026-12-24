@@ -75,11 +75,12 @@ function isUiNode(value: unknown): value is UiNode {
 
 /***
  * List the payloads one control can emit: a Select reports one of its declared option values, a text
- * input reports the typed text and a button press carries no value.
+ * input reports the typed text, a switch reports its state and a button press carries no value.
  */
 function payloads(control: UiNode, eventName: string, text: string) {
   if (eventName === 'press') return [{}];
   if (control.type === 'TextInput') return [{ value: text }];
+  if (control.type === 'Switch') return [{ checked: false }, { checked: true }];
   const options: unknown = control.props?.options;
   if (control.type !== 'Select' || !Array.isArray(options)) {
     throw new Error(`No payload contract is described for ${control.type}.${eventName}.`);

@@ -97,6 +97,7 @@ interface Projections {
   readonly requirements: Projection | undefined;
   readonly screenRegistry: Projection | undefined;
   readonly theme: Projection;
+  readonly themeColorConfig: Projection | undefined;
   readonly themeColors: readonly [Projection, Projection];
   readonly themeRadii: Projection | undefined;
   readonly themeShadows: Projection | undefined;
@@ -128,8 +129,7 @@ export function createAnkhAuthoringConfiguration(
       ...projections.metadata?.bindings,
       ...projections.requirements?.bindings,
       ...projections.theme.bindings,
-      ...projections.themeColors[0].bindings,
-      ...projections.themeColors[1].bindings,
+      ...themeColorBindings(projections),
       ...projections.themeTypography?.bindings,
       ...projections.themeSpacing?.bindings,
       ...projections.themeRadii?.bindings,
@@ -155,6 +155,12 @@ export function createAnkhAuthoringConfiguration(
       screens: [...screenCreation.nodes, ...actionConfiguration.nodes.screens],
     }),
   };
+}
+
+/*** Merge the bindings of both color modes and of an existing color configuration. */
+function themeColorBindings(projections: Projections): ComponentDataBindingRegistry {
+  const [light, dark] = projections.themeColors;
+  return { ...light.bindings, ...dark.bindings, ...projections.themeColorConfig?.bindings };
 }
 
 /*** Project every supplied Contracts root through the released ZORA projection. */
@@ -184,6 +190,7 @@ function createProjections(input: CreateAnkhAuthoringConfigurationInput): Projec
     ...screenContext,
     screenRegistry,
     theme,
+    themeColorConfig: themeSections.colorConfig,
     themeColors: themeSections.colors,
     themeRadii: themeSections.radii,
     themeShadows: themeSections.shadows,

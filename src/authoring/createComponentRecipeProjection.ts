@@ -15,6 +15,8 @@ import type { ComponentRecipeDescriptor } from '../types/component-recipe-author
 
 import { isComponentRecipeFieldValue } from './isComponentRecipeFieldValue.js';
 import { listComponentRecipeDescriptors } from './listComponentRecipeDescriptors.js';
+import { listThemeSwatchIds } from './listThemeSwatchIds.js';
+import { resolveContractReference } from './resolveContractReference.js';
 import { toStructureValue } from './toStructureValue.js';
 
 type ComponentRecipeProjection =
@@ -45,10 +47,7 @@ export function createComponentRecipeProjection(input: {
     ...override,
     stale: findStaleToken(descriptor.recipeName, override),
   }));
-  const invalid = declared.find(
-    ({ field, stale, value }) =>
-      stale === undefined && !isComponentRecipeFieldValue(field.value, value),
-  );
+  const invalid = findInvalidOverride(declared, listThemeSwatchIds(input.theme));
   if (invalid)
     return {
       reason: `The ${descriptor.recipeName}.${invalid.name} override does not match the published ZORA recipe metadata.`,
@@ -61,6 +60,7 @@ export function createComponentRecipeProjection(input: {
     ...(mutationCapability === undefined ? {} : { mutationCapability }),
     ...(input.mutationContext === undefined ? {} : { mutationContext: input.mutationContext }),
     presentation: presentStaleTokens(descriptor, declared),
+    resolveReference: resolveContractReference,
     statePath: [...input.themeStatePath, 'recipes', 'components', descriptor.recipeName],
     structure: descriptor.structure,
     value: projectableValue(declared),
@@ -79,6 +79,19 @@ export function createComponentRecipeProjection(input: {
       ? {}
       : { tokenDiagnostic: descriptor.tokenDiagnostic }),
   };
+}
+
+/*** Find a persisted value that the published field does not accept, apart from a stale token. */
+function findInvalidOverride(
+  declared: readonly (ReturnType<typeof declaredOverrides>[number] & {
+    readonly stale: ReturnType<typeof findStaleToken>;
+  })[],
+  swatchIds: readonly string[],
+) {
+  return declared.find(
+    ({ field, stale, value }) =>
+      stale === undefined && !isComponentRecipeFieldValue(field.value, value, swatchIds),
+  );
 }
 
 /***

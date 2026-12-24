@@ -48,6 +48,7 @@ export function createAnkhAuthoringInputs(
     node,
     registry,
     screenId: authoringInputs.screenId,
+    theme: input.theme,
   };
   const properties = createAnkhAuthoringPropertyInputs(target);
   const props = createAnkhAuthoringPropBindingInputs(target);

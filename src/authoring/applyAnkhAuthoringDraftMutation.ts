@@ -1,4 +1,4 @@
-import { applyMutation, validateValue } from '@ankhorage/structure';
+import { applyMutation, type StructureValue, validateValue } from '@ankhorage/structure';
 import { isDeepEqual, isRecord, readOwnProperty } from '@ankhorage/utility/object';
 
 import { ANKH_AUTHORING_DRAFT_NAME_KEYS } from '../constants/ankhAuthoringDraft.js';
@@ -42,6 +42,7 @@ export function applyAnkhAuthoringDraftMutation(
     bindingCapabilities: authoringInputs.bindingCapabilities,
     node,
     registry: input.componentDataBindingRegistry,
+    theme: input.theme,
   };
   const described = createAnkhAuthoringDraftDescriptor(target, section, name, value);
   if (!described.ok) return rejected(described.reason);
@@ -61,12 +62,23 @@ export function applyAnkhAuthoringDraftMutation(
     resultingSelection(value, applied.value),
   );
   if (!resulting.ok) return rejected(resulting.reason);
-  const validation = validateValue(resulting.accepted ?? resulting.structure, applied.value, {
-    resolveReference: resulting.resolveReference,
+  return validateResult(resulting, applied.value);
+}
+
+/*** Hold the changed draft to its structure and to the value rules a structure cannot express. */
+function validateResult(
+  described: Extract<ReturnType<typeof createAnkhAuthoringDraftDescriptor>, { readonly ok: true }>,
+  value: StructureValue,
+): ApplyAnkhAuthoringDraftMutationResult {
+  const validation = validateValue(described.accepted ?? described.structure, value, {
+    resolveReference: described.resolveReference,
   });
-  return validation.ok
-    ? { status: 'updated', value: applied.value }
-    : rejected(validation.diagnostics.map(({ message }) => message).join(' '));
+  if (!validation.ok) {
+    return rejected(validation.diagnostics.map(({ message }) => message).join(' '));
+  }
+  return described.accepts?.(value) === false
+    ? rejected('The value does not match the published property contract.')
+    : { status: 'updated', value };
 }
 
 /***

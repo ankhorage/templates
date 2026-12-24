@@ -11,9 +11,14 @@ import type {
 } from '../types/ankh-authoring-inputs.js';
 
 import { createAnkhEventBindingDescriptor } from './createAnkhEventBindingDescriptor.js';
+import { createPropertyContract } from './createPropertyContract.js';
+import { listThemeSwatchIds } from './listThemeSwatchIds.js';
 import { resolveContractReference } from './resolveContractReference.js';
 
-type DraftTarget = Pick<AnkhAuthoringInputTarget, 'bindingCapabilities' | 'node' | 'registry'>;
+type DraftTarget = Pick<
+  AnkhAuthoringInputTarget,
+  'bindingCapabilities' | 'node' | 'registry' | 'theme'
+>;
 
 type DraftDescriptor =
   | { readonly ok: false; readonly reason: string }
@@ -23,6 +28,8 @@ type DraftDescriptor =
       readonly structure: StructureProjectionInput['structure'];
       readonly accepted?: StructureProjectionInput['structure'];
       readonly presentation?: StructureProjectionInput['presentation'];
+      /*** Value rules the structure cannot express, such as a color domain. */
+      readonly accepts?: (value: unknown) => boolean;
     };
 
 /***
@@ -45,7 +52,7 @@ export function createAnkhAuthoringDraftDescriptor(
   }
 }
 
-/*** Gate one property on the same metadata and binding rules the update operation enforces. */
+/*** Gate one property on the same metadata, binding and value rules the update operation enforces. */
 function propertyDescriptor(target: DraftTarget, name: string): DraftDescriptor {
   const component = ZORA_COMPONENT_META[target.node.type];
   const schema = component
@@ -59,25 +66,23 @@ function propertyDescriptor(target: DraftTarget, name: string): DraftDescriptor 
   if (bound && readOwnProperty(bound, name)) {
     return rejected('The property is bound and cannot be replaced with a literal.');
   }
-  const structure = propertyStructure(schema);
-  return structure
-    ? { ok: true, resolveReference: resolveContractReference, structure }
-    : rejected(`The instance property update contract does not accept "${schema.type}" values.`);
-}
-
-/*** Describe only the literal types accepted by the instance property update operation. */
-function propertyStructure(
-  schema: ZoraComponentPropSchema,
-): StructureProjectionInput['structure'] | undefined {
-  if (schema.type === 'boolean' || schema.type === 'number') {
-    return { kind: 'scalar', type: schema.type };
+  const contract = createPropertyContract(
+    schema,
+    target.theme ? listThemeSwatchIds(target.theme) : [],
+  );
+  if (!contract) {
+    return rejected(
+      `The instance property update contract does not accept "${schema.type}" values.`,
+    );
   }
-  if (schema.type === 'enum') {
-    return schema.enum ? { kind: 'enum', values: schema.enum } : undefined;
-  }
-  if (schema.type !== 'string') return undefined;
-  const values = schema.enum?.filter((value) => typeof value === 'string');
-  return values ? { kind: 'enum', values } : { kind: 'scalar', type: 'string' };
+  const current = readOwnProperty<unknown>(target.node.props ?? {}, name);
+  return {
+    ok: true,
+    accepts: (value) => contract.accepts(value, current),
+    presentation: contract.presentation,
+    resolveReference: resolveContractReference,
+    structure: contract.structure,
+  };
 }
 
 /*** Describe a PropBinding draft only for a published bindable prop. */

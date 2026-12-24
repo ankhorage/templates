@@ -6,6 +6,9 @@ import { compileZoraTheme } from '@ankhorage/zora/theme';
 
 import type { ComponentRecipeDescriptor } from '../types/component-recipe-authoring.js';
 
+import { createColorContract } from './createColorContract.js';
+import { createSwatchPresentation } from './createSwatchPresentation.js';
+import { listThemeSwatchIds } from './listThemeSwatchIds.js';
 import { resolveRecipeTokenOptions } from './resolveRecipeTokenOptions.js';
 
 /***
@@ -27,6 +30,7 @@ function describeRecipe(
   theme: ThemeConfig | undefined,
 ): ComponentRecipeDescriptor {
   const fields = Object.entries(meta.fields);
+  const swatchIds = theme ? listThemeSwatchIds(theme) : [];
   const { diagnostic, options: tokenOptions } = resolveTokenFields(fields, theme);
   const readOnlyFields = fields
     .filter(([name, field]) => field.type === 'token' && !tokenOptions.has(name))
@@ -39,20 +43,21 @@ function describeRecipe(
       fields: Object.fromEntries(
         fields.map(([name, field]) => [
           name,
-          { optional: true, value: fieldStructure(field, tokenOptions.get(name)) },
+          { optional: true, value: fieldStructure(field, tokenOptions.get(name), swatchIds) },
         ]),
       ),
     },
-    presentation: Object.fromEntries(
-      fields.map(([name, field]) => [
-        name,
-        fieldPresentation(
+    presentation: Object.assign(
+      {},
+      ...fields.map(([name, field]) => ({
+        [name]: fieldPresentation(
           field,
           readOnlyFields.includes(name),
           field.type === 'token' ? diagnostic : undefined,
         ),
-      ]),
-    ),
+        ...(field.type === 'color' ? createSwatchPresentation(name, swatchIds) : {}),
+      })),
+    ) as ComponentRecipeDescriptor['presentation'],
     readOnlyFields,
     ...(diagnostic === undefined ? {} : { tokenDiagnostic: diagnostic }),
   };
@@ -100,7 +105,13 @@ function compileTokenTheme(theme: ThemeConfig) {
 function fieldStructure(
   field: ZoraThemeRecipeFieldMeta,
   tokenOptions: readonly string[] | undefined,
+  swatchIds: readonly string[],
 ): StructureDescriptor {
+  const color =
+    field.type === 'color'
+      ? createColorContract({ roles: field.options, swatchReference: true }, swatchIds)
+      : undefined;
+  if (color) return color.structure;
   if (field.type === 'choice') return { kind: 'enum', values: field.options };
   if (tokenOptions !== undefined) return { kind: 'enum', values: tokenOptions };
   return { kind: 'scalar', type: field.type === 'boolean' ? 'boolean' : 'string' };
