@@ -3,6 +3,7 @@ import type { StructureMutation } from '@ankhorage/structure';
 
 export type ManifestThemeMutationDiagnosticCode =
   | 'identity-changing-mutation'
+  | 'invalid-color-reference'
   | 'invalid-manifest'
   | 'invalid-mutation'
   | 'missing-theme'
@@ -85,6 +86,7 @@ export type ManifestUiNodeAuthoringDiagnosticCode =
   | 'ambiguous-node'
   | 'bound-property'
   | 'duplicate-node-id'
+  | 'invalid-color-reference'
   | 'invalid-index'
   | 'invalid-manifest'
   | 'invalid-property-value'

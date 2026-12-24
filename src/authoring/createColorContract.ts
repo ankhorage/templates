@@ -3,10 +3,15 @@ import { STRUCTURE_DESCRIPTOR } from '@ankhorage/contracts';
 import type { UiComponentColorDomain } from '@ankhorage/contracts/ui';
 import type { StructureDescriptor } from '@ankhorage/structure';
 import { isRecord } from '@ankhorage/utility/object';
+import type { StructureProjectionInput } from '@ankhorage/zora/structure-projection';
+
+import { createColorPresentation } from './createColorPresentation.js';
 
 export interface ColorContract {
   readonly structure: StructureDescriptor;
   readonly accepts: (value: unknown) => boolean;
+  /*** Owner hints for one position holding this color, keyed at and below `path`. */
+  readonly present: (path: string) => NonNullable<StructureProjectionInput['presentation']>;
 }
 
 /***
@@ -21,8 +26,8 @@ export function createColorContract(
   const { roles, scalar, swatchReference } = domain;
   const variants: readonly StructureDescriptor[] = [
     ...(scalar === undefined ? [] : [{ kind: 'scalar', type: 'string' } as const]),
-    // Any paint already includes the role names, and a second matching variant would be ambiguous.
-    ...(roles === undefined || scalar === 'paint'
+    // A free string already covers the role names, and a second matching variant would be ambiguous.
+    ...(roles === undefined || scalar !== undefined
       ? []
       : [{ kind: 'enum', values: roles } as const]),
     ...(swatchReference === true
@@ -44,6 +49,7 @@ export function createColorContract(
           (scalar === 'opaqueHex' && isHexColor(value)) ||
           roles?.some((role) => role === value) === true
         : swatchReference === true && isSwatchReference(value, swatchIds),
+    present: (path) => createColorPresentation(domain, swatchIds, path),
   };
 }
 

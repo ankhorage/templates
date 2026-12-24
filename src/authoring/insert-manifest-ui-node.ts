@@ -64,7 +64,9 @@ export function insertManifestUiNode(
     getIdentityDiagnostic(manifest, node) ??
     getPlacementDiagnostic(parent, location, node) ??
     getSubtreeDiagnostic(node);
-  return diagnostic ? rejectUiNodeMutation(diagnostic) : acceptUiNodeMutation(inserted, node.id);
+  return diagnostic
+    ? rejectUiNodeMutation(diagnostic)
+    : acceptUiNodeMutation(manifest, inserted, node.id);
 }
 
 /*** Reject identities already owned by a node or a retained binding anywhere in the manifest. */

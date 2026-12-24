@@ -35,6 +35,8 @@ type DraftDescriptor =
 /***
  * Derive the one descriptor that both projects a draft and validates the mutations it emits. An event
  * descriptor follows the current draft value, because its input fields depend on the selection.
+ * Draft colors are held to the theme the host supplies; no `themeId` scope is resolved here, so the
+ * manifest update remains the authority for the applicable theme.
  */
 export function createAnkhAuthoringDraftDescriptor(
   target: DraftTarget,

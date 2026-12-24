@@ -4,7 +4,6 @@ import { isDeepEqual, isRecord, readOwnProperty } from '@ankhorage/utility/objec
 import type { StructureProjectionInput } from '@ankhorage/zora/structure-projection';
 
 import { createColorContract } from './createColorContract.js';
-import { createSwatchPresentation } from './createSwatchPresentation.js';
 import { resolveContractReference } from './resolveContractReference.js';
 import { toStructureValue } from './toStructureValue.js';
 
@@ -47,7 +46,7 @@ function scalarStructure(schema: UiComponentPropSchema): StructureDescriptor | u
   return values ? { kind: 'enum', values } : { kind: 'scalar', type: 'string' };
 }
 
-/*** Edit a hex-only color with the picker and offer swatch names on reference fields. */
+/*** Edit a color through the forms and controls its published domain allows. */
 function colorContract(
   schema: Pick<UiComponentPropSchema, 'colorDomain'>,
   path: string,
@@ -56,16 +55,9 @@ function colorContract(
   const { colorDomain } = schema;
   const color = colorDomain && createColorContract(colorDomain, swatchIds);
   if (!color) return undefined;
-  const picker =
-    colorDomain.scalar === 'opaqueHex' && colorDomain.roles === undefined
-      ? { [path]: { editor: 'color' as const } }
-      : {};
   return {
     structure: color.structure,
-    presentation: {
-      ...picker,
-      ...(colorDomain.swatchReference === true ? createSwatchPresentation(path, swatchIds) : {}),
-    },
+    presentation: color.present(path),
     accepts: (value) => color.accepts(value),
   };
 }

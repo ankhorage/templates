@@ -9,11 +9,17 @@ import type {
 } from '../types/manifest-authoring.js';
 
 import { createPropertyContract } from './createPropertyContract.js';
+import { findRejectedColorReference } from './findRejectedColorReference.js';
 import { listThemeSwatchIds } from './listThemeSwatchIds.js';
 import { resolveManifestUiNode } from './resolve-manifest-ui-node.js';
 import { updateUiNode } from './ui-node-lists.js';
 
-/*** Immutably update one literal instance-authorable manifest property through ZORA metadata. */
+/***
+ * Immutably update one literal instance-authorable manifest property through ZORA metadata. Color
+ * references are checked in the theme and modes Contracts applies to the node, including a
+ * registered `themeId` scope. ZORA does not yet fully resolve such a scope, so an accepted
+ * reference there does not imply that it renders from the scoped theme.
+ */
 export function updateManifestUiNodeProperty(
   manifest: AppManifest,
   input: UpdateManifestUiNodePropertyInput,
@@ -22,9 +28,18 @@ export function updateManifestUiNodeProperty(
   if (resolution.status === 'rejected') return resolution;
 
   const { resolved } = resolution;
-  const diagnostic = getUpdateDiagnostic(manifest, input, resolved);
-  if (diagnostic) return reject(input.nodeId, diagnostic);
+  const unauthorized = getUpdateDiagnostic(manifest, input, resolved);
+  if (unauthorized) return reject(input.nodeId, unauthorized);
   const updatedManifest = createUpdatedManifest(manifest, input, resolved);
+  const broken = findRejectedColorReference(manifest, updatedManifest, (issue) =>
+    isWrittenValue(issue, input, resolved),
+  );
+  if (broken !== undefined) {
+    return reject(
+      input.nodeId,
+      diagnostic('invalid-color-reference', broken, input.nodeId, resolved.path),
+    );
+  }
   const updatedResolution = resolveManifestUiNode(updatedManifest, input.nodeId, input.screenId);
   if (updatedResolution.status === 'rejected') return updatedResolution;
   return {
@@ -71,14 +86,42 @@ function getUpdateDiagnostic(
       input.nodeId,
       resolved.path,
     );
-  const theme = manifest.themes[manifest.activeThemeId];
-  const contract = createPropertyContract(property, theme ? listThemeSwatchIds(theme) : []);
+  const contract = createPropertyContract(property, listRegisteredSwatchIds(manifest));
   if (contract?.accepts(input.value, resolved.node.props?.[input.property])) return undefined;
   return diagnostic(
     'invalid-property-value',
     `The value does not match the published contract of ${component.name}.${input.property}.`,
     input.nodeId,
     resolved.path,
+  );
+}
+
+/***
+ * List every swatch name some registered theme mode defines. This only bounds the value's shape:
+ * which theme and modes apply to the node is decided by the reference check of the result.
+ */
+function listRegisteredSwatchIds(manifest: AppManifest): readonly string[] {
+  return [
+    ...new Set(
+      Object.values(manifest.themes).flatMap((theme) => [
+        ...listThemeSwatchIds(theme, ['light']),
+        ...listThemeSwatchIds(theme, ['dark']),
+      ]),
+    ),
+  ];
+}
+
+/*** Recognize a reference issue inside the property value being written. */
+function isWrittenValue(
+  { nodeId, path, screenId }: { nodeId: string; path: string; screenId: string },
+  input: UpdateManifestUiNodePropertyInput,
+  resolved: ResolvedManifestUiNode,
+): boolean {
+  const written = `props.${input.property}`;
+  return (
+    screenId === resolved.screenId &&
+    nodeId === input.nodeId &&
+    (path === written || path.startsWith(`${written}.`) || path.startsWith(`${written}[`))
   );
 }
 

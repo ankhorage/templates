@@ -67,7 +67,7 @@ export function moveManifestUiNode(
     });
   }
   const moved = relocateUiNode(root, move, input.index);
-  return acceptUiNodeMutation(withScreenRoot(manifest, screenId, moved), node.id);
+  return acceptUiNodeMutation(manifest, withScreenRoot(manifest, screenId, moved), node.id);
 }
 
 /*** Read the destination list as it is once the moved node has left its current position. */
