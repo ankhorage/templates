@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.31.0",
+      "value": "v13.32.0",
       "color": "cb3837"
     },
     {
@@ -670,6 +670,7 @@
         "AnkhAuthoringRoute",
         "AnkhAuthoringRouteAvailability",
         "AnkhAuthoringRouteId",
+        "AnkhAuthoringScreenBrowserPresentation",
         "AnkhAuthoringScreenDraftContext",
         "AnkhAuthoringScreenMutationRequest",
         "AnkhAuthoringScreenRemoveAction",
@@ -1761,6 +1762,7 @@
         "AnkhAuthoringRoute",
         "AnkhAuthoringRouteAvailability",
         "AnkhAuthoringRouteId",
+        "AnkhAuthoringScreenBrowserPresentation",
         "AnkhAuthoringScreenRemoveAction",
         "AnkhAuthoringScreens",
         "AnkhAuthoringScreenSelection",
@@ -7495,7 +7497,7 @@
       "description": "Compose the portable `/ankh` routes that Templates can truthfully project from supplied canonical state.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 110,
+        "line": 113,
         "column": 1
       }
     },
@@ -7504,7 +7506,7 @@
       "description": "Merge the bindings of both color modes and of an existing color configuration.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 161,
+        "line": 164,
         "column": 1
       }
     },
@@ -7513,7 +7515,7 @@
       "description": "Project every supplied Contracts root through the released ZORA projection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 167,
+        "line": 170,
         "column": 1
       }
     },
@@ -7522,7 +7524,7 @@
       "description": "Project selected-screen context only when the host supplied both independent owner values and paths.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 204,
+        "line": 207,
         "column": 1
       }
     },
@@ -7531,7 +7533,7 @@
       "description": "Attach immutable screen identity and the projection's ScreenSpec path to the host request context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 239,
+        "line": 242,
         "column": 1
       }
     },
@@ -7540,7 +7542,7 @@
       "description": "Expose only the operation-specific mutation authority the host explicitly supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 252,
+        "line": 255,
         "column": 1
       }
     },
@@ -7549,7 +7551,7 @@
       "description": "Project an optional owner value only when its Runtime state path is supplied with it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 272,
+        "line": 275,
         "column": 1
       }
     },
@@ -7558,7 +7560,7 @@
       "description": "Project one Contracts-owned structure through ZORA without introducing a second authoring model.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 287,
+        "line": 290,
         "column": 1
       }
     },
@@ -8284,10 +8286,10 @@
     },
     {
       "name": "createAnkhScreenBrowser",
-      "description": "Present the screen registry as one card per screen, in a ContentRail from the `md` breakpoint and\na Carousel below it. Cards offer selection and removal only for the host capabilities supplied,\nand never reordering, because `ScreenRegistry` publishes no ordered semantics.",
+      "description": "Present the screen registry as one card per screen, in a ContentRail or an opted-in vertical list\nfrom the `md` breakpoint and a Carousel below it. Cards offer selection and removal only for the host capabilities supplied,\nand never reordering, because `ScreenRegistry` publishes no ordered semantics.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 43,
+        "line": 45,
         "column": 1
       }
     },
@@ -8296,7 +8298,7 @@
       "description": "Offer each card action only with its host capability; removal also needs its request context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 83,
+        "line": 88,
         "column": 1
       }
     },
@@ -8305,16 +8307,34 @@
       "description": "Show Runtime's own failure message when a screen request is rejected.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 112,
+        "line": 117,
         "column": 1
       }
     },
     {
-      "name": "createDesktopRail",
-      "description": "Keep the wide presentation in ContentRail from the `md` breakpoint upwards.",
+      "name": "createDesktopFrame",
+      "description": "Keep the wide presentation from the `md` breakpoint upwards, as a rail unless a list is chosen.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 133,
+        "line": 138,
+        "column": 1
+      }
+    },
+    {
+      "name": "createRail",
+      "description": "Scroll the cards horizontally with previous and next controls.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenBrowser.ts",
+        "line": 151,
+        "column": 1
+      }
+    },
+    {
+      "name": "createList",
+      "description": "Stack the cards at the panel width; the surrounding host owns vertical scrolling.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenBrowser.ts",
+        "line": 167,
         "column": 1
       }
     },
@@ -8323,7 +8343,7 @@
       "description": "Keep the narrow presentation in a swipeable, arrow-controlled Carousel below `md`.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 156,
+        "line": 177,
         "column": 1
       }
     },
@@ -8332,7 +8352,7 @@
       "description": "Render one canonical screen identity as a card with its available actions. Every generated node ID\nis a fixed role and surface followed by the screen ID, so no screen ID can collide with another.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 196,
+        "line": 217,
         "column": 1
       }
     },
@@ -8341,7 +8361,7 @@
       "description": "Submit one card action with its host context and the card's canonical screen ID.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 228,
+        "line": 249,
         "column": 1
       }
     },
@@ -16754,14 +16774,26 @@
       },
       {
         "fromSymbol": "createAnkhScreenBrowser",
-        "toSymbol": "createDesktopRail",
-        "callExpression": "createDesktopRail",
+        "toSymbol": "createDesktopFrame",
+        "callExpression": "createDesktopFrame",
         "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
       },
       {
         "fromSymbol": "createAnkhScreenBrowser",
         "toSymbol": "createMobileCarousel",
         "callExpression": "createMobileCarousel",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromSymbol": "createDesktopFrame",
+        "toSymbol": "createList",
+        "callExpression": "createList",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromSymbol": "createDesktopFrame",
+        "toSymbol": "createRail",
+        "callExpression": "createRail",
         "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
       },
       {
