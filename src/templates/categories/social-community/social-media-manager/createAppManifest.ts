@@ -2481,7 +2481,6 @@ function calendarColumn(): UiNode {
             title: 'title',
           },
           timeZone: 'Europe/Zurich',
-          visibleTimeRange: { end: '18:00', start: '08:00' },
           weekStartsOn: 1,
         },
       },
