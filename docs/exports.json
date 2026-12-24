@@ -8,7 +8,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 26,
+      "line": 27,
       "column": 1
     },
     "exportPaths": [
@@ -64,7 +64,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 54,
+      "line": 55,
       "column": 1
     },
     "exportPaths": [
@@ -84,7 +84,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 36,
+      "line": 37,
       "column": 1
     },
     "exportPaths": [
@@ -128,7 +128,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 88,
+      "line": 91,
       "column": 1
     },
     "exportPaths": [
@@ -170,7 +170,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 80,
+      "line": 83,
       "column": 1
     },
     "exportPaths": [
@@ -214,7 +214,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 109,
+      "line": 112,
       "column": 1
     },
     "exportPaths": [
@@ -484,7 +484,7 @@
     "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
     "sourceLocation": {
       "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-      "line": 114,
+      "line": 119,
       "column": 22
     },
     "exportPaths": [
@@ -504,7 +504,7 @@
     "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
     "sourceLocation": {
       "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-      "line": 115,
+      "line": 120,
       "column": 1
     },
     "exportPaths": [
@@ -613,7 +613,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 64,
+      "line": 65,
       "column": 1
     },
     "exportPaths": [
@@ -647,6 +647,13 @@
         "description": null
       },
       {
+        "name": "theme",
+        "kind": "property",
+        "type": "ThemeConfig",
+        "required": false,
+        "description": "Theme the controls were composed with; without it no swatch reference can be resolved."
+      },
+      {
         "name": "uiNode",
         "kind": "property",
         "type": "UiNode",
@@ -665,7 +672,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 72,
+      "line": 75,
       "column": 1
     },
     "exportPaths": [
@@ -722,7 +729,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 95,
+      "line": 98,
       "column": 1
     },
     "exportPaths": [
@@ -759,7 +766,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 101,
+      "line": 104,
       "column": 1
     },
     "exportPaths": [
@@ -816,7 +823,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 117,
+      "line": 120,
       "column": 1
     },
     "exportPaths": [
@@ -853,7 +860,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 123,
+      "line": 126,
       "column": 1
     },
     "exportPaths": [
@@ -2943,7 +2950,7 @@
     "modulePath": "src/authoring/listComponentRecipeDescriptors.ts",
     "sourceLocation": {
       "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-      "line": 16,
+      "line": 19,
       "column": 1
     },
     "exportPaths": [
@@ -4359,7 +4366,7 @@
     "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
     "sourceLocation": {
       "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-      "line": 198,
+      "line": 203,
       "column": 1
     },
     "exportPaths": [
@@ -4379,7 +4386,7 @@
     "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
     "sourceLocation": {
       "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-      "line": 203,
+      "line": 208,
       "column": 1
     },
     "exportPaths": [
@@ -4760,7 +4767,7 @@
     "modulePath": "src/authoring/update-manifest-ui-node-property.ts",
     "sourceLocation": {
       "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-      "line": 16,
+      "line": 17,
       "column": 1
     },
     "exportPaths": [

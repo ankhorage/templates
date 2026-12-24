@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.29.11",
+      "value": "v13.30.0",
       "color": "cb3837"
     },
     {
@@ -147,6 +147,9 @@
       "dependencies": [
         "src/authoring/isComponentRecipeFieldValue.ts",
         "src/authoring/listComponentRecipeDescriptors.ts",
+        "src/authoring/listThemeSwatchIds.ts",
+        "src/authoring/resolveContractReference.ts",
+        "src/authoring/toStructureValue.ts",
         "src/types/manifest-authoring.ts"
       ],
       "exports": [
@@ -295,6 +298,8 @@
       "isEntrypoint": false,
       "dependencies": [
         "src/authoring/createAnkhEventBindingDescriptor.ts",
+        "src/authoring/createPropertyContract.ts",
+        "src/authoring/listThemeSwatchIds.ts",
         "src/authoring/resolveContractReference.ts",
         "src/types/ankh-authoring-inputs.ts"
       ],
@@ -504,11 +509,22 @@
       ]
     },
     {
+      "path": "src/authoring/createColorContract.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "ColorContract",
+        "createColorContract"
+      ]
+    },
+    {
       "path": "src/authoring/createComponentRecipeProjection.ts",
       "isEntrypoint": false,
       "dependencies": [
         "src/authoring/isComponentRecipeFieldValue.ts",
         "src/authoring/listComponentRecipeDescriptors.ts",
+        "src/authoring/listThemeSwatchIds.ts",
+        "src/authoring/resolveContractReference.ts",
         "src/authoring/toStructureValue.ts",
         "src/types/component-recipe-authoring.ts"
       ],
@@ -555,9 +571,44 @@
       ]
     },
     {
-      "path": "src/authoring/createThemeProjections.ts",
+      "path": "src/authoring/createPropertyContract.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/createColorContract.ts",
+        "src/authoring/createSwatchPresentation.ts",
+        "src/authoring/resolveContractReference.ts",
+        "src/authoring/toStructureValue.ts"
+      ],
+      "exports": [
+        "createPropertyContract",
+        "PropertyContract"
+      ]
+    },
+    {
+      "path": "src/authoring/createSwatchPresentation.ts",
       "isEntrypoint": false,
       "dependencies": [],
+      "exports": [
+        "createSwatchPresentation"
+      ]
+    },
+    {
+      "path": "src/authoring/createThemeColorPresentation.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/createSwatchPresentation.ts",
+        "src/authoring/listThemeSwatchIds.ts"
+      ],
+      "exports": [
+        "createThemeColorPresentation"
+      ]
+    },
+    {
+      "path": "src/authoring/createThemeProjections.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/createThemeColorPresentation.ts"
+      ],
       "exports": [
         "createThemeProjections",
         "ThemeProjections"
@@ -707,7 +758,9 @@
     {
       "path": "src/authoring/isComponentRecipeFieldValue.ts",
       "isEntrypoint": false,
-      "dependencies": [],
+      "dependencies": [
+        "src/authoring/createColorContract.ts"
+      ],
       "exports": [
         "isComponentRecipeFieldValue"
       ]
@@ -724,6 +777,9 @@
       "path": "src/authoring/listComponentRecipeDescriptors.ts",
       "isEntrypoint": false,
       "dependencies": [
+        "src/authoring/createColorContract.ts",
+        "src/authoring/createSwatchPresentation.ts",
+        "src/authoring/listThemeSwatchIds.ts",
         "src/authoring/resolveRecipeTokenOptions.ts",
         "src/types/component-recipe-authoring.ts"
       ],
@@ -737,6 +793,14 @@
       "dependencies": [],
       "exports": [
         "listMediaAssets"
+      ]
+    },
+    {
+      "path": "src/authoring/listThemeSwatchIds.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "listThemeSwatchIds"
       ]
     },
     {
@@ -787,6 +851,7 @@
       "isEntrypoint": false,
       "dependencies": [
         "src/authoring/createComponentRecipeProjection.ts",
+        "src/authoring/createThemeColorPresentation.ts",
         "src/authoring/createThemeProjections.ts",
         "src/authoring/projectAnkhAuthoringStructure.ts",
         "src/types/ankh-authoring.ts"
@@ -966,6 +1031,8 @@
       "path": "src/authoring/update-manifest-ui-node-property.ts",
       "isEntrypoint": false,
       "dependencies": [
+        "src/authoring/createPropertyContract.ts",
+        "src/authoring/listThemeSwatchIds.ts",
         "src/authoring/resolve-manifest-ui-node.ts",
         "src/authoring/ui-node-lists.ts",
         "src/types/manifest-authoring.ts"
@@ -1783,7 +1850,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 26,
+        "line": 27,
         "column": 1
       },
       "exportPaths": [
@@ -1839,7 +1906,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 54,
+        "line": 55,
         "column": 1
       },
       "exportPaths": [
@@ -1859,7 +1926,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 36,
+        "line": 37,
         "column": 1
       },
       "exportPaths": [
@@ -1903,7 +1970,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 88,
+        "line": 91,
         "column": 1
       },
       "exportPaths": [
@@ -1945,7 +2012,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 80,
+        "line": 83,
         "column": 1
       },
       "exportPaths": [
@@ -1989,7 +2056,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 109,
+        "line": 112,
         "column": 1
       },
       "exportPaths": [
@@ -2259,7 +2326,7 @@
       "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
       "sourceLocation": {
         "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-        "line": 114,
+        "line": 119,
         "column": 22
       },
       "exportPaths": [
@@ -2279,7 +2346,7 @@
       "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
       "sourceLocation": {
         "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-        "line": 115,
+        "line": 120,
         "column": 1
       },
       "exportPaths": [
@@ -2388,7 +2455,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 64,
+        "line": 65,
         "column": 1
       },
       "exportPaths": [
@@ -2422,6 +2489,13 @@
           "description": null
         },
         {
+          "name": "theme",
+          "kind": "property",
+          "type": "ThemeConfig",
+          "required": false,
+          "description": "Theme the controls were composed with; without it no swatch reference can be resolved."
+        },
+        {
           "name": "uiNode",
           "kind": "property",
           "type": "UiNode",
@@ -2440,7 +2514,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 72,
+        "line": 75,
         "column": 1
       },
       "exportPaths": [
@@ -2497,7 +2571,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 95,
+        "line": 98,
         "column": 1
       },
       "exportPaths": [
@@ -2534,7 +2608,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 101,
+        "line": 104,
         "column": 1
       },
       "exportPaths": [
@@ -2591,7 +2665,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 117,
+        "line": 120,
         "column": 1
       },
       "exportPaths": [
@@ -2628,7 +2702,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 123,
+        "line": 126,
         "column": 1
       },
       "exportPaths": [
@@ -4718,7 +4792,7 @@
       "modulePath": "src/authoring/listComponentRecipeDescriptors.ts",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 16,
+        "line": 19,
         "column": 1
       },
       "exportPaths": [
@@ -6134,7 +6208,7 @@
       "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
       "sourceLocation": {
         "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-        "line": 198,
+        "line": 203,
         "column": 1
       },
       "exportPaths": [
@@ -6154,7 +6228,7 @@
       "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
       "sourceLocation": {
         "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-        "line": 203,
+        "line": 208,
         "column": 1
       },
       "exportPaths": [
@@ -6535,7 +6609,7 @@
       "modulePath": "src/authoring/update-manifest-ui-node-property.ts",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 16,
+        "line": 17,
         "column": 1
       },
       "exportPaths": [
@@ -6973,11 +7047,20 @@
       }
     },
     {
+      "name": "validateResult",
+      "description": "Hold the changed draft to its structure and to the value rules a structure cannot express.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
+        "line": 69,
+        "column": 1
+      }
+    },
+    {
       "name": "resultingSelection",
       "description": "Pair the capability a result selects with the input the draft already holds, so the result is held\nto that capability's fields while existing expressions stay accepted.",
       "sourceLocation": {
         "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
-        "line": 76,
+        "line": 88,
         "column": 1
       }
     },
@@ -6986,7 +7069,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
-        "line": 77,
+        "line": 89,
         "column": 9
       }
     },
@@ -6995,7 +7078,7 @@
       "description": "Recognize the draft collections a control can address.",
       "sourceLocation": {
         "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
-        "line": 87,
+        "line": 99,
         "column": 1
       }
     },
@@ -7004,7 +7087,7 @@
       "description": "Report a mutation that leaves the host draft unchanged.",
       "sourceLocation": {
         "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
-        "line": 94,
+        "line": 106,
         "column": 1
       }
     },
@@ -7040,7 +7123,16 @@
       "description": "Set or unset one owner-declared component recipe field at `recipes/components/:name/:field`.",
       "sourceLocation": {
         "filePath": "src/authoring/applyComponentRecipeMutation.ts",
-        "line": 20,
+        "line": 23,
+        "column": 1
+      }
+    },
+    {
+      "name": "nextFieldValue",
+      "description": "Read the field value a mutation produces. ZORA edits the members of a swatch reference one at a\ntime, so those are applied to the persisted value and the result is checked as a whole.",
+      "sourceLocation": {
+        "filePath": "src/authoring/applyComponentRecipeMutation.ts",
+        "line": 51,
         "column": 1
       }
     },
@@ -7049,7 +7141,7 @@
       "description": "Resolve a mutation path to an owner-declared field that its metadata and this theme make editable.",
       "sourceLocation": {
         "filePath": "src/authoring/applyComponentRecipeMutation.ts",
-        "line": 48,
+        "line": 67,
         "column": 1
       }
     },
@@ -7058,7 +7150,7 @@
       "description": "Replace one component's overrides, dropping containers that the removal left empty.",
       "sourceLocation": {
         "filePath": "src/authoring/applyComponentRecipeMutation.ts",
-        "line": 63,
+        "line": 85,
         "column": 1
       }
     },
@@ -7067,7 +7159,7 @@
       "description": "Return one immutable rejection.",
       "sourceLocation": {
         "filePath": "src/authoring/applyComponentRecipeMutation.ts",
-        "line": 78,
+        "line": 100,
         "column": 1
       }
     },
@@ -7382,7 +7474,16 @@
       "description": "Compose the portable `/ankh` routes that Templates can truthfully project from supplied canonical state.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 109,
+        "line": 110,
+        "column": 1
+      }
+    },
+    {
+      "name": "themeColorBindings",
+      "description": "Merge the bindings of both color modes and of an existing color configuration.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
+        "line": 161,
         "column": 1
       }
     },
@@ -7391,7 +7492,7 @@
       "description": "Project every supplied Contracts root through the released ZORA projection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 161,
+        "line": 167,
         "column": 1
       }
     },
@@ -7400,7 +7501,7 @@
       "description": "Project selected-screen context only when the host supplied both independent owner values and paths.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 197,
+        "line": 204,
         "column": 1
       }
     },
@@ -7409,7 +7510,7 @@
       "description": "Attach immutable screen identity and the projection's ScreenSpec path to the host request context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 232,
+        "line": 239,
         "column": 1
       }
     },
@@ -7418,7 +7519,7 @@
       "description": "Expose only the operation-specific mutation authority the host explicitly supplied.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 245,
+        "line": 252,
         "column": 1
       }
     },
@@ -7427,7 +7528,7 @@
       "description": "Project an optional owner value only when its Runtime state path is supplied with it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 265,
+        "line": 272,
         "column": 1
       }
     },
@@ -7436,7 +7537,7 @@
       "description": "Project one Contracts-owned structure through ZORA without introducing a second authoring model.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringConfiguration.ts",
-        "line": 280,
+        "line": 287,
         "column": 1
       }
     },
@@ -7445,25 +7546,16 @@
       "description": "Derive the one descriptor that both projects a draft and validates the mutations it emits. An event\ndescriptor follows the current draft value, because its input fields depend on the selection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 32,
+        "line": 39,
         "column": 1
       }
     },
     {
       "name": "propertyDescriptor",
-      "description": "Gate one property on the same metadata and binding rules the update operation enforces.",
+      "description": "Gate one property on the same metadata, binding and value rules the update operation enforces.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 49,
-        "column": 1
-      }
-    },
-    {
-      "name": "propertyStructure",
-      "description": "Describe only the literal types accepted by the instance property update operation.",
-      "sourceLocation": {
-        "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 69,
+        "line": 56,
         "column": 1
       }
     },
@@ -7472,7 +7564,7 @@
       "description": "Describe a PropBinding draft only for a published bindable prop.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 84,
+        "line": 89,
         "column": 1
       }
     },
@@ -7481,7 +7573,7 @@
       "description": "Describe an EventBinding draft only for a published event with a Runtime-offered target.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 96,
+        "line": 101,
         "column": 1
       }
     },
@@ -7490,7 +7582,7 @@
       "description": "Explain why no draft of this identity can be edited.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 112,
+        "line": 117,
         "column": 1
       }
     },
@@ -7517,7 +7609,7 @@
       "description": "Keep a control that lacks an owner input explicit rather than rendering it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftInput.ts",
-        "line": 104,
+        "line": 107,
         "column": 1
       }
     },
@@ -7571,7 +7663,7 @@
       "description": "Render no controls while retaining any explicit unavailable states.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringInputs.ts",
-        "line": 64,
+        "line": 65,
         "column": 1
       }
     },
@@ -7823,7 +7915,7 @@
       "description": "Place owner-projected regions in the authoring screens that own their presentation.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 28,
+        "line": 29,
         "column": 1
       }
     },
@@ -7832,7 +7924,7 @@
       "description": "Render the media pool whenever the host supplied the manifest authority that owns its inventory.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 49,
+        "line": 53,
         "column": 1
       }
     },
@@ -7841,7 +7933,7 @@
       "description": "Render screen collection actions only beside the supplied screen registry.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 58,
+        "line": 62,
         "column": 1
       }
     },
@@ -7850,7 +7942,7 @@
       "description": "Require both selected-screen owner values before representing screen detail as available.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 68,
+        "line": 72,
         "column": 1
       }
     },
@@ -7859,7 +7951,7 @@
       "description": "Render one supplied optional theme section without fabricating an absent token value.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 81,
+        "line": 85,
         "column": 1
       }
     },
@@ -7868,7 +7960,7 @@
       "description": "Render the selected component recipe only when it could be projected.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 95,
+        "line": 99,
         "column": 1
       }
     },
@@ -7877,7 +7969,7 @@
       "description": "Render property actions only with the selected node that owns their value path.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 107,
+        "line": 111,
         "column": 1
       }
     },
@@ -7886,7 +7978,7 @@
       "description": "Render binding actions only with the binding registry that owns their value paths.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 117,
+        "line": 121,
         "column": 1
       }
     },
@@ -7895,7 +7987,7 @@
       "description": "Select one projected node for normal screen composition.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 132,
+        "line": 136,
         "column": 1
       }
     },
@@ -7904,7 +7996,7 @@
       "description": "Create a normal manifest UI root around one or more owner-projected regions.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringScreens.ts",
-        "line": 137,
+        "line": 141,
         "column": 1
       }
     },
@@ -8278,11 +8370,38 @@
       }
     },
     {
+      "name": "createColorContract",
+      "description": "Translate one published `colorDomain` into the structure that edits it and the check that accepts\nits values. A swatch reference is accepted only with a name the supplied theme can resolve. Returns\n`undefined` for a domain that declares no accepted member.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createColorContract.ts",
+        "line": 17,
+        "column": 1
+      }
+    },
+    {
+      "name": "isSwatchReference",
+      "description": "Hold one reference to the fields, steps, alpha range and swatch names Contracts allows.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createColorContract.ts",
+        "line": 51,
+        "column": 1
+      }
+    },
+    {
       "name": "createComponentRecipeProjection",
       "description": "Project the selected component recipe of one theme, or say why it cannot be projected.",
       "sourceLocation": {
         "filePath": "src/authoring/createComponentRecipeProjection.ts",
-        "line": 31,
+        "line": 33,
+        "column": 1
+      }
+    },
+    {
+      "name": "findInvalidOverride",
+      "description": "Find a persisted value that the published field does not accept, apart from a stale token.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createComponentRecipeProjection.ts",
+        "line": 85,
         "column": 1
       }
     },
@@ -8291,7 +8410,7 @@
       "description": "Describe a string reference that a token field of this theme no longer offers, together with an\noffered one to project it with. Any other value, valid or not, returns `undefined`.",
       "sourceLocation": {
         "filePath": "src/authoring/createComponentRecipeProjection.ts",
-        "line": 88,
+        "line": 101,
         "column": 1
       }
     },
@@ -8300,7 +8419,7 @@
       "description": "ZORA validates the projected value but binds its controls to the state path, so a stand-in lets a\nstale reference keep its Select and remove control while the theme and displayed state stay as is.",
       "sourceLocation": {
         "filePath": "src/authoring/createComponentRecipeProjection.ts",
-        "line": 105,
+        "line": 118,
         "column": 1
       }
     },
@@ -8309,7 +8428,7 @@
       "description": "Tell the author which fields hold a stale reference and how to recover.",
       "sourceLocation": {
         "filePath": "src/authoring/createComponentRecipeProjection.ts",
-        "line": 120,
+        "line": 133,
         "column": 1
       }
     },
@@ -8318,7 +8437,7 @@
       "description": "Keep the overrides of declared fields; undeclared keys stay in the theme and are not projected.",
       "sourceLocation": {
         "filePath": "src/authoring/createComponentRecipeProjection.ts",
-        "line": 147,
+        "line": 160,
         "column": 1
       }
     },
@@ -8368,11 +8487,92 @@
       }
     },
     {
+      "name": "createPropertyContract",
+      "description": "Derive the one contract that projects an instance property, validates its drafts and authorizes the\nmanifest update: scalar literals, colors held to their `colorDomain`, and keyed item lists that\ndeclare a color. Returns `undefined` for every other value shape.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createPropertyContract.ts",
+        "line": 25,
+        "column": 1
+      }
+    },
+    {
+      "name": "scalarStructure",
+      "description": "Describe the boolean, number, string and enum literals published metadata declares.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createPropertyContract.ts",
+        "line": 38,
+        "column": 1
+      }
+    },
+    {
+      "name": "colorContract",
+      "description": "Edit a hex-only color with the picker and offer swatch names on reference fields.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createPropertyContract.ts",
+        "line": 51,
+        "column": 1
+      }
+    },
+    {
+      "name": "itemListContract",
+      "description": "Describe an item list that declares at least one color; its other fields keep their own values.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createPropertyContract.ts",
+        "line": 74,
+        "column": 1
+      }
+    },
+    {
+      "name": "itemFieldContract",
+      "description": "Describe one item field. A field this editor cannot author, such as a media marker, is opaque and\naccepts only a value the list already holds under the same key.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createPropertyContract.ts",
+        "line": 123,
+        "column": 1
+      }
+    },
+    {
+      "name": "isStructureValue",
+      "description": "Validate a literal against a structure, treating a non-serializable value as invalid.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createPropertyContract.ts",
+        "line": 144,
+        "column": 1
+      }
+    },
+    {
+      "name": "createSwatchPresentation",
+      "description": "Owner hints for the fields of one swatch reference position: the selectable swatch names, and an\nalpha that is written on Apply because partially typed numbers are not yet valid.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createSwatchPresentation.ts",
+        "line": 7,
+        "column": 1
+      }
+    },
+    {
+      "name": "field",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/authoring/createSwatchPresentation.ts",
+        "line": 11,
+        "column": 9
+      }
+    },
+    {
+      "name": "createThemeColorPresentation",
+      "description": "Owner hints for one theme's `ThemeColorConfig`, keyed below `prefix`: definitions use the color\npicker, and each mode's manual roles offer the swatches that mode can resolve.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createThemeColorPresentation.ts",
+        "line": 11,
+        "column": 1
+      }
+    },
+    {
       "name": "createThemeProjections",
       "description": "Project present ThemeConfig sections through the caller's published-descriptor projection boundary.",
       "sourceLocation": {
         "filePath": "src/authoring/createThemeProjections.ts",
-        "line": 18,
+        "line": 22,
         "column": 1
       }
     },
@@ -8381,7 +8581,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/authoring/createThemeProjections.ts",
-        "line": 30,
+        "line": 35,
         "column": 9
       }
     },
@@ -8390,7 +8590,7 @@
       "description": "Keep absent optional ThemeConfig token sections unavailable instead of constructing a placeholder.",
       "sourceLocation": {
         "filePath": "src/authoring/createThemeProjections.ts",
-        "line": 51,
+        "line": 71,
         "column": 1
       }
     },
@@ -8426,7 +8626,7 @@
       "description": "Check one value against a field structure produced by `listComponentRecipeDescriptors`.",
       "sourceLocation": {
         "filePath": "src/authoring/isComponentRecipeFieldValue.ts",
-        "line": 4,
+        "line": 7,
         "column": 1
       }
     },
@@ -8453,7 +8653,7 @@
       "description": "List the component recipes that the published ZORA theme recipe metadata declares. Token fields\nare editable only when a theme that ZORA can compile is given, because their selectable references\ncome from it.",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 16,
+        "line": 19,
         "column": 1
       }
     },
@@ -8462,7 +8662,7 @@
       "description": "Translate one owner recipe into its persisted structure and presentation.",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 25,
+        "line": 28,
         "column": 1
       }
     },
@@ -8471,7 +8671,7 @@
       "description": "Map each token field that has selectable references in the compiled theme to those references, or\nreport why the theme could not be compiled.",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 65,
+        "line": 70,
         "column": 1
       }
     },
@@ -8480,7 +8680,7 @@
       "description": "Compile the theme that token references come from. A theme its owners reject only makes token\nfields unavailable, so their error is returned instead of failing every recipe field.",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 89,
+        "line": 94,
         "column": 1
       }
     },
@@ -8489,7 +8689,7 @@
       "description": "Close choices and resolved token fields to their options; other values stay plain strings.",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 100,
+        "line": 105,
         "column": 1
       }
     },
@@ -8498,7 +8698,7 @@
       "description": "Show the owner default as inherited text so it never needs to be persisted.",
       "sourceLocation": {
         "filePath": "src/authoring/listComponentRecipeDescriptors.ts",
-        "line": 110,
+        "line": 121,
         "column": 1
       }
     },
@@ -8508,6 +8708,15 @@
       "sourceLocation": {
         "filePath": "src/authoring/listMediaAssets.ts",
         "line": 5,
+        "column": 1
+      }
+    },
+    {
+      "name": "listThemeSwatchIds",
+      "description": "List the swatch names a `ThemeColorSwatchReference` can select: the named definitions, the neutral\nand status swatches and the palette roles of each requested mode's harmony. A reference that has to\nresolve in several modes is offered only the names all of them generate.",
+      "sourceLocation": {
+        "filePath": "src/authoring/listThemeSwatchIds.ts",
+        "line": 12,
         "column": 1
       }
     },
@@ -8624,7 +8833,7 @@
       "description": "Project the Theme root, sections and selected recipe, editable only with host capability and context.",
       "sourceLocation": {
         "filePath": "src/authoring/projectAnkhAuthoringTheme.ts",
-        "line": 23,
+        "line": 24,
         "column": 1
       }
     },
@@ -8633,7 +8842,7 @@
       "description": "Attach canonical theme identity and the projection's ThemeConfig path to the host request context.",
       "sourceLocation": {
         "filePath": "src/authoring/projectAnkhAuthoringTheme.ts",
-        "line": 74,
+        "line": 77,
         "column": 1
       }
     },
@@ -8966,7 +9175,7 @@
       "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 16,
+        "line": 17,
         "column": 1
       }
     },
@@ -8975,16 +9184,7 @@
       "description": "Reject a mutation that is not authorized by the selected component's published metadata.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 38,
-        "column": 1
-      }
-    },
-    {
-      "name": "isSupportedLiteralValue",
-      "description": "Accept only the scalar literals and exact enum members that published component metadata declares.",
-      "sourceLocation": {
-        "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 83,
+        "line": 39,
         "column": 1
       }
     },
@@ -8993,7 +9193,7 @@
       "description": "Copy the selected screen root after the unique node has been resolved.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 96,
+        "line": 86,
         "column": 1
       }
     },
@@ -9002,7 +9202,7 @@
       "description": "Identify a literal property that has a retained manifest binding.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 119,
+        "line": 109,
         "column": 1
       }
     },
@@ -9011,7 +9211,7 @@
       "description": "Build a consistent diagnostic for one rejected authoring request.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 126,
+        "line": 116,
         "column": 1
       }
     },
@@ -9020,7 +9220,7 @@
       "description": "Create the explicit rejected result returned by manifest-node authoring operations.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 136,
+        "line": 126,
         "column": 1
       }
     },
@@ -13083,6 +13283,21 @@
         "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
       },
       {
+        "fromPath": "src/authoring/applyComponentRecipeMutation.ts",
+        "toPath": "src/authoring/listThemeSwatchIds.ts",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyComponentRecipeMutation.ts",
+        "toPath": "src/authoring/resolveContractReference.ts",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromPath": "src/authoring/applyComponentRecipeMutation.ts",
+        "toPath": "src/authoring/toStructureValue.ts",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
         "fromPath": "src/authoring/applyManifestScreenMutation.ts",
         "toPath": "src/types/manifest-authoring.ts",
         "sourcePath": "src/authoring/applyManifestScreenMutation.ts"
@@ -13270,6 +13485,16 @@
       {
         "fromPath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
         "toPath": "src/authoring/createAnkhEventBindingDescriptor.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+        "toPath": "src/authoring/createPropertyContract.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+        "toPath": "src/authoring/listThemeSwatchIds.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
       },
       {
@@ -13584,6 +13809,16 @@
       },
       {
         "fromPath": "src/authoring/createComponentRecipeProjection.ts",
+        "toPath": "src/authoring/listThemeSwatchIds.ts",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
+        "fromPath": "src/authoring/createComponentRecipeProjection.ts",
+        "toPath": "src/authoring/resolveContractReference.ts",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
+        "fromPath": "src/authoring/createComponentRecipeProjection.ts",
         "toPath": "src/authoring/toStructureValue.ts",
         "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
       },
@@ -13606,6 +13841,41 @@
         "fromPath": "src/authoring/createManifestThemeMutationInput.ts",
         "toPath": "src/authoring/toStructureMutation.ts",
         "sourcePath": "src/authoring/createManifestThemeMutationInput.ts"
+      },
+      {
+        "fromPath": "src/authoring/createPropertyContract.ts",
+        "toPath": "src/authoring/createColorContract.ts",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromPath": "src/authoring/createPropertyContract.ts",
+        "toPath": "src/authoring/createSwatchPresentation.ts",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromPath": "src/authoring/createPropertyContract.ts",
+        "toPath": "src/authoring/resolveContractReference.ts",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromPath": "src/authoring/createPropertyContract.ts",
+        "toPath": "src/authoring/toStructureValue.ts",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromPath": "src/authoring/createThemeColorPresentation.ts",
+        "toPath": "src/authoring/createSwatchPresentation.ts",
+        "sourcePath": "src/authoring/createThemeColorPresentation.ts"
+      },
+      {
+        "fromPath": "src/authoring/createThemeColorPresentation.ts",
+        "toPath": "src/authoring/listThemeSwatchIds.ts",
+        "sourcePath": "src/authoring/createThemeColorPresentation.ts"
+      },
+      {
+        "fromPath": "src/authoring/createThemeProjections.ts",
+        "toPath": "src/authoring/createThemeColorPresentation.ts",
+        "sourcePath": "src/authoring/createThemeProjections.ts"
       },
       {
         "fromPath": "src/authoring/createUrlMediaAsset.ts",
@@ -13863,8 +14133,28 @@
         "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
       },
       {
+        "fromPath": "src/authoring/isComponentRecipeFieldValue.ts",
+        "toPath": "src/authoring/createColorContract.ts",
+        "sourcePath": "src/authoring/isComponentRecipeFieldValue.ts"
+      },
+      {
         "fromPath": "src/authoring/listComponentRecipeDescriptors.ts",
         "toPath": "src/types/component-recipe-authoring.ts",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
+        "fromPath": "src/authoring/listComponentRecipeDescriptors.ts",
+        "toPath": "src/authoring/createColorContract.ts",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
+        "fromPath": "src/authoring/listComponentRecipeDescriptors.ts",
+        "toPath": "src/authoring/createSwatchPresentation.ts",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
+        "fromPath": "src/authoring/listComponentRecipeDescriptors.ts",
+        "toPath": "src/authoring/listThemeSwatchIds.ts",
         "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
       },
       {
@@ -13920,6 +14210,11 @@
       {
         "fromPath": "src/authoring/projectAnkhAuthoringTheme.ts",
         "toPath": "src/authoring/createComponentRecipeProjection.ts",
+        "sourcePath": "src/authoring/projectAnkhAuthoringTheme.ts"
+      },
+      {
+        "fromPath": "src/authoring/projectAnkhAuthoringTheme.ts",
+        "toPath": "src/authoring/createThemeColorPresentation.ts",
         "sourcePath": "src/authoring/projectAnkhAuthoringTheme.ts"
       },
       {
@@ -14035,6 +14330,16 @@
       {
         "fromPath": "src/authoring/update-manifest-ui-node-property.ts",
         "toPath": "src/types/manifest-authoring.ts",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromPath": "src/authoring/update-manifest-ui-node-property.ts",
+        "toPath": "src/authoring/createPropertyContract.ts",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromPath": "src/authoring/update-manifest-ui-node-property.ts",
+        "toPath": "src/authoring/listThemeSwatchIds.ts",
         "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
       },
       {
@@ -14787,8 +15092,26 @@
       },
       {
         "fromSymbol": "applyAnkhAuthoringDraftMutation",
+        "toSymbol": "validateResult",
+        "callExpression": "validateResult",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "validateResult",
         "toSymbol": "validateValue",
         "callExpression": "validateValue",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "validateResult",
+        "toSymbol": "rejected",
+        "callExpression": "rejected",
+        "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
+      },
+      {
+        "fromSymbol": "validateResult",
+        "toSymbol": "accepts",
+        "callExpression": "described.accepts",
         "sourcePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts"
       },
       {
@@ -14883,14 +15206,44 @@
       },
       {
         "fromSymbol": "applyComponentRecipeMutation",
+        "toSymbol": "nextFieldValue",
+        "callExpression": "nextFieldValue",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyComponentRecipeMutation",
         "toSymbol": "isComponentRecipeFieldValue",
         "callExpression": "isComponentRecipeFieldValue",
         "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
       },
       {
         "fromSymbol": "applyComponentRecipeMutation",
+        "toSymbol": "listThemeSwatchIds",
+        "callExpression": "listThemeSwatchIds",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromSymbol": "applyComponentRecipeMutation",
         "toSymbol": "withOwnProperty",
         "callExpression": "withOwnProperty",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromSymbol": "nextFieldValue",
+        "toSymbol": "applyMutation",
+        "callExpression": "applyMutation",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromSymbol": "nextFieldValue",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
+      },
+      {
+        "fromSymbol": "nextFieldValue",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
         "sourcePath": "src/authoring/applyComponentRecipeMutation.ts"
       },
       {
@@ -15351,6 +15704,12 @@
       },
       {
         "fromSymbol": "createAnkhAuthoringConfiguration",
+        "toSymbol": "themeColorBindings",
+        "callExpression": "themeColorBindings",
+        "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringConfiguration",
         "toSymbol": "manifestMutationCapabilities",
         "callExpression": "manifestMutationCapabilities",
         "sourcePath": "src/authoring/createAnkhAuthoringConfiguration.ts"
@@ -15453,8 +15812,20 @@
       },
       {
         "fromSymbol": "propertyDescriptor",
-        "toSymbol": "propertyStructure",
-        "callExpression": "propertyStructure",
+        "toSymbol": "createPropertyContract",
+        "callExpression": "createPropertyContract",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromSymbol": "propertyDescriptor",
+        "toSymbol": "listThemeSwatchIds",
+        "callExpression": "listThemeSwatchIds",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromSymbol": "accepts",
+        "toSymbol": "accepts",
+        "callExpression": "contract.accepts",
         "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
       },
       {
@@ -16322,6 +16693,24 @@
         "sourcePath": "src/authoring/createAnkhScreenCreationInputs.ts"
       },
       {
+        "fromSymbol": "accepts",
+        "toSymbol": "isHexColor",
+        "callExpression": "isHexColor",
+        "sourcePath": "src/authoring/createColorContract.ts"
+      },
+      {
+        "fromSymbol": "accepts",
+        "toSymbol": "isSwatchReference",
+        "callExpression": "isSwatchReference",
+        "sourcePath": "src/authoring/createColorContract.ts"
+      },
+      {
+        "fromSymbol": "isSwatchReference",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/createColorContract.ts"
+      },
+      {
         "fromSymbol": "createComponentRecipeProjection",
         "toSymbol": "listComponentRecipeDescriptors",
         "callExpression": "listComponentRecipeDescriptors",
@@ -16340,9 +16729,15 @@
         "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
       },
       {
-        "fromSymbol": "src/authoring/createComponentRecipeProjection.ts",
-        "toSymbol": "isComponentRecipeFieldValue",
-        "callExpression": "isComponentRecipeFieldValue",
+        "fromSymbol": "createComponentRecipeProjection",
+        "toSymbol": "findInvalidOverride",
+        "callExpression": "findInvalidOverride",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
+        "fromSymbol": "createComponentRecipeProjection",
+        "toSymbol": "listThemeSwatchIds",
+        "callExpression": "listThemeSwatchIds",
         "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
       },
       {
@@ -16361,6 +16756,12 @@
         "fromSymbol": "createComponentRecipeProjection",
         "toSymbol": "projectableValue",
         "callExpression": "projectableValue",
+        "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createComponentRecipeProjection.ts",
+        "toSymbol": "isComponentRecipeFieldValue",
+        "callExpression": "isComponentRecipeFieldValue",
         "sourcePath": "src/authoring/createComponentRecipeProjection.ts"
       },
       {
@@ -16424,6 +16825,120 @@
         "sourcePath": "src/authoring/createMediaAssetId.ts"
       },
       {
+        "fromSymbol": "createPropertyContract",
+        "toSymbol": "colorContract",
+        "callExpression": "colorContract",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "createPropertyContract",
+        "toSymbol": "itemListContract",
+        "callExpression": "itemListContract",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "createPropertyContract",
+        "toSymbol": "scalarStructure",
+        "callExpression": "scalarStructure",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "accepts",
+        "toSymbol": "isStructureValue",
+        "callExpression": "isStructureValue",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "colorContract",
+        "toSymbol": "createColorContract",
+        "callExpression": "createColorContract",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "colorContract",
+        "toSymbol": "createSwatchPresentation",
+        "callExpression": "createSwatchPresentation",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "accepts",
+        "toSymbol": "accepts",
+        "callExpression": "color.accepts",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createPropertyContract.ts",
+        "toSymbol": "itemFieldContract",
+        "callExpression": "itemFieldContract",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createPropertyContract.ts",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createPropertyContract.ts",
+        "toSymbol": "accepts",
+        "callExpression": "contract.accepts",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createPropertyContract.ts",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "itemFieldContract",
+        "toSymbol": "colorContract",
+        "callExpression": "colorContract",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "itemFieldContract",
+        "toSymbol": "createPropertyContract",
+        "callExpression": "createPropertyContract",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createPropertyContract.ts",
+        "toSymbol": "isDeepEqual",
+        "callExpression": "isDeepEqual",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "isStructureValue",
+        "toSymbol": "validateValue",
+        "callExpression": "validateValue",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "isStructureValue",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "createSwatchPresentation",
+        "toSymbol": "field",
+        "callExpression": "field",
+        "sourcePath": "src/authoring/createSwatchPresentation.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createThemeColorPresentation.ts",
+        "toSymbol": "listThemeSwatchIds",
+        "callExpression": "listThemeSwatchIds",
+        "sourcePath": "src/authoring/createThemeColorPresentation.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createThemeColorPresentation.ts",
+        "toSymbol": "createSwatchPresentation",
+        "callExpression": "createSwatchPresentation",
+        "sourcePath": "src/authoring/createThemeColorPresentation.ts"
+      },
+      {
         "fromSymbol": "project",
         "toSymbol": "project",
         "callExpression": "input.project",
@@ -16433,6 +16948,12 @@
         "fromSymbol": "createThemeProjections",
         "toSymbol": "project",
         "callExpression": "project",
+        "sourcePath": "src/authoring/createThemeProjections.ts"
+      },
+      {
+        "fromSymbol": "createThemeProjections",
+        "toSymbol": "createThemeColorPresentation",
+        "callExpression": "createThemeColorPresentation",
         "sourcePath": "src/authoring/createThemeProjections.ts"
       },
       {
@@ -16550,6 +17071,18 @@
         "sourcePath": "src/authoring/insert-manifest-ui-node.ts"
       },
       {
+        "fromSymbol": "isComponentRecipeFieldValue",
+        "toSymbol": "createColorContract",
+        "callExpression": "createColorContract",
+        "sourcePath": "src/authoring/isComponentRecipeFieldValue.ts"
+      },
+      {
+        "fromSymbol": "isComponentRecipeFieldValue",
+        "toSymbol": "accepts",
+        "callExpression": "reference?.accepts",
+        "sourcePath": "src/authoring/isComponentRecipeFieldValue.ts"
+      },
+      {
         "fromSymbol": "isStructureMutation",
         "toSymbol": "isRecord",
         "callExpression": "isRecord",
@@ -16559,6 +17092,12 @@
         "fromSymbol": "src/authoring/listComponentRecipeDescriptors.ts",
         "toSymbol": "describeRecipe",
         "callExpression": "describeRecipe",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
+        "fromSymbol": "describeRecipe",
+        "toSymbol": "listThemeSwatchIds",
+        "callExpression": "listThemeSwatchIds",
         "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
       },
       {
@@ -16580,6 +17119,12 @@
         "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
       },
       {
+        "fromSymbol": "src/authoring/listComponentRecipeDescriptors.ts",
+        "toSymbol": "createSwatchPresentation",
+        "callExpression": "createSwatchPresentation",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
         "fromSymbol": "resolveTokenFields",
         "toSymbol": "compileTokenTheme",
         "callExpression": "compileTokenTheme",
@@ -16595,6 +17140,12 @@
         "fromSymbol": "compileTokenTheme",
         "toSymbol": "compileZoraTheme",
         "callExpression": "compileZoraTheme",
+        "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
+      },
+      {
+        "fromSymbol": "fieldStructure",
+        "toSymbol": "createColorContract",
+        "callExpression": "createColorContract",
         "sourcePath": "src/authoring/listComponentRecipeDescriptors.ts"
       },
       {
@@ -16811,6 +17362,12 @@
         "fromSymbol": "projectAnkhAuthoringTheme",
         "toSymbol": "themeMutationContext",
         "callExpression": "themeMutationContext",
+        "sourcePath": "src/authoring/projectAnkhAuthoringTheme.ts"
+      },
+      {
+        "fromSymbol": "projectAnkhAuthoringTheme",
+        "toSymbol": "createThemeColorPresentation",
+        "callExpression": "createThemeColorPresentation",
         "sourcePath": "src/authoring/projectAnkhAuthoringTheme.ts"
       },
       {
@@ -17253,8 +17810,20 @@
       },
       {
         "fromSymbol": "getUpdateDiagnostic",
-        "toSymbol": "isSupportedLiteralValue",
-        "callExpression": "isSupportedLiteralValue",
+        "toSymbol": "createPropertyContract",
+        "callExpression": "createPropertyContract",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromSymbol": "getUpdateDiagnostic",
+        "toSymbol": "listThemeSwatchIds",
+        "callExpression": "listThemeSwatchIds",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromSymbol": "getUpdateDiagnostic",
+        "toSymbol": "accepts",
+        "callExpression": "contract?.accepts",
         "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
       },
       {
@@ -22250,6 +22819,11 @@
       {
         "fromSymbol": "ApplyAnkhAuthoringDraftMutationInput",
         "toType": "ComponentDataBindingRegistry",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
+      },
+      {
+        "fromSymbol": "ApplyAnkhAuthoringDraftMutationInput",
+        "toType": "ThemeConfig",
         "sourcePath": "src/types/ankh-authoring-inputs.ts"
       },
       {
