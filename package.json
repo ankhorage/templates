@@ -283,12 +283,12 @@
     "@ankhorage/capability": "^0.2.3",
     "@ankhorage/color-theory": "^0.5.0",
     "@ankhorage/contracts": "^30.3.0",
-    "@ankhorage/data-sources": "^2.6.18",
+    "@ankhorage/data-sources": "^2.6.19",
     "@ankhorage/navigator": "^3.15.0",
     "@ankhorage/runtime": "^6.8.9",
     "@ankhorage/structure": "^0.5.1",
     "@ankhorage/utility": "^1.14.0",
-    "@ankhorage/zora": "^35.0.1"
+    "@ankhorage/zora": "^35.1.0"
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.8",
