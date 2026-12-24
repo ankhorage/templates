@@ -92,7 +92,10 @@ function projectDraft(
     mode: 'edit',
     mutationCapability: draft.capability,
     mutationContext,
-    presentation: { ...described.presentation, '': { label: name } },
+    presentation: {
+      ...described.presentation,
+      '': { ...described.presentation?.[''], label: name },
+    },
     resolveReference: described.resolveReference,
     statePath,
     structure: described.structure,

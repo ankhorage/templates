@@ -16,6 +16,7 @@ interface Projections {
   readonly requirements: Projection | undefined;
   readonly screenRegistry: Projection | undefined;
   readonly theme: Projection;
+  readonly themeColorConfig: Projection | undefined;
   readonly themeColors: readonly [Projection, Projection];
   readonly themeRadii: Projection | undefined;
   readonly themeShadows: Projection | undefined;
@@ -34,7 +35,10 @@ export function createAnkhAuthoringScreens(
     ...screenRegistry(projections, actions.screens),
     ...screenDetail(projections),
     theme: screen('ankh-theme', 'Theme', [projections.theme.node]),
-    'theme-colors': screen('ankh-theme-colors', 'Theme colors', projections.themeColors.map(node)),
+    'theme-colors': screen('ankh-theme-colors', 'Theme colors', [
+      ...projections.themeColors.map(node),
+      ...(projections.themeColorConfig ? [projections.themeColorConfig.node] : []),
+    ]),
     ...themeSection(projections.themeTypography, 'typography'),
     ...themeSection(projections.themeSpacing, 'spacing'),
     ...themeSection(projections.themeRadii, 'radii'),

@@ -8,6 +8,7 @@ import type {
 } from '../types/ankh-authoring.js';
 
 import { createComponentRecipeProjection } from './createComponentRecipeProjection.js';
+import { createThemeColorPresentation } from './createThemeColorPresentation.js';
 import { createThemeProjections } from './createThemeProjections.js';
 import { projectAnkhAuthoringStructure } from './projectAnkhAuthoringStructure.js';
 
@@ -35,6 +36,7 @@ export function projectAnkhAuthoringTheme(input: ThemeAuthoringInput): {
     mutationCapability,
     ...themeMutationContext(input, []),
     presentation: {
+      ...createThemeColorPresentation(input.theme, 'colors/'),
       id: { readOnly: true },
       recipes: {
         readOnly: true,
@@ -46,9 +48,10 @@ export function projectAnkhAuthoringTheme(input: ThemeAuthoringInput): {
   });
   const themeSections = createThemeProjections({
     mutationCapability,
-    project: (descriptorId, value, statePath, sectionCapability, pathPrefix) =>
+    project: (descriptorId, value, statePath, sectionCapability, pathPrefix, presentation) =>
       projectAnkhAuthoringStructure({
         descriptorId,
+        presentation,
         mutationCapability: sectionCapability,
         ...themeMutationContext(input, pathPrefix),
         statePath,
