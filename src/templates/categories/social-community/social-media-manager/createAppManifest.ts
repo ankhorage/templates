@@ -334,6 +334,7 @@ function contentListSchema() {
       required: ['id', 'kind', 'draftId', 'revision', 'title', 'mediaIds'],
       properties: {
         channel: { type: 'string' as const },
+        provider: { type: 'string' as const },
         draftId: { type: 'string' as const },
         id: { type: 'string' as const },
         kind: { type: 'string' as const, enum: ['draft', 'publication'] },
@@ -348,7 +349,7 @@ function contentListSchema() {
   };
 }
 
-/*** Project the Calendar's host-owned publication events into the reactive queue table. */
+/*** Project the Calendar's host-owned publication events into the reactive queue and approval rows. */
 function scheduledPublicationRows(): BindingExpression {
   return {
     kind: 'fallback',
@@ -362,8 +363,9 @@ function scheduledPublicationRows(): BindingExpression {
         channel: 'metadata.channel',
         id: 'id',
         plannedAt: 'range.start',
-        status: 'status',
-        thumbnail: 'metadata.thumbnail',
+        provider: 'metadata.provider',
+        status: 'metadata.publicationStatus',
+        thumbnail: 'media.url',
         title: 'title',
       },
     },
@@ -389,6 +391,7 @@ function contentRows(): BindingExpression {
       kind: 'kind',
       mediaIds: 'mediaIds',
       plannedAt: 'plannedAt',
+      provider: 'provider',
       revision: 'revision',
       status: 'status',
       thumbnail: 'media.url',
@@ -446,6 +449,32 @@ function contentListEnrichment(): BindingCollectionItemEnrichment {
   };
 }
 
+/*** Attach the first pinned media item of each Calendar event without touching its host metadata. */
+function calendarListEnrichment(): BindingCollectionItemEnrichment {
+  return {
+    path: '',
+    item: {
+      capability: apiCapability('projects.social.media.content'),
+      input: {
+        mediaId: {
+          capability: 'runtime.repeat.item' as Capability['id'],
+          path: 'metadata.mediaIds.0',
+        },
+      },
+      result: 'media',
+    },
+  };
+}
+
+/*** Read the host Calendar events with their authenticated media attached to each record. */
+function calendarListInvocation(): BindingInvocation {
+  return {
+    capability: apiCapability('projects.social.publications.calendar.list'),
+    enrich: calendarListEnrichment(),
+    result: SLOTS.calendar,
+  };
+}
+
 /*** Read only publication requests that the trusted host still exposes for approval. */
 function pendingApprovalRows(): BindingExpression {
   return {
@@ -455,13 +484,21 @@ function pendingApprovalRows(): BindingExpression {
   };
 }
 
-/*** Bind Calendar directly to Projects' released publication projection while preserving an empty first render. */
+/***
+ * Project Projects' publication events for presentation only: Calendar reads media from `metadata`,
+ * so the enriched media takes that place here while the result slot keeps the complete host event.
+ */
 function calendarPublicationEvents(): BindingExpression {
   return {
     kind: 'fallback',
     value: {
-      capability: 'api.social-manager.projects.social.publications.calendar.list',
-      result: 'social-manager.projects.social.publications.calendar.list',
+      kind: 'project',
+      source: {
+        capability: 'api.social-manager.projects.social.publications.calendar.list',
+        result: 'social-manager.projects.social.publications.calendar.list',
+      },
+      fields: { id: 'id', metadata: 'media', range: 'range', status: 'status', title: 'title' },
+      fallbacks: { metadata: ['metadata'] },
     },
     fallback: { kind: 'literal', value: [] },
   };
@@ -743,6 +780,24 @@ const STATE_PREFIX = 'social-media-manager';
 /*** The single composer editor of an application instance; editor switches drain it first. */
 const EDITOR_SEQUENCE = 'social-media-manager.composer';
 const AUTOSAVE_DELAY_MS = 800;
+/** Display names for the Social provider codes the host pins on publications. */
+const SOCIAL_PROVIDER_LABELS = {
+  facebook: 'Facebook Pages',
+  instagram: 'Instagram',
+  linkedin: 'LinkedIn',
+  pinterest: 'Pinterest',
+};
+/** Display names for draft rows and the durable publication run statuses. */
+const PUBLICATION_STATUS_LABELS = {
+  cancelled: 'Cancelled',
+  draft: 'Draft',
+  failed: 'Failed',
+  pending: 'Scheduled',
+  running: 'Publishing',
+  succeeded: 'Published',
+  timed_out: 'Timed out',
+  waiting_for_approval: 'Awaiting approval',
+};
 const SIGNATURE_SEPARATOR = '\u001f';
 const EMPTY_SIGNATURE = SIGNATURE_SEPARATOR.repeat(4);
 const DRAFT_WRITES = ['projects.social.drafts.create', 'projects.social.drafts.update'] as const;
@@ -842,6 +897,20 @@ function isSelected(itemPath: string, selectedStatePath: string): BindingExpress
     },
     cases: [{ key: 1, value: literal(true) }],
     fallback: literal(false),
+  };
+}
+
+/*** Translate one raw publication value for text components, keeping the raw value untouched. */
+function valueLabel(
+  source: BindingExpression,
+  labels: Readonly<Record<string, string>>,
+  fallback: string,
+): BindingExpression {
+  return {
+    kind: 'lookup',
+    source,
+    cases: Object.entries(labels).map(([key, label]) => ({ key, value: literal(label) })),
+    fallback: literal(fallback),
   };
 }
 
@@ -1716,7 +1785,7 @@ function savedDraftSelection(): Record<string, BindingExpression | BindingValue>
 function refreshPublications(when?: BindingCondition): readonly EventBinding[] {
   const guard = when === undefined ? {} : { when };
   return [
-    invoke('projects.social.publications.calendar.list', {}, { result: SLOTS.calendar, ...guard }),
+    { target: calendarListInvocation(), ...guard },
     invoke(
       'projects.social.publications.scheduled.list',
       {},
@@ -2474,12 +2543,7 @@ function calendarColumn(): UiNode {
         props: {
           view: 'week',
           density: 'compact',
-          eventPresentation: {
-            leadingImage: 'metadata.channelIcon',
-            status: 'status',
-            thumbnail: 'metadata.thumbnail',
-            title: 'title',
-          },
+          eventPresentation: { thumbnail: 'metadata.url', title: 'title' },
           timeZone: 'Europe/Zurich',
           weekStartsOn: 1,
         },
@@ -2507,18 +2571,28 @@ function calendarColumn(): UiNode {
                 ],
               },
             },
-            { id: 'channel', header: 'Channel', accessor: 'channel', minWidth: 140 },
+            {
+              id: 'channel',
+              header: 'Channel',
+              minWidth: 140,
+              cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
+            },
             {
               id: 'plannedAt',
               header: 'Planned date & time',
-              accessor: 'plannedAt',
               minWidth: 200,
+              cell: { kind: 'dateTime', value: 'plannedAt' },
             },
             {
               id: 'status',
               header: 'Status',
               minWidth: 160,
-              cell: { kind: 'badge', label: 'status', variant: 'soft' },
+              cell: {
+                kind: 'badge',
+                label: 'status',
+                labels: PUBLICATION_STATUS_LABELS,
+                variant: 'soft',
+              },
             },
           ],
           density: 'compact',
@@ -2776,7 +2850,23 @@ function publicationDetailsColumn(): UiNode {
         copy('content-publication-channel-value', '—', 'body'),
       ]),
       field('content-publication-planned-at', 'Planned date & time', [
-        copy('content-publication-planned-at-value', '—', 'body'),
+        {
+          id: 'content-publication-planned-at-value',
+          type: 'DataTable',
+          props: {
+            columns: [
+              {
+                id: 'plannedAt',
+                header: 'Workspace time',
+                cell: { kind: 'dateTime', value: 'plannedAt' },
+              },
+            ],
+            density: 'compact',
+            emptyTitle: 'No planned time',
+            rowKey: 'id',
+            rows: [],
+          },
+        },
       ]),
       field('content-publication-status', 'Status', [
         copy('content-publication-status-value', '—', 'body'),
@@ -3073,6 +3163,7 @@ const bindings: ComponentDataBindingRegistry = {
     componentType: 'DataTable',
     props: {
       rows: { value: contentRows() },
+      timeZone: { value: workspaceTimeZone() },
       activeRowId: { value: sessionValue('content.selectedRowId', '') },
     },
     events: { rowActivate: selectContentDraft() },
@@ -3093,15 +3184,28 @@ const bindings: ComponentDataBindingRegistry = {
   ),
   'content-publication-channel-value': textBinding(
     'content-publication-channel-value',
-    stateValue('content.selectedRow.0.channel'),
+    valueLabel(stateValue('content.selectedRow.0.provider'), SOCIAL_PROVIDER_LABELS, '—'),
   ),
-  'content-publication-planned-at-value': textBinding(
-    'content-publication-planned-at-value',
-    stateValue('content.selectedRow.0.plannedAt'),
-  ),
+  'content-publication-planned-at-value': {
+    componentId: 'content-publication-planned-at-value',
+    componentType: 'DataTable',
+    props: {
+      rows: {
+        value: withFallback(
+          {
+            kind: 'project',
+            source: stateValue('content.selectedRow'),
+            fields: { id: 'id', plannedAt: 'plannedAt' },
+          },
+          [],
+        ),
+      },
+      timeZone: { value: workspaceTimeZone() },
+    },
+  },
   'content-publication-status-value': textBinding(
     'content-publication-status-value',
-    stateValue('content.selectedRow.0.status'),
+    valueLabel(stateValue('content.selectedRow.0.status'), PUBLICATION_STATUS_LABELS, '—'),
   ),
   'content-publication-draft-value': textBinding(
     'content-publication-draft-value',
@@ -3318,6 +3422,7 @@ const bindings: ComponentDataBindingRegistry = {
         },
       },
       rows: { value: scheduledPublicationRows() },
+      timeZone: { value: workspaceTimeZone() },
     },
     events: {
       rowActivate: [
@@ -3368,6 +3473,7 @@ const bindings: ComponentDataBindingRegistry = {
     props: {
       activeRowId: { value: sessionValue('approval.runId', '') },
       rows: { value: pendingApprovalRows() },
+      timeZone: { value: workspaceTimeZone() },
     },
     events: {
       rowActivate: [
@@ -3435,7 +3541,7 @@ const bindings: ComponentDataBindingRegistry = {
   ),
   'approvals-other-pending-status': textBinding(
     'approvals-other-pending-status',
-    itemValue('status'),
+    valueLabel(itemValue('status'), PUBLICATION_STATUS_LABELS, 'Status unavailable'),
     'Badge',
     'children',
   ),
@@ -3845,10 +3951,7 @@ function calendarScreen(): ScreenSpec {
     title: 'Content calendar',
     description: 'Plan, create, approve, and publish content across connected channels.',
     dataLoaders: [
-      {
-        capability: apiCapability('projects.social.publications.calendar.list'),
-        result: SLOTS.calendar,
-      },
+      calendarListInvocation(),
       {
         capability: apiCapability('projects.social.publications.history.list'),
         result: SLOTS.history,
@@ -3977,23 +4080,38 @@ function contentScreen(): ScreenSpec {
                             gap: 'xxs',
                             children: [
                               { kind: 'text', value: 'title', weight: 'semiBold' },
-                              { kind: 'text', value: 'kind', variant: 'caption' },
+                              {
+                                kind: 'text',
+                                value: 'kind',
+                                labels: { draft: 'Draft', publication: 'Publication' },
+                                variant: 'caption',
+                              },
                             ],
                           },
                         ],
                       },
                     },
-                    { id: 'channel', header: 'Channel', accessor: 'channel', minWidth: 140 },
+                    {
+                      id: 'channel',
+                      header: 'Channel',
+                      minWidth: 140,
+                      cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
+                    },
                     {
                       id: 'plannedAt',
                       header: 'Planned date & time',
-                      accessor: 'plannedAt',
                       minWidth: 180,
+                      cell: { kind: 'dateTime', value: 'plannedAt' },
                     },
                     {
                       id: 'status',
                       header: 'Status',
-                      cell: { kind: 'badge', label: 'status', variant: 'soft' },
+                      cell: {
+                        kind: 'badge',
+                        label: 'status',
+                        labels: PUBLICATION_STATUS_LABELS,
+                        variant: 'soft',
+                      },
                       minWidth: 120,
                     },
                   ],
@@ -4231,6 +4349,7 @@ function approvalsScreen(): ScreenSpec {
     title: 'Approval inbox',
     description: 'Approve or reject exact publication requests held by the trusted host.',
     dataLoaders: [
+      calendarListInvocation(),
       {
         capability: apiCapability('projects.social.publications.scheduled.list'),
         result: SLOTS.scheduled,
@@ -4269,19 +4388,28 @@ function approvalsScreen(): ScreenSpec {
                   props: {
                     columns: [
                       { id: 'title', header: 'Post title', accessor: 'title', minWidth: 180 },
-                      { id: 'channel', header: 'Channel', accessor: 'provider', minWidth: 120 },
+                      {
+                        id: 'channel',
+                        header: 'Channel',
+                        minWidth: 120,
+                        cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
+                      },
                       {
                         id: 'scheduled',
                         header: 'Scheduled date & time',
-                        accessor: 'range.start',
                         minWidth: 180,
+                        cell: { kind: 'dateTime', value: 'plannedAt' },
                       },
                       {
                         id: 'status',
                         header: 'Status',
-                        accessor: 'status',
                         minWidth: 150,
-                        cell: { color: 'warning', type: 'badge', variant: 'soft' },
+                        cell: {
+                          kind: 'badge',
+                          label: 'status',
+                          labels: PUBLICATION_STATUS_LABELS,
+                          variant: 'soft',
+                        },
                       },
                     ],
                     emptyDescription:

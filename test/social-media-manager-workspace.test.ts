@@ -34,7 +34,7 @@ function expectPublishingQueue(manifest: AppManifest, root: UiNode): void {
     readonly cell?: unknown;
   }[];
   expect(columns.map(({ id }) => id)).toEqual(['post', 'channel', 'plannedAt', 'status']);
-  expect(columns.at(-1)?.cell).toEqual({ kind: 'badge', label: 'status', variant: 'soft' });
+  expect(columns.at(-1)?.cell).toMatchObject({ kind: 'badge', label: 'status', variant: 'soft' });
   expectQueueRows(manifest);
   expectQueueCancellation(manifest);
 }
@@ -52,7 +52,7 @@ function expectQueueRows(manifest: AppManifest): void {
       fields: {
         channel: 'metadata.channel',
         plannedAt: 'range.start',
-        thumbnail: 'metadata.thumbnail',
+        thumbnail: 'media.url',
         title: 'title',
       },
     },
@@ -74,11 +74,12 @@ function expectQueueCancellation(manifest: AppManifest): void {
 function expectDashboardLoaders(manifest: AppManifest): void {
   const { calendar } = manifest.screens;
   if (calendar === undefined) throw new Error('Missing Social Media Manager calendar screen.');
-  for (const operation of [
-    'publications.calendar.list',
-    'publications.history.list',
-    'publications.receipts.list',
-  ]) {
+  expect(calendar.dataLoaders?.[0]).toMatchObject({
+    capability: 'api.social-manager.projects.social.publications.calendar.list',
+    enrich: { item: { result: 'media' }, path: '' },
+    result: 'social-manager.projects.social.publications.calendar.list',
+  });
+  for (const operation of ['publications.history.list', 'publications.receipts.list']) {
     expect(calendar.dataLoaders).toContainEqual({
       capability: `api.social-manager.projects.social.${operation}`,
       result: `social-manager.projects.social.${operation}`,
@@ -88,8 +89,11 @@ function expectDashboardLoaders(manifest: AppManifest): void {
     value: {
       kind: 'fallback',
       value: {
-        capability: 'api.social-manager.projects.social.publications.calendar.list',
-        result: 'social-manager.projects.social.publications.calendar.list',
+        kind: 'project',
+        source: {
+          capability: 'api.social-manager.projects.social.publications.calendar.list',
+          result: 'social-manager.projects.social.publications.calendar.list',
+        },
       },
     },
   });
@@ -113,12 +117,7 @@ test('Social Media Manager keeps Calendar focused on calendar, queue, history, a
     type: 'Calendar',
     props: {
       view: 'week',
-      eventPresentation: {
-        leadingImage: 'metadata.channelIcon',
-        status: 'status',
-        thumbnail: 'metadata.thumbnail',
-        title: 'title',
-      },
+      eventPresentation: { thumbnail: 'metadata.url', title: 'title' },
     },
   });
   expectDashboardLoaders(manifest);

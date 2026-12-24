@@ -288,6 +288,7 @@ function run(command: string, arguments_: readonly string[], cwd: string): strin
     return execFileSync(command, arguments_, {
       cwd,
       encoding: 'utf8',
+      maxBuffer: 8 * 1024 * 1024,
       env: {
         ...process.env,
         npm_config_cache: join(tmpdir(), 'templates-packed-consumer-cache'),
@@ -295,9 +296,8 @@ function run(command: string, arguments_: readonly string[], cwd: string): strin
     });
   } catch (error) {
     const stderr = getCommandStderr(error);
-    throw new Error(stderr === '' ? String(error) : `${String(error)}\n${stderr}`, {
-      cause: error,
-    });
+    const message = stderr === '' ? String(error) : `${String(error)}\n${stderr}`;
+    throw new Error(message, { cause: error });
   }
 }
 
