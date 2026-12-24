@@ -285,7 +285,7 @@
     "@ankhorage/contracts": "^29.27.1",
     "@ankhorage/data-sources": "^2.6.18",
     "@ankhorage/navigator": "^3.14.7",
-    "@ankhorage/runtime": "^6.8.7",
+    "@ankhorage/runtime": "^6.8.9",
     "@ankhorage/structure": "^0.5.1",
     "@ankhorage/utility": "^1.14.0",
     "@ankhorage/zora": "^33.12.0"
