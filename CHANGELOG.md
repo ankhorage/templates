@@ -1,5 +1,14 @@
 # @ankhorage/templates
 
+## 13.30.3
+
+### Patch Changes
+
+- 61c3f2b: Social Media Manager presents the authoritative publication data in the Content Hub, Publishing
+  Queue, Calendar and approval inbox: Calendar events are read with their authenticated media, tables
+  show readable provider and status names and workspace-local date and time, and approvals follow the
+  publication run status.
+
 ## 13.30.2
 
 ### Patch Changes
