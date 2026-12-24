@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.29.9
+
+### Patch Changes
+
+- 4276c12: Show Social Media Manager publications scheduled at any hour in the Calendar day and week views.
+
 ## 13.29.8
 
 ### Patch Changes
