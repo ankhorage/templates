@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.30.1
+
+### Patch Changes
+
+- b816171: Update dependencies: `@ankhorage/contracts`.
+
 ## 13.30.0
 
 ### Minor Changes
