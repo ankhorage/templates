@@ -26,8 +26,11 @@ test('Social Media Manager Calendar keeps publications at any hour visible', () 
     value: {
       kind: 'fallback',
       value: {
-        capability: 'api.social-manager.projects.social.publications.calendar.list',
-        result: 'social-manager.projects.social.publications.calendar.list',
+        kind: 'project',
+        source: {
+          capability: 'api.social-manager.projects.social.publications.calendar.list',
+          result: 'social-manager.projects.social.publications.calendar.list',
+        },
       },
     },
   });
