@@ -47,6 +47,7 @@ export function removeManifestUiNode(
     ),
   );
   return acceptUiNodeMutation(
+    manifest,
     withoutOrphanedBindings(withScreenRoot(manifest, screenId, updated), collectUiNodeIds(node)),
     node.id,
   );

@@ -1,5 +1,6 @@
 import type { ThemeConfig } from '@ankhorage/contracts';
 import type { StructureDescriptor } from '@ankhorage/structure';
+import { readOwnProperty } from '@ankhorage/utility/object';
 import { ZORA_THEME_RECIPE_META } from '@ankhorage/zora/metadata';
 import type { ZoraThemeRecipeFieldMeta, ZoraThemeRecipeMeta } from '@ankhorage/zora/metadata';
 import { compileZoraTheme } from '@ankhorage/zora/theme';
@@ -7,7 +8,6 @@ import { compileZoraTheme } from '@ankhorage/zora/theme';
 import type { ComponentRecipeDescriptor } from '../types/component-recipe-authoring.js';
 
 import { createColorContract } from './createColorContract.js';
-import { createSwatchPresentation } from './createSwatchPresentation.js';
 import { listThemeSwatchIds } from './listThemeSwatchIds.js';
 import { resolveRecipeTokenOptions } from './resolveRecipeTokenOptions.js';
 
@@ -49,14 +49,15 @@ function describeRecipe(
     },
     presentation: Object.assign(
       {},
-      ...fields.map(([name, field]) => ({
-        [name]: fieldPresentation(
+      ...fields.map(([name, field]) => {
+        const color = fieldColorContract(field, swatchIds)?.present(name) ?? {};
+        const hint = fieldPresentation(
           field,
           readOnlyFields.includes(name),
           field.type === 'token' ? diagnostic : undefined,
-        ),
-        ...(field.type === 'color' ? createSwatchPresentation(name, swatchIds) : {}),
-      })),
+        );
+        return { ...color, [name]: { ...hint, ...readOwnProperty<object>(color, name) } };
+      }),
     ) as ComponentRecipeDescriptor['presentation'],
     readOnlyFields,
     ...(diagnostic === undefined ? {} : { tokenDiagnostic: diagnostic }),
@@ -107,14 +108,18 @@ function fieldStructure(
   tokenOptions: readonly string[] | undefined,
   swatchIds: readonly string[],
 ): StructureDescriptor {
-  const color =
-    field.type === 'color'
-      ? createColorContract({ roles: field.options, swatchReference: true }, swatchIds)
-      : undefined;
+  const color = fieldColorContract(field, swatchIds);
   if (color) return color.structure;
   if (field.type === 'choice') return { kind: 'enum', values: field.options };
   if (tokenOptions !== undefined) return { kind: 'enum', values: tokenOptions };
   return { kind: 'scalar', type: field.type === 'boolean' ? 'boolean' : 'string' };
+}
+
+/*** Hold a color field to its published roles or a swatch reference of this theme. */
+function fieldColorContract(field: ZoraThemeRecipeFieldMeta, swatchIds: readonly string[]) {
+  return field.type === 'color'
+    ? createColorContract({ roles: field.options, swatchReference: true }, swatchIds)
+    : undefined;
 }
 
 /*** Show the owner default as inherited text so it never needs to be persisted. */

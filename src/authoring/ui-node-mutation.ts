@@ -12,6 +12,7 @@ import type {
 } from '../types/manifest-authoring.js';
 
 import { visitUiNode } from './component-validation.js';
+import { findRejectedColorReference } from './findRejectedColorReference.js';
 import { listUiNodeLists, type UiNodeListLocation, type UiNodeStep } from './ui-node-lists.js';
 
 /*** Position of one non-root node, with the repeat item scopes that surround it. */
@@ -74,15 +75,20 @@ function readResolvedScreen(manifest: AppManifest, screenId: string): ScreenSpec
   return screen;
 }
 
-/*** Accept a mutated manifest only when Contracts validates it. */
+/*** Accept a mutated manifest only when Contracts validates it and no color reference breaks. */
 export function acceptUiNodeMutation(
+  previous: AppManifest,
   manifest: AppManifest,
   nodeId: string,
 ): ManifestUiNodeTreeMutationResult {
   const parsed = parseAppManifest(manifest);
-  return parsed.ok
+  if (!parsed.ok) {
+    return rejectUiNodeMutation({ code: 'invalid-manifest', message: parsed.message, nodeId });
+  }
+  const broken = findRejectedColorReference(previous, parsed.manifest);
+  return broken === undefined
     ? { diagnostics: [], manifest: parsed.manifest, status: 'updated' }
-    : rejectUiNodeMutation({ code: 'invalid-manifest', message: parsed.message, nodeId });
+    : rejectUiNodeMutation({ code: 'invalid-color-reference', message: broken, nodeId });
 }
 
 /*** Create the explicit rejected result shared by UI tree mutations. */

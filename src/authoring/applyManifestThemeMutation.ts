@@ -18,6 +18,7 @@ import type {
 } from '../types/manifest-authoring.js';
 
 import { applyComponentRecipeMutation } from './applyComponentRecipeMutation.js';
+import { findRejectedColorReference } from './findRejectedColorReference.js';
 import { isStructureMutation } from './isStructureMutation.js';
 import { toStructureValue } from './toStructureValue.js';
 
@@ -51,7 +52,7 @@ export function applyManifestThemeMutation(
   return parseTheme(manifest, input.themeId, restoreRecipes(applied.value, theme));
 }
 
-/*** Accept a changed theme only when the complete manifest still parses. */
+/*** Accept a changed theme only when the manifest parses and no component color reference breaks. */
 function parseTheme(
   manifest: AppManifest,
   themeId: string,
@@ -61,9 +62,11 @@ function parseTheme(
     ...manifest,
     themes: { ...manifest.themes, [themeId]: theme },
   });
-  return parsed.ok
+  if (!parsed.ok) return reject('invalid-manifest', parsed.message);
+  const broken = findRejectedColorReference(manifest, parsed.manifest);
+  return broken === undefined
     ? { diagnostics: [], manifest: parsed.manifest, status: 'updated' }
-    : reject('invalid-manifest', parsed.message);
+    : reject('invalid-color-reference', broken);
 }
 
 /*** Retain only ThemeConfig fields that the published Contracts descriptor can resolve. */
