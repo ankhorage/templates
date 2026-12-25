@@ -1,5 +1,14 @@
 # @ankhorage/templates
 
+## 13.32.2
+
+### Patch Changes
+
+- 8bec0b4: Social Media Manager: show the real publication status after submitting a post, lead from Awaiting approval to the matching run in Approvals, clarify the composer’s publishing choice, grouping, and copy, and block a repeated request for an unchanged revision while its run can still publish.
+- e45d32b: Social Media Manager: selecting a library asset now loads its details and authenticated preview from
+  the single selection event, so Runtime single-flight no longer drops them and Use in post is reachable.
+  The detail panel reports loading and failed reads.
+
 ## 13.32.1
 
 ### Patch Changes
