@@ -72,6 +72,7 @@ function createRecorder(responses: Readonly<Record<string, BindingValue>>) {
   return {
     calls,
     failing,
+    respond: (operation: string, value: BindingValue) => answers.set(operation, value),
     /*** Keep the next calls of one operation in flight until released. */
     hold: (operation: string): (() => void) => {
       const gate = Promise.withResolvers<undefined>();
@@ -151,9 +152,7 @@ export function createHost(
   const resultSlots = () => Object.fromEntries(slots);
 
   return {
-    calls: recorder.calls,
-    failing: recorder.failing,
-    hold: recorder.hold,
+    ...recorder,
     lifecycle,
     operations: () => recorder.calls.map(({ operation }) => operation),
     seed: (slot: string, value: BindingValue) => slots.set(slot, value),

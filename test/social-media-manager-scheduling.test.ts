@@ -124,7 +124,7 @@ test('Scheduling sends the civil date, time, and workspace zone without a UTC in
     },
   });
   expect(host.prop('composer-publication-status', 'text')).toBe(
-    'Waiting for approval. Not published yet.',
+    'Awaiting approval. Not published yet.',
   );
 });
 
