@@ -275,11 +275,11 @@ test('Social Media Manager offers all released fixture providers and completes t
 test('Social Media Manager resolves approvals and cancellations through released host operations', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
 
-  expect(pressTargets(manifest, 'approval-approve')[0]).toMatchObject({
+  expect(pressTargets(manifest, 'approvals-approve')[0]).toMatchObject({
     capability: 'api.social-manager.projects.social.publications.approval.resolve',
     input: { approved: { value: true } },
   });
-  expect(pressTargets(manifest, 'approval-reject')[0]?.capability).toBe(
+  expect(pressTargets(manifest, 'approvals-reject')[0]?.capability).toBe(
     'api.social-manager.projects.social.publications.approval.resolve',
   );
   expect(pressTargets(manifest, 'scheduled-queue-cancel')[0]?.capability).toBe(

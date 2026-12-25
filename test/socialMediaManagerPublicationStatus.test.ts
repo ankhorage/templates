@@ -80,7 +80,7 @@ test('Review approval selects the accepted run without sending or approving', as
   await host.dispatch('composer-review-approval');
 
   expect(host.read('approval')).toEqual({ runId: RUN, activePane: 'detail' });
-  expect(host.operations()).toEqual([]);
+  expect(host.operations()).toEqual(['preview.prepare']);
   expect(manifest.dataBindings?.['composer-review-approval']?.events?.press?.at(-1)).toMatchObject({
     target: { capability: 'navigator.navigate', input: { route: { value: '/approvals' } } },
   });
@@ -129,8 +129,7 @@ test('A status that cannot be read stays an unconfirmed accepted request', async
 test('A decision taken in Approvals updates the tracked run shown in the composer', async () => {
   const host = await publish();
   await host.dispatch('composer-review-approval');
-  host.seed('social-manager.publication.approval', null);
-  expect(host.prop('approvals-status', 'children')).toBe('pending');
+  host.seed('social-manager.publication.queue', [{ id: RUN, approval: { status: 'pending' } }]);
 
   host.respond('publications.approval.resolve', approval('approved'));
   await host.dispatch('approvals-approve');

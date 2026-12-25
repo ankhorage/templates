@@ -336,8 +336,11 @@ function contentListSchema() {
       properties: {
         channel: { type: 'string' as const },
         provider: { type: 'string' as const },
+        destination: { type: 'string' as const },
+        destinationIndex: { type: 'integer' as const },
         draftId: { type: 'string' as const },
         id: { type: 'string' as const },
+        runId: { type: 'string' as const },
         kind: { type: 'string' as const, enum: ['draft', 'publication'] },
         mediaIds: { type: 'array' as const, items: { type: 'string' as const } },
         plannedAt: { type: 'string' as const, format: 'date-time' },
@@ -476,12 +479,91 @@ function calendarListInvocation(): BindingInvocation {
   };
 }
 
-/*** Read only publication requests that the trusted host still exposes for approval. */
+/*** Attach the host's exact approval decision to every record that identifies a publication run. */
+function approvalEnrichment(): BindingCollectionItemEnrichment {
+  return {
+    path: '',
+    item: {
+      capability: apiCapability('projects.social.publications.approval.status'),
+      input: { runId: { capability: 'runtime.repeat.item' as Capability['id'], path: 'id' } },
+      result: 'approval',
+    },
+  };
+}
+
+/***
+ * Read the active publication runs again with their approval decisions. Runtime reads one related
+ * record per enrichment, so this stays apart from the media-enriched Calendar events.
+ */
+function queueInvocation(): BindingInvocation {
+  return {
+    capability: apiCapability('projects.social.publications.calendar.list'),
+    enrich: approvalEnrichment(),
+    result: SLOTS.queue,
+  };
+}
+
+/*** Read the completed publication runs with the decision that tells rejection from failure. */
+function historyInvocation(): BindingInvocation {
+  return {
+    capability: apiCapability('projects.social.publications.history.list'),
+    enrich: approvalEnrichment(),
+    result: SLOTS.history,
+  };
+}
+
+/*** Read the authoritative Content Hub rows with their first pinned media. */
+function contentInvocation(): BindingInvocation {
+  return {
+    capability: apiCapability('projects.social.content.list'),
+    enrich: contentListEnrichment(),
+    result: SLOTS.content,
+  };
+}
+
+/*** Project the active runs and their approval decisions into queue and inbox rows. */
+function queueRows(): BindingExpression {
+  return withFallback(
+    {
+      kind: 'project',
+      source: slotValue('projects.social.publications.calendar.list', SLOTS.queue),
+      fields: {
+        approval: 'approval.status',
+        id: 'id',
+        plannedAt: 'range.start',
+        provider: 'metadata.provider',
+        status: 'metadata.publicationStatus',
+        title: 'title',
+      },
+    },
+    [],
+  );
+}
+
+/*** Keep only the runs whose approval the host still reports as pending, due or not. */
 function pendingApprovalRows(): BindingExpression {
   return {
     kind: 'filter',
-    source: scheduledPublicationRows(),
-    rules: [{ path: 'status', value: literal('waiting_for_approval') }],
+    source: queueRows(),
+    rules: [{ path: 'approval', value: literal('pending') }],
+  };
+}
+
+/*** Resolve the selected request only while it is still pending. */
+function selectedApprovalRows(): BindingExpression {
+  return {
+    kind: 'filter',
+    source: pendingApprovalRows(),
+    rules: [{ path: 'id', value: withFallback(stateValue('approval.runId'), '') }],
+  };
+}
+
+/*** Resolve the content row that pins the draft revision and destination of one run. */
+function publicationContentRows(runId: BindingExpression): BindingExpression {
+  return {
+    kind: 'filter',
+    source: withFallback(slotValue('projects.social.content.list', SLOTS.content), []),
+    rules: [{ path: 'runId', value: runId }],
   };
 }
 
@@ -832,6 +914,16 @@ const PUBLICATION_STATUS_LABELS = {
   timed_out: 'Timed out',
   waiting_for_approval: 'Awaiting approval',
 };
+/** Run progress shown beside a separate approval column, which alone speaks for the decision. */
+const RUN_PROGRESS_LABELS = { ...PUBLICATION_STATUS_LABELS, waiting_for_approval: 'Not published' };
+/** Display names for the host's exact approval decisions. */
+const APPROVAL_LABELS = {
+  approved: 'Approved',
+  cancelled: 'Cancelled',
+  expired: 'Approval expired',
+  pending: 'Awaiting approval',
+  rejected: 'Rejected',
+};
 const SIGNATURE_SEPARATOR = '\u001f';
 const EMPTY_SIGNATURE = SIGNATURE_SEPARATOR.repeat(4);
 const DRAFT_WRITES = ['projects.social.drafts.create', 'projects.social.drafts.update'] as const;
@@ -839,6 +931,8 @@ const DRAFT_WRITES = ['projects.social.drafts.create', 'projects.social.drafts.u
 /*** Name the Runtime result slots that connect host responses to later workspace actions. */
 const SLOTS = {
   approval: 'social-manager.publication.approval',
+  approvalDecision: 'social-manager.approval.decision',
+  approvalPreview: 'social-manager.approval.preview',
   analyticsCapabilities: 'social-manager.projects.social.analytics.capabilities',
   calendar: 'social-manager.projects.social.publications.calendar.list',
   cancellation: 'social-manager.publication.cancellation',
@@ -858,6 +952,7 @@ const SLOTS = {
   mediaDetail: 'social-manager.library.media.detail',
   preview: 'social-manager.preview.current',
   publication: 'social-manager.publication.current',
+  queue: 'social-manager.publication.queue',
   receipts: 'social-manager.projects.social.publications.receipts.list',
   scheduled: 'social-manager.projects.social.publications.scheduled.list',
   selectedMediaContent: 'social-manager.content.selected-media',
@@ -1539,9 +1634,18 @@ function publicationPhase(): BindingExpression {
     kind: 'lookup',
     source: withFallback(stateValue('publication.status'), ''),
     cases: [
+      // Flow ends a rejected run as failed; the decision keeps the two apart.
+      {
+        key: 'failed',
+        value: {
+          kind: 'lookup',
+          source: withFallback(stateValue('publication.approval'), ''),
+          cases: phases({ expired: 'expired', rejected: 'rejected' }),
+          fallback: literal('failed'),
+        },
+      },
       ...phases({
         cancelled: 'cancelled',
-        failed: 'failed',
         running: 'publishing',
         succeeded: 'succeeded',
         timed_out: 'timed_out',
@@ -1876,12 +1980,13 @@ function refreshPublications(when?: BindingCondition): readonly EventBinding[] {
   const guard = when === undefined ? {} : { when };
   return [
     { target: calendarListInvocation(), ...guard },
+    { target: queueInvocation(), ...guard },
     invoke(
       'projects.social.publications.scheduled.list',
       {},
       { result: SLOTS.scheduled, ...guard },
     ),
-    invoke('projects.social.publications.history.list', {}, { result: SLOTS.history, ...guard }),
+    { target: historyInvocation(), ...guard },
     invoke('projects.social.publications.receipts.list', {}, { result: SLOTS.receipts, ...guard }),
   ];
 }
@@ -2212,15 +2317,7 @@ function refreshContent(when?: BindingCondition): readonly EventBinding[] {
       {},
       { result: SLOTS.drafts, ...(when === undefined ? {} : { when }) },
     ),
-    invoke(
-      'projects.social.content.list',
-      {},
-      {
-        result: SLOTS.content,
-        enrich: contentListEnrichment(),
-        ...(when === undefined ? {} : { when }),
-      },
-    ),
+    { target: contentInvocation(), ...(when === undefined ? {} : { when }) },
   ];
 }
 
@@ -2358,6 +2455,11 @@ function selectContentDraft(): readonly EventBinding[] {
     setState('content.editorMode', literal('publication'), selectedPublication),
     ...clearDraftValues(selectedPublication),
     setState('content.activePane', literal('detail'), selectedPublication),
+    invoke(
+      'projects.social.publications.approval.status',
+      { runId: stateValue('content.pendingRow.0.runId') },
+      { result: SLOTS.approval, when: selectedPublication },
+    ),
     invoke(
       'projects.social.drafts.read',
       { draftId: selectedDraftId },
@@ -2664,16 +2766,75 @@ function calendarColumn(): UiNode {
     ]),
     calendarPublicationDetails(),
     card('calendar-dashboard-queue', [
-      sectionHeader('calendar-dashboard-queue', 'Publishing queue'),
+      sectionHeader('calendar-dashboard-queue', 'Publishing queue', [
+        action('calendar-refresh', 'Refresh', { variant: 'ghost', size: 's' }),
+      ]),
       {
         id: 'scheduled-queue',
+        type: 'DataTable',
+        props: {
+          columns: [
+            { id: 'post', header: 'Post', accessor: 'title', minWidth: 180 },
+            {
+              id: 'channel',
+              header: 'Channel',
+              minWidth: 140,
+              cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
+            },
+            {
+              id: 'plannedAt',
+              header: 'Planned date & time',
+              minWidth: 200,
+              cell: { kind: 'dateTime', value: 'plannedAt' },
+            },
+            {
+              id: 'approval',
+              header: 'Approval',
+              minWidth: 160,
+              cell: { kind: 'badge', label: 'approval', labels: APPROVAL_LABELS, variant: 'soft' },
+            },
+            {
+              id: 'status',
+              header: 'Publication',
+              minWidth: 140,
+              cell: {
+                kind: 'badge',
+                label: 'status',
+                labels: RUN_PROGRESS_LABELS,
+                variant: 'soft',
+              },
+            },
+          ],
+          density: 'compact',
+          emptyDescription: 'Posts appear here from request until they finish or are cancelled.',
+          emptyTitle: 'No publications are in progress',
+          rowKey: 'id',
+          rows: [],
+        },
+      },
+      action('scheduled-queue-cancel', 'Cancel selected publication', {
+        variant: 'outline',
+        size: 's',
+      }),
+    ]),
+  ]);
+}
+
+/*** Keep publication history and provider receipts on Calendar until a dedicated released destination owns them. */
+function historyColumn(): UiNode {
+  return view('calendar-history-column', { gap: 'm', minWidth: 0 }, [
+    card('calendar-dashboard-history', [
+      sectionHeader('calendar-dashboard-history', 'Publishing history'),
+      copy('published-title', 'Published posts', 'label'),
+      {
+        id: 'published-list',
         type: 'DataTable',
         props: {
           columns: [
             {
               id: 'post',
               header: 'Post',
-              minWidth: 240,
+              minWidth: 220,
               cell: {
                 kind: 'stack',
                 direction: 'row',
@@ -2694,41 +2855,17 @@ function calendarColumn(): UiNode {
             {
               id: 'plannedAt',
               header: 'Planned date & time',
-              minWidth: 200,
+              minWidth: 180,
               cell: { kind: 'dateTime', value: 'plannedAt' },
-            },
-            {
-              id: 'status',
-              header: 'Status',
-              minWidth: 160,
-              cell: {
-                kind: 'badge',
-                label: 'status',
-                labels: PUBLICATION_STATUS_LABELS,
-                variant: 'soft',
-              },
             },
           ],
           density: 'compact',
-          emptyDescription: 'Scheduled posts appear here after the trusted host accepts them.',
-          emptyTitle: 'No publications are scheduled',
+          emptyTitle: 'No confirmed publications yet',
           rowKey: 'id',
           rows: [],
         },
       },
-      action('scheduled-queue-cancel', 'Cancel selected publication', {
-        variant: 'outline',
-        size: 's',
-      }),
-    ]),
-  ]);
-}
-
-/*** Keep publication history and provider receipts on Calendar until a dedicated released destination owns them. */
-function historyColumn(): UiNode {
-  return view('calendar-history-column', { gap: 'm', minWidth: 0 }, [
-    card('calendar-dashboard-history', [
-      sectionHeader('calendar-dashboard-history', 'Publishing history'),
+      copy('history-title', 'Finished requests', 'label'),
       {
         id: 'history-list',
         type: 'DataTable',
@@ -2747,6 +2884,17 @@ function historyColumn(): UiNode {
               cell: { kind: 'dateTime', value: 'completedAt' },
             },
             {
+              id: 'approval',
+              header: 'Approval',
+              minWidth: 140,
+              cell: {
+                kind: 'badge',
+                label: 'approval.status',
+                labels: APPROVAL_LABELS,
+                variant: 'soft',
+              },
+            },
+            {
               id: 'status',
               header: 'Status',
               minWidth: 120,
@@ -2759,7 +2907,7 @@ function historyColumn(): UiNode {
             },
           ],
           density: 'compact',
-          emptyTitle: 'Published and cancelled posts appear here.',
+          emptyTitle: 'Finished, failed, rejected and cancelled requests appear here.',
           rowKey: 'id',
           rows: [],
         },
@@ -2999,6 +3147,9 @@ function publicationDetailsColumn(): UiNode {
     card('content-publication-details-card', [
       createHeadingNode('content-publication-title', 'Selected publication', 2),
       ...publicationSummary('content-publication'),
+      field('content-publication-approval', 'Approval', [
+        copy('content-publication-approval-value', '—', 'bodySmall'),
+      ]),
       field('content-publication-draft', 'Draft', [
         copy('content-publication-draft-value', '—', 'bodySmall'),
       ]),
@@ -3042,6 +3193,7 @@ function calendarPublicationDetails(): UiNode {
   return view('calendar-publication-details', { gap: 'm' }, [
     card('calendar-publication-details-card', [
       createHeadingNode('calendar-publication-title', 'Selected publication', 2),
+      copy('calendar-publication-approval', '', 'label'),
       {
         id: 'calendar-publication-record',
         type: 'View',
@@ -3086,6 +3238,11 @@ function postPublicationHistory(): UiNode {
   return view('content-post-history', { gap: 'm' }, [
     card('content-post-history-card', [
       createHeadingNode('content-post-history-title', 'Publication history', 3),
+      copy(
+        'content-post-history-note',
+        'A rejected request is listed as Failed here. Publishing history shows the decision.',
+        'caption',
+      ),
       {
         id: 'content-post-history-record',
         type: 'View',
@@ -3301,7 +3458,7 @@ function readPublicationState(when: BindingCondition): readonly EventBinding[] {
 /*** Keep a resolved decision on the composer when it belongs to the tracked run. */
 function trackApprovalDecision(): EventBinding {
   const approval = (path: string) =>
-    slotValue('projects.social.publications.approval.resolve', SLOTS.approval, path);
+    slotValue('projects.social.publications.approval.resolve', SLOTS.approvalDecision, path);
   const runId = stateValue('publication.runId');
   return setState(
     'publication.approval',
@@ -3404,6 +3561,205 @@ function visibleWhen(
   value: BindingExpression,
 ): ComponentDataBindingRegistry[string] {
   return { componentId, componentType: 'View', props: { when: { value } } };
+}
+
+/*** Select one pending request and prepare the preview of exactly the revision it pins. */
+function selectApproval(): readonly EventBinding[] {
+  const rowId: BindingExpression = {
+    capability: 'dataTable.rowActivate' as Capability['id'],
+    path: 'payload.rowId',
+  };
+  const pinned = (path: string) => stateValue(`approval.row.0.${path}`);
+  const selection = {
+    draftId: pinned('draftId'),
+    revision: pinned('revision'),
+    destinationIndex: pinned('destinationIndex'),
+  };
+  return [
+    deleteState('approval.decision'),
+    setState('approval.runId', rowId),
+    setState('approval.activePane', literal('detail')),
+    setState('approval.row', publicationContentRows(rowId)),
+    invoke('projects.social.preview.prepare', selection, {
+      result: SLOTS.approvalPreview,
+      when: whenAll(selection),
+    }),
+  ];
+}
+
+/*** Show the previewed caption only when it belongs to the listed row's exact revision. */
+function approvalCaption(): BindingExpression {
+  const preview = (path: string) =>
+    slotValue('projects.social.preview.prepare', SLOTS.approvalPreview, path);
+  return matched(
+    matchingRecords(
+      {
+        draftId: preview('draftId'),
+        revision: preview('revision'),
+        destinationIndex: preview('destinationIndex'),
+      },
+      {
+        draftId: itemValue('draftId'),
+        revision: itemValue('revision'),
+        destinationIndex: itemValue('destinationIndex'),
+      },
+    ),
+    preview('text'),
+    literal('The caption of this revision is unavailable.'),
+  );
+}
+
+/***
+ * Resolve the selected pending run once. Only the host's answer for that run clears the selection
+ * and re-reads the projections; a decision is never treated as a publication.
+ */
+function approvalDecision(
+  componentId: string,
+  approved: boolean,
+): ComponentDataBindingRegistry[string] {
+  const response = (path: string) =>
+    slotValue('projects.social.publications.approval.resolve', SLOTS.approvalDecision, path);
+  const runId = stateValue('approval.runId');
+  const pending: BindingCondition = {
+    source: { kind: 'transform', value: selectedApprovalRows(), transforms: ['length'] },
+    operator: 'neq',
+    value: literal(0),
+  };
+  const decided = whenAll(
+    { id: response('runId'), runId, status: response('status') },
+    { id: runId },
+  );
+  return {
+    componentId,
+    componentType: 'Button',
+    props: { disabled: { value: decisionInFlight() } },
+    events: {
+      press: [
+        invoke(
+          'projects.social.publications.approval.resolve',
+          { runId, approved },
+          { result: SLOTS.approvalDecision, when: pending },
+        ),
+        setState('approval.decision', response('status'), decided),
+        trackApprovalDecision(),
+        { target: queueInvocation(), when: decided },
+        { target: contentInvocation(), when: decided },
+        setState('approval.activePane', literal('master'), decided),
+        deleteState('approval.runId', decided),
+      ],
+    },
+  };
+}
+
+/*** Report whether a decision is still on its way to the host. */
+function decisionInFlight(): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: {
+      kind: 'string',
+      parts: [eventOperationValue('capability'), literal(' '), eventOperationValue('status')],
+    },
+    cases: [
+      {
+        key: `${apiCapability('projects.social.publications.approval.resolve')} loading`,
+        value: literal(true),
+      },
+    ],
+    fallback: literal(false),
+  };
+}
+
+/*** Confirm a recorded decision, or explain why none was recorded. */
+function approvalFeedback(): BindingExpression {
+  const recorded = valueLabel(
+    withFallback(stateValue('approval.decision'), ''),
+    {
+      approved: 'Approved. Not published yet. It appears under Published posts once confirmed.',
+      rejected: 'Rejected. It will not be published.',
+    },
+    '',
+  );
+  return {
+    kind: 'lookup',
+    source: {
+      kind: 'string',
+      parts: [eventOperationValue('capability'), literal(' '), eventOperationValue('status')],
+    },
+    cases: [
+      {
+        key: `${apiCapability('projects.social.publications.approval.resolve')} error`,
+        value: literal('The decision was not recorded. Refresh the inbox and try again.'),
+      },
+    ],
+    fallback: recorded,
+  };
+}
+
+/*** List only the publications the host confirms as succeeded. */
+function publishedRows(): BindingExpression {
+  return withFallback(
+    {
+      kind: 'filter',
+      source: {
+        kind: 'project',
+        source: slotValue('projects.social.content.list', SLOTS.content),
+        fields: {
+          id: 'id',
+          kind: 'kind',
+          plannedAt: 'plannedAt',
+          provider: 'provider',
+          status: 'status',
+          thumbnail: 'media.url',
+          title: 'title',
+        },
+        fallbacks: { status: ['kind'] },
+      },
+      rules: [
+        { path: 'kind', value: literal('publication') },
+        { path: 'status', value: literal('succeeded') },
+      ],
+    },
+    [],
+  );
+}
+
+/*** Label the decision read for the publication selected in the Content Hub. */
+function contentApprovalLabel(): BindingExpression {
+  const approval = (path: string) =>
+    slotValue('projects.social.publications.approval.status', SLOTS.approval, path);
+  return matched(
+    matchingRecords(
+      { runId: approval('runId'), status: approval('status') },
+      { runId: stateValue('content.selectedRow.0.runId') },
+    ),
+    valueLabel(approval('status'), APPROVAL_LABELS, '—'),
+    literal('—'),
+  );
+}
+
+/*** Label the decision of the publication selected on the Calendar; finished runs show none. */
+function selectedQueueApprovalLabel(): BindingExpression {
+  const selected = (status: string): BindingExpression => ({
+    kind: 'transform',
+    value: {
+      kind: 'filter',
+      source: queueRows(),
+      rules: [
+        { path: 'id', value: withFallback(stateValue('queue.selectedPublicationId'), '') },
+        { path: 'approval', value: literal(status) },
+      ],
+    },
+    transforms: ['length'],
+  });
+  return Object.entries(APPROVAL_LABELS).reduce<BindingExpression>(
+    (fallback, [status, label]) => ({
+      kind: 'lookup',
+      source: selected(status),
+      cases: [{ key: 1, value: literal(label) }],
+      fallback,
+    }),
+    literal(''),
+  );
 }
 
 /*** Bind every workspace control to released Runtime events and trusted-host operations. */
@@ -3877,7 +4233,7 @@ const bindings: ComponentDataBindingRegistry = {
           fallback: literal(''),
         },
       },
-      rows: { value: scheduledPublicationRows() },
+      rows: { value: queueRows() },
       timeZone: { value: workspaceTimeZone() },
     },
     events: {
@@ -3900,31 +4256,18 @@ const bindings: ComponentDataBindingRegistry = {
     ),
     ...refreshPublications(),
   ]),
-  'approval-item-created': textBinding('approval-item-created', itemValue('createdAt')),
-  'approval-approve': pressBinding('approval-approve', 'Button', [
-    invoke(
-      'projects.social.publications.approval.resolve',
-      { runId: itemValue('id'), approved: true },
-      { result: SLOTS.approval },
-    ),
-    trackApprovalDecision(),
-    ...refreshPublications(),
+  'approvals-refresh': pressBinding('approvals-refresh', 'Button', [
+    { target: queueInvocation() },
+    { target: contentInvocation() },
   ]),
-  'approval-reject': pressBinding('approval-reject', 'Button', [
-    invoke(
-      'projects.social.publications.approval.resolve',
-      { runId: itemValue('id'), approved: false },
-      { result: SLOTS.approval },
-    ),
-    trackApprovalDecision(),
-    ...refreshPublications(),
-  ]),
-  'approvals-refresh': pressBinding('approvals-refresh', 'Button', [...refreshPublications()]),
   'approvals-master-detail': {
     componentId: 'approvals-master-detail',
     componentType: 'MasterDetail',
     props: { activePane: { value: sessionValue('approval.activePane', 'master') } },
   },
+  'approvals-back': pressBinding('approvals-back', 'Button', [
+    setState('approval.activePane', literal('master')),
+  ]),
   'approvals-table': {
     componentId: 'approvals-table',
     componentType: 'DataTable',
@@ -3933,86 +4276,72 @@ const bindings: ComponentDataBindingRegistry = {
       rows: { value: pendingApprovalRows() },
       timeZone: { value: workspaceTimeZone() },
     },
-    events: {
-      rowActivate: [
-        setState('approval.runId', { capability: 'dataTable.rowActivate', path: 'payload.rowId' }),
-        setState('approval.activePane', literal('detail')),
-        invoke(
-          'projects.social.publications.approval.status',
-          { runId: { capability: 'dataTable.rowActivate', path: 'payload.rowId' } },
-          { result: SLOTS.approval },
-        ),
-      ],
-    },
+    events: { rowActivate: selectApproval() },
   },
-  'approvals-post-card': {
-    componentId: 'approvals-post-card',
-    componentType: 'PostCard',
+  'approvals-feedback': textBinding('approvals-feedback', approvalFeedback()),
+  'approvals-title-value': textBinding('approvals-title-value', itemValue('title')),
+  'approvals-channel-value': textBinding(
+    'approvals-channel-value',
+    valueLabel(itemValue('provider'), SOCIAL_PROVIDER_LABELS, '—'),
+  ),
+  'approvals-planned-at-value': {
+    componentId: 'approvals-planned-at-value',
+    componentType: 'DataTable',
     props: {
-      text: {
-        value: withFallback(
-          slotValue('projects.social.publications.approval.status', SLOTS.approval, 'caption'),
-          'Caption unavailable from the trusted host.',
-        ),
-      },
+      rows: { value: { kind: 'array', items: [itemValue()] } },
+      timeZone: { value: workspaceTimeZone() },
     },
   },
-  'approvals-run-id': textBinding(
-    'approvals-run-id',
-    withFallback(stateValue('approval.runId'), 'Select a publication request.'),
+  'approvals-status-value': textBinding(
+    'approvals-status-value',
+    valueLabel(itemValue('approval'), APPROVAL_LABELS, '—'),
   ),
-  'approvals-revision': textBinding(
-    'approvals-revision',
-    withFallback(
-      slotValue('projects.social.publications.approval.status', SLOTS.approval, 'revision'),
-      'Revision unavailable from the trusted host.',
-    ),
+  'approvals-content-region': visibleWhen(
+    'approvals-content-region',
+    hasText(selectedApprovalRows()),
   ),
-  'approvals-status': textBinding(
-    'approvals-status',
-    {
-      kind: 'fallback',
-      value: slotValue('projects.social.publications.approval.status', SLOTS.approval, 'status'),
-      // A run opened from the composer keeps the decision state the composer last read.
-      fallback: matched(
-        matchingRecords(
-          { runId: stateValue('approval.runId'), status: stateValue('publication.approval') },
-          { runId: stateValue('publication.runId') },
-        ),
-        stateValue('publication.approval'),
-        literal('Status unavailable'),
-      ),
+  'approvals-caption-value': textBinding('approvals-caption-value', approvalCaption()),
+  'approvals-media': visibleWhen(
+    'approvals-media',
+    hasText(withFallback(itemValue('media.url'), '')),
+  ),
+  'approvals-image': textBinding('approvals-image', itemValue('media.url'), 'Image', 'source'),
+  'approvals-destination-value': textBinding(
+    'approvals-destination-value',
+    withFallback(itemValue('destination'), '—'),
+  ),
+  'approvals-revision-value': textBinding('approvals-revision-value', itemValue('revision')),
+  'approvals-actions': visibleWhen('approvals-actions', hasText(selectedApprovalRows())),
+  'approvals-approve': approvalDecision('approvals-approve', true),
+  'approvals-reject': approvalDecision('approvals-reject', false),
+  'published-list': {
+    componentId: 'published-list',
+    componentType: 'DataTable',
+    props: {
+      rows: { value: publishedRows() },
+      timeZone: { value: workspaceTimeZone() },
     },
-    'Badge',
-    'children',
-  ),
-  'approvals-approve': pressBinding('approvals-approve', 'Button', [
-    invoke(
-      'projects.social.publications.approval.resolve',
-      { runId: stateValue('approval.runId'), approved: true },
-      { result: SLOTS.approval },
-    ),
-    trackApprovalDecision(),
+  },
+  'calendar-refresh': pressBinding('calendar-refresh', 'Button', [
     ...refreshPublications(),
+    ...refreshContent(),
   ]),
-  'approvals-reject': pressBinding('approvals-reject', 'Button', [
-    invoke(
-      'projects.social.publications.approval.resolve',
-      { runId: stateValue('approval.runId'), approved: false },
-      { result: SLOTS.approval },
-    ),
-    trackApprovalDecision(),
-    ...refreshPublications(),
+  'content-refresh': pressBinding('content-refresh', 'Button', [
+    { target: queueInvocation() },
+    ...refreshContent(),
   ]),
-  'approvals-other-pending-title': textBinding(
-    'approvals-other-pending-title',
-    withFallback(itemValue('title'), 'Publication request'),
+  'content-awaiting-approval': visibleWhen(
+    'content-awaiting-approval',
+    hasText(pendingApprovalRows()),
   ),
-  'approvals-other-pending-status': textBinding(
-    'approvals-other-pending-status',
-    valueLabel(itemValue('status'), PUBLICATION_STATUS_LABELS, 'Status unavailable'),
-    'Badge',
-    'children',
+  'content-review-approvals': navigate('content-review-approvals', 'Button', '/approvals'),
+  'content-publication-approval-value': textBinding(
+    'content-publication-approval-value',
+    contentApprovalLabel(),
+  ),
+  'calendar-publication-approval': textBinding(
+    'calendar-publication-approval',
+    selectedQueueApprovalLabel(),
   ),
   'history-list': {
     componentId: 'history-list',
@@ -4209,8 +4538,12 @@ const bindings: ComponentDataBindingRegistry = {
   ),
   'composer-review-action': visibleWhen('composer-review-action', publicationPhaseIs('awaiting')),
   'composer-review-approval': pressBinding('composer-review-approval', 'Button', [
+    deleteState('approval.decision'),
     setState('approval.runId', stateValue('publication.runId')),
     setState('approval.activePane', literal('detail')),
+    invoke('projects.social.preview.prepare', savedDraftSelection(), {
+      result: SLOTS.approvalPreview,
+    }),
     navigateTo('/approvals'),
   ]),
   'composer-check-status-action': visibleWhen(
@@ -4444,10 +4777,9 @@ function calendarScreen(): ScreenSpec {
     description: 'Plan, create, approve, and publish content across connected channels.',
     dataLoaders: [
       calendarListInvocation(),
-      {
-        capability: apiCapability('projects.social.publications.history.list'),
-        result: SLOTS.history,
-      },
+      queueInvocation(),
+      historyInvocation(),
+      contentInvocation(),
       {
         capability: apiCapability('projects.social.publications.receipts.list'),
         result: SLOTS.receipts,
@@ -4483,11 +4815,8 @@ function contentScreen(): ScreenSpec {
     title: 'Content',
     description: 'Review host-owned drafts and edit their exact immutable revisions.',
     dataLoaders: [
-      {
-        capability: apiCapability('projects.social.content.list'),
-        result: SLOTS.content,
-        enrich: contentListEnrichment(),
-      },
+      contentInvocation(),
+      queueInvocation(),
       {
         capability: apiCapability('projects.social.connections.list'),
         result: SLOTS.connections,
@@ -4523,10 +4852,26 @@ function contentScreen(): ScreenSpec {
                       'body',
                     ),
                   ]),
-                  action('content-new-post', 'New post'),
+                  view('content-heading-actions', { direction: 'row', gap: 's', wrap: 'wrap' }, [
+                    action('content-refresh', 'Refresh', { variant: 'ghost' }),
+                    action('content-new-post', 'New post'),
+                  ]),
                 ],
               ),
               copy('content-list-feedback', '', 'bodySmall'),
+              view('content-awaiting-approval', { gap: 'xs' }, [
+                copy(
+                  'content-awaiting-approval-copy',
+                  'Some posts are still awaiting approval and will not publish without it.',
+                  'bodySmall',
+                ),
+                view('content-awaiting-approval-actions', { direction: 'row' }, [
+                  action('content-review-approvals', 'Review approvals', {
+                    variant: 'outline',
+                    size: 's',
+                  }),
+                ]),
+              ]),
               {
                 id: 'content-status-tabs',
                 type: 'SegmentedControl',
@@ -4856,13 +5201,7 @@ function approvalsScreen(): ScreenSpec {
     name: 'Approval inbox',
     title: 'Approval inbox',
     description: 'Approve or reject exact publication requests held by the trusted host.',
-    dataLoaders: [
-      calendarListInvocation(),
-      {
-        capability: apiCapability('projects.social.publications.scheduled.list'),
-        result: SLOTS.scheduled,
-      },
-    ],
+    dataLoaders: [queueInvocation(), contentInvocation()],
     root: workspaceRoot(
       'approvals',
       workspaceAppBar('approvals-workspace-header'),
@@ -4871,131 +5210,131 @@ function approvalsScreen(): ScreenSpec {
         {
           id: 'approvals-master-detail',
           type: 'MasterDetail',
-          props: { activePane: 'master', desktopMode: 'split', masterWidth: 60 },
-          children: [
-            view('approvals-master', { gap: 'm', flex: 1 }, [
-              view(
-                'approvals-heading',
-                { direction: 'row', justify: 'space-between', align: 'center', gap: 'm' },
-                [
-                  view('approvals-heading-copy', { gap: 'xs', flex: 1 }, [
-                    createHeadingNode('approvals-title', 'Approvals', 1),
-                    copy(
-                      'approvals-subtitle',
-                      'Review publication requests before the trusted host publishes them.',
-                    ),
-                  ]),
-                  action('approvals-refresh', 'Refresh', { variant: 'ghost', size: 's' }),
-                ],
-              ),
-              card('approvals-pending-card', [
-                sectionHeader('approvals-pending', 'Pending requests'),
-                {
-                  id: 'approvals-table',
-                  type: 'DataTable',
-                  props: {
-                    columns: [
-                      { id: 'title', header: 'Post title', accessor: 'title', minWidth: 180 },
-                      {
-                        id: 'channel',
-                        header: 'Channel',
-                        minWidth: 120,
-                        cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
-                      },
-                      {
-                        id: 'scheduled',
-                        header: 'Scheduled date & time',
-                        minWidth: 180,
-                        cell: { kind: 'dateTime', value: 'plannedAt' },
-                      },
-                      {
-                        id: 'status',
-                        header: 'Status',
-                        minWidth: 150,
-                        cell: {
-                          kind: 'badge',
-                          label: 'status',
-                          labels: PUBLICATION_STATUS_LABELS,
-                          variant: 'soft',
-                        },
-                      },
-                    ],
-                    emptyDescription:
-                      'The trusted host has no publication requests waiting for approval.',
-                    emptyTitle: 'Nothing is waiting for approval',
-                    rowKey: 'id',
-                  },
-                },
-              ]),
-            ]),
-            view('approvals-detail', { gap: 'm', flex: 1 }, [
-              sectionHeader('approvals-detail', 'Selected publication'),
-              card('approvals-identity-card', [
-                copy('approvals-run-label', 'Host publication run', 'label'),
-                copy('approvals-run-id', 'Select a publication request.', 'bodySmall'),
-                copy('approvals-revision-label', 'Immutable revision', 'label'),
-                copy(
-                  'approvals-revision',
-                  'Revision unavailable from the trusted host.',
-                  'bodySmall',
-                ),
-                {
-                  id: 'approvals-status',
-                  type: 'Badge',
-                  props: { children: 'Status unavailable', color: 'warning', variant: 'soft' },
-                },
-              ]),
-              {
-                id: 'approvals-post-card',
-                type: 'PostCard',
-                props: {
-                  author: { name: 'Selected publication' },
-                  text: 'Caption unavailable from the trusted host.',
-                  tone: 'outline',
-                },
-              },
-              card('approvals-other-pending-card', [
-                sectionHeader('approvals-other-pending', 'Other pending requests'),
-                {
-                  id: 'approvals-other-pending',
-                  type: 'FlatList',
-                  props: { emptyText: 'No other publication requests are waiting.' },
-                  repeat: { source: pendingApprovalRows(), itemAlias: 'item', keyPath: 'id' },
-                  children: [
-                    view(
-                      'approvals-other-pending-row',
-                      { direction: 'row', justify: 'space-between', gap: 's' },
-                      [
-                        copy('approvals-other-pending-title', 'Publication request', 'label'),
-                        {
-                          id: 'approvals-other-pending-status',
-                          type: 'Badge',
-                          props: {
-                            children: 'Waiting for approval',
-                            color: 'warning',
-                            variant: 'soft',
-                            size: 's',
-                          },
-                        },
-                      ],
-                    ),
-                  ],
-                },
-              ]),
-              view(
-                'approvals-actions',
-                { direction: 'row', gap: 's', justify: 'flex-end', wrap: 'wrap' },
-                [
-                  action('approvals-reject', 'Reject', { variant: 'outline' }),
-                  action('approvals-approve', 'Approve'),
-                ],
-              ),
-            ]),
-          ],
+          props: { activePane: 'master', desktopMode: 'split', masterWidth: 55 },
+          children: [approvalInboxPane(), approvalDetailPane()],
         },
       ],
     ),
   };
+}
+
+/*** List the requests that still need a decision. */
+function approvalInboxPane(): UiNode {
+  return view('approvals-master', { gap: 'm', flex: 1, p: 'm' }, [
+    view(
+      'approvals-heading',
+      { direction: 'row', justify: 'space-between', align: 'center', gap: 'm', wrap: 'wrap' },
+      [
+        view('approvals-heading-copy', { gap: 'xs', flex: 1 }, [
+          createHeadingNode('approvals-title', 'Approvals', 1),
+          copy('approvals-subtitle', 'Nothing is published until you approve it.'),
+        ]),
+        action('approvals-refresh', 'Refresh', { variant: 'ghost', size: 's' }),
+      ],
+    ),
+    copy('approvals-feedback', '', 'bodySmall'),
+    card('approvals-pending-card', [
+      sectionHeader('approvals-pending', 'Pending requests'),
+      {
+        id: 'approvals-table',
+        type: 'DataTable',
+        props: {
+          columns: [
+            { id: 'title', header: 'Post title', accessor: 'title', minWidth: 180 },
+            {
+              id: 'channel',
+              header: 'Channel',
+              minWidth: 120,
+              cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
+            },
+            {
+              id: 'scheduled',
+              header: 'Planned date & time',
+              minWidth: 180,
+              cell: { kind: 'dateTime', value: 'plannedAt' },
+            },
+            {
+              id: 'approval',
+              header: 'Approval',
+              minWidth: 150,
+              cell: { kind: 'badge', label: 'approval', labels: APPROVAL_LABELS, variant: 'soft' },
+            },
+          ],
+          emptyDescription: 'New publication requests appear here after you publish or schedule.',
+          emptyTitle: 'Nothing is waiting for approval',
+          rowKey: 'id',
+        },
+      },
+    ]),
+  ]);
+}
+
+/*** Present the selected pending post and the only two decisions it accepts. */
+function approvalDetailPane(): UiNode {
+  return view('approvals-detail', { gap: 'm', flex: 1, p: 'm' }, [
+    view('approvals-back-compact', { when: { base: true, xl: false } }, [
+      action('approvals-back', 'Back to approvals', { variant: 'ghost' }),
+    ]),
+    sectionHeader('approvals-detail', 'Selected post'),
+    card('approvals-identity-card', [approvalSummary(), approvalContent()]),
+    view('approvals-actions', { direction: 'row', gap: 's', justify: 'flex-end', wrap: 'wrap' }, [
+      action('approvals-reject', 'Reject', { variant: 'outline' }),
+      action('approvals-approve', 'Approve'),
+    ]),
+  ]);
+}
+
+/*** Show what the pending run itself states: title, channel, planned time, and decision. */
+function approvalSummary(): UiNode {
+  return {
+    id: 'approvals-record',
+    type: 'View',
+    props: { gap: 's' },
+    repeat: {
+      source: selectedApprovalRows(),
+      itemAlias: 'item',
+      keyPath: 'id',
+      empty: [copy('approvals-unselected', 'Select a pending request to review it.', 'bodySmall')],
+    },
+    children: [view('approvals-summary', { gap: 's' }, publicationSummary('approvals'))],
+  };
+}
+
+/*** Show the pinned caption, media, destination, and revision of the selected pending run. */
+function approvalContent(): UiNode {
+  return view('approvals-content-region', {}, [
+    {
+      id: 'approvals-content',
+      type: 'View',
+      props: { gap: 's' },
+      repeat: {
+        source: publicationContentRows(withFallback(stateValue('approval.runId'), '')),
+        itemAlias: 'item',
+        keyPath: 'runId',
+        empty: [
+          copy(
+            'approvals-content-unavailable',
+            'The caption and media of this request are unavailable.',
+            'bodySmall',
+          ),
+        ],
+      },
+      children: [
+        view('approvals-content-fields', { gap: 's' }, [
+          field('approvals-caption', 'Caption', [copy('approvals-caption-value', '—')]),
+          view('approvals-media', {}, [
+            { id: 'approvals-image', type: 'Image', props: { alt: 'Post media' } },
+          ]),
+          field('approvals-destination', 'Destination', [
+            copy('approvals-destination-value', '—', 'bodySmall'),
+          ]),
+          field('approvals-revision', 'Revision', [
+            copy('approvals-revision-value', '—', 'bodySmall'),
+          ]),
+        ]),
+      ],
+    },
+  ]);
 }
 
 const manifest = {
