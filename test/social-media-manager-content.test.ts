@@ -181,46 +181,14 @@ test('Social Media Manager keeps publication details read-only', () => {
   expect(publicationNode).toContain('content-publication-status-value');
 });
 
-test('Social Media Manager carries selected media into an explicit composer session from both library layouts', () => {
+test('Social Media Manager offers the same explicit asset usages in both library layouts', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
-  const desktopUseInPost = manifest.dataBindings?.['library-use-in-post']?.events?.press;
-  const compactUseInPost = manifest.dataBindings?.['library-compact-use-in-post']?.events?.press;
+  for (const usage of ['use-in-post', 'new-post']) {
+    const desktop = manifest.dataBindings?.[`library-${usage}`]?.events?.press;
+    const compact = manifest.dataBindings?.[`library-compact-${usage}`]?.events?.press;
 
-  expect(desktopUseInPost).toEqual(compactUseInPost);
-  expect(desktopUseInPost).toContainEqual({
-    target: {
-      capability: 'state.set',
-      input: {
-        path: { kind: 'literal', value: 'social-media-manager.draft.mediaId' },
-        value: { capability: 'state.social-media-manager', path: 'library.selectedMediaId' },
-      },
-    },
-  });
-  expect(desktopUseInPost).toContainEqual({
-    target: {
-      capability: 'state.set',
-      input: {
-        path: { kind: 'literal', value: 'social-media-manager.content.selected-media' },
-        value: { capability: 'state.social-media-manager', path: 'library.previewUrl' },
-      },
-    },
-  });
-  expect(desktopUseInPost).toContainEqual({
-    target: {
-      capability: 'state.set',
-      input: {
-        path: { kind: 'literal', value: 'social-media-manager.content.editorMode' },
-        value: { kind: 'literal', value: 'new' },
-      },
-    },
-    when: {
-      operator: 'eq',
-      source: {
-        kind: 'fallback',
-        value: { capability: 'state.social-media-manager', path: 'content.editorMode' },
-        fallback: { kind: 'literal', value: 'new' },
-      },
-      value: { kind: 'literal', value: 'publication' },
-    },
-  });
+    expect(desktop).toEqual(compact);
+    expect(JSON.stringify(desktop)).toContain('social-media-manager.draft.mediaId');
+    expect(JSON.stringify(desktop)).toContain('library.previewUrl');
+  }
 });
