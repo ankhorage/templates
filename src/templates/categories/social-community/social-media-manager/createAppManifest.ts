@@ -639,9 +639,42 @@ function draftSchema() {
   };
 }
 
-/*** Declare the caller-scoped draft listing response. */
+/*** Declare the caller-scoped draft listing with the publication attempts the host attaches. */
 function draftListSchema() {
-  return { type: 'array' as const, items: draftSchema() };
+  const draft = draftSchema();
+  return {
+    type: 'array' as const,
+    items: {
+      ...draft,
+      properties: {
+        ...draft.properties,
+        publications: { type: 'array' as const, items: draftPublicationSchema() },
+      },
+    },
+  };
+}
+
+/*** Declare one immutable publication attempt of a listed draft. */
+function draftPublicationSchema() {
+  return {
+    type: 'object' as const,
+    required: ['runId', 'draftId', 'revision', 'destinationIndex', 'title', 'status'],
+    properties: {
+      runId: { type: 'string' as const },
+      draftId: { type: 'string' as const },
+      revision: { type: 'integer' as const },
+      destinationIndex: { type: 'integer' as const },
+      destination: { type: 'string' as const },
+      connectionId: { type: 'string' as const },
+      title: { type: 'string' as const },
+      provider: { type: 'string' as const },
+      channel: { type: 'string' as const },
+      status: { type: 'string' as const },
+      plannedAt: { type: 'string' as const, format: 'date-time' },
+      mediaIds: { type: 'array' as const, items: { type: 'string' as const } },
+      receipt: { type: 'object' as const },
+    },
+  };
 }
 
 /*** Declare an operation request containing precisely one required opaque path identifier. */
@@ -1352,13 +1385,14 @@ function matched(
 
 /*** Report whether a session value currently holds a non-empty string. */
 function hasValue(path: string): BindingExpression {
+  return hasText(stateValue(path));
+}
+
+/*** Report whether an expression currently resolves to a non-empty string. */
+function hasText(source: BindingExpression): BindingExpression {
   return {
     kind: 'lookup',
-    source: {
-      kind: 'transform',
-      value: withFallback(stateValue(path), ''),
-      transforms: ['length'],
-    },
+    source: { kind: 'transform', value: withFallback(source, ''), transforms: ['length'] },
     cases: [{ key: 0, value: literal(false) }],
     fallback: literal(true),
   };
@@ -2118,6 +2152,11 @@ function libraryDeleteMedia(): readonly EventBinding[] {
 function refreshContent(when?: BindingCondition): readonly EventBinding[] {
   return [
     invoke(
+      'projects.social.drafts.list',
+      {},
+      { result: SLOTS.drafts, ...(when === undefined ? {} : { when }) },
+    ),
+    invoke(
       'projects.social.content.list',
       {},
       {
@@ -2226,6 +2265,16 @@ function publicationDetailsVisibility(): BindingExpression {
     source: sessionValue('content.editorMode', 'new'),
     cases: [{ key: 'publication', value: literal(true) }],
     fallback: literal(false),
+  };
+}
+
+/*** Identify the draft whose post is shown: the pinned one of a publication, else the edited one. */
+function shownDraftId(): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: sessionValue('content.editorMode', 'new'),
+    cases: [{ key: 'publication', value: stateValue('content.selectedRow.0.draftId') }],
+    fallback: stateValue('draft.id'),
   };
 }
 
@@ -2549,6 +2598,7 @@ function calendarColumn(): UiNode {
         },
       },
     ]),
+    calendarPublicationDetails(),
     card('calendar-dashboard-queue', [
       sectionHeader('calendar-dashboard-queue', 'Publishing queue'),
       {
@@ -2617,31 +2667,38 @@ function historyColumn(): UiNode {
       sectionHeader('calendar-dashboard-history', 'Publishing history'),
       {
         id: 'history-list',
-        type: 'FlatList',
-        props: { emptyText: 'Published and cancelled posts appear here.' },
-        repeat: {
-          source: {
-            kind: 'fallback',
-            value: slotValue('projects.social.publications.history.list', SLOTS.history),
-            fallback: literal([]),
-          },
-          itemAlias: 'item',
-          keyPath: 'id',
-        },
-        children: [
-          view(
-            'history-item',
-            { direction: 'row', justify: 'space-between', align: 'center', gap: 's' },
-            [
-              copy('history-item-time', 'Completed', 'caption'),
-              {
-                id: 'history-item-status',
-                type: 'Badge',
-                props: { children: 'status', color: 'neutral', variant: 'soft', size: 's' },
+        type: 'DataTable',
+        props: {
+          columns: [
+            {
+              id: 'createdAt',
+              header: 'Requested',
+              minWidth: 160,
+              cell: { kind: 'dateTime', value: 'createdAt' },
+            },
+            {
+              id: 'completedAt',
+              header: 'Completed',
+              minWidth: 160,
+              cell: { kind: 'dateTime', value: 'completedAt' },
+            },
+            {
+              id: 'status',
+              header: 'Status',
+              minWidth: 120,
+              cell: {
+                kind: 'badge',
+                label: 'status',
+                labels: PUBLICATION_STATUS_LABELS,
+                variant: 'soft',
               },
-            ],
-          ),
-        ],
+            },
+          ],
+          density: 'compact',
+          emptyTitle: 'Published and cancelled posts appear here.',
+          rowKey: 'id',
+          rows: [],
+        },
       },
       copy('receipts-title', 'Receipts', 'label'),
       {
@@ -2845,38 +2902,169 @@ function publicationDetailsColumn(): UiNode {
   return view('content-publication-details', { gap: 'm' }, [
     card('content-publication-details-card', [
       heading('content-publication-title', 'Selected publication', 2),
-      copy('content-publication-title-value', '—', 'body'),
-      field('content-publication-channel', 'Channel', [
-        copy('content-publication-channel-value', '—', 'body'),
-      ]),
-      field('content-publication-planned-at', 'Planned date & time', [
-        {
-          id: 'content-publication-planned-at-value',
-          type: 'DataTable',
-          props: {
-            columns: [
-              {
-                id: 'plannedAt',
-                header: 'Workspace time',
-                cell: { kind: 'dateTime', value: 'plannedAt' },
-              },
-            ],
-            density: 'compact',
-            emptyTitle: 'No planned time',
-            rowKey: 'id',
-            rows: [],
-          },
-        },
-      ]),
-      field('content-publication-status', 'Status', [
-        copy('content-publication-status-value', '—', 'body'),
-      ]),
+      ...publicationSummary('content-publication'),
       field('content-publication-draft', 'Draft', [
         copy('content-publication-draft-value', '—', 'bodySmall'),
       ]),
       field('content-publication-revision', 'Revision', [
         copy('content-publication-revision-value', '—', 'bodySmall'),
       ]),
+    ]),
+  ]);
+}
+
+/*** Compose the read-only title, channel, planned time, and status of one publication. */
+function publicationSummary(prefix: string): UiNode[] {
+  return [
+    copy(`${prefix}-title-value`, '—', 'body'),
+    field(`${prefix}-channel`, 'Channel', [copy(`${prefix}-channel-value`, '—', 'body')]),
+    field(`${prefix}-planned-at`, 'Planned date & time', [
+      {
+        id: `${prefix}-planned-at-value`,
+        type: 'DataTable',
+        props: {
+          columns: [
+            {
+              id: 'plannedAt',
+              header: 'Workspace time',
+              cell: { kind: 'dateTime', value: 'plannedAt' },
+            },
+          ],
+          density: 'compact',
+          emptyTitle: 'No planned time',
+          rowKey: 'id',
+          rows: [],
+        },
+      },
+    ]),
+    field(`${prefix}-status`, 'Status', [copy(`${prefix}-status-value`, '—', 'body')]),
+  ];
+}
+
+/*** Show the publication activated on the Calendar or in the queue, read live from the host events. */
+function calendarPublicationDetails(): UiNode {
+  return view('calendar-publication-details', { gap: 'm' }, [
+    card('calendar-publication-details-card', [
+      heading('calendar-publication-title', 'Selected publication', 2),
+      {
+        id: 'calendar-publication-record',
+        type: 'View',
+        props: {},
+        repeat: {
+          source: withFallback(selectedScheduledPublication(), []),
+          itemAlias: 'item',
+          keyPath: 'id',
+          empty: [
+            copy(
+              'calendar-publication-unavailable',
+              'Details are unavailable for this publication. It may no longer be scheduled.',
+              'bodySmall',
+            ),
+          ],
+        },
+        children: [
+          view('calendar-publication-summary', { gap: 's' }, [
+            view('calendar-publication-media', {}, [
+              { id: 'calendar-publication-image', type: 'Image', props: { alt: 'Post media' } },
+            ]),
+            ...publicationSummary('calendar-publication'),
+          ]),
+        ],
+      },
+    ]),
+  ]);
+}
+
+/*** Keep only the host event of the activated run that still carries its pinned publication data. */
+function selectedScheduledPublication(): BindingExpression {
+  return {
+    kind: 'filter',
+    source: scheduledPublicationRows(),
+    rules: [{ path: 'id', value: stateValue('queue.selectedPublicationId') }],
+    existence: [{ operator: 'exists', path: 'provider' }],
+  };
+}
+
+/*** List every publication attempt of the shown post from the owner's draft listing. */
+function postPublicationHistory(): UiNode {
+  return view('content-post-history', { gap: 'm' }, [
+    card('content-post-history-card', [
+      heading('content-post-history-title', 'Publication history', 3),
+      {
+        id: 'content-post-history-record',
+        type: 'View',
+        props: {},
+        repeat: {
+          source: withFallback(
+            {
+              kind: 'filter',
+              source: slotValue('projects.social.drafts.list', SLOTS.drafts),
+              rules: [{ path: 'id', value: shownDraftId() }],
+            },
+            [],
+          ),
+          itemAlias: 'item',
+          keyPath: 'id',
+          empty: [
+            copy('content-post-history-unavailable', 'Publication history is unavailable.', 'body'),
+          ],
+        },
+        children: [
+          {
+            id: 'content-post-history-table',
+            type: 'DataTable',
+            props: {
+              columns: [
+                {
+                  id: 'title',
+                  header: 'Post',
+                  minWidth: 160,
+                  cell: { kind: 'text', value: 'title' },
+                },
+                {
+                  id: 'channel',
+                  header: 'Channel',
+                  minWidth: 120,
+                  cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
+                },
+                {
+                  id: 'plannedAt',
+                  header: 'Planned date & time',
+                  minWidth: 180,
+                  cell: { kind: 'dateTime', value: 'plannedAt' },
+                },
+                {
+                  id: 'status',
+                  header: 'Status',
+                  minWidth: 140,
+                  cell: {
+                    kind: 'badge',
+                    label: 'status',
+                    labels: PUBLICATION_STATUS_LABELS,
+                    variant: 'soft',
+                  },
+                },
+                {
+                  id: 'revision',
+                  header: 'Revision',
+                  cell: { kind: 'text', value: 'revision' },
+                },
+                {
+                  id: 'destination',
+                  header: 'Destination',
+                  minWidth: 140,
+                  cell: { kind: 'text', value: 'destination' },
+                },
+                { id: 'run', header: 'Run', minWidth: 140, cell: { kind: 'text', value: 'id' } },
+              ],
+              density: 'compact',
+              emptyTitle: 'No publication attempts yet',
+              rowKey: 'id',
+              rows: [],
+            },
+          },
+        ],
+      },
     ]),
   ]);
 }
@@ -3215,6 +3403,72 @@ const bindings: ComponentDataBindingRegistry = {
     'content-publication-revision-value',
     stateValue('content.selectedRow.0.revision'),
   ),
+  'content-post-history': {
+    componentId: 'content-post-history',
+    componentType: 'View',
+    props: { when: { value: hasText(shownDraftId()) } },
+  },
+  'content-post-history-table': {
+    componentId: 'content-post-history-table',
+    componentType: 'DataTable',
+    props: {
+      rows: {
+        value: withFallback(
+          {
+            kind: 'project',
+            source: itemValue('publications'),
+            fields: {
+              destination: 'destination',
+              id: 'runId',
+              plannedAt: 'plannedAt',
+              provider: 'provider',
+              revision: 'revision',
+              status: 'status',
+              title: 'title',
+            },
+          },
+          [],
+        ),
+      },
+      timeZone: { value: workspaceTimeZone() },
+    },
+  },
+  'calendar-publication-details': {
+    componentId: 'calendar-publication-details',
+    componentType: 'View',
+    props: { when: { value: hasText(stateValue('queue.selectedPublicationId')) } },
+  },
+  'calendar-publication-media': {
+    componentId: 'calendar-publication-media',
+    componentType: 'View',
+    props: { when: { value: hasText(itemValue('thumbnail')) } },
+  },
+  'calendar-publication-image': textBinding(
+    'calendar-publication-image',
+    itemValue('thumbnail'),
+    'Image',
+    'source',
+  ),
+  'calendar-publication-title-value': textBinding(
+    'calendar-publication-title-value',
+    itemValue('title'),
+  ),
+  'calendar-publication-channel-value': textBinding(
+    'calendar-publication-channel-value',
+    valueLabel(itemValue('provider'), SOCIAL_PROVIDER_LABELS, '—'),
+  ),
+  'calendar-publication-planned-at-value': {
+    componentId: 'calendar-publication-planned-at-value',
+    componentType: 'DataTable',
+    props: {
+      rows: { value: { kind: 'array', items: [itemValue()] } },
+      timeZone: { value: workspaceTimeZone() },
+    },
+  },
+  'calendar-publication-status-value': textBinding(
+    'calendar-publication-status-value',
+    valueLabel(itemValue('status'), PUBLICATION_STATUS_LABELS, '—'),
+  ),
   'content-new-post': pressBinding(
     'content-new-post',
     'Button',
@@ -3408,6 +3662,12 @@ const bindings: ComponentDataBindingRegistry = {
       viewChange: [
         setState('calendar.view', { capability: 'calendar.viewChange', path: 'payload.view' }),
       ],
+      eventActivate: [
+        setState('queue.selectedPublicationId', {
+          capability: 'calendar.eventActivate',
+          path: 'payload.eventId',
+        }),
+      ],
     },
   },
   'scheduled-queue': {
@@ -3545,16 +3805,19 @@ const bindings: ComponentDataBindingRegistry = {
     'Badge',
     'children',
   ),
-  'history-item-time': textBinding(
-    'history-item-time',
-    withFallback(itemValue('completedAt'), 'Completed'),
-  ),
-  'history-item-status': textBinding(
-    'history-item-status',
-    itemValue('status'),
-    'Badge',
-    'children',
-  ),
+  'history-list': {
+    componentId: 'history-list',
+    componentType: 'DataTable',
+    props: {
+      rows: {
+        value: withFallback(
+          slotValue('projects.social.publications.history.list', SLOTS.history),
+          [],
+        ),
+      },
+      timeZone: { value: workspaceTimeZone() },
+    },
+  },
   'receipt-item-provider': textBinding(
     'receipt-item-provider',
     providerLabel(itemValue('provider')),
@@ -4000,6 +4263,7 @@ function contentScreen(): ScreenSpec {
         capability: apiCapability('projects.social.connections.list'),
         result: SLOTS.connections,
       },
+      { capability: apiCapability('projects.social.drafts.list'), result: SLOTS.drafts },
       mediaListLoader(),
     ],
     root: workspaceRoot(
@@ -4124,6 +4388,7 @@ function contentScreen(): ScreenSpec {
               ]),
               view('content-composer-pane', { gap: 'm' }, [composerColumn()]),
               publicationDetailsColumn(),
+              postPublicationHistory(),
             ]),
           ],
         },

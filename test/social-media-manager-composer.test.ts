@@ -106,6 +106,7 @@ test('Publication sends the autosaved revision and reports approval instead of s
     'publications.scheduled.list',
     'publications.history.list',
     'publications.receipts.list',
+    'drafts.list',
     'content.list',
   ]);
   expect(host.calls[0]?.input).toEqual({ destinationIndex: 0, draftId: 'draft-1', revision: 1 });

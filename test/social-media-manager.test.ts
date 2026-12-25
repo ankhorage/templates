@@ -286,7 +286,7 @@ test('Social Media Manager resolves approvals and cancellations through released
     'api.social-manager.projects.social.publications.cancel',
   );
   const bound = Object.keys(manifest.dataBindings ?? {});
-  expect(bound).toContain('history-item-status');
+  expect(bound).toContain('history-list');
   expect(bound).toContain('receipt-item-resource');
 });
 
