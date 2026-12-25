@@ -23,7 +23,11 @@ function approval(status: string): BindingValue {
 }
 
 /*** Publish one saved draft that the host accepts as a still pending run. */
-async function publish(run = 'pending', decision = 'pending'): Promise<ComposerHost> {
+async function publish(
+  run = 'pending',
+  decision = 'pending',
+  unreadable: readonly string[] = [],
+): Promise<ComposerHost> {
   const host = createHost(
     {
       'content.list': [],
@@ -38,8 +42,13 @@ async function publish(run = 'pending', decision = 'pending'): Promise<ComposerH
       'publications.history.list': [],
       'publications.receipts.list': [],
     },
-    { draft: { text: 'Caption', ...channel }, publish: { mode: 'now' } },
+    {
+      draft: { text: 'Caption', ...channel },
+      publish: { mode: 'now' },
+      schedule: { date: '2026-12-28', time: '09:30' },
+    },
   );
+  for (const operation of unreadable) host.failing.add(operation);
   await type(host, 'composer-title-input', 'Launch');
   await host.dispatch('composer-publish-now');
   return host;
@@ -108,11 +117,10 @@ test('Failed, cancelled, rejected, and expired requests are never shown as publi
 });
 
 test('A status that cannot be read stays an unconfirmed accepted request', async () => {
-  const host = await publish();
-  host.failing.add('publications.approval.status');
-  host.failing.add('publications.execution.status');
-
-  await host.dispatch('composer-publish-now');
+  const host = await publish('pending', 'pending', [
+    'publications.approval.status',
+    'publications.execution.status',
+  ]);
 
   expect(shown(host)).toEqual(['Request accepted. Not published yet.', 'Requested']);
   expect(host.prop('composer-check-status-action', 'when')).toBe(true);
@@ -129,4 +137,87 @@ test('A decision taken in Approvals updates the tracked run shown in the compose
 
   expect(host.read('publication.approval')).toBe('approved');
   expect(shown(host)).toEqual(['Approved. Not published yet.', 'Approved']);
+});
+
+/*** Press both request actions, switching the publishing choice without editing the draft. */
+async function requestAgain(host: ComposerHost): Promise<string[]> {
+  host.calls.length = 0;
+  await host.dispatch('composer-publish-now');
+  await host.dispatch(
+    'composer-publish-mode',
+    'valueChange',
+    { value: 'later' },
+    'segmentedControl.valueChange',
+  );
+  expect(host.read('publish.mode')).toBe('later');
+  await host.dispatch('schedule-confirm');
+  return host.operations().filter((name) => /^publications\.(publish|schedule)$/.test(name));
+}
+
+test('An outstanding run blocks another request for the unchanged revision', async () => {
+  const outstanding = [
+    ['pending', 'unknown', 'Request accepted. Not published yet.'],
+    ['pending', 'pending', 'Awaiting approval. Not published yet.'],
+    ['pending', 'approved', 'Approved. Not published yet.'],
+    ['running', 'approved', 'Publishing. Not confirmed yet.'],
+  ] as const;
+
+  for (const [run, decision, text] of outstanding) {
+    const host = await publish(run, decision === 'unknown' ? 'pending' : decision, [
+      ...(decision === 'unknown'
+        ? ['publications.approval.status', 'publications.execution.status']
+        : []),
+    ]);
+    host.respond('publications.schedule', { run: { id: 'run-8', status: 'pending' } });
+    await host.dispatch(
+      'composer-publish-mode',
+      'valueChange',
+      { value: 'now' },
+      'segmentedControl.valueChange',
+    );
+
+    expect(host.prop('composer-publish-now', 'disabled')).toBe(true);
+    expect(host.prop('schedule-confirm', 'disabled')).toBe(true);
+    expect(await requestAgain(host)).toEqual([]);
+    expect(host.read('publication.runId')).toBe(RUN);
+    expect(host.prop('composer-publication-status', 'text')).toBe(text);
+    expect(host.prop('composer-check-status-action', 'when')).toBe(true);
+    expect(host.read('draft')).toMatchObject({ id: 'draft-1', revision: 1 });
+  }
+});
+
+test('An unsuccessful terminal run can be deliberately requested again', async () => {
+  const outcomes = [
+    ['failed', 'approved'],
+    ['cancelled', 'pending'],
+    ['timed_out', 'approved'],
+    ['waiting_for_approval', 'rejected'],
+    ['pending', 'expired'],
+  ] as const;
+
+  for (const [run, decision] of outcomes) {
+    const host = await publish(run, decision);
+    expect(host.prop('composer-publish-now', 'disabled')).toBe(false);
+    host.calls.length = 0;
+
+    await host.dispatch('composer-publish-now');
+
+    expect(host.calls[0]).toEqual({
+      operation: 'publications.publish',
+      input: { destinationIndex: 0, draftId: 'draft-1', revision: 1 },
+    });
+  }
+});
+
+test('A saved edit allows a request while the previous revision is still outstanding', async () => {
+  const host = await publish();
+  await type(host, 'composer-title-input', 'Edited');
+  host.calls.length = 0;
+
+  await host.dispatch('composer-publish-now');
+
+  expect(host.calls[0]).toEqual({
+    operation: 'publications.publish',
+    input: { destinationIndex: 0, draftId: 'draft-1', revision: 2 },
+  });
 });

@@ -1547,6 +1547,11 @@ function publicationPhaseIs(...phases: readonly string[]): BindingExpression {
   );
 }
 
+/*** Show whether the unchanged revision has a run that can still publish it. */
+function publicationOutstanding(): BindingExpression {
+  return publicationPhaseIs('accepted', 'approved', 'awaiting', 'publishing');
+}
+
 /*** Describe pending, failed, and accepted requests without claiming an unconfirmed publication. */
 function composerFeedback(): BindingExpression {
   const status = valueLabel(
@@ -3129,17 +3134,21 @@ function publicationRequestEvents(
   mode: 'later' | 'now',
 ): readonly EventBinding[] {
   const requirements = requestRequirements(mode);
-  const ready = whenAll(requirements.values, requirements.expected);
+  const ready = whenAll(
+    { ...requirements.values, outstanding: publicationOutstanding() },
+    { ...requirements.expected, outstanding: literal(false) },
+  );
+  const requested = whenAll({ requested: stateValue('publication.requested') });
   const runId = slotValue(operationId, SLOTS.publication, 'run.id');
   const accepted = whenAll({ requested: stateValue('publication.requested'), runId });
   return afterDraftSaved([
     deleteState('publication.requested'),
-    deleteState('publication.key'),
     setState('publication.requested', revisionKey(), ready),
+    deleteState('publication.key', requested),
     invoke(
       operationId,
       { ...savedDraftSelection(), ...(mode === 'later' ? localSchedule() : {}) },
-      { result: SLOTS.publication, when: ready },
+      { result: SLOTS.publication, when: requested },
     ),
     setState(
       'publication.status',
@@ -3165,6 +3174,16 @@ function unavailable(requirements: {
     literal(false),
     literal(true),
   );
+}
+
+/*** Disable a publication request that lacks requirements or would repeat an outstanding run. */
+function publicationUnavailable(mode: 'later' | 'now'): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: publicationOutstanding(),
+    cases: [{ key: true, value: literal(true) }],
+    fallback: unavailable(requestPrerequisites(mode)),
+  };
 }
 
 /*** Show one publishing choice's controls only while it is selected. */
@@ -3927,7 +3946,7 @@ const bindings: ComponentDataBindingRegistry = {
   ]),
   'composer-check-status-action': visibleWhen(
     'composer-check-status-action',
-    publicationPhaseIs('accepted', 'approved', 'awaiting', 'publishing'),
+    publicationOutstanding(),
   ),
   'composer-check-status': pressBinding('composer-check-status', 'Button', [
     ...refreshContent(),
@@ -3969,7 +3988,7 @@ const bindings: ComponentDataBindingRegistry = {
       'Button',
       publicationRequestEvents('projects.social.publications.publish', 'now'),
     ),
-    props: { disabled: { value: unavailable(requestPrerequisites('now')) } },
+    props: { disabled: { value: publicationUnavailable('now') } },
   },
   'schedule-confirm': {
     ...pressBinding(
@@ -3977,7 +3996,7 @@ const bindings: ComponentDataBindingRegistry = {
       'Button',
       publicationRequestEvents('projects.social.publications.schedule', 'later'),
     ),
-    props: { disabled: { value: unavailable(requestPrerequisites('later')) } },
+    props: { disabled: { value: publicationUnavailable('later') } },
   },
   'composer-publication-status': textBinding('composer-publication-status', composerFeedback()),
   'library-compose': navigate('library-compose', 'Button', '/calendar'),
