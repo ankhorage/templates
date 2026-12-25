@@ -42,6 +42,14 @@ export interface AnkhAuthoringInputContext {
     readonly capabilities: readonly Capability[];
   };
   readonly draft?: AnkhAuthoringDraftContext;
+  /*** State paths the host can actually be read from; no state read is offered without them. */
+  readonly stateSources?: readonly AnkhAuthoringStateSource[];
+}
+
+/*** One readable host state path and the label it is chosen by. */
+export interface AnkhAuthoringStateSource {
+  readonly label: string;
+  readonly path: string;
 }
 
 /*** Draft collection of `AnkhAuthoringDraftContext` edited by one control. */
@@ -146,6 +154,7 @@ export interface AnkhAuthoringInputTarget {
   readonly node: UiNode;
   readonly registry: ComponentDataBindingRegistry;
   readonly screenId: string;
+  readonly stateSources: AnkhAuthoringInputContext['stateSources'];
   readonly theme: ThemeConfig | undefined;
 }
 

@@ -42,6 +42,7 @@ export function createAnkhAuthoringInputs(
   }
   const target: AnkhAuthoringInputTarget = {
     bindingCapabilities: authoringInputs.bindingCapabilities,
+    stateSources: authoringInputs.stateSources,
     draft: authoringInputs.draft,
     mutationCapabilities: input.mutationCapabilities,
     mutationContext: input.mutationContext,

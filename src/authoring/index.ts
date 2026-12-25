@@ -11,6 +11,7 @@ export type {
   AnkhAuthoringMediaDraft,
   AnkhAuthoringMediaDraftContext,
   AnkhAuthoringScreenDraftContext,
+  AnkhAuthoringStateSource,
   ApplyAnkhAuthoringDraftMutationInput,
   ApplyAnkhAuthoringDraftMutationResult,
   ApplyAnkhMediaDraftMutationInput,
