@@ -36,10 +36,12 @@ interface ScreenControl {
 }
 
 type Surface = 'desktop' | 'mobile';
+type CardDensity = 'compact' | 'regular';
 
 /***
  * Present the screen registry as one card per screen, in a ContentRail or an opted-in vertical list
- * from the `md` breakpoint and a Carousel below it. Cards offer selection and removal only for the host capabilities supplied,
+ * from the `md` breakpoint and a Carousel below it. Vertical list cards are compact and omit the screen
+ * description. Cards offer selection and removal only for the host capabilities supplied,
  * and never reordering, because `ScreenRegistry` publishes no ordered semantics.
  */
 export function createAnkhScreenBrowser(
@@ -50,8 +52,9 @@ export function createAnkhScreenBrowser(
     left.id.localeCompare(right.id),
   );
   const actions = screenActions(input);
-  const desktop = screens.map((screen) => createCard('desktop', screen, actions));
-  const mobile = screens.map((screen) => createCard('mobile', screen, actions));
+  const density = input.screenBrowserPresentation === 'vertical-list' ? 'compact' : 'regular';
+  const desktop = screens.map((screen) => createCard('desktop', screen, actions, density));
+  const mobile = screens.map((screen) => createCard('mobile', screen, actions, 'regular'));
   const feedback = createFeedback();
   return {
     bindings: Object.fromEntries(
@@ -213,18 +216,22 @@ function createMobileCarousel(cards: readonly UiNode[]): UiNode {
 /***
  * Render one canonical screen identity as a card with its available actions. Every generated node ID
  * is a fixed role and surface followed by the screen ID, so no screen ID can collide with another.
+ * A compact card drops the description to stay short and wraps its actions inside a narrow panel.
  */
 function createCard(
   surface: Surface,
   screen: ScreenRegistry[string],
   actions: readonly ScreenAction[],
+  density: CardDensity,
 ) {
   const controls = actions.map((action) => createButton(surface, screen.id, action));
   const node: UiNode = {
     id: `ankh-screen-card-${surface}-${screen.id}`,
     type: 'Card',
     props: {
-      description: screen.description ?? `Canonical screen ID: ${screen.id}`,
+      ...(density === 'compact'
+        ? { compact: true }
+        : { description: screen.description ?? `Canonical screen ID: ${screen.id}` }),
       title: screen.title ?? screen.name,
       tone: 'outline',
     },
@@ -237,7 +244,7 @@ function createCard(
       {
         id: `ankh-screen-actions-${surface}-${screen.id}`,
         type: 'View',
-        props: { direction: 'row', gap: 's' },
+        props: { direction: 'row', gap: 's', ...(density === 'compact' && { wrap: 'wrap' }) },
         children: controls.map((control) => control.node),
       },
     ],
