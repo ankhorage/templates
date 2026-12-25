@@ -1,5 +1,19 @@
 # @ankhorage/templates
 
+## 13.33.0
+
+### Minor Changes
+
+- dcc0e1f: PropBinding drafts can switch between the Contracts binding expression forms through ZORA union
+  choices, including nested expressions, lifecycle values and literal value types. Capability sources
+  come from the host's `bindingCapabilities`, and state sources from the new optional
+  `authoringInputs.stateSources`. A draft keeps a source it already reads but cannot introduce one the
+  host does not offer. Requires `@ankhorage/zora` 36.1.0.
+
+### Patch Changes
+
+- 6728dfe: Update dependencies: `@ankhorage/contracts`, `@ankhorage/data-sources`, `@ankhorage/zora`.
+
 ## 13.32.11
 
 ### Patch Changes

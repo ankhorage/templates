@@ -26,7 +26,7 @@ the returned value at `draftPath`, and supplies the drafts again. Templates neve
 
 Kind: `unknown`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:55:1`
+Source: `src/types/ankh-authoring-inputs.ts:63:1`
 
 Resolved input of one draft event: the flat Structure mutation whose `path` is relative to the
 drafted value, and the canonical identity of that value. Exactly the name matching the draft
@@ -47,12 +47,13 @@ Canonical target and host inputs required to compose property and binding contro
 | bindingCapabilities | property | `{ readonly apis: ApiDefinitionRegistry; readonly capabilities: readonly Capability[]; }` | no | Owner catalogs from which Runtime binding metadata derives selectable event targets. |
 | draft | property | `AnkhAuthoringDraftContext` | no |  |
 | screenId | property | `string` | yes |  |
+| stateSources | property | `readonly AnkhAuthoringStateSource[]` | no | State paths the host can actually be read from; no state read is offered without them. |
 
 ## AnkhAuthoringMediaDraft
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:91:1`
+Source: `src/types/ankh-authoring-inputs.ts:99:1`
 
 Values of one URL media registration before it is submitted.
 
@@ -68,7 +69,7 @@ Values of one URL media registration before it is submitted.
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:83:1`
+Source: `src/types/ankh-authoring-inputs.ts:91:1`
 
 Host-owned URL registration draft. The host capability receives ZORA's Structure mutations with
 `draftPath`, applies them with `applyAnkhMediaDraftMutation`, and supplies the value again.
@@ -85,7 +86,7 @@ Host-owned URL registration draft. The host capability receives ZORA's Structure
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:112:1`
+Source: `src/types/ankh-authoring-inputs.ts:120:1`
 
 Host-owned blank screen draft. The host capability receives ZORA's Structure mutations with
 `draftPath`, applies them with `applyAnkhScreenDraftMutation`, and supplies the value again.
@@ -107,6 +108,21 @@ Source: `src/types/manifest-authoring.ts:69:1`
 Resolved input of one screen-detail projection event: the flat Structure mutation whose `path` is
 relative to the projected descriptor, the immutable screen identity, and the ScreenSpec path of that
 descriptor. Host-supplied context fields arrive beside these and stay host-owned.
+
+## AnkhAuthoringStateSource
+
+Kind: `type`
+Module: `src/types/ankh-authoring-inputs.ts`
+Source: `src/types/ankh-authoring-inputs.ts:50:1`
+
+One readable host state path and the label it is chosen by.
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| label | property | `string` | yes |  |
+| path | property | `string` | yes |  |
 
 ## AnkhAuthoringThemeMutationRequest
 
@@ -232,7 +248,7 @@ keeps the draft: nothing is stored here, and manifest submission stays with the 
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:65:1`
+Source: `src/types/ankh-authoring-inputs.ts:73:1`
 
 One emitted draft mutation with the same owner values the controls were composed from.
 
@@ -250,7 +266,7 @@ One emitted draft mutation with the same owner values the controls were composed
 
 Kind: `unknown`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:75:1`
+Source: `src/types/ankh-authoring-inputs.ts:83:1`
 
 The next value for the host to store at the request's `draftPath`, or why nothing changed.
 
@@ -273,7 +289,7 @@ stored here and the manifest does not change.
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:98:1`
+Source: `src/types/ankh-authoring-inputs.ts:106:1`
 
 One emitted media draft mutation with the draft its controls were composed from.
 
@@ -288,7 +304,7 @@ One emitted media draft mutation with the draft its controls were composed from.
 
 Kind: `unknown`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:104:1`
+Source: `src/types/ankh-authoring-inputs.ts:112:1`
 
 The next media draft for the host to store, or why nothing changed.
 
@@ -311,7 +327,7 @@ stored here and the manifest does not change until the host applies `createScree
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:120:1`
+Source: `src/types/ankh-authoring-inputs.ts:128:1`
 
 One emitted screen draft mutation with the draft its controls were composed from.
 
@@ -326,7 +342,7 @@ One emitted screen draft mutation with the draft its controls were composed from
 
 Kind: `unknown`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:126:1`
+Source: `src/types/ankh-authoring-inputs.ts:134:1`
 
 The next screen draft for the host to store, or why nothing changed.
 

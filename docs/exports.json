@@ -64,7 +64,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 55,
+      "line": 63,
       "column": 1
     },
     "exportPaths": [
@@ -91,7 +91,8 @@
       "src/index.ts"
     ],
     "relatedSymbols": [
-      "AnkhAuthoringDraftContext"
+      "AnkhAuthoringDraftContext",
+      "AnkhAuthoringStateSource"
     ],
     "signatures": [],
     "members": [
@@ -115,6 +116,13 @@
         "type": "string",
         "required": true,
         "description": null
+      },
+      {
+        "name": "stateSources",
+        "kind": "property",
+        "type": "readonly AnkhAuthoringStateSource[]",
+        "required": false,
+        "description": "State paths the host can actually be read from; no state read is offered without them."
       }
     ],
     "structuredRows": []
@@ -128,7 +136,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 91,
+      "line": 99,
       "column": 1
     },
     "exportPaths": [
@@ -170,7 +178,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 83,
+      "line": 91,
       "column": 1
     },
     "exportPaths": [
@@ -214,7 +222,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 112,
+      "line": 120,
       "column": 1
     },
     "exportPaths": [
@@ -267,6 +275,41 @@
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "AnkhAuthoringStateSource",
+    "description": "One readable host state path and the label it is chosen by.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/ankh-authoring-inputs.ts",
+    "sourceLocation": {
+      "filePath": "src/types/ankh-authoring-inputs.ts",
+      "line": 50,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "label",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "path",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
     "structuredRows": []
   },
   {
@@ -613,7 +656,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 65,
+      "line": 73,
       "column": 1
     },
     "exportPaths": [
@@ -672,7 +715,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 75,
+      "line": 83,
       "column": 1
     },
     "exportPaths": [
@@ -729,7 +772,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 98,
+      "line": 106,
       "column": 1
     },
     "exportPaths": [
@@ -766,7 +809,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 104,
+      "line": 112,
       "column": 1
     },
     "exportPaths": [
@@ -823,7 +866,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 120,
+      "line": 128,
       "column": 1
     },
     "exportPaths": [
@@ -860,7 +903,7 @@
     "modulePath": "src/types/ankh-authoring-inputs.ts",
     "sourceLocation": {
       "filePath": "src/types/ankh-authoring-inputs.ts",
-      "line": 126,
+      "line": 134,
       "column": 1
     },
     "exportPaths": [

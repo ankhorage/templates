@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.32.11",
+      "value": "v13.33.0",
       "color": "cb3837"
     },
     {
@@ -186,6 +186,17 @@
       ]
     },
     {
+      "path": "src/authoring/collectAnkhBindingPositions.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/resolveContractReference.ts",
+        "src/types/ankh-binding-positions.ts"
+      ],
+      "exports": [
+        "collectAnkhBindingPositions"
+      ]
+    },
+    {
       "path": "src/authoring/collectManifestNodeIds.ts",
       "isEntrypoint": false,
       "dependencies": [
@@ -299,6 +310,7 @@
       "isEntrypoint": false,
       "dependencies": [
         "src/authoring/createAnkhEventBindingDescriptor.ts",
+        "src/authoring/createAnkhPropBindingDescriptor.ts",
         "src/authoring/createPropertyContract.ts",
         "src/authoring/listThemeSwatchIds.ts",
         "src/authoring/resolveContractReference.ts",
@@ -481,6 +493,21 @@
       ],
       "exports": [
         "createAnkhMediaPoolProjection"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhPropBindingDescriptor.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/collectAnkhBindingPositions.ts",
+        "src/authoring/resolveContractReference.ts",
+        "src/authoring/toStructureValue.ts",
+        "src/constants/ankhAuthoringBindingChoices.ts",
+        "src/types/ankh-authoring-inputs.ts",
+        "src/types/ankh-binding-positions.ts"
+      ],
+      "exports": [
+        "createAnkhPropBindingDescriptor"
       ]
     },
     {
@@ -677,6 +704,7 @@
         "AnkhAuthoringScreens",
         "AnkhAuthoringScreenSelection",
         "AnkhAuthoringScreenUpsertAction",
+        "AnkhAuthoringStateSource",
         "AnkhAuthoringThemeMutationRequest",
         "AnkhComponentPicker",
         "AnkhComponentPickerPlacement",
@@ -1202,6 +1230,17 @@
       ]
     },
     {
+      "path": "src/constants/ankhAuthoringBindingChoices.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "ANKH_AUTHORING_BINDING_INITIAL_VALUES",
+        "ANKH_AUTHORING_LITERAL_CHOICES",
+        "ANKH_AUTHORING_LOOKUP_KEY_CHOICES",
+        "ANKH_AUTHORING_SOURCE_FREE_CHOICES"
+      ]
+    },
+    {
       "path": "src/constants/ankhAuthoringDraft.ts",
       "isEntrypoint": false,
       "dependencies": [],
@@ -1335,6 +1374,7 @@
         "AnkhAuthoringMediaDraftContext",
         "AnkhAuthoringScreenDraftContext",
         "AnkhAuthoringScreenMutationRequest",
+        "AnkhAuthoringStateSource",
         "AnkhAuthoringThemeMutationRequest",
         "AnkhComponentPicker",
         "AnkhComponentPickerPlacement",
@@ -1734,6 +1774,7 @@
         "AnkhAuthoringMediaDraft",
         "AnkhAuthoringMediaDraftContext",
         "AnkhAuthoringScreenDraftContext",
+        "AnkhAuthoringStateSource",
         "ApplyAnkhAuthoringDraftMutationInput",
         "ApplyAnkhAuthoringDraftMutationResult",
         "ApplyAnkhMediaDraftMutationInput",
@@ -1767,6 +1808,14 @@
         "AnkhAuthoringScreens",
         "AnkhAuthoringScreenSelection",
         "AnkhAuthoringScreenUpsertAction"
+      ]
+    },
+    {
+      "path": "src/types/ankh-binding-positions.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "AnkhBindingPosition"
       ]
     },
     {
@@ -1929,7 +1978,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 55,
+        "line": 63,
         "column": 1
       },
       "exportPaths": [
@@ -1956,7 +2005,8 @@
         "src/index.ts"
       ],
       "relatedSymbols": [
-        "AnkhAuthoringDraftContext"
+        "AnkhAuthoringDraftContext",
+        "AnkhAuthoringStateSource"
       ],
       "signatures": [],
       "members": [
@@ -1980,6 +2030,13 @@
           "type": "string",
           "required": true,
           "description": null
+        },
+        {
+          "name": "stateSources",
+          "kind": "property",
+          "type": "readonly AnkhAuthoringStateSource[]",
+          "required": false,
+          "description": "State paths the host can actually be read from; no state read is offered without them."
         }
       ],
       "structuredRows": []
@@ -1993,7 +2050,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 91,
+        "line": 99,
         "column": 1
       },
       "exportPaths": [
@@ -2035,7 +2092,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 83,
+        "line": 91,
         "column": 1
       },
       "exportPaths": [
@@ -2079,7 +2136,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 112,
+        "line": 120,
         "column": 1
       },
       "exportPaths": [
@@ -2132,6 +2189,41 @@
       "relatedSymbols": [],
       "signatures": [],
       "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "AnkhAuthoringStateSource",
+      "description": "One readable host state path and the label it is chosen by.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/types/ankh-authoring-inputs.ts",
+      "sourceLocation": {
+        "filePath": "src/types/ankh-authoring-inputs.ts",
+        "line": 50,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [
+        {
+          "name": "label",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "path",
+          "kind": "property",
+          "type": "string",
+          "required": true,
+          "description": null
+        }
+      ],
       "structuredRows": []
     },
     {
@@ -2478,7 +2570,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 65,
+        "line": 73,
         "column": 1
       },
       "exportPaths": [
@@ -2537,7 +2629,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 75,
+        "line": 83,
         "column": 1
       },
       "exportPaths": [
@@ -2594,7 +2686,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 98,
+        "line": 106,
         "column": 1
       },
       "exportPaths": [
@@ -2631,7 +2723,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 104,
+        "line": 112,
         "column": 1
       },
       "exportPaths": [
@@ -2688,7 +2780,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 120,
+        "line": 128,
         "column": 1
       },
       "exportPaths": [
@@ -2725,7 +2817,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 126,
+        "line": 134,
         "column": 1
       },
       "exportPaths": [
@@ -7074,7 +7166,7 @@
       "description": "Hold the changed draft to its structure and to the value rules a structure cannot express.",
       "sourceLocation": {
         "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
-        "line": 69,
+        "line": 74,
         "column": 1
       }
     },
@@ -7083,7 +7175,7 @@
       "description": "Pair the capability a result selects with the input the draft already holds, so the result is held\nto that capability's fields while existing expressions stay accepted.",
       "sourceLocation": {
         "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
-        "line": 88,
+        "line": 93,
         "column": 1
       }
     },
@@ -7092,7 +7184,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
-        "line": 89,
+        "line": 94,
         "column": 9
       }
     },
@@ -7101,7 +7193,7 @@
       "description": "Recognize the draft collections a control can address.",
       "sourceLocation": {
         "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
-        "line": 99,
+        "line": 104,
         "column": 1
       }
     },
@@ -7110,7 +7202,7 @@
       "description": "Report a mutation that leaves the host draft unchanged.",
       "sourceLocation": {
         "filePath": "src/authoring/applyAnkhAuthoringDraftMutation.ts",
-        "line": 106,
+        "line": 111,
         "column": 1
       }
     },
@@ -7301,6 +7393,33 @@
         "filePath": "src/authoring/applyManifestThemeMutation.ts",
         "line": 108,
         "column": 1
+      }
+    },
+    {
+      "name": "collectAnkhBindingPositions",
+      "description": "Walk a draft value along its published Contracts descriptor. Only positions the contract names are\nvisited, so literal data is never mistaken for an expression. `lock` decides whether everything\nbelow a position is held unchanged.",
+      "sourceLocation": {
+        "filePath": "src/authoring/collectAnkhBindingPositions.ts",
+        "line": 18,
+        "column": 1
+      }
+    },
+    {
+      "name": "visit",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/authoring/collectAnkhBindingPositions.ts",
+        "line": 23,
+        "column": 9
+      }
+    },
+    {
+      "name": "child",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/authoring/collectAnkhBindingPositions.ts",
+        "line": 47,
+        "column": 11
       }
     },
     {
@@ -7596,7 +7715,7 @@
       "description": "Describe an EventBinding draft only for a published event with a Runtime-offered target.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 103,
+        "line": 99,
         "column": 1
       }
     },
@@ -7605,7 +7724,7 @@
       "description": "Explain why no draft of this identity can be edited.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 119,
+        "line": 115,
         "column": 1
       }
     },
@@ -7686,7 +7805,7 @@
       "description": "Render no controls while retaining any explicit unavailable states.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringInputs.ts",
-        "line": 65,
+        "line": 66,
         "column": 1
       }
     },
@@ -8281,6 +8400,132 @@
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhMediaPoolProjection.ts",
         "line": 137,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhPropBindingDescriptor",
+      "description": "Describe one PropBinding draft. Its open expression unions are switched through ZORA choices,\nstate and capability sources come only from the host catalogs, and the accepted value may keep a\nsource the draft already reads but cannot introduce another one.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "line": 37,
+        "column": 1
+      }
+    },
+    {
+      "name": "listSources",
+      "description": "Collect the readable capabilities and state paths the host actually supplies.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "line": 64,
+        "column": 1
+      }
+    },
+    {
+      "name": "isLockedState",
+      "description": "A state read stays unchanged in place unless its literal path can be chosen from the host.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "line": 79,
+        "column": 1
+      }
+    },
+    {
+      "name": "readSource",
+      "description": "Name the source one expression position reads, if it reads any.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "line": 85,
+        "column": 1
+      }
+    },
+    {
+      "name": "listReads",
+      "description": "List every source one visited draft reads.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "line": 102,
+        "column": 1
+      }
+    },
+    {
+      "name": "literalPath",
+      "description": "Read the path of a state read that names it literally.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "line": 107,
+        "column": 1
+      }
+    },
+    {
+      "name": "isOfferedRead",
+      "description": "Hold a newly introduced read to the sources the host offers.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "line": 115,
+        "column": 1
+      }
+    },
+    {
+      "name": "createPresentation",
+      "description": "Hint every visited position: its choices, its host options or why it cannot change.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "line": 125,
+        "column": 1
+      }
+    },
+    {
+      "name": "additionHints",
+      "description": "Declare what an added list item, map entry or absent optional field starts with, because the\nstructure alone cannot build a value of a recursive contract.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "line": 157,
+        "column": 1
+      }
+    },
+    {
+      "name": "expressionChoices",
+      "description": "Offer only the expression forms the host can supply a valid starting value for.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "line": 181,
+        "column": 1
+      }
+    },
+    {
+      "name": "stateHints",
+      "description": "Choose the literal state path from the host, keeping the one already read selectable.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "line": 201,
+        "column": 1
+      }
+    },
+    {
+      "name": "capabilityHints",
+      "description": "Choose the capability from the host sources, keeping the one already read selectable.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "line": 224,
+        "column": 1
+      }
+    },
+    {
+      "name": "keepOption",
+      "description": "Keep the current source among the options even when the host no longer offers it.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "line": 247,
+        "column": 1
+      }
+    },
+    {
+      "name": "presentationKey",
+      "description": "Key one value path the way ZORA looks presentation hints up.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "line": 254,
         "column": 1
       }
     },
@@ -13700,6 +13945,16 @@
         "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
       },
       {
+        "fromPath": "src/authoring/collectAnkhBindingPositions.ts",
+        "toPath": "src/types/ankh-binding-positions.ts",
+        "sourcePath": "src/authoring/collectAnkhBindingPositions.ts"
+      },
+      {
+        "fromPath": "src/authoring/collectAnkhBindingPositions.ts",
+        "toPath": "src/authoring/resolveContractReference.ts",
+        "sourcePath": "src/authoring/collectAnkhBindingPositions.ts"
+      },
+      {
         "fromPath": "src/authoring/collectManifestNodeIds.ts",
         "toPath": "src/authoring/ui-node-mutation.ts",
         "sourcePath": "src/authoring/collectManifestNodeIds.ts"
@@ -13837,6 +14092,11 @@
       {
         "fromPath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
         "toPath": "src/authoring/createAnkhEventBindingDescriptor.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
+        "toPath": "src/authoring/createAnkhPropBindingDescriptor.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
       },
       {
@@ -14103,6 +14363,36 @@
         "fromPath": "src/authoring/createAnkhMediaPoolProjection.ts",
         "toPath": "src/authoring/listMediaAssets.ts",
         "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "toPath": "src/constants/ankhAuthoringBindingChoices.ts",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "toPath": "src/types/ankh-binding-positions.ts",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "toPath": "src/authoring/collectAnkhBindingPositions.ts",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "toPath": "src/authoring/resolveContractReference.ts",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "toPath": "src/authoring/toStructureValue.ts",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
       },
       {
         "fromPath": "src/authoring/createAnkhScreenBrowser.ts",
@@ -15843,6 +16133,60 @@
         "sourcePath": "src/authoring/applyManifestThemeMutation.ts"
       },
       {
+        "fromSymbol": "visit",
+        "toSymbol": "resolveContractReference",
+        "callExpression": "resolveContractReference",
+        "sourcePath": "src/authoring/collectAnkhBindingPositions.ts"
+      },
+      {
+        "fromSymbol": "visit",
+        "toSymbol": "visit",
+        "callExpression": "visit",
+        "sourcePath": "src/authoring/collectAnkhBindingPositions.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/collectAnkhBindingPositions.ts",
+        "toSymbol": "validateValue",
+        "callExpression": "validateValue",
+        "sourcePath": "src/authoring/collectAnkhBindingPositions.ts"
+      },
+      {
+        "fromSymbol": "visit",
+        "toSymbol": "lock",
+        "callExpression": "lock",
+        "sourcePath": "src/authoring/collectAnkhBindingPositions.ts"
+      },
+      {
+        "fromSymbol": "child",
+        "toSymbol": "visit",
+        "callExpression": "visit",
+        "sourcePath": "src/authoring/collectAnkhBindingPositions.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/collectAnkhBindingPositions.ts",
+        "toSymbol": "child",
+        "callExpression": "child",
+        "sourcePath": "src/authoring/collectAnkhBindingPositions.ts"
+      },
+      {
+        "fromSymbol": "visit",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/collectAnkhBindingPositions.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/collectAnkhBindingPositions.ts",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/collectAnkhBindingPositions.ts"
+      },
+      {
+        "fromSymbol": "collectAnkhBindingPositions",
+        "toSymbol": "visit",
+        "callExpression": "visit",
+        "sourcePath": "src/authoring/collectAnkhBindingPositions.ts"
+      },
+      {
         "fromSymbol": "src/authoring/collectManifestNodeIds.ts",
         "toSymbol": "collectUiNodeIds",
         "callExpression": "collectUiNodeIds",
@@ -16194,6 +16538,12 @@
         "fromSymbol": "accepts",
         "toSymbol": "accepts",
         "callExpression": "contract.accepts",
+        "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
+      },
+      {
+        "fromSymbol": "propBindingDescriptor",
+        "toSymbol": "createAnkhPropBindingDescriptor",
+        "callExpression": "createAnkhPropBindingDescriptor",
         "sourcePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts"
       },
       {
@@ -16969,6 +17319,198 @@
         "toSymbol": "collectMediaAssetUsages",
         "callExpression": "collectMediaAssetUsages",
         "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
+      },
+      {
+        "fromSymbol": "createAnkhPropBindingDescriptor",
+        "toSymbol": "listSources",
+        "callExpression": "listSources",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "createAnkhPropBindingDescriptor",
+        "toSymbol": "collectAnkhBindingPositions",
+        "callExpression": "collectAnkhBindingPositions",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "createAnkhPropBindingDescriptor",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "toSymbol": "isLockedState",
+        "callExpression": "isLockedState",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "createAnkhPropBindingDescriptor",
+        "toSymbol": "listReads",
+        "callExpression": "listReads",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "accepts",
+        "toSymbol": "listReads",
+        "callExpression": "listReads",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "accepts",
+        "toSymbol": "collectAnkhBindingPositions",
+        "callExpression": "collectAnkhBindingPositions",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "accepts",
+        "toSymbol": "toStructureValue",
+        "callExpression": "toStructureValue",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "toSymbol": "isDeepEqual",
+        "callExpression": "isDeepEqual",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "toSymbol": "isOfferedRead",
+        "callExpression": "isOfferedRead",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "createAnkhPropBindingDescriptor",
+        "toSymbol": "createPresentation",
+        "callExpression": "createPresentation",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "listSources",
+        "toSymbol": "collectBindingCapabilityOptions",
+        "callExpression": "collectBindingCapabilityOptions",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "isLockedState",
+        "toSymbol": "readSource",
+        "callExpression": "readSource",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "isLockedState",
+        "toSymbol": "literalPath",
+        "callExpression": "literalPath",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "readSource",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "readSource",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "toSymbol": "readSource",
+        "callExpression": "readSource",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "literalPath",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "literalPath",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "isOfferedRead",
+        "toSymbol": "literalPath",
+        "callExpression": "literalPath",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "createPresentation",
+        "toSymbol": "expressionChoices",
+        "callExpression": "expressionChoices",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "toSymbol": "presentationKey",
+        "callExpression": "presentationKey",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "toSymbol": "additionHints",
+        "callExpression": "additionHints",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "toSymbol": "stateHints",
+        "callExpression": "stateHints",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "toSymbol": "capabilityHints",
+        "callExpression": "capabilityHints",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "additionHints",
+        "toSymbol": "isRecord",
+        "callExpression": "isRecord",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhPropBindingDescriptor.ts",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "stateHints",
+        "toSymbol": "literalPath",
+        "callExpression": "literalPath",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "stateHints",
+        "toSymbol": "presentationKey",
+        "callExpression": "presentationKey",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "stateHints",
+        "toSymbol": "keepOption",
+        "callExpression": "keepOption",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "capabilityHints",
+        "toSymbol": "presentationKey",
+        "callExpression": "presentationKey",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
+      },
+      {
+        "fromSymbol": "capabilityHints",
+        "toSymbol": "keepOption",
+        "callExpression": "keepOption",
+        "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
       },
       {
         "fromSymbol": "createAnkhScreenBrowser",
@@ -23786,6 +24328,11 @@
       {
         "fromSymbol": "AnkhAuthoringInputContext",
         "toType": "AnkhAuthoringDraftContext",
+        "sourcePath": "src/types/ankh-authoring-inputs.ts"
+      },
+      {
+        "fromSymbol": "AnkhAuthoringInputContext",
+        "toType": "AnkhAuthoringStateSource",
         "sourcePath": "src/types/ankh-authoring-inputs.ts"
       },
       {
