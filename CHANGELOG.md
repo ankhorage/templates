@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.32.4
+
+### Patch Changes
+
+- 0f8b21d: The `vertical-list` screen browser presentation now renders compact cards with the screen title, ID and actions, without the description, and wraps the actions inside the card in narrow editor panels.
+
 ## 13.32.3
 
 ### Patch Changes

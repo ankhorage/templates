@@ -9417,44 +9417,46 @@ no control is rendered, so the media pool stays read-only.</p>
   </section><section id="view-src-authoring-createankhscreenbrowser-ts" class="view" data-view="src/authoring/createAnkhScreenBrowser.ts" hidden>
     <section class="panel">
       <h2>src/authoring/createAnkhScreenBrowser.ts</h2>
-      <article class="item" data-search="createAnkhScreenBrowser src/authoring/createAnkhScreenBrowser.ts Present the screen registry as one card per screen, in a ContentRail or an opted-in vertical list&#10;from the `md` breakpoint and a Carousel below it. Cards offer selection and removal only for the host capabilities supplied,&#10;and never reordering, because `ScreenRegistry` publishes no ordered semantics.">
+      <article class="item" data-search="createAnkhScreenBrowser src/authoring/createAnkhScreenBrowser.ts Present the screen registry as one card per screen, in a ContentRail or an opted-in vertical list&#10;from the `md` breakpoint and a Carousel below it. Vertical list cards are compact and omit the screen&#10;description. Cards offer selection and removal only for the host capabilities supplied,&#10;and never reordering, because `ScreenRegistry` publishes no ordered semantics.">
     <h3>createAnkhScreenBrowser</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:45:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:47:1</code></p>
     <p>Present the screen registry as one card per screen, in a ContentRail or an opted-in vertical list
-from the `md` breakpoint and a Carousel below it. Cards offer selection and removal only for the host capabilities supplied,
+from the `md` breakpoint and a Carousel below it. Vertical list cards are compact and omit the screen
+description. Cards offer selection and removal only for the host capabilities supplied,
 and never reordering, because `ScreenRegistry` publishes no ordered semantics.</p>
   </article><article class="item" data-search="screenActions src/authoring/createAnkhScreenBrowser.ts Offer each card action only with its host capability; removal also needs its request context.">
     <h3>screenActions</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:88:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:91:1</code></p>
     <p>Offer each card action only with its host capability; removal also needs its request context.</p>
   </article><article class="item" data-search="createFeedback src/authoring/createAnkhScreenBrowser.ts Show Runtime&#39;s own failure message when a screen request is rejected.">
     <h3>createFeedback</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:117:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:120:1</code></p>
     <p>Show Runtime&#39;s own failure message when a screen request is rejected.</p>
   </article><article class="item" data-search="createDesktopFrame src/authoring/createAnkhScreenBrowser.ts Keep the wide presentation from the `md` breakpoint upwards, as a rail unless a list is chosen.">
     <h3>createDesktopFrame</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:138:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:141:1</code></p>
     <p>Keep the wide presentation from the `md` breakpoint upwards, as a rail unless a list is chosen.</p>
   </article><article class="item" data-search="createRail src/authoring/createAnkhScreenBrowser.ts Scroll the cards horizontally with previous and next controls.">
     <h3>createRail</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:151:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:154:1</code></p>
     <p>Scroll the cards horizontally with previous and next controls.</p>
   </article><article class="item" data-search="createList src/authoring/createAnkhScreenBrowser.ts Stack the cards at the panel width; the surrounding host owns vertical scrolling.">
     <h3>createList</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:167:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:170:1</code></p>
     <p>Stack the cards at the panel width; the surrounding host owns vertical scrolling.</p>
   </article><article class="item" data-search="createMobileCarousel src/authoring/createAnkhScreenBrowser.ts Keep the narrow presentation in a swipeable, arrow-controlled Carousel below `md`.">
     <h3>createMobileCarousel</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:177:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:180:1</code></p>
     <p>Keep the narrow presentation in a swipeable, arrow-controlled Carousel below `md`.</p>
-  </article><article class="item" data-search="createCard src/authoring/createAnkhScreenBrowser.ts Render one canonical screen identity as a card with its available actions. Every generated node ID&#10;is a fixed role and surface followed by the screen ID, so no screen ID can collide with another.">
+  </article><article class="item" data-search="createCard src/authoring/createAnkhScreenBrowser.ts Render one canonical screen identity as a card with its available actions. Every generated node ID&#10;is a fixed role and surface followed by the screen ID, so no screen ID can collide with another.&#10;A compact card drops the description to stay short and wraps its actions inside a narrow panel.">
     <h3>createCard</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:217:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:221:1</code></p>
     <p>Render one canonical screen identity as a card with its available actions. Every generated node ID
-is a fixed role and surface followed by the screen ID, so no screen ID can collide with another.</p>
+is a fixed role and surface followed by the screen ID, so no screen ID can collide with another.
+A compact card drops the description to stay short and wraps its actions inside a narrow panel.</p>
   </article><article class="item" data-search="createButton src/authoring/createAnkhScreenBrowser.ts Submit one card action with its host context and the card&#39;s canonical screen ID.">
     <h3>createButton</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:249:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:256:1</code></p>
     <p>Submit one card action with its host context and the card&#39;s canonical screen ID.</p>
   </article>
     </section>

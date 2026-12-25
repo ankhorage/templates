@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.32.3",
+      "value": "v13.32.4",
       "color": "cb3837"
     },
     {
@@ -8286,10 +8286,10 @@
     },
     {
       "name": "createAnkhScreenBrowser",
-      "description": "Present the screen registry as one card per screen, in a ContentRail or an opted-in vertical list\nfrom the `md` breakpoint and a Carousel below it. Cards offer selection and removal only for the host capabilities supplied,\nand never reordering, because `ScreenRegistry` publishes no ordered semantics.",
+      "description": "Present the screen registry as one card per screen, in a ContentRail or an opted-in vertical list\nfrom the `md` breakpoint and a Carousel below it. Vertical list cards are compact and omit the screen\ndescription. Cards offer selection and removal only for the host capabilities supplied,\nand never reordering, because `ScreenRegistry` publishes no ordered semantics.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 45,
+        "line": 47,
         "column": 1
       }
     },
@@ -8298,7 +8298,7 @@
       "description": "Offer each card action only with its host capability; removal also needs its request context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 88,
+        "line": 91,
         "column": 1
       }
     },
@@ -8307,7 +8307,7 @@
       "description": "Show Runtime's own failure message when a screen request is rejected.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 117,
+        "line": 120,
         "column": 1
       }
     },
@@ -8316,7 +8316,7 @@
       "description": "Keep the wide presentation from the `md` breakpoint upwards, as a rail unless a list is chosen.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 138,
+        "line": 141,
         "column": 1
       }
     },
@@ -8325,7 +8325,7 @@
       "description": "Scroll the cards horizontally with previous and next controls.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 151,
+        "line": 154,
         "column": 1
       }
     },
@@ -8334,7 +8334,7 @@
       "description": "Stack the cards at the panel width; the surrounding host owns vertical scrolling.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 167,
+        "line": 170,
         "column": 1
       }
     },
@@ -8343,16 +8343,16 @@
       "description": "Keep the narrow presentation in a swipeable, arrow-controlled Carousel below `md`.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 177,
+        "line": 180,
         "column": 1
       }
     },
     {
       "name": "createCard",
-      "description": "Render one canonical screen identity as a card with its available actions. Every generated node ID\nis a fixed role and surface followed by the screen ID, so no screen ID can collide with another.",
+      "description": "Render one canonical screen identity as a card with its available actions. Every generated node ID\nis a fixed role and surface followed by the screen ID, so no screen ID can collide with another.\nA compact card drops the description to stay short and wraps its actions inside a narrow panel.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 217,
+        "line": 221,
         "column": 1
       }
     },
@@ -8361,7 +8361,7 @@
       "description": "Submit one card action with its host context and the card's canonical screen ID.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 249,
+        "line": 256,
         "column": 1
       }
     },
