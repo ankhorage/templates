@@ -1,6 +1,6 @@
 {
   "name": "@ankhorage/templates",
-  "version": "13.32.0",
+  "version": "13.32.1",
   "description": "Portable Ankhorage app templates, presets, and manifest authoring helpers.",
   "keywords": [
     "ankhorage",
@@ -288,7 +288,7 @@
     "@ankhorage/runtime": "^6.8.9",
     "@ankhorage/structure": "^0.5.1",
     "@ankhorage/utility": "^1.14.0",
-    "@ankhorage/zora": "^35.1.0"
+    "@ankhorage/zora": "^35.1.1"
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.8",

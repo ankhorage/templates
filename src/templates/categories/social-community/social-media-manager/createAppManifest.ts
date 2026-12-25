@@ -2507,10 +2507,11 @@ function libraryContentType(): BindingExpression {
 }
 
 /***
- * Read one upload lifecycle value of the library uploader only; other operations on the screen
+ * Read one lifecycle value of the named library controls only; other operations on the screen
  * leave it unresolved so the authored default applies.
  */
-function libraryUploadState(
+function libraryOperationState(
+  nodeIds: readonly string[],
   status: 'error' | 'loading' | 'success',
   value: BindingExpression,
   fallback: BindingExpression,
@@ -2518,27 +2519,47 @@ function libraryUploadState(
   return {
     kind: 'lookup',
     source: { capability: 'runtime.eventOperation', path: 'nodeId' },
-    cases: [
-      {
-        key: 'library-media-uploader',
-        value: {
-          kind: 'lookup',
-          source: { capability: 'runtime.eventOperation', path: 'status' },
-          cases: [{ key: status, value }],
-          fallback,
-        },
+    cases: nodeIds.map((key) => ({
+      key,
+      value: {
+        kind: 'lookup',
+        source: { capability: 'runtime.eventOperation', path: 'status' },
+        cases: [{ key: status, value }],
+        fallback,
       },
-    ],
+    })),
     fallback,
   };
 }
 
-/*** Keep selection, detail reads and the authenticated preview in step with one media grid. */
+/*** Show one loading or error line while either media grid owns that selection operation state. */
+function librarySelectionStatus(
+  componentId: string,
+  status: 'error' | 'loading',
+): ComponentDataBindingRegistry[string] {
+  return libraryVisibility(
+    componentId,
+    libraryOperationState(
+      ['library-media-explorer', 'library-compact-media-explorer'],
+      status,
+      literal(true),
+      literal(false),
+    ),
+  );
+}
+
+/***
+ * Load details and the authenticated preview from the selection event alone. MediaExplorer emits
+ * activation in the same tick, and Runtime's single-flight would reject one of two bound chains.
+ */
 function libraryGridBinding(componentId: string): ComponentDataBindingRegistry[string] {
-  const activatedMediaId: BindingExpression = {
-    capability: 'explorer.activate' as Capability['id'],
-    path: 'payload.id',
-  };
+  const selection = (path: string): BindingExpression => ({
+    capability: 'explorer.selectionChange' as Capability['id'],
+    path,
+  });
+  const mediaId = selection('payload.selectedIds.0');
+  const detailId = slotValue('projects.social.media.read', SLOTS.mediaDetail, 'mediaId');
+  const url = slotValue('projects.social.media.content', SLOTS.mediaContent, 'url');
   return {
     componentId,
     componentType: 'MediaExplorer',
@@ -2548,35 +2569,22 @@ function libraryGridBinding(componentId: string): ComponentDataBindingRegistry[s
     },
     events: {
       selectionChange: [
-        setState('library.selectedMediaIds', {
-          capability: 'explorer.selectionChange' as Capability['id'],
-          path: 'payload.selectedIds',
-        }),
-        deleteState('library.selectedMediaId', {
-          source: {
-            capability: 'explorer.selectionChange' as Capability['id'],
-            path: 'payload.selectedIds.0',
-          },
-          operator: 'notExists',
-        }),
-      ],
-      activate: [
+        setState('library.selectedMediaIds', selection('payload.selectedIds')),
         deleteState('library.previewUrl'),
-        setState('library.selectedMediaId', activatedMediaId),
+        deleteState('library.selectedMediaId'),
+        setState('library.selectedMediaId', mediaId, { source: mediaId, operator: 'exists' }),
         invoke(
           'projects.social.media.read',
-          { mediaId: activatedMediaId },
-          { result: SLOTS.mediaDetail },
+          { mediaId },
+          { result: SLOTS.mediaDetail, when: { source: mediaId, operator: 'exists' } },
         ),
         invoke(
           'projects.social.media.content',
-          { mediaId: activatedMediaId },
-          { result: SLOTS.mediaContent },
+          { mediaId },
+          { result: SLOTS.mediaContent, when: whenAll({ mediaId, detailId }) },
         ),
-        setState(
-          'library.previewUrl',
-          slotValue('projects.social.media.content', SLOTS.mediaContent, 'url'),
-        ),
+        // A skipped read keeps the previous content result, so the current read must have succeeded.
+        setState('library.previewUrl', url, whenAll({ mediaId, detailId, url })),
       ],
     },
   };
@@ -3465,7 +3473,8 @@ const bindings: ComponentDataBindingRegistry = {
     componentType: 'Uploader',
     props: {
       errorText: {
-        value: libraryUploadState(
+        value: libraryOperationState(
+          ['library-media-uploader'],
           'error',
           { capability: 'runtime.eventOperation', path: 'errorMessage' },
           // Resolves as missing, which keeps the Uploader's own validation message visible.
@@ -3473,14 +3482,19 @@ const bindings: ComponentDataBindingRegistry = {
         ),
       },
       uploadState: {
-        value: libraryUploadState('loading', literal('uploading'), literal('idle')),
+        value: libraryOperationState(
+          ['library-media-uploader'],
+          'loading',
+          literal('uploading'),
+          literal('idle'),
+        ),
       },
     },
     events: { uploadRequest: [...libraryUploadRequests()] },
   },
   'library-upload-success': libraryVisibility(
     'library-upload-success',
-    libraryUploadState('success', literal(true), literal(false)),
+    libraryOperationState(['library-media-uploader'], 'success', literal(true), literal(false)),
   ),
   'library-media-explorer': libraryGridBinding('library-media-explorer'),
   'library-compact-media-explorer': libraryGridBinding('library-compact-media-explorer'),
@@ -3540,6 +3554,10 @@ const bindings: ComponentDataBindingRegistry = {
     'library-compact-content',
     libraryHasSelection(true),
   ),
+  'library-detail-loading': librarySelectionStatus('library-detail-loading', 'loading'),
+  'library-detail-error': librarySelectionStatus('library-detail-error', 'error'),
+  'library-compact-loading': librarySelectionStatus('library-compact-loading', 'loading'),
+  'library-compact-error': librarySelectionStatus('library-compact-error', 'error'),
   'library-detail-selection': librarySelectionBinding('library-detail-selection'),
   'library-compact-selected': librarySelectionBinding('library-compact-selected'),
   'library-detail-metadata': {
@@ -4508,6 +4526,7 @@ function libraryMasterPane(): UiNode {
             view('library-compact-row', { direction: 'row', align: 'center', gap: 's' }, [
               librarySelectionTile('library-compact-selected', 148),
               view('library-compact-actions', { flex: 1, gap: 's' }, [
+                ...librarySelectionStatusLines('library-compact'),
                 action('library-compact-use-in-post', 'Use in post'),
                 action('library-compact-delete-media', 'Delete', { variant: 'outline' }),
               ]),
@@ -4517,6 +4536,18 @@ function libraryMasterPane(): UiNode {
       ]),
     ],
   );
+}
+
+/*** Report a running or failed detail and preview read for one selected asset. */
+function librarySelectionStatusLines(prefix: string): readonly UiNode[] {
+  return [
+    view(`${prefix}-loading`, { when: false }, [
+      copy(`${prefix}-loading-copy`, 'Loading asset details…', 'bodySmall'),
+    ]),
+    view(`${prefix}-error`, { when: false }, [
+      copy(`${prefix}-error-copy`, 'The asset could not be loaded. Select it again.', 'bodySmall'),
+    ]),
+  ];
 }
 
 /*** Compose the wide-layout detail panel; actions exist only while an asset is selected. */
@@ -4534,6 +4565,7 @@ function libraryDetailPane(): UiNode {
             librarySelectionTile('library-detail-selection', 256),
           ]),
           { id: 'library-detail-metadata', type: 'DescriptionList', props: { items: [] } },
+          ...librarySelectionStatusLines('library-detail'),
           action('library-use-in-post', 'Use in post'),
           action('library-delete-media', 'Delete', { variant: 'outline' }),
         ]),
