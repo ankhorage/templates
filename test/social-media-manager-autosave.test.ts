@@ -154,7 +154,7 @@ test('New post drains pending edits and never revives the previous draft', async
   await host.dispatch('content-new-post');
   await first;
 
-  expect(host.operations()).toEqual(['drafts.create', 'content.list']);
+  expect(host.operations()).toEqual(['drafts.create', 'drafts.list', 'content.list']);
   expect(host.read('draft.id')).toBeUndefined();
   expect(host.prop('composer-draft-status', 'children')).toBe('New draft');
 
@@ -163,7 +163,12 @@ test('New post drains pending edits and never revives the previous draft', async
 
   await type(host, 'composer-title-input', 'Second');
 
-  expect(host.operations()).toEqual(['drafts.create', 'content.list', 'drafts.create']);
+  expect(host.operations()).toEqual([
+    'drafts.create',
+    'drafts.list',
+    'content.list',
+    'drafts.create',
+  ]);
   expect(host.read('draft.id')).toBe('draft-2');
 });
 
