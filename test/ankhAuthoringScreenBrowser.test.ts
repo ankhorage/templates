@@ -170,7 +170,9 @@ test('stacks the desktop cards vertically when the host selects the list present
   });
   expect(listNode?.type).toBe('View');
   expect(listNode?.props).toEqual({ direction: 'column', gap: 's' });
-  expect(listNode?.children).toEqual(find(railNodes, 'ankh-screen-rail')?.children);
+  expect(listNode?.children?.map(({ id }) => id)).toEqual(
+    find(railNodes, 'ankh-screen-rail')?.children?.map(({ id }) => id),
+  );
   expect(listNodes.some(({ type }) => type === 'ContentRail')).toBe(false);
   expect(find(listNodes, 'ankh-screen-browser-mobile')).toEqual(
     find(railNodes, 'ankh-screen-browser-mobile'),
@@ -179,6 +181,28 @@ test('stacks the desktop cards vertically when the host selects the list present
   expect(list.routes).toEqual(rail.routes);
   expect(list.operationActions).toEqual(rail.operationActions);
   expect(list.ownerGaps).toEqual(rail.ownerGaps);
+});
+
+test('renders compact list cards with title, identity and actions that wrap', () => {
+  const authored = configure({
+    ...removal,
+    screenBrowserPresentation: 'vertical-list',
+    screenSelection,
+  });
+  const list = flatten(authored.screens.screens).find(({ id }) => id === 'ankh-screen-list');
+  const cards = list?.children ?? [];
+
+  expect(cards.map(({ props }) => props)).toEqual([
+    { compact: true, title: 'Welcome', tone: 'outline' },
+    { compact: true, title: 'Settings', tone: 'outline' },
+  ]);
+  expect(cards.map(({ children }) => children?.[0]?.props?.text)).toEqual(['home', 'settings']);
+  for (const card of cards) {
+    const actions = card.children?.[1];
+
+    expect(actions?.props).toEqual({ direction: 'row', gap: 's', wrap: 'wrap' });
+    expect(buttonLabels(actions)).toEqual(['Edit screen', 'Remove']);
+  }
 });
 
 test('keeps the ContentRail as the default desktop presentation', () => {
