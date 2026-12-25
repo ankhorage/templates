@@ -1386,17 +1386,7 @@ function matched(
 
 /*** Report whether a session value currently holds a non-empty string. */
 function hasValue(path: string): BindingExpression {
-  return hasText(stateValue(path));
-}
-
-/*** Report whether an expression currently resolves to a non-empty string. */
-function hasText(source: BindingExpression): BindingExpression {
-  return {
-    kind: 'lookup',
-    source: { kind: 'transform', value: withFallback(source, ''), transforms: ['length'] },
-    cases: [{ key: 0, value: literal(false) }],
-    fallback: literal(true),
-  };
+  return hasText(withFallback(stateValue(path), ''));
 }
 
 /*** Serialize persisted draft fields; a channel counts only together with its destination. */
@@ -3604,7 +3594,7 @@ const bindings: ComponentDataBindingRegistry = {
   'content-post-history': {
     componentId: 'content-post-history',
     componentType: 'View',
-    props: { when: { value: hasText(shownDraftId()) } },
+    props: { when: { value: hasText(withFallback(shownDraftId(), '')) } },
   },
   'content-post-history-table': {
     componentId: 'content-post-history-table',
@@ -3634,12 +3624,14 @@ const bindings: ComponentDataBindingRegistry = {
   'calendar-publication-details': {
     componentId: 'calendar-publication-details',
     componentType: 'View',
-    props: { when: { value: hasText(stateValue('queue.selectedPublicationId')) } },
+    props: {
+      when: { value: hasText(withFallback(stateValue('queue.selectedPublicationId'), '')) },
+    },
   },
   'calendar-publication-media': {
     componentId: 'calendar-publication-media',
     componentType: 'View',
-    props: { when: { value: hasText(itemValue('thumbnail')) } },
+    props: { when: { value: hasText(withFallback(itemValue('thumbnail'), '')) } },
   },
   'calendar-publication-image': textBinding(
     'calendar-publication-image',
