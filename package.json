@@ -293,7 +293,7 @@
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.52",
-    "@ankhorage/devtools": "^3.4.58",
+    "@ankhorage/devtools": "^3.4.59",
     "@ankhorage/doctor": "^0.16.58",
     "@ankhorage/paradox": "^0.7.8",
     "@techstark/opencv-js": "^5.0.0-release.1",
