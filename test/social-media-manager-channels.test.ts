@@ -83,7 +83,8 @@ function resolveProp(
   state: Record<string, string> = {},
 ): unknown {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
-  const binding = manifest.dataBindings?.[componentId]?.props?.[prop];
+  const props = new Map(Object.entries(manifest.dataBindings ?? {})).get(componentId)?.props;
+  const binding = new Map(Object.entries(props ?? {})).get(prop);
   if (binding === undefined) throw new Error(`Missing ${componentId}.${prop} binding.`);
   const stateAdapter = createRuntimeMemoryStateAdapter();
   for (const [path, value] of Object.entries(state)) {
@@ -166,7 +167,7 @@ async function dispatch(
       apiCapabilityExecutor: ({ capability }) => {
         const operation = capability.replace('api.social-manager.projects.social.connections.', '');
         operations.push(operation);
-        const data = responses[operation];
+        const data = new Map(Object.entries(responses)).get(operation);
         return Promise.resolve(
           data === undefined
             ? { diagnostics: [], ok: false as const }
