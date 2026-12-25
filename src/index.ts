@@ -17,6 +17,7 @@ export type {
   AnkhAuthoringMediaDraftContext,
   AnkhAuthoringScreenDraftContext,
   AnkhAuthoringScreenMutationRequest,
+  AnkhAuthoringStateSource,
   AnkhAuthoringThemeMutationRequest,
   AnkhComponentPicker,
   AnkhComponentPickerPlacement,

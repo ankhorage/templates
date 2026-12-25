@@ -42,6 +42,7 @@ export function applyAnkhAuthoringDraftMutation(
     bindingCapabilities: authoringInputs.bindingCapabilities,
     node,
     registry: input.componentDataBindingRegistry,
+    stateSources: authoringInputs.stateSources,
     theme: input.theme,
   };
   const described = createAnkhAuthoringDraftDescriptor(target, section, name, value);
@@ -55,12 +56,16 @@ export function applyAnkhAuthoringDraftMutation(
   );
   if (!applied.ok) return rejected(applied.diagnostic.message);
   // An ancestor replacement can carry fields the control itself cannot write, so check the result.
-  const resulting = createAnkhAuthoringDraftDescriptor(
-    target,
-    section,
-    name,
-    resultingSelection(value, applied.value),
-  );
+  // Only an event descriptor follows the result; the others are judged against the current draft.
+  const resulting =
+    section === 'eventBindings'
+      ? createAnkhAuthoringDraftDescriptor(
+          target,
+          section,
+          name,
+          resultingSelection(value, applied.value),
+        )
+      : described;
   if (!resulting.ok) return rejected(resulting.reason);
   return validateResult(resulting, applied.value);
 }
@@ -77,7 +82,7 @@ function validateResult(
     return rejected(validation.diagnostics.map(({ message }) => message).join(' '));
   }
   return described.accepts?.(value) === false
-    ? rejected('The value does not match the published property contract.')
+    ? rejected('The value does not match the published owner contract.')
     : { status: 'updated', value };
 }
 

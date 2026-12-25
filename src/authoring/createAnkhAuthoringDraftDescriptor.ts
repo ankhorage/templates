@@ -1,5 +1,4 @@
 import type { ComponentDataBinding } from '@ankhorage/contracts';
-import { STRUCTURE_DESCRIPTOR } from '@ankhorage/contracts';
 import { readOwnProperty } from '@ankhorage/utility/object';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 import type { ZoraComponentPropSchema } from '@ankhorage/zora/metadata';
@@ -11,13 +10,14 @@ import type {
 } from '../types/ankh-authoring-inputs.js';
 
 import { createAnkhEventBindingDescriptor } from './createAnkhEventBindingDescriptor.js';
+import { createAnkhPropBindingDescriptor } from './createAnkhPropBindingDescriptor.js';
 import { createPropertyContract } from './createPropertyContract.js';
 import { listThemeSwatchIds } from './listThemeSwatchIds.js';
 import { resolveContractReference } from './resolveContractReference.js';
 
 type DraftTarget = Pick<
   AnkhAuthoringInputTarget,
-  'bindingCapabilities' | 'node' | 'registry' | 'theme'
+  'bindingCapabilities' | 'node' | 'registry' | 'stateSources' | 'theme'
 >;
 
 type DraftDescriptor =
@@ -48,7 +48,7 @@ export function createAnkhAuthoringDraftDescriptor(
     case 'properties':
       return propertyDescriptor(target, name);
     case 'propBindings':
-      return propBindingDescriptor(target, name);
+      return propBindingDescriptor(target, name, value);
     case 'eventBindings':
       return eventBindingDescriptor(target, name, value);
   }
@@ -88,14 +88,10 @@ function propertyDescriptor(target: DraftTarget, name: string): DraftDescriptor 
 }
 
 /*** Describe a PropBinding draft only for a published bindable prop. */
-function propBindingDescriptor(target: DraftTarget, name: string): DraftDescriptor {
+function propBindingDescriptor(target: DraftTarget, name: string, value: unknown): DraftDescriptor {
   const bindable = ZORA_COMPONENT_META[target.node.type]?.bindings?.props ?? {};
   return Object.hasOwn(bindable, name)
-    ? {
-        ok: true,
-        resolveReference: resolveContractReference,
-        structure: STRUCTURE_DESCRIPTOR.descriptors.PropBinding.descriptor,
-      }
+    ? { ok: true, ...createAnkhPropBindingDescriptor(target, value) }
     : rejected(`ZORA publishes no bindable prop "${name}" for "${target.node.type}".`);
 }
 
