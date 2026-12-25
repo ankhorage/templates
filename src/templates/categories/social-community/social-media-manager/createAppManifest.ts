@@ -817,6 +817,7 @@ const SLOTS = {
   draftCreated: 'social-manager.draft.created',
   draftUpdated: 'social-manager.draft.updated',
   drafts: 'social-manager.projects.social.drafts.list',
+  execution: 'social-manager.publication.execution',
   history: 'social-manager.projects.social.publications.history.list',
   media: 'social-manager.projects.social.media.list',
   mediaContent: 'social-manager.library.media.content',
@@ -1498,22 +1499,76 @@ function composerRequirementHint(): BindingExpression {
   );
 }
 
+/*** Name the publication phase from the host's run status and exact approval decision. */
+function publicationPhase(): BindingExpression {
+  const phases = (keys: Readonly<Record<string, string>>) =>
+    Object.entries(keys).map(([key, phase]) => ({ key, value: literal(phase) }));
+  const approval = (fallback: string, extra: Readonly<Record<string, string>> = {}) => ({
+    kind: 'lookup' as const,
+    source: withFallback(stateValue('publication.approval'), ''),
+    cases: phases({
+      approved: 'approved',
+      cancelled: 'cancelled',
+      expired: 'expired',
+      rejected: 'rejected',
+      ...extra,
+    }),
+    fallback: literal(fallback),
+  });
+  return {
+    kind: 'lookup',
+    source: withFallback(stateValue('publication.status'), ''),
+    cases: [
+      ...phases({
+        cancelled: 'cancelled',
+        failed: 'failed',
+        running: 'publishing',
+        succeeded: 'succeeded',
+        timed_out: 'timed_out',
+      }),
+      { key: 'waiting_for_approval', value: approval('awaiting') },
+      { key: 'pending', value: approval('accepted', { pending: 'awaiting' }) },
+    ],
+    fallback: literal('accepted'),
+  };
+}
+
+/*** Show whether the accepted request of the unchanged revision is in one of the named phases. */
+function publicationPhaseIs(...phases: readonly string[]): BindingExpression {
+  return currentResponse(
+    'publication.key',
+    {
+      kind: 'lookup',
+      source: publicationPhase(),
+      cases: phases.map((phase) => ({ key: phase, value: literal(true) })),
+      fallback: literal(false),
+    },
+    literal(false),
+  );
+}
+
+/*** Show whether the unchanged revision has a run that can still publish it. */
+function publicationOutstanding(): BindingExpression {
+  return publicationPhaseIs('accepted', 'approved', 'awaiting', 'publishing');
+}
+
 /*** Describe pending, failed, and accepted requests without claiming an unconfirmed publication. */
 function composerFeedback(): BindingExpression {
-  const status: BindingExpression = {
-    kind: 'lookup',
-    source: stateValue('publication.status'),
-    cases: [
-      {
-        key: 'waiting_for_approval',
-        value: literal('Waiting for approval. Not published yet.'),
-      },
-      { key: 'succeeded', value: literal('Published.') },
-      { key: 'failed', value: literal('Publication failed. Nothing was published.') },
-      { key: 'cancelled', value: literal('Publication cancelled.') },
-    ],
-    fallback: literal('Request accepted. Not published yet.'),
-  };
+  const status = valueLabel(
+    publicationPhase(),
+    {
+      approved: 'Approved. Not published yet.',
+      awaiting: 'Awaiting approval. Not published yet.',
+      cancelled: 'Publication cancelled.',
+      expired: 'Approval expired. Not published.',
+      failed: 'Publication failed. Nothing was published.',
+      publishing: 'Publishing. Not confirmed yet.',
+      rejected: 'Approval rejected. Not published.',
+      succeeded: 'Published.',
+      timed_out: 'Publication timed out. It is not confirmed as published.',
+    },
+    'Request accepted. Not published yet.',
+  );
   const response = currentResponse('publication.key', status, literal(''));
   return draftOperationState(
     {
@@ -1563,9 +1618,24 @@ function composerDraftStatus(): BindingExpression {
     cases: [{ key: EMPTY_SIGNATURE, value: literal('New draft') }],
     fallback: unsaved,
   };
+  const publication = valueLabel(
+    publicationPhase(),
+    {
+      approved: 'Approved',
+      awaiting: 'Awaiting approval',
+      cancelled: 'Cancelled',
+      expired: 'Approval expired',
+      failed: 'Failed',
+      publishing: 'Publishing',
+      rejected: 'Rejected',
+      succeeded: 'Published',
+      timed_out: 'Timed out',
+    },
+    'Requested',
+  );
   const settled = matched(
     matchingRecords(saved.values, saved.expected),
-    literal('Draft · Saved'),
+    currentResponse('publication.key', publication, literal('Draft · Saved')),
     matched(matchingRecords({ draftId: stateValue('draft.id') }), unsaved, unsavedNew),
   );
   return draftOperationState(
@@ -2676,10 +2746,16 @@ function historyColumn(): UiNode {
   ]);
 }
 
+/*** Separate the composer's field groups more clearly than the fields inside one group. */
+function composerCard(children: readonly UiNode[]): UiNode {
+  const base = card('content-composer', children);
+  return { ...base, style: { ...base.style, gap: 20 } };
+}
+
 /*** Compose the integrated composer that creates drafts, previews channels, and requests publication. */
 function composerColumn(): UiNode {
   return view('calendar-dashboard-composer-column', { gap: 'm', minWidth: 0 }, [
-    card('content-composer', [
+    composerCard([
       sectionHeader('content-composer', 'Edit post', [
         {
           id: 'composer-draft-status',
@@ -2687,63 +2763,71 @@ function composerColumn(): UiNode {
           props: { children: 'New draft', color: 'neutral', variant: 'soft' },
         },
       ]),
-      field('composer-title-field', 'Internal title', [
-        {
-          id: 'composer-title-input',
-          type: 'TextInput',
-          props: { placeholder: 'Internal title', value: '' },
-        },
-      ]),
-      field('composer-caption-field', 'Caption', [
-        {
-          id: 'composer-caption',
-          type: 'TextInput',
-          props: { placeholder: 'Write your post…', value: '', multiline: true },
-        },
-      ]),
-      field('composer-channel-field', 'Channel', [
-        {
-          id: 'calendar-composer-connections',
-          type: 'FlatList',
-          props: {
-            horizontal: true,
-            emptyText: 'No channels connected yet.',
+      view('composer-content-group', { gap: 's' }, [
+        field('composer-title-field', 'Internal title', [
+          {
+            id: 'composer-title-input',
+            type: 'TextInput',
+            props: { placeholder: 'Internal title', value: '' },
           },
-          repeat: {
-            source: {
-              kind: 'fallback',
-              value: slotValue('projects.social.connections.list', SLOTS.connections),
-              fallback: literal([]),
+        ]),
+        field('composer-caption-field', 'Caption', [
+          {
+            id: 'composer-caption',
+            type: 'TextInput',
+            props: { placeholder: 'Write your post…', value: '', multiline: true },
+          },
+        ]),
+      ]),
+      view('composer-target-group', { gap: 's' }, [
+        field('composer-channel-field', 'Channel', [
+          {
+            id: 'calendar-composer-connections',
+            type: 'FlatList',
+            props: {
+              horizontal: true,
+              emptyText: 'No channels connected yet.',
             },
-            itemAlias: 'item',
-            keyPath: 'connectionId',
-          },
-          children: [
-            { id: 'composer-connection-choice', type: 'Chip', props: { children: 'Channel' } },
-          ],
-        },
-      ]),
-      field('composer-destination-field', 'Destination', [
-        {
-          id: 'composer-destinations',
-          type: 'FlatList',
-          props: {
-            horizontal: true,
-            emptyText: 'Select a channel first.',
-          },
-          repeat: {
-            source: {
-              kind: 'filter',
-              source: withFallback(stateValue('draft.destinations'), []),
-              rules: [{ path: 'target.connectionId', value: stateValue('draft.connectionId') }],
+            repeat: {
+              source: {
+                kind: 'fallback',
+                value: slotValue('projects.social.connections.list', SLOTS.connections),
+                fallback: literal([]),
+              },
+              itemAlias: 'item',
+              keyPath: 'connectionId',
             },
-            itemAlias: 'item',
-            keyPath: 'target.targetId',
+            children: [
+              { id: 'composer-connection-choice', type: 'Chip', props: { children: 'Channel' } },
+            ],
           },
-          children: [
-            { id: 'composer-destination-choice', type: 'Chip', props: { children: 'Destination' } },
-          ],
-        },
+        ]),
+        field('composer-destination-field', 'Destination', [
+          {
+            id: 'composer-destinations',
+            type: 'FlatList',
+            props: {
+              horizontal: true,
+              emptyText: 'Select a channel first.',
+            },
+            repeat: {
+              source: {
+                kind: 'filter',
+                source: withFallback(stateValue('draft.destinations'), []),
+                rules: [{ path: 'target.connectionId', value: stateValue('draft.connectionId') }],
+              },
+              itemAlias: 'item',
+              keyPath: 'target.targetId',
+            },
+            children: [
+              {
+                id: 'composer-destination-choice',
+                type: 'Chip',
+                props: { children: 'Destination' },
+              },
+            ],
+          },
+        ]),
       ]),
       field('composer-media-field', 'Image', [
         view('composer-media-preview', {}, [
@@ -2771,37 +2855,47 @@ function composerColumn(): UiNode {
           ]),
         ]),
       ]),
-      {
-        id: 'composer-publish-mode',
-        type: 'SegmentedControl',
-        props: {
-          value: 'later',
-          items: [
-            { value: 'now', label: 'Publish now' },
-            { value: 'later', label: 'Schedule for later' },
-          ],
-          presentation: 'text',
-        },
-      },
-      field('composer-schedule-field', 'Date & time', [
-        view('composer-schedule-pickers', { direction: { base: 'column', sm: 'row' }, gap: 's' }, [
-          {
-            id: 'schedule-date',
-            type: 'DatePicker',
-            props: { label: 'Date', placeholder: 'Choose date', value: null },
-          },
-          {
-            id: 'schedule-time',
-            type: 'TimePicker',
-            props: {
-              label: 'Time',
-              placeholder: 'Choose time',
-              stepMinutes: 30,
-              value: null,
+      view('composer-publishing-group', { gap: 's' }, [
+        view('composer-publish-mode-field', {}, [
+          field('composer-publish-mode-group', 'When to publish', [
+            {
+              id: 'composer-publish-mode',
+              type: 'SegmentedControl',
+              props: {
+                value: 'later',
+                items: [
+                  { value: 'now', label: 'Publish now' },
+                  { value: 'later', label: 'Schedule for later' },
+                ],
+                presentation: 'text',
+              },
             },
-          },
+          ]),
         ]),
-        copy('composer-schedule-time-zone', 'Time zone: Europe/Zurich', 'caption'),
+        field('composer-schedule-field', 'Date & time', [
+          view(
+            'composer-schedule-pickers',
+            { direction: { base: 'column', sm: 'row' }, gap: 's' },
+            [
+              {
+                id: 'schedule-date',
+                type: 'DatePicker',
+                props: { label: 'Date', placeholder: 'Choose date', value: null },
+              },
+              {
+                id: 'schedule-time',
+                type: 'TimePicker',
+                props: {
+                  label: 'Time',
+                  placeholder: 'Choose time',
+                  stepMinutes: 30,
+                  value: null,
+                },
+              },
+            ],
+          ),
+          copy('composer-schedule-time-zone', 'Time zone: Europe/Zurich', 'caption'),
+        ]),
       ]),
       view('composer-preview-panel', {}, [
         {
@@ -2829,18 +2923,26 @@ function composerColumn(): UiNode {
           },
         },
       ]),
-      copy('composer-requirements', '', 'bodySmall'),
-      copy('composer-publication-status', '', 'bodySmall'),
+      view('composer-requirements-region', {}, [copy('composer-requirements', '', 'bodySmall')]),
+      view('composer-feedback-region', { gap: 'xs' }, [
+        copy('composer-publication-status', '', 'bodySmall'),
+        view('composer-check-status-action', { direction: 'row' }, [
+          action('composer-check-status', 'Check status', { variant: 'ghost', size: 's' }),
+        ]),
+      ]),
       view(
         'composer-draft-actions',
         { direction: 'row', gap: 's', justify: 'flex-end', wrap: 'wrap' },
         [
           action('composer-preview-draft', 'Preview', { variant: 'outline', disabled: true }),
           view('composer-publish-now-action', {}, [
-            action('composer-publish-now', 'Publish now', { disabled: true }),
+            action('composer-publish-now', 'Publish post', { disabled: true }),
           ]),
           view('composer-schedule-action', {}, [
             action('schedule-confirm', 'Schedule post', { disabled: true }),
+          ]),
+          view('composer-review-action', {}, [
+            action('composer-review-approval', 'Review approval'),
           ]),
         ],
       ),
@@ -2991,29 +3093,79 @@ function previewRequest(): readonly EventBinding[] {
   ]);
 }
 
+/*** Store the run status and approval decision the host reports for the tracked run. */
+function readPublicationState(when: BindingCondition): readonly EventBinding[] {
+  const runId = stateValue('publication.runId');
+  const execution = (path: string) =>
+    slotValue('projects.social.publications.execution.status', SLOTS.execution, path);
+  const approval = (path: string) =>
+    slotValue('projects.social.publications.approval.status', SLOTS.approval, path);
+  return [
+    invoke(
+      'projects.social.publications.approval.status',
+      { runId },
+      { result: SLOTS.approval, when },
+    ),
+    setState(
+      'publication.approval',
+      approval('status'),
+      whenAll({ id: approval('runId'), runId, status: approval('status') }, { id: runId }),
+    ),
+    invoke(
+      'projects.social.publications.execution.status',
+      { runId },
+      { result: SLOTS.execution, when },
+    ),
+    setState(
+      'publication.status',
+      execution('status'),
+      whenAll({ id: execution('id'), runId, status: execution('status') }, { id: runId }),
+    ),
+  ];
+}
+
+/*** Keep a resolved decision on the composer when it belongs to the tracked run. */
+function trackApprovalDecision(): EventBinding {
+  const approval = (path: string) =>
+    slotValue('projects.social.publications.approval.resolve', SLOTS.approval, path);
+  const runId = stateValue('publication.runId');
+  return setState(
+    'publication.approval',
+    approval('status'),
+    whenAll({ id: approval('runId'), runId, status: approval('status') }, { id: runId }),
+  );
+}
+
 /*** Request publication of the saved revision and refresh projections once after acceptance. */
 function publicationRequestEvents(
   operationId: 'projects.social.publications.publish' | 'projects.social.publications.schedule',
   mode: 'later' | 'now',
 ): readonly EventBinding[] {
   const requirements = requestRequirements(mode);
-  const ready = whenAll(requirements.values, requirements.expected);
+  const ready = whenAll(
+    { ...requirements.values, outstanding: publicationOutstanding() },
+    { ...requirements.expected, outstanding: literal(false) },
+  );
+  const requested = whenAll({ requested: stateValue('publication.requested') });
   const runId = slotValue(operationId, SLOTS.publication, 'run.id');
   const accepted = whenAll({ requested: stateValue('publication.requested'), runId });
   return afterDraftSaved([
     deleteState('publication.requested'),
-    deleteState('publication.key'),
     setState('publication.requested', revisionKey(), ready),
+    deleteState('publication.key', requested),
     invoke(
       operationId,
       { ...savedDraftSelection(), ...(mode === 'later' ? localSchedule() : {}) },
-      { result: SLOTS.publication, when: ready },
+      { result: SLOTS.publication, when: requested },
     ),
     setState(
       'publication.status',
       withFallback(slotValue(operationId, SLOTS.publication, 'run.status'), ''),
       accepted,
     ),
+    setState('publication.runId', runId, accepted),
+    setState('publication.approval', literal(''), accepted),
+    ...readPublicationState(accepted),
     setState('publication.key', stateValue('publication.requested'), accepted),
     ...refreshPublications(accepted),
     ...refreshContent(accepted),
@@ -3032,6 +3184,16 @@ function unavailable(requirements: {
   );
 }
 
+/*** Disable a publication request that lacks requirements or would repeat an outstanding run. */
+function publicationUnavailable(mode: 'later' | 'now'): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: publicationOutstanding(),
+    cases: [{ key: true, value: literal(true) }],
+    fallback: unavailable(requestPrerequisites(mode)),
+  };
+}
+
 /*** Show one publishing choice's controls only while it is selected. */
 function publishModeIs(mode: 'later' | 'now'): BindingExpression {
   return {
@@ -3040,6 +3202,34 @@ function publishModeIs(mode: 'later' | 'now'): BindingExpression {
     cases: [{ key: mode, value: literal(true) }],
     fallback: literal(false),
   };
+}
+
+/*** Show a region only while no approval is outstanding for the unchanged revision. */
+function unlessAwaitingApproval(visible: BindingExpression): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: publicationPhaseIs('awaiting'),
+    cases: [{ key: true, value: literal(false) }],
+    fallback: visible,
+  };
+}
+
+/*** Show a region only while its bound text has content, so empty text takes no space. */
+function hasText(text: BindingExpression): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: { kind: 'transform', value: text, transforms: ['length'] },
+    cases: [{ key: 0, value: literal(false) }],
+    fallback: literal(true),
+  };
+}
+
+/*** Toggle one authored region from a bound condition. */
+function visibleWhen(
+  componentId: string,
+  value: BindingExpression,
+): ComponentDataBindingRegistry[string] {
+  return { componentId, componentType: 'View', props: { when: { value } } };
 }
 
 /*** Bind every workspace control to released Runtime events and trusted-host operations. */
@@ -3469,6 +3659,7 @@ const bindings: ComponentDataBindingRegistry = {
       { runId: itemValue('id'), approved: true },
       { result: SLOTS.approval },
     ),
+    trackApprovalDecision(),
     ...refreshPublications(),
   ]),
   'approval-reject': pressBinding('approval-reject', 'Button', [
@@ -3477,6 +3668,7 @@ const bindings: ComponentDataBindingRegistry = {
       { runId: itemValue('id'), approved: false },
       { result: SLOTS.approval },
     ),
+    trackApprovalDecision(),
     ...refreshPublications(),
   ]),
   'approvals-refresh': pressBinding('approvals-refresh', 'Button', [...refreshPublications()]),
@@ -3530,10 +3722,19 @@ const bindings: ComponentDataBindingRegistry = {
   ),
   'approvals-status': textBinding(
     'approvals-status',
-    withFallback(
-      slotValue('projects.social.publications.approval.status', SLOTS.approval, 'status'),
-      'Status unavailable',
-    ),
+    {
+      kind: 'fallback',
+      value: slotValue('projects.social.publications.approval.status', SLOTS.approval, 'status'),
+      // A run opened from the composer keeps the decision state the composer last read.
+      fallback: matched(
+        matchingRecords(
+          { runId: stateValue('approval.runId'), status: stateValue('publication.approval') },
+          { runId: stateValue('publication.runId') },
+        ),
+        stateValue('publication.approval'),
+        literal('Status unavailable'),
+      ),
+    },
     'Badge',
     'children',
   ),
@@ -3543,6 +3744,7 @@ const bindings: ComponentDataBindingRegistry = {
       { runId: stateValue('approval.runId'), approved: true },
       { result: SLOTS.approval },
     ),
+    trackApprovalDecision(),
     ...refreshPublications(),
   ]),
   'approvals-reject': pressBinding('approvals-reject', 'Button', [
@@ -3551,6 +3753,7 @@ const bindings: ComponentDataBindingRegistry = {
       { runId: stateValue('approval.runId'), approved: false },
       { result: SLOTS.approval },
     ),
+    trackApprovalDecision(),
     ...refreshPublications(),
   ]),
   'approvals-other-pending-title': textBinding(
@@ -3737,21 +3940,41 @@ const bindings: ComponentDataBindingRegistry = {
     'publish.mode',
     'later',
   ),
-  'composer-schedule-field': {
-    componentId: 'composer-schedule-field',
-    componentType: 'View',
-    props: { when: { value: publishModeIs('later') } },
-  },
-  'composer-publish-now-action': {
-    componentId: 'composer-publish-now-action',
-    componentType: 'View',
-    props: { when: { value: publishModeIs('now') } },
-  },
-  'composer-schedule-action': {
-    componentId: 'composer-schedule-action',
-    componentType: 'View',
-    props: { when: { value: publishModeIs('later') } },
-  },
+  'composer-publish-mode-field': visibleWhen(
+    'composer-publish-mode-field',
+    unlessAwaitingApproval(literal(true)),
+  ),
+  'composer-schedule-field': visibleWhen(
+    'composer-schedule-field',
+    unlessAwaitingApproval(publishModeIs('later')),
+  ),
+  'composer-publish-now-action': visibleWhen(
+    'composer-publish-now-action',
+    unlessAwaitingApproval(publishModeIs('now')),
+  ),
+  'composer-schedule-action': visibleWhen(
+    'composer-schedule-action',
+    unlessAwaitingApproval(publishModeIs('later')),
+  ),
+  'composer-review-action': visibleWhen('composer-review-action', publicationPhaseIs('awaiting')),
+  'composer-review-approval': pressBinding('composer-review-approval', 'Button', [
+    setState('approval.runId', stateValue('publication.runId')),
+    setState('approval.activePane', literal('detail')),
+    navigateTo('/approvals'),
+  ]),
+  'composer-check-status-action': visibleWhen(
+    'composer-check-status-action',
+    publicationOutstanding(),
+  ),
+  'composer-check-status': pressBinding('composer-check-status', 'Button', [
+    ...refreshContent(),
+    ...readPublicationState(whenAll({ runId: stateValue('publication.runId') })),
+  ]),
+  'composer-requirements-region': visibleWhen(
+    'composer-requirements-region',
+    hasText(composerRequirementHint()),
+  ),
+  'composer-feedback-region': visibleWhen('composer-feedback-region', hasText(composerFeedback())),
   'composer-requirements': textBinding('composer-requirements', composerRequirementHint()),
   'composer-preview-draft': {
     ...pressBinding('composer-preview-draft', 'Button', previewRequest()),
@@ -3783,7 +4006,7 @@ const bindings: ComponentDataBindingRegistry = {
       'Button',
       publicationRequestEvents('projects.social.publications.publish', 'now'),
     ),
-    props: { disabled: { value: unavailable(requestPrerequisites('now')) } },
+    props: { disabled: { value: publicationUnavailable('now') } },
   },
   'schedule-confirm': {
     ...pressBinding(
@@ -3791,7 +4014,7 @@ const bindings: ComponentDataBindingRegistry = {
       'Button',
       publicationRequestEvents('projects.social.publications.schedule', 'later'),
     ),
-    props: { disabled: { value: unavailable(requestPrerequisites('later')) } },
+    props: { disabled: { value: publicationUnavailable('later') } },
   },
   'composer-publication-status': textBinding('composer-publication-status', composerFeedback()),
   'library-compose': navigate('library-compose', 'Button', '/calendar'),
@@ -4044,7 +4267,7 @@ function contentScreen(): ScreenSpec {
                     heading('content-title', 'Active Content', 1),
                     copy(
                       'content-subtitle',
-                      'Manage drafts through the trusted host before scheduling a publication.',
+                      'Manage, edit, and schedule your social media posts.',
                       'body',
                     ),
                   ]),
@@ -4079,7 +4302,7 @@ function contentScreen(): ScreenSpec {
                   rowKey: 'id',
                   density: 'comfortable',
                   emptyTitle: 'No drafts yet',
-                  emptyDescription: 'Create a post to save its first host-owned draft revision.',
+                  emptyDescription: 'Create a post to start your first draft.',
                   columns: [
                     {
                       id: 'content',
