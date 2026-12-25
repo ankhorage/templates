@@ -284,7 +284,7 @@
     "@ankhorage/capability": "^0.2.3",
     "@ankhorage/color-theory": "^0.5.0",
     "@ankhorage/contracts": "^31.2.0",
-    "@ankhorage/data-sources": "^2.6.21",
+    "@ankhorage/data-sources": "^2.6.22",
     "@ankhorage/navigator": "^3.16.1",
     "@ankhorage/runtime": "^6.8.13",
     "@ankhorage/structure": "^0.5.1",
