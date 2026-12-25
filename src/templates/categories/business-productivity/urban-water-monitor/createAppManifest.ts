@@ -5,35 +5,17 @@ import type {
   SerializableValue,
   UiNode,
 } from '@ankhorage/contracts';
-import { validateNavigatorManifest } from '@ankhorage/navigator';
 
 import { BASE_INFRA } from '../../../../internal/defaults.js';
+import { createHeadingNode } from '../../../../internal/createHeadingNode.js';
+import { createTextNode } from '../../../../internal/createTextNode.js';
+import { createPrimaryActionNode } from '../../../../internal/createPrimaryActionNode.js';
+import { createNavigateBinding } from '../../../../internal/createNavigateBinding.js';
+import { createValidatedManifest } from '../../../../internal/createValidatedManifest.js';
 
 /*** Return the complete portable Urban Water Monitor demonstration manifest. */
 export default function createAppManifest(): AppManifest {
-  const diagnostics = validateNavigatorManifest(manifest.navigator, {
-    platform: 'ios',
-    expoRouterVersion: '57.0.18',
-  });
-  if (diagnostics.some((diagnostic) => diagnostic.severity === 'error')) {
-    throw new Error(diagnostics.map((diagnostic) => diagnostic.message).join(' '));
-  }
-  return structuredClone(manifest);
-}
-
-/*** Create a semantic heading in the shared screen hierarchy. */
-function heading(id: string, text: string, level: 1 | 2 | 3 = 2): UiNode {
-  return { id, type: 'Heading', props: { text, level, size: `h${level}` } };
-}
-
-/*** Create concise copy using the released Text manifest node. */
-function copy(id: string, text: string, variant: 'body' | 'bodySmall' | 'lead' = 'body'): UiNode {
-  return { id, type: 'Text', props: { text, variant } };
-}
-
-/*** Create a primary route-backed action without implying a remote operation. */
-function action(id: string, label: string): UiNode {
-  return { id, type: 'Button', props: { children: label, variant: 'solid', size: 'l' } };
+  return createValidatedManifest(manifest);
 }
 
 /*** Render the static map asset through the portable runtime media contract. */
@@ -47,29 +29,6 @@ function mapImage(id: string): UiNode {
       fit: 'cover',
       aspectRatio: 1.5,
       radius: 'm',
-    },
-  };
-}
-
-/*** Bind one owner-supported event to a route in the local Navigator. */
-function navigateBinding(
-  componentId: string,
-  componentType: string,
-  route: string,
-  event = 'press',
-): ComponentDataBindingRegistry[string] {
-  return {
-    componentId,
-    componentType,
-    events: {
-      [event]: [
-        {
-          target: {
-            capability: 'navigator.navigate',
-            input: { route: { kind: 'literal', value: route } },
-          },
-        },
-      ],
     },
   };
 }
@@ -296,33 +255,37 @@ function createMapBindings(): ComponentDataBindingRegistry {
 
 const bindings: ComponentDataBindingRegistry = {
   ...createMapBindings(),
-  'dashboard-map': navigateBinding('dashboard-map', 'Button', '/map'),
-  'dashboard-capture': navigateBinding('dashboard-capture', 'Button', '/capture'),
-  'dashboard-campaigns': navigateBinding('dashboard-campaigns', 'Button', '/campaigns'),
-  'dashboard-results': navigateBinding('dashboard-results', 'Button', '/results'),
-  'map-site-details': navigateBinding('map-site-details', 'Button', '/map/riverside-park'),
-  'map-events': navigateBinding('map-events', 'Button', '/events'),
-  'site-capture': navigateBinding('site-capture', 'Button', '/capture'),
-  'events-riverside': navigateBinding('events-riverside', 'Button', '/events/riverside-clean-up'),
-  'event-campaigns': navigateBinding('event-campaigns', 'Button', '/campaigns'),
-  'campaign-cleaner-rivers': navigateBinding(
+  'dashboard-map': createNavigateBinding('dashboard-map', 'Button', '/map'),
+  'dashboard-capture': createNavigateBinding('dashboard-capture', 'Button', '/capture'),
+  'dashboard-campaigns': createNavigateBinding('dashboard-campaigns', 'Button', '/campaigns'),
+  'dashboard-results': createNavigateBinding('dashboard-results', 'Button', '/results'),
+  'map-site-details': createNavigateBinding('map-site-details', 'Button', '/map/riverside-park'),
+  'map-events': createNavigateBinding('map-events', 'Button', '/events'),
+  'site-capture': createNavigateBinding('site-capture', 'Button', '/capture'),
+  'events-riverside': createNavigateBinding(
+    'events-riverside',
+    'Button',
+    '/events/riverside-clean-up',
+  ),
+  'event-campaigns': createNavigateBinding('event-campaigns', 'Button', '/campaigns'),
+  'campaign-cleaner-rivers': createNavigateBinding(
     'campaign-cleaner-rivers',
     'Button',
     '/campaigns/cleaner-rivers',
   ),
-  'campaign-plastic-free': navigateBinding(
+  'campaign-plastic-free': createNavigateBinding(
     'campaign-plastic-free',
     'Button',
     '/campaigns/plastic-free',
   ),
-  'campaign-detail-events': navigateBinding('campaign-detail-events', 'Button', '/events'),
-  'capture-review': navigateBinding('capture-review', 'Button', '/capture/review'),
-  'capture-confirm': navigateBinding('capture-confirm', 'Button', '/capture/confirmed'),
-  'capture-confirmed-home': navigateBinding('capture-confirmed-home', 'Button', '/'),
-  'results-site': navigateBinding('results-site', 'Button', '/map/riverside-park'),
-  'profile-reports': navigateBinding('profile-reports', 'Button', '/results'),
-  'profile-events': navigateBinding('profile-events', 'Button', '/events'),
-  'profile-campaigns': navigateBinding('profile-campaigns', 'Button', '/campaigns'),
+  'campaign-detail-events': createNavigateBinding('campaign-detail-events', 'Button', '/events'),
+  'capture-review': createNavigateBinding('capture-review', 'Button', '/capture/review'),
+  'capture-confirm': createNavigateBinding('capture-confirm', 'Button', '/capture/confirmed'),
+  'capture-confirmed-home': createNavigateBinding('capture-confirmed-home', 'Button', '/'),
+  'results-site': createNavigateBinding('results-site', 'Button', '/map/riverside-park'),
+  'profile-reports': createNavigateBinding('profile-reports', 'Button', '/results'),
+  'profile-events': createNavigateBinding('profile-events', 'Button', '/events'),
+  'profile-campaigns': createNavigateBinding('profile-campaigns', 'Button', '/campaigns'),
 };
 
 const manifest = {
@@ -413,8 +376,8 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('dashboard-title', 'Good morning, Taylor', 1),
-          copy('dashboard-lead', 'Clean water starts with documented evidence.', 'lead'),
+          createHeadingNode('dashboard-title', 'Good morning, Taylor', 1),
+          createTextNode('dashboard-lead', 'Clean water starts with documented evidence.', 'lead'),
           {
             id: 'dashboard-health',
             type: 'Card',
@@ -458,7 +421,7 @@ const manifest = {
               },
             ],
           },
-          heading('dashboard-activity', 'Recent activity'),
+          createHeadingNode('dashboard-activity', 'Recent activity'),
           {
             id: 'dashboard-activity-sample',
             type: 'Card',
@@ -477,10 +440,10 @@ const manifest = {
               compact: true,
             },
           },
-          action('dashboard-map', 'Explore monitoring map'),
-          action('dashboard-capture', 'Create field report'),
-          action('dashboard-campaigns', 'View campaigns'),
-          action('dashboard-results', 'Review verified results'),
+          createPrimaryActionNode('dashboard-map', 'Explore monitoring map'),
+          createPrimaryActionNode('dashboard-capture', 'Create field report'),
+          createPrimaryActionNode('dashboard-campaigns', 'View campaigns'),
+          createPrimaryActionNode('dashboard-results', 'Review verified results'),
         ],
       },
     },
@@ -494,8 +457,8 @@ const manifest = {
         type: 'Screen',
         props: { width: 'wide', scroll: true },
         children: [
-          heading('map-title', 'Water map', 1),
-          copy(
+          createHeadingNode('map-title', 'Water map', 1),
+          createTextNode(
             'map-demo-note',
             'Demo data, not a live feed. Public context and modelled risk are decision support, not verified measurements. Search is visual only.',
             'bodySmall',
@@ -577,8 +540,8 @@ const manifest = {
               },
             ],
           },
-          action('map-site-details', 'View Riverside Park evidence'),
-          action('map-events', 'View community events'),
+          createPrimaryActionNode('map-site-details', 'View Riverside Park evidence'),
+          createPrimaryActionNode('map-events', 'View community events'),
         ],
       },
     },
@@ -592,8 +555,8 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('events-title', 'Events', 1),
-          copy(
+          createHeadingNode('events-title', 'Events', 1),
+          createTextNode(
             'events-note',
             'Illustrative event schedule. Upcoming and past filters are static in this starter.',
           ),
@@ -636,8 +599,8 @@ const manifest = {
               description: 'Saturday, 7:00 PM · Lakeside Park · illustrative monitoring walk',
             },
           },
-          action('events-riverside', 'View Riverside event'),
-          action('event-campaigns', 'View campaigns'),
+          createPrimaryActionNode('events-riverside', 'View Riverside event'),
+          createPrimaryActionNode('event-campaigns', 'View campaigns'),
         ],
       },
     },
@@ -651,7 +614,7 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('campaigns-title', 'Campaigns', 1),
+          createHeadingNode('campaigns-title', 'Campaigns', 1),
           {
             id: 'campaign-filters',
             type: 'ChipGroup',
@@ -695,8 +658,8 @@ const manifest = {
               description: 'Reduce plastic and protect habitats through documented local action.',
             },
           },
-          action('campaign-cleaner-rivers', 'View Cleaner Rivers campaign'),
-          action('campaign-plastic-free', 'View Plastic-Free campaign'),
+          createPrimaryActionNode('campaign-cleaner-rivers', 'View Cleaner Rivers campaign'),
+          createPrimaryActionNode('campaign-plastic-free', 'View Plastic-Free campaign'),
         ],
       },
     },
@@ -710,8 +673,8 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('field-capture-title', 'Report / capture', 1),
-          copy(
+          createHeadingNode('field-capture-title', 'Report / capture', 1),
+          createTextNode(
             'field-capture-note',
             'This starter never submits or saves a report. Review and confirmation are navigation-only demo screens.',
             'bodySmall',
@@ -748,7 +711,7 @@ const manifest = {
                 type: 'TabPanel',
                 props: { value: 'observation' },
                 children: [
-                  copy(
+                  createTextNode(
                     'capture-observation-copy',
                     'Trust class: field observation. Record what was seen; it is not a sensor or laboratory measurement.',
                   ),
@@ -759,7 +722,7 @@ const manifest = {
                 type: 'TabPanel',
                 props: { value: 'issue' },
                 children: [
-                  copy(
+                  createTextNode(
                     'capture-issue-copy',
                     'Trust class: field observation. An issue is a documented condition, not a confirmed pollution result.',
                   ),
@@ -770,7 +733,7 @@ const manifest = {
                 type: 'TabPanel',
                 props: { value: 'sample' },
                 children: [
-                  copy(
+                  createTextNode(
                     'capture-sample-copy',
                     'Trust class: sample. It becomes a laboratory result only after documented analysis and provenance.',
                   ),
@@ -805,7 +768,7 @@ const manifest = {
                 'Demo record: clear water, light debris near drain inlet, no live sensor connection.',
             },
           },
-          action('capture-review', 'Review local demo report'),
+          createPrimaryActionNode('capture-review', 'Review local demo report'),
         ],
       },
     },
@@ -819,7 +782,7 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('results-title', 'Results', 1),
+          createHeadingNode('results-title', 'Results', 1),
           {
             id: 'results-modes',
             type: 'Tabs',
@@ -852,7 +815,7 @@ const manifest = {
                 type: 'TabPanel',
                 props: { value: 'quality' },
                 children: [
-                  copy(
+                  createTextNode(
                     'results-quality-copy',
                     'Verified field and laboratory evidence for the selected demo site.',
                   ),
@@ -863,7 +826,7 @@ const manifest = {
                 type: 'TabPanel',
                 props: { value: 'trends' },
                 children: [
-                  copy(
+                  createTextNode(
                     'results-trends-copy',
                     'Trend view is static demo content; no analytical claim is computed.',
                   ),
@@ -874,7 +837,7 @@ const manifest = {
                 type: 'TabPanel',
                 props: { value: 'insights' },
                 children: [
-                  copy(
+                  createTextNode(
                     'results-insights-copy',
                     'Modelled estimates are decision-support context and never appear as verified measurements.',
                   ),
@@ -941,7 +904,7 @@ const manifest = {
               tone: 'outline',
             },
           },
-          action('results-site', 'View site evidence'),
+          createPrimaryActionNode('results-site', 'View site evidence'),
         ],
       },
     },
@@ -955,7 +918,7 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('profile-title', 'Profile', 1),
+          createHeadingNode('profile-title', 'Profile', 1),
           {
             id: 'profile-identity',
             type: 'Card',
@@ -995,9 +958,9 @@ const manifest = {
               compact: true,
             },
           },
-          action('profile-reports', 'My reports and results'),
-          action('profile-events', 'My events'),
-          action('profile-campaigns', 'My campaigns'),
+          createPrimaryActionNode('profile-reports', 'My reports and results'),
+          createPrimaryActionNode('profile-events', 'My events'),
+          createPrimaryActionNode('profile-campaigns', 'My campaigns'),
           {
             id: 'profile-saved',
             type: 'Card',
@@ -1038,13 +1001,13 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('site-detail-title', 'Riverside Park', 1),
+          createHeadingNode('site-detail-title', 'Riverside Park', 1),
           mapImage('site-detail-map'),
-          copy(
+          createTextNode(
             'site-detail-provenance',
             'Location context is a static visual. pH is a field observation; turbidity is a sensor measurement; nitrate is a laboratory result.',
           ),
-          action('site-capture', 'Create field report'),
+          createPrimaryActionNode('site-capture', 'Create field report'),
         ],
       },
     },
@@ -1058,12 +1021,12 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('event-detail-title', 'Riverside Clean-Up Day', 1),
-          copy(
+          createHeadingNode('event-detail-title', 'Riverside Clean-Up Day', 1),
+          createTextNode(
             'event-detail-copy',
             'Saturday, November 7, 2026, 9:00 AM at Riverside Park. Illustrative event only; no registration is sent.',
           ),
-          action('event-campaigns', 'Explore related campaigns'),
+          createPrimaryActionNode('event-campaigns', 'Explore related campaigns'),
         ],
       },
     },
@@ -1077,12 +1040,12 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('campaign-detail-title', 'Campaign detail', 1),
-          copy(
+          createHeadingNode('campaign-detail-title', 'Campaign detail', 1),
+          createTextNode(
             'campaign-detail-copy',
             'Participation counts and goals are deterministic demo content. Campaign activity does not alter evidence records.',
           ),
-          action('campaign-detail-events', 'See community events'),
+          createPrimaryActionNode('campaign-detail-events', 'See community events'),
         ],
       },
     },
@@ -1096,12 +1059,12 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('capture-review-title', 'Review local demo report', 1),
-          copy(
+          createHeadingNode('capture-review-title', 'Review local demo report', 1),
+          createTextNode(
             'capture-review-copy',
             'Observation at Riverside Park. Trust class: field observation. This walkthrough does not save or transmit a report.',
           ),
-          action('capture-confirm', 'Continue to demo confirmation'),
+          createPrimaryActionNode('capture-confirm', 'Continue to demo confirmation'),
         ],
       },
     },
@@ -1115,7 +1078,7 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('capture-confirmed-title', 'Demo walkthrough complete', 1),
+          createHeadingNode('capture-confirmed-title', 'Demo walkthrough complete', 1),
           {
             id: 'capture-confirmed-card',
             type: 'Card',
@@ -1126,7 +1089,7 @@ const manifest = {
               tone: 'subtle',
             },
           },
-          action('capture-confirmed-home', 'Return to dashboard'),
+          createPrimaryActionNode('capture-confirmed-home', 'Return to dashboard'),
         ],
       },
     },

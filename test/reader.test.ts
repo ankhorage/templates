@@ -1,6 +1,5 @@
-import { readdirSync } from 'node:fs';
-
 import { expect, mock, test } from 'bun:test';
+import { readdirSync } from 'node:fs';
 
 import type { UiNode } from '@ankhorage/contracts';
 import { createNavigatorPlan } from '@ankhorage/navigator';

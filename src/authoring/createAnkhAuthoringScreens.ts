@@ -1,33 +1,14 @@
-import type { ComponentDataBindingRegistry, UiNode } from '@ankhorage/contracts';
+import type { UiNode } from '@ankhorage/contracts';
 
+import type {
+  AnkhAuthoringProjection,
+  AnkhAuthoringProjections,
+} from '../types/ankh-authoring-projections.js';
 import type { AnkhAuthoringScreens } from '../types/ankh-authoring.js';
-
-interface Projection {
-  readonly bindings: ComponentDataBindingRegistry;
-  readonly node: UiNode;
-}
-
-interface Projections {
-  readonly componentDataBindingRegistry: Projection | undefined;
-  readonly componentRecipe:
-    (Projection & { readonly recipeName: string }) | undefined | { readonly reason: string };
-  readonly media: UiNode | undefined;
-  readonly metadata: Projection | undefined;
-  readonly requirements: Projection | undefined;
-  readonly screenRegistry: Projection | undefined;
-  readonly theme: Projection;
-  readonly themeColorConfig: Projection | undefined;
-  readonly themeColors: readonly [Projection, Projection];
-  readonly themeRadii: Projection | undefined;
-  readonly themeShadows: Projection | undefined;
-  readonly themeSpacing: Projection | undefined;
-  readonly themeTypography: Projection | undefined;
-  readonly uiNode: Projection | undefined;
-}
 
 /*** Place owner-projected regions in the authoring screens that own their presentation. */
 export function createAnkhAuthoringScreens(
-  projections: Projections,
+  projections: AnkhAuthoringProjections,
   actions: Readonly<Record<'bindings' | 'media' | 'properties' | 'screens', readonly UiNode[]>>,
 ): AnkhAuthoringScreens {
   return {
@@ -51,7 +32,7 @@ export function createAnkhAuthoringScreens(
 
 /*** Render the media pool whenever the host supplied the manifest authority that owns its inventory. */
 function media(
-  projections: Projections,
+  projections: AnkhAuthoringProjections,
   actions: readonly UiNode[],
 ): Readonly<Record<string, UiNode>> {
   const pool = projections.media;
@@ -60,7 +41,7 @@ function media(
 
 /*** Render screen collection actions only beside the supplied screen registry. */
 function screenRegistry(
-  projections: Projections,
+  projections: AnkhAuthoringProjections,
   actions: readonly UiNode[],
 ): Readonly<Record<string, UiNode>> {
   return projections.screenRegistry
@@ -69,7 +50,7 @@ function screenRegistry(
 }
 
 /*** Require both selected-screen owner values before representing screen detail as available. */
-function screenDetail(projections: Projections): Readonly<Record<string, UiNode>> {
+function screenDetail(projections: AnkhAuthoringProjections): Readonly<Record<string, UiNode>> {
   const { metadata, requirements } = projections;
   return metadata && requirements
     ? {
@@ -83,7 +64,7 @@ function screenDetail(projections: Projections): Readonly<Record<string, UiNode>
 
 /*** Render one supplied optional theme section without fabricating an absent token value. */
 function themeSection(
-  projection: Projection | undefined,
+  projection: AnkhAuthoringProjection | undefined,
   section: 'radii' | 'shadows' | 'spacing' | 'typography',
 ): Readonly<Record<string, UiNode>> {
   return projection
@@ -96,7 +77,7 @@ function themeSection(
 }
 
 /*** Render the selected component recipe only when it could be projected. */
-function componentRecipe(projections: Projections): Readonly<Record<string, UiNode>> {
+function componentRecipe(projections: AnkhAuthoringProjections): Readonly<Record<string, UiNode>> {
   const recipe = projections.componentRecipe;
   return recipe && 'node' in recipe
     ? {
@@ -109,7 +90,7 @@ function componentRecipe(projections: Projections): Readonly<Record<string, UiNo
 
 /*** Render property actions only with the selected node that owns their value path. */
 function properties(
-  projections: Projections,
+  projections: AnkhAuthoringProjections,
   actions: readonly UiNode[],
 ): Readonly<Record<string, UiNode>> {
   return projections.uiNode
@@ -119,7 +100,7 @@ function properties(
 
 /*** Render binding actions only with the binding registry that owns their value paths. */
 function bindings(
-  projections: Projections,
+  projections: AnkhAuthoringProjections,
   actions: readonly UiNode[],
 ): Readonly<Record<string, UiNode>> {
   return projections.componentDataBindingRegistry
@@ -133,7 +114,7 @@ function bindings(
 }
 
 /*** Select one projected node for normal screen composition. */
-function node(projection: Projection): UiNode {
+function node(projection: AnkhAuthoringProjection): UiNode {
   return projection.node;
 }
 
