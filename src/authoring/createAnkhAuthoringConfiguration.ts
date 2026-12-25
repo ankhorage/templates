@@ -17,6 +17,7 @@ import type {
   AnkhAuthoringMediaDraftContext,
   AnkhAuthoringScreenDraftContext,
 } from '../types/ankh-authoring-inputs.js';
+import type { AnkhAuthoringProjections } from '../types/ankh-authoring-projections.js';
 import type {
   AnkhAuthoringMutationActions,
   AnkhAuthoringMutationCapabilities,
@@ -37,7 +38,6 @@ import { createAnkhMediaPoolInputs } from './createAnkhMediaPoolInputs.js';
 import { createAnkhMediaPoolProjection } from './createAnkhMediaPoolProjection.js';
 import { createAnkhScreenBrowser } from './createAnkhScreenBrowser.js';
 import { createAnkhScreenCreationInputs } from './createAnkhScreenCreationInputs.js';
-import type { createComponentRecipeProjection } from './createComponentRecipeProjection.js';
 import { materializeScreenRequirements } from './materializeScreenRequirements.js';
 import { projectAnkhAuthoringStructure } from './projectAnkhAuthoringStructure.js';
 import { projectAnkhAuthoringTheme } from './projectAnkhAuthoringTheme.js';
@@ -86,28 +86,8 @@ export interface AnkhAuthoringConfiguration {
   readonly screens: AnkhAuthoringScreens;
 }
 
-interface Projection {
-  readonly bindings: ComponentDataBindingRegistry;
-  readonly node: UiNode;
-}
 type ProjectableValue =
   ComponentDataBindingRegistry | ScreenMetadataSpec | ScreenRequirements | ThemeConfig | UiNode;
-interface Projections {
-  readonly componentDataBindingRegistry: Projection | undefined;
-  readonly componentRecipe: ReturnType<typeof createComponentRecipeProjection> | undefined;
-  readonly media: UiNode | undefined;
-  readonly metadata: Projection | undefined;
-  readonly requirements: Projection | undefined;
-  readonly screenRegistry: Projection | undefined;
-  readonly theme: Projection;
-  readonly themeColorConfig: Projection | undefined;
-  readonly themeColors: readonly [Projection, Projection];
-  readonly themeRadii: Projection | undefined;
-  readonly themeShadows: Projection | undefined;
-  readonly themeSpacing: Projection | undefined;
-  readonly themeTypography: Projection | undefined;
-  readonly uiNode: Projection | undefined;
-}
 
 /*** Compose the portable `/ankh` routes that Templates can truthfully project from supplied canonical state. */
 export function createAnkhAuthoringConfiguration(
@@ -161,13 +141,13 @@ export function createAnkhAuthoringConfiguration(
 }
 
 /*** Merge the bindings of both color modes and of an existing color configuration. */
-function themeColorBindings(projections: Projections): ComponentDataBindingRegistry {
+function themeColorBindings(projections: AnkhAuthoringProjections): ComponentDataBindingRegistry {
   const [light, dark] = projections.themeColors;
   return { ...light.bindings, ...dark.bindings, ...projections.themeColorConfig?.bindings };
 }
 
 /*** Project every supplied Contracts root through the released ZORA projection. */
-function createProjections(input: CreateAnkhAuthoringConfigurationInput): Projections {
+function createProjections(input: CreateAnkhAuthoringConfigurationInput): AnkhAuthoringProjections {
   const screenContext = projectScreenContext(input);
   const { componentRecipe, theme, themeSections } = projectAnkhAuthoringTheme(input);
   const screenRegistry =
@@ -206,7 +186,7 @@ function createProjections(input: CreateAnkhAuthoringConfigurationInput): Projec
 /*** Project selected-screen context only when the host supplied both independent owner values and paths. */
 function projectScreenContext(
   input: CreateAnkhAuthoringConfigurationInput,
-): Pick<Projections, 'metadata' | 'requirements'> {
+): Pick<AnkhAuthoringProjections, 'metadata' | 'requirements'> {
   const metadataContext = screenMutationContext(input, []);
   const requirementsContext = screenMutationContext(input, ['requires']);
   const metadataCapability = metadataContext && input.mutationCapabilities?.screenMetadata;

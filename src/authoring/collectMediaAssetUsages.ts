@@ -3,7 +3,7 @@ import { walkNestedValues } from '@ankhorage/utility/object';
 
 import type { MediaAssetUsage } from '../types/manifest-authoring.js';
 
-import { visitUiNode } from './component-validation.js';
+import { visitUiNode } from './visitUiNode.js';
 
 /*** Collect every media reference to one asset: node properties (including repeat empty states), the splash screen, and the navigator tree (branding logos and route icons). */
 export function collectMediaAssetUsages(

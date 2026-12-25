@@ -11,9 +11,9 @@ import type {
   ManifestUiNodeTreeMutationResult,
 } from '../types/manifest-authoring.js';
 
-import { visitUiNode } from './component-validation.js';
 import { findRejectedColorReference } from './findRejectedColorReference.js';
 import { listUiNodeLists, type UiNodeListLocation, type UiNodeStep } from './ui-node-lists.js';
+import { visitUiNode } from './visitUiNode.js';
 
 /*** Position of one non-root node, with the repeat item scopes that surround it. */
 export interface UiNodePosition {

@@ -1,6 +1,5 @@
-import { existsSync } from 'node:fs';
-
 import { expect, test } from 'bun:test';
+import { existsSync } from 'node:fs';
 
 import { createNavigatorPlan } from '@ankhorage/navigator';
 import { CAPABILITIES as RUNTIME_CAPABILITIES } from '@ankhorage/runtime/capabilities';

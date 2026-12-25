@@ -11,6 +11,8 @@ import { createLindasZefixOpenDataApi, createZefixPublicRestApi } from '@ankhora
 
 import createAcquisitionDatabase from './createAcquisitionDatabase.js';
 import createAcquisitionListScreen from './createAcquisitionListScreen.js';
+import { createHeadingNode } from '../../../../internal/createHeadingNode.js';
+import { createTextNode } from '../../../../internal/createTextNode.js';
 
 /*** Create the provider-neutral sign-in and profile policy; every environment owns its own copy and there is no public sign-up. */
 function createAcquisitionAuth() {
@@ -50,16 +52,6 @@ export default function createAppManifest(): AppManifest {
 
 const database = createAcquisitionDatabase();
 const acquisitionList = createAcquisitionListScreen();
-
-/*** Create a semantic heading from a released manifest node. */
-function heading(id: string, text: string, level: 1 | 2 | 3 = 2): UiNode {
-  return { id, type: 'Heading', props: { text, level, size: `h${level}` } };
-}
-
-/*** Create body copy without adding a template-owned presentation primitive. */
-function copy(id: string, text: string, variant: 'body' | 'bodySmall' | 'lead' = 'body'): UiNode {
-  return { id, type: 'Text', props: { text, variant } };
-}
 
 /** Runtime result slot that retains the published Zefix legal-form list for the screen session. */
 const ZEFIX_LEGAL_FORMS_RESULT = 'acquisition.zefix.legalForms';
@@ -471,8 +463,8 @@ function companyDetailNodes(): UiNode[] {
           type: 'View',
           props: { flex: 1, minWidth: 240, gap: 'xs' },
           children: [
-            heading('company-title', 'Select a company', 2),
-            copy('company-uid', 'Select a Zefix result to view its UID.', 'bodySmall'),
+            createHeadingNode('company-title', 'Select a company', 2),
+            createTextNode('company-uid', 'Select a Zefix result to view its UID.', 'bodySmall'),
           ],
         },
         {
@@ -490,12 +482,12 @@ function companyDetailNodes(): UiNode[] {
               type: 'Button',
               props: { children: 'Add to Acquisition list', variant: 'solid' },
             },
-            copy('company-add-status', '', 'bodySmall'),
+            createTextNode('company-add-status', '', 'bodySmall'),
           ],
         },
       ],
     },
-    heading('company-overview', 'Overview', 2),
+    createHeadingNode('company-overview', 'Overview', 2),
     {
       id: 'company-overview-grid',
       type: 'Grid',
@@ -511,11 +503,11 @@ function companyDetailNodes(): UiNode[] {
               type: 'Card',
               props: { title: 'Company Basics', tone: 'default' },
               children: [
-                copy('company-name-field', 'No company selected.'),
-                copy('company-uid-field', 'UID unavailable.'),
-                copy('company-location-field', 'Legal seat unavailable.'),
-                copy('company-legal-form-field', 'Legal form unavailable.'),
-                copy('company-status-field', 'Status unavailable.'),
+                createTextNode('company-name-field', 'No company selected.'),
+                createTextNode('company-uid-field', 'UID unavailable.'),
+                createTextNode('company-location-field', 'Legal seat unavailable.'),
+                createTextNode('company-legal-form-field', 'Legal form unavailable.'),
+                createTextNode('company-status-field', 'Status unavailable.'),
               ],
             },
           ],
@@ -600,6 +592,33 @@ function createSelectedCompanyTextBinding(
         },
       },
     },
+  };
+}
+
+/*** Bind a company result table to its rows, active company, and row activation. */
+function createCompanyResultTableBinding(
+  componentId: string,
+  rows: BindingExpression,
+): ComponentDataBindingRegistry[string] {
+  return {
+    componentId,
+    componentType: 'DataTable',
+    props: {
+      rows: {
+        value: rows,
+        loading: { state: 'loading', value: { kind: 'literal', value: [] } },
+        empty: { state: 'empty', value: { kind: 'literal', value: [] } },
+        error: { state: 'error', value: { kind: 'literal', value: [] } },
+      },
+      activeRowId: {
+        value: {
+          kind: 'fallback',
+          value: activeCompanyUid(),
+          fallback: { kind: 'literal', value: '' },
+        },
+      },
+    },
+    events: { rowActivate: companyResultActivateBindings() },
   };
 }
 
@@ -869,26 +888,10 @@ const bindings: ComponentDataBindingRegistry = {
       },
     },
   },
-  'lindas-discovery-results': {
-    componentId: 'lindas-discovery-results',
-    componentType: 'DataTable',
-    props: {
-      rows: {
-        value: lindasDiscoveryRows(),
-        loading: { state: 'loading', value: { kind: 'literal', value: [] } },
-        empty: { state: 'empty', value: { kind: 'literal', value: [] } },
-        error: { state: 'error', value: { kind: 'literal', value: [] } },
-      },
-      activeRowId: {
-        value: {
-          kind: 'fallback',
-          value: activeCompanyUid(),
-          fallback: { kind: 'literal', value: '' },
-        },
-      },
-    },
-    events: { rowActivate: companyResultActivateBindings() },
-  },
+  'lindas-discovery-results': createCompanyResultTableBinding(
+    'lindas-discovery-results',
+    lindasDiscoveryRows(),
+  ),
   'acquisition-master-detail': {
     componentId: 'acquisition-master-detail',
     componentType: 'MasterDetail',
@@ -984,26 +987,10 @@ const bindings: ComponentDataBindingRegistry = {
       ],
     },
   },
-  'zefix-search-results': {
-    componentId: 'zefix-search-results',
-    componentType: 'DataTable',
-    props: {
-      rows: {
-        value: zefixSearchRows(),
-        loading: { state: 'loading', value: { kind: 'literal', value: [] } },
-        empty: { state: 'empty', value: { kind: 'literal', value: [] } },
-        error: { state: 'error', value: { kind: 'literal', value: [] } },
-      },
-      activeRowId: {
-        value: {
-          kind: 'fallback',
-          value: activeCompanyUid(),
-          fallback: { kind: 'literal', value: '' },
-        },
-      },
-    },
-    events: { rowActivate: companyResultActivateBindings() },
-  },
+  'zefix-search-results': createCompanyResultTableBinding(
+    'zefix-search-results',
+    zefixSearchRows(),
+  ),
 };
 
 const manifest = {
@@ -1162,7 +1149,7 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('sign-in-title', 'Sign in', 1),
+          createHeadingNode('sign-in-title', 'Sign in', 1),
           {
             id: 'sign-in-form',
             type: 'SignInForm',
@@ -1191,7 +1178,7 @@ const manifest = {
             id: 'acquisition-app-bar',
             type: 'AppBar',
             slots: {
-              branding: [heading('acquisition-app-bar-brand', 'Ankhorage Flow', 2)],
+              branding: [createHeadingNode('acquisition-app-bar-brand', 'Ankhorage Flow', 2)],
             },
           },
           {
@@ -1207,8 +1194,8 @@ const manifest = {
                   accessibilityLabel: 'Acquisition',
                 },
               },
-              heading('acquisition-title', 'Acquisition', 1),
-              copy(
+              createHeadingNode('acquisition-title', 'Acquisition', 1),
+              createTextNode(
                 'acquisition-lead',
                 'Find companies in Zefix and add them to your Acquisition list.',
                 'lead',
@@ -1250,8 +1237,8 @@ const manifest = {
                 type: 'View',
                 props: { gap: 's', accessibilityLabel: 'LINDAS company discovery controls' },
                 children: [
-                  heading('lindas-discovery-title', 'Discover by location', 2),
-                  copy(
+                  createHeadingNode('lindas-discovery-title', 'Discover by location', 2),
+                  createTextNode(
                     'lindas-discovery-lead',
                     'Browse active companies by verified Federal Statistical Office canton or municipality identifier. A company name is not required.',
                     'bodySmall',
@@ -1386,8 +1373,8 @@ const manifest = {
                 type: 'View',
                 props: { direction: 'row', justify: 'space-between', align: 'baseline' },
                 children: [
-                  heading('lindas-discovery-heading', 'Location discovery results', 2),
-                  copy('lindas-discovery-count', '0', 'bodySmall'),
+                  createHeadingNode('lindas-discovery-heading', 'Location discovery results', 2),
+                  createTextNode('lindas-discovery-count', '0', 'bodySmall'),
                 ],
               },
               {
@@ -1435,8 +1422,8 @@ const manifest = {
                     type: 'View',
                     props: { direction: 'row', justify: 'space-between', align: 'baseline' },
                     children: [
-                      heading('acquisition-list-heading', 'Zefix results', 2),
-                      copy('zefix-result-count', '0', 'bodySmall'),
+                      createHeadingNode('acquisition-list-heading', 'Zefix results', 2),
+                      createTextNode('zefix-result-count', '0', 'bodySmall'),
                     ],
                   },
                   {

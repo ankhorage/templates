@@ -1,16 +1,9 @@
 import type { AppManifest } from '@ankhorage/contracts';
-import { validateNavigatorManifest } from '@ankhorage/navigator';
+import { createValidatedManifest } from '../../../../internal/createValidatedManifest.js';
 
 /*** Return the complete portable ZORA manifest for a generic application starter. */
 export default function createAppManifest(): AppManifest {
-  const diagnostics = validateNavigatorManifest(manifest.navigator, {
-    platform: 'ios',
-    expoRouterVersion: '57.0.18',
-  });
-  if (diagnostics.some((diagnostic) => diagnostic.severity === 'error')) {
-    throw new Error(diagnostics.map((diagnostic) => diagnostic.message).join(' '));
-  }
-  return structuredClone(manifest);
+  return createValidatedManifest(manifest);
 }
 
 const manifest: AppManifest = {

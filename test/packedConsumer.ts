@@ -1,3 +1,4 @@
+import { expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import {
   mkdirSync,
@@ -12,8 +13,6 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-
-import { expect, test } from 'bun:test';
 
 import { assertPackedConsumerTypeProof } from './packedConsumerTypeProof.js';
 import { assertPublishedFlowContractsAreConsumable } from './publishedFlowContractsPackedConsumerAssertions.js';

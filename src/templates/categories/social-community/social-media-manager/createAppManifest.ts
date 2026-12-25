@@ -16,6 +16,7 @@ import type { Capability } from '@ankhorage/contracts/capability';
 
 import { createValidatedManifest } from '../../../../internal/createValidatedManifest';
 import { createLocalInfra } from '../../../../internal/defaults';
+import { createHeadingNode } from '../../../../internal/createHeadingNode.js';
 
 /*** Return the complete portable Social Media Manager manifest with Projects-owned business operations. */
 export default function createAppManifest(): AppManifest {
@@ -963,11 +964,6 @@ function providerLabel(source: BindingExpression, fallback = 'Channel'): Binding
   };
 }
 
-/*** Create one semantic heading in the shared Studio-inspired visual hierarchy. */
-function heading(id: string, text: string, level: 1 | 2 | 3 = 2): UiNode {
-  return { id, type: 'Heading', props: { text, level, size: `h${level}` } };
-}
-
 /*** Create explanatory copy, including explicit provider and runtime limitations. */
 function copy(
   id: string,
@@ -1041,7 +1037,7 @@ function sectionHeader(id: string, title: string, trailing: readonly UiNode[] = 
   return view(
     `${id}-header`,
     { direction: 'row', align: 'center', justify: 'space-between', gap: 's' },
-    [heading(`${id}-title`, title, 3), ...trailing],
+    [createHeadingNode(`${id}-title`, title, 3), ...trailing],
   );
 }
 
@@ -1076,7 +1072,7 @@ function workspaceAppBar(
                         source: { mediaId: 'social-manager-flow-mark' },
                       },
                     },
-                    heading(`${id}-brand`, 'Social Media Manager', 3),
+                    createHeadingNode(`${id}-brand`, 'Social Media Manager', 3),
                   ],
                 }
               : {}),
@@ -1976,7 +1972,7 @@ function channelsScreen(): ScreenSpec {
                   { direction: 'row', justify: 'space-between', align: 'center', gap: 'm' },
                   [
                     view('channels-heading', { gap: 'xs', flex: 1 }, [
-                      heading('channels-title', 'Channels', 1),
+                      createHeadingNode('channels-title', 'Channels', 1),
                       copy(
                         'channels-subtitle',
                         'Manage host-authorized publishing accounts.',
@@ -2102,7 +2098,7 @@ function channelsScreen(): ScreenSpec {
               { flex: 1, p: 'm', gap: 'm', accessibilityLabel: 'Selected channel details' },
               [
                 action('channels-back', 'Back to channels', { variant: 'ghost' }),
-                heading('channels-detail-title', 'Selected channel', 2),
+                createHeadingNode('channels-detail-title', 'Selected channel', 2),
                 card('channels-detail-card', [
                   copy('channels-connection-label', 'Connection ID', 'label'),
                   copy('channels-connection-id', 'No channel selected.', 'body'),
@@ -3001,7 +2997,7 @@ function composerColumn(): UiNode {
 function publicationDetailsColumn(): UiNode {
   return view('content-publication-details', { gap: 'm' }, [
     card('content-publication-details-card', [
-      heading('content-publication-title', 'Selected publication', 2),
+      createHeadingNode('content-publication-title', 'Selected publication', 2),
       ...publicationSummary('content-publication'),
       field('content-publication-draft', 'Draft', [
         copy('content-publication-draft-value', '—', 'bodySmall'),
@@ -3045,7 +3041,7 @@ function publicationSummary(prefix: string): UiNode[] {
 function calendarPublicationDetails(): UiNode {
   return view('calendar-publication-details', { gap: 'm' }, [
     card('calendar-publication-details-card', [
-      heading('calendar-publication-title', 'Selected publication', 2),
+      createHeadingNode('calendar-publication-title', 'Selected publication', 2),
       {
         id: 'calendar-publication-record',
         type: 'View',
@@ -3089,7 +3085,7 @@ function selectedScheduledPublication(): BindingExpression {
 function postPublicationHistory(): UiNode {
   return view('content-post-history', { gap: 'm' }, [
     card('content-post-history-card', [
-      heading('content-post-history-title', 'Publication history', 3),
+      createHeadingNode('content-post-history-title', 'Publication history', 3),
       {
         id: 'content-post-history-record',
         type: 'View',
@@ -4299,7 +4295,7 @@ function analyticsScreen(): ScreenSpec {
           { direction: { base: 'column', md: 'row' }, justify: 'space-between', gap: 'm' },
           [
             view('analytics-heading', { gap: 'xs' }, [
-              heading('analytics-title', 'Analytics', 1),
+              createHeadingNode('analytics-title', 'Analytics', 1),
               copy(
                 'analytics-subtitle',
                 'Track available social performance measurements.',
@@ -4520,7 +4516,7 @@ function contentScreen(): ScreenSpec {
                 },
                 [
                   view('content-heading-copy', { gap: 'xs' }, [
-                    heading('content-title', 'Active Content', 1),
+                    createHeadingNode('content-title', 'Active Content', 1),
                     copy(
                       'content-subtitle',
                       'Manage, edit, and schedule your social media posts.',
@@ -4723,7 +4719,7 @@ function libraryMasterPane(): UiNode {
             { direction: 'row', align: 'flex-start', justify: 'space-between', gap: 'm' },
             [
               view('library-heading-copy', { gap: 'xs', flex: 1 }, [
-                heading('library-title', 'Media library', 1),
+                createHeadingNode('library-title', 'Media library', 1),
                 view('library-copy-wide', { when: { base: false, md: true } }, [
                   copy('library-copy', 'Browse and manage your media assets for social posts.'),
                 ]),
@@ -4883,7 +4879,7 @@ function approvalsScreen(): ScreenSpec {
                 { direction: 'row', justify: 'space-between', align: 'center', gap: 'm' },
                 [
                   view('approvals-heading-copy', { gap: 'xs', flex: 1 }, [
-                    heading('approvals-title', 'Approvals', 1),
+                    createHeadingNode('approvals-title', 'Approvals', 1),
                     copy(
                       'approvals-subtitle',
                       'Review publication requests before the trusted host publishes them.',
@@ -5175,7 +5171,7 @@ const manifest = {
         type: 'Screen',
         props: { scroll: true, width: 'narrow' },
         children: [
-          heading('onboarding-title', 'Make every post feel on-brand', 1),
+          createHeadingNode('onboarding-title', 'Make every post feel on-brand', 1),
           copy(
             'onboarding-copy',
             'Start with a workspace, then connect publishing providers in your host application. No credentials are stored in this template.',
@@ -5213,7 +5209,7 @@ const manifest = {
             },
           },
           card('onboarding-accounts', [
-            heading('onboarding-accounts-title', 'Channels', 2),
+            createHeadingNode('onboarding-accounts-title', 'Channels', 2),
             copy(
               'onboarding-accounts-copy',
               'Start a provider-owned authorization request here. Credentials remain with the provider and are never entered in this app.',
@@ -5265,30 +5261,30 @@ const manifest = {
         type: 'Screen',
         props: { scroll: true, width: 'default' },
         children: [
-          heading('audit-title', 'Audit status', 1),
+          createHeadingNode('audit-title', 'Audit status', 1),
           card('audit-local-flow', [
-            heading('audit-local-title', 'Trusted host workflow', 2),
+            createHeadingNode('audit-local-title', 'Trusted host workflow', 2),
             copy(
               'audit-local-copy',
               'Drafts, exact approvals, scheduling, receipts, and history are declared as Projects host operations.',
             ),
           ]),
           card('audit-provider-gap', [
-            heading('audit-provider-title', 'External providers', 2),
+            createHeadingNode('audit-provider-title', 'External providers', 2),
             copy(
               'audit-provider-copy',
               'Deterministic local provider fixtures are host-owned. Real-provider acceptance remains outstanding, and no successful publication or metrics are shown locally.',
             ),
           ]),
           card('audit-analytics-gap', [
-            heading('audit-analytics-title', 'Analytics integration', 2),
+            createHeadingNode('audit-analytics-title', 'Analytics integration', 2),
             copy(
               'audit-analytics-copy',
               'The host exposes projects.social.analytics.capabilities and projects.social.analytics.retrieve, but has not published provider, destination, date-range, aggregate, series, channel, or post response contracts. Analytics controls remain unavailable until those owner contracts are released.',
             ),
           ]),
           card('audit-flow-gap', [
-            heading('audit-flow-title', 'Advanced automation', 2),
+            createHeadingNode('audit-flow-title', 'Advanced automation', 2),
             copy(
               'audit-flow-copy',
               'The FlowCanvas view awaits the published @ankhorage/zora/flow owner API; no node graph is embedded in this template.',
@@ -5307,7 +5303,7 @@ const manifest = {
         type: 'Screen',
         props: { scroll: true, width: 'default' },
         children: [
-          heading('automation-title', 'Advanced automation', 1),
+          createHeadingNode('automation-title', 'Advanced automation', 1),
           copy(
             'automation-copy',
             'Automation authoring is unavailable until @ankhorage/zora/flow publishes its public FlowCanvas API. Everyday drafting, review, and scheduling do not require a graph.',

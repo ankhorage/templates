@@ -1,8 +1,7 @@
+import { expect, test } from 'bun:test';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-
-import { expect, test } from 'bun:test';
 
 import { materializeTemplateRevision, resolveTemplate } from '../src/index.js';
 

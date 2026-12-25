@@ -8,6 +8,8 @@ import type {
   ScreenSpec,
   UiNode,
 } from '@ankhorage/contracts';
+import { createHeadingNode } from '../../../../internal/createHeadingNode.js';
+import { createTextNode } from '../../../../internal/createTextNode.js';
 
 /** Result slots that retain confirmed operation results for the Acquisition List screen. */
 const SLOT = {
@@ -342,16 +344,6 @@ function draftChoice(
   };
 }
 
-/*** Create a heading node. */
-function heading(id: string, text: string, level: 1 | 2 | 3 = 2): UiNode {
-  return { id, type: 'Heading', props: { text, level, size: `h${level}` } };
-}
-
-/*** Create a text node whose content is bound separately. */
-function text(id: string, value: string, variant: 'body' | 'bodySmall' = 'body'): UiNode {
-  return { id, type: 'Text', props: { text: value, variant } };
-}
-
 /*** Create a text input node. */
 function input(id: string, placeholder: string, multiline = false): UiNode {
   return {
@@ -378,7 +370,7 @@ function recordList(
     repeat: {
       source: { capability, result: slot, path: 'data' },
       itemAlias,
-      empty: [text(`${id}-empty`, empty, 'bodySmall')],
+      empty: [createTextNode(`${id}-empty`, empty, 'bodySmall')],
     },
     children: [template],
   };
@@ -413,9 +405,9 @@ function contactsCard(): UiNode {
           props: { gap: 'xs' },
           children: [
             { id: 'list-contact-name', type: 'Text', props: { text: '', weight: 'bold' } },
-            text('list-contact-role', '', 'bodySmall'),
-            text('list-contact-email', '', 'bodySmall'),
-            text('list-contact-phone', '', 'bodySmall'),
+            createTextNode('list-contact-role', '', 'bodySmall'),
+            createTextNode('list-contact-email', '', 'bodySmall'),
+            createTextNode('list-contact-phone', '', 'bodySmall'),
             {
               id: 'list-contact-actions',
               type: 'View',
@@ -442,7 +434,7 @@ function contactsCard(): UiNode {
             type: 'Button',
             props: { children: 'Add contact', variant: 'outline' },
           },
-          text('list-contact-status', '', 'bodySmall'),
+          createTextNode('list-contact-status', '', 'bodySmall'),
         ],
       },
     ],
@@ -474,7 +466,7 @@ function activitiesCard(): UiNode {
             type: 'Button',
             props: { children: 'Log activity', variant: 'outline' },
           },
-          text('list-activity-status', '', 'bodySmall'),
+          createTextNode('list-activity-status', '', 'bodySmall'),
         ],
       },
     ],
@@ -513,7 +505,7 @@ function workflowCard(): UiNode {
         type: 'Button',
         props: { children: 'Save changes', variant: 'solid' },
       },
-      text('list-save-status', '', 'bodySmall'),
+      createTextNode('list-save-status', '', 'bodySmall'),
     ],
   };
 }
@@ -526,8 +518,12 @@ function detailPane(): UiNode {
     props: { flex: 1, p: 'm', gap: 'm', accessibilityLabel: 'Acquisition company detail' },
     children: [
       { id: 'list-back', type: 'Button', props: { children: 'Back to list', variant: 'ghost' } },
-      heading('list-company-title', 'Select a company', 2),
-      text('list-company-uid', 'Select a company from the Acquisition list.', 'bodySmall'),
+      createHeadingNode('list-company-title', 'Select a company', 2),
+      createTextNode(
+        'list-company-uid',
+        'Select a company from the Acquisition list.',
+        'bodySmall',
+      ),
       {
         id: 'list-company-overview',
         type: 'Card',
@@ -544,9 +540,9 @@ function detailPane(): UiNode {
               radius: 'm',
             },
           },
-          text('list-company-name', '', 'body'),
-          text('list-company-seat', '', 'bodySmall'),
-          text('list-company-legal-form', '', 'bodySmall'),
+          createTextNode('list-company-name', '', 'body'),
+          createTextNode('list-company-seat', '', 'bodySmall'),
+          createTextNode('list-company-legal-form', '', 'bodySmall'),
         ],
       },
       {
@@ -560,7 +556,7 @@ function detailPane(): UiNode {
             type: 'Button',
             props: { children: 'Remove from list', variant: 'outline' },
           },
-          text('list-remove-status', '', 'bodySmall'),
+          createTextNode('list-remove-status', '', 'bodySmall'),
         ],
       },
       workflowCard(),
@@ -616,15 +612,15 @@ function companyRow(): UiNode {
                     type: 'Text',
                     props: { text: '', weight: 'bold' },
                   },
-                  text('list-company-row-uid', '', 'bodySmall'),
+                  createTextNode('list-company-row-uid', '', 'bodySmall'),
                 ],
               },
             ],
           },
         ],
       },
-      text('list-company-row-status', '', 'bodySmall'),
-      text('list-company-row-follow-up', '', 'bodySmall'),
+      createTextNode('list-company-row-status', '', 'bodySmall'),
+      createTextNode('list-company-row-follow-up', '', 'bodySmall'),
       { id: 'list-company-row-website', type: 'Link', props: { children: 'Website', href: '' } },
     ],
   };
@@ -642,8 +638,8 @@ function masterPane(): UiNode {
         type: 'View',
         props: { direction: 'row', justify: 'space-between', align: 'baseline' },
         children: [
-          heading('list-heading', 'Acquisition list', 2),
-          text('list-count', '0', 'bodySmall'),
+          createHeadingNode('list-heading', 'Acquisition list', 2),
+          createTextNode('list-count', '0', 'bodySmall'),
         ],
       },
       {
@@ -655,8 +651,8 @@ function masterPane(): UiNode {
           itemAlias: 'company',
           keyPath: 'uid',
           empty: [
-            heading('list-companies-empty-title', 'No companies on the list', 3),
-            text(
+            createHeadingNode('list-companies-empty-title', 'No companies on the list', 3),
+            createTextNode(
               'list-companies-empty',
               'Add a company from the Zefix search to start tracking it.',
               'bodySmall',
@@ -697,7 +693,9 @@ function createScreen(): ScreenSpec {
         {
           id: 'acquisition-list-app-bar',
           type: 'AppBar',
-          slots: { branding: [heading('acquisition-list-app-bar-brand', 'Ankhorage Flow', 2)] },
+          slots: {
+            branding: [createHeadingNode('acquisition-list-app-bar-brand', 'Ankhorage Flow', 2)],
+          },
         },
         {
           id: 'acquisition-list-master-detail',

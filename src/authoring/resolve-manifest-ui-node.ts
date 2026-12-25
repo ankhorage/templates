@@ -6,7 +6,7 @@ import type {
   ResolveManifestUiNodeResult,
 } from '../types/manifest-authoring.js';
 
-import { visitUiNode } from './component-validation.js';
+import { visitUiNode } from './visitUiNode.js';
 
 /*** Resolve one unambiguous UI node, optionally within one explicit canonical manifest screen. */
 export function resolveManifestUiNode(

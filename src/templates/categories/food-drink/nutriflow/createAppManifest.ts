@@ -4,35 +4,18 @@ import type {
   ComponentDataBindingRegistry,
   UiNode,
 } from '@ankhorage/contracts';
-import { validateNavigatorManifest } from '@ankhorage/navigator';
 
 import { BASE_INFRA } from '../../../../internal/defaults.js';
+import { createHeadingNode } from '../../../../internal/createHeadingNode.js';
+import { createTextNode } from '../../../../internal/createTextNode.js';
+import { createPrimaryActionNode } from '../../../../internal/createPrimaryActionNode.js';
+import { createNavigateBinding } from '../../../../internal/createNavigateBinding.js';
+import { createValidatedManifest } from '../../../../internal/createValidatedManifest.js';
+import { createTabbedStackNavigator } from '../../../../internal/createTabbedStackNavigator.js';
 
 /*** Return the complete portable NutriFlow nutrition companion manifest. */
 export default function createAppManifest(): AppManifest {
-  const diagnostics = validateNavigatorManifest(manifest.navigator, {
-    platform: 'ios',
-    expoRouterVersion: '57.0.18',
-  });
-  if (diagnostics.some((diagnostic) => diagnostic.severity === 'error')) {
-    throw new Error(diagnostics.map((diagnostic) => diagnostic.message).join(' '));
-  }
-  return structuredClone(manifest);
-}
-
-/*** Create a semantic heading within NutriFlow's shared screen hierarchy. */
-function heading(id: string, value: string, level: 1 | 2 | 3 = 2): UiNode {
-  return { id, type: 'Heading', props: { text: value, level, size: `h${level}` } };
-}
-
-/*** Create concise supportive copy without duplicating the owner Text shape. */
-function copy(id: string, value: string, variant: 'body' | 'bodySmall' | 'lead' = 'body'): UiNode {
-  return { id, type: 'Text', props: { text: value, variant } };
-}
-
-/*** Create a route-backed primary action for a portable local flow. */
-function action(id: string, label: string): UiNode {
-  return { id, type: 'Button', props: { children: label, variant: 'solid', size: 'l' } };
+  return createValidatedManifest(manifest);
 }
 
 /*** Render a bundled recipe image through the portable runtime media contract. */
@@ -56,7 +39,7 @@ function mealLogSummary(input: MealLogSummaryInput) {
       type: 'Screen',
       props: { width: 'default', scroll: true },
       children: [
-        heading(`log-${input.id}-title`, input.title, 1),
+        createHeadingNode(`log-${input.id}-title`, input.title, 1),
         recipeImage(`log-${input.id}-image`, input.mediaId, input.title),
         {
           id: `log-${input.id}-serving`,
@@ -67,11 +50,11 @@ function mealLogSummary(input: MealLogSummaryInput) {
             description: `${input.energy} · local sample`,
           },
         },
-        copy(
+        createTextNode(
           `log-${input.id}-note`,
           'Add this local sample to today for this session. Personal entries are not persisted.',
         ),
-        action(input.actionId, 'Add sample meal'),
+        createPrimaryActionNode(input.actionId, 'Add sample meal'),
       ],
     },
   };
@@ -98,11 +81,11 @@ function recipeDetail(input: RecipeDetailInput) {
       type: 'Screen',
       props: { width: 'default', scroll: true },
       children: [
-        heading(`recipe-details-${input.id}-title`, input.title, 1),
+        createHeadingNode(`recipe-details-${input.id}-title`, input.title, 1),
         recipeImage(`recipe-details-${input.id}-image`, input.mediaId, input.title),
-        copy(`recipe-details-${input.id}-meta`, input.meta),
-        copy(`recipe-details-${input.id}-copy`, input.copy),
-        action('recipe-add-plan', 'View meal plan'),
+        createTextNode(`recipe-details-${input.id}-meta`, input.meta),
+        createTextNode(`recipe-details-${input.id}-copy`, input.copy),
+        createPrimaryActionNode('recipe-add-plan', 'View meal plan'),
       ],
     },
   };
@@ -120,12 +103,12 @@ function mealAddedConfirmation(input: MealLogSummaryInput) {
       type: 'Screen',
       props: { width: 'narrow', scroll: true },
       children: [
-        heading(`log-added-${input.id}-title`, `${input.title} added`, 1),
-        copy(
+        createHeadingNode(`log-added-${input.id}-title`, `${input.title} added`, 1),
+        createTextNode(
           `log-added-${input.id}-copy`,
           `${input.title} was added to this session's meal log. Entries are not persisted.`,
         ),
-        action('log-added-home', 'View today’s meals'),
+        createPrimaryActionNode('log-added-home', 'View today’s meals'),
       ],
     },
   };
@@ -138,29 +121,6 @@ type RecipeDetailInput = {
   readonly meta: string;
   readonly title: string;
 };
-
-/*** Bind a supported interactive component event to a canonical Navigator route. */
-function navigateBinding(
-  componentId: string,
-  componentType: string,
-  route: string,
-  event = 'press',
-): ComponentDataBindingRegistry[string] {
-  return {
-    componentId,
-    componentType,
-    events: {
-      [event]: [
-        {
-          target: {
-            capability: 'navigator.navigate',
-            input: { route: { kind: 'literal', value: route } },
-          },
-        },
-      ],
-    },
-  };
-}
 
 /*** Bind one local sample to Runtime's atomic append before its success-only confirmation. */
 function addSampleMealBinding(input: MealLogSummaryInput): ComponentDataBindingRegistry[string] {
@@ -227,16 +187,24 @@ function repeatedMealField(path: string): BindingExpression {
 }
 
 const bindings: ComponentDataBindingRegistry = {
-  'home-log-meal': navigateBinding('home-log-meal', 'Button', '/log'),
-  'home-plan': navigateBinding('home-plan', 'Button', '/plan'),
-  'home-recipes': navigateBinding('home-recipes', 'MediaCard', '/recipes'),
-  'log-search': navigateBinding('log-search', 'SearchInput', '/log/results', 'submit'),
-  'log-search-results': navigateBinding('log-search-results', 'Button', '/log/results'),
-  'log-manual-entry': navigateBinding('log-manual-entry', 'Button', '/log/results'),
-  'log-add-recent': navigateBinding('log-add-recent', 'Button', '/log/berry-oats'),
-  'log-result-berry-oats': navigateBinding('log-result-berry-oats', 'Button', '/log/berry-oats'),
-  'log-result-green-bowl': navigateBinding('log-result-green-bowl', 'Button', '/log/green-bowl'),
-  'log-result-lemon-salmon': navigateBinding(
+  'home-log-meal': createNavigateBinding('home-log-meal', 'Button', '/log'),
+  'home-plan': createNavigateBinding('home-plan', 'Button', '/plan'),
+  'home-recipes': createNavigateBinding('home-recipes', 'MediaCard', '/recipes'),
+  'log-search': createNavigateBinding('log-search', 'SearchInput', '/log/results', 'submit'),
+  'log-search-results': createNavigateBinding('log-search-results', 'Button', '/log/results'),
+  'log-manual-entry': createNavigateBinding('log-manual-entry', 'Button', '/log/results'),
+  'log-add-recent': createNavigateBinding('log-add-recent', 'Button', '/log/berry-oats'),
+  'log-result-berry-oats': createNavigateBinding(
+    'log-result-berry-oats',
+    'Button',
+    '/log/berry-oats',
+  ),
+  'log-result-green-bowl': createNavigateBinding(
+    'log-result-green-bowl',
+    'Button',
+    '/log/green-bowl',
+  ),
+  'log-result-lemon-salmon': createNavigateBinding(
     'log-result-lemon-salmon',
     'Button',
     '/log/lemon-salmon',
@@ -265,21 +233,29 @@ const bindings: ComponentDataBindingRegistry = {
     mediaId: 'lemon-salmon',
     actionId: 'log-add-lemon-salmon',
   }),
-  'log-added-home': navigateBinding('log-added-home', 'Button', '/'),
-  'recipes-green-bowl': navigateBinding('recipes-green-bowl', 'MediaCard', '/recipes/green-bowl'),
-  'recipes-lemon-salmon': navigateBinding(
+  'log-added-home': createNavigateBinding('log-added-home', 'Button', '/'),
+  'recipes-green-bowl': createNavigateBinding(
+    'recipes-green-bowl',
+    'MediaCard',
+    '/recipes/green-bowl',
+  ),
+  'recipes-lemon-salmon': createNavigateBinding(
     'recipes-lemon-salmon',
     'MediaCard',
     '/recipes/lemon-salmon',
   ),
-  'recipes-berry-oats': navigateBinding('recipes-berry-oats', 'MediaCard', '/recipes/berry-oats'),
-  'recipe-add-plan': navigateBinding('recipe-add-plan', 'Button', '/plan'),
-  'plan-add-meal': navigateBinding('plan-add-meal', 'Button', '/recipes'),
-  'progress-plan': navigateBinding('progress-plan', 'Button', '/plan'),
-  'profile-community': navigateBinding('profile-community', 'Button', '/community'),
-  'profile-settings': navigateBinding('profile-settings', 'Button', '/settings'),
-  'community-home': navigateBinding('community-home', 'Button', '/'),
-  'settings-profile': navigateBinding('settings-profile', 'Button', '/profile'),
+  'recipes-berry-oats': createNavigateBinding(
+    'recipes-berry-oats',
+    'MediaCard',
+    '/recipes/berry-oats',
+  ),
+  'recipe-add-plan': createNavigateBinding('recipe-add-plan', 'Button', '/plan'),
+  'plan-add-meal': createNavigateBinding('plan-add-meal', 'Button', '/recipes'),
+  'progress-plan': createNavigateBinding('progress-plan', 'Button', '/plan'),
+  'profile-community': createNavigateBinding('profile-community', 'Button', '/community'),
+  'profile-settings': createNavigateBinding('profile-settings', 'Button', '/settings'),
+  'community-home': createNavigateBinding('community-home', 'Button', '/'),
+  'settings-profile': createNavigateBinding('settings-profile', 'Button', '/profile'),
   'home-meal-count': {
     componentId: 'home-meal-count',
     componentType: 'MetricCard',
@@ -323,58 +299,45 @@ const manifest = {
   state: { provider: 'legend', persistence: false },
   settings: { localization: { defaultLocale: 'en', locales: ['en'] } },
   infra: structuredClone(BASE_INFRA),
-  navigator: {
-    type: 'stack',
-    implementation: 'native',
-    options: { headerShown: false },
-    initialRouteName: '(tabs)',
-    routes: [
+  navigator: createTabbedStackNavigator(
+    [
       {
-        name: '(tabs)',
-        navigator: {
-          type: 'tabs',
-          implementation: 'headless',
-          presentation: 'bottom',
-          initialRouteName: 'home',
-          routes: [
-            {
-              name: 'home',
-              path: '/',
-              label: 'Home',
-              screenId: 'home',
-              icon: { source: { mediaId: 'nav-home' } },
-            },
-            {
-              name: 'log',
-              path: '/log',
-              label: 'Log',
-              screenId: 'log-meal',
-              icon: { source: { mediaId: 'nav-log' } },
-            },
-            {
-              name: 'recipes',
-              path: '/recipes',
-              label: 'Recipes',
-              screenId: 'recipes',
-              icon: { source: { mediaId: 'nav-recipes' } },
-            },
-            {
-              name: 'progress',
-              path: '/progress',
-              label: 'Progress',
-              screenId: 'progress',
-              icon: { source: { mediaId: 'nav-progress' } },
-            },
-            {
-              name: 'profile',
-              path: '/profile',
-              label: 'Profile',
-              screenId: 'profile',
-              icon: { source: { mediaId: 'nav-profile' } },
-            },
-          ],
-        },
+        name: 'home',
+        path: '/',
+        label: 'Home',
+        screenId: 'home',
+        icon: { source: { mediaId: 'nav-home' } },
       },
+      {
+        name: 'log',
+        path: '/log',
+        label: 'Log',
+        screenId: 'log-meal',
+        icon: { source: { mediaId: 'nav-log' } },
+      },
+      {
+        name: 'recipes',
+        path: '/recipes',
+        label: 'Recipes',
+        screenId: 'recipes',
+        icon: { source: { mediaId: 'nav-recipes' } },
+      },
+      {
+        name: 'progress',
+        path: '/progress',
+        label: 'Progress',
+        screenId: 'progress',
+        icon: { source: { mediaId: 'nav-progress' } },
+      },
+      {
+        name: 'profile',
+        path: '/profile',
+        label: 'Profile',
+        screenId: 'profile',
+        icon: { source: { mediaId: 'nav-profile' } },
+      },
+    ],
+    [
       { name: 'log-results', path: '/log/results', screenId: 'log-results' },
       { name: 'log-berry-oats', path: '/log/berry-oats', screenId: 'log-berry-oats' },
       { name: 'log-green-bowl', path: '/log/green-bowl', screenId: 'log-green-bowl' },
@@ -413,7 +376,7 @@ const manifest = {
       },
       { name: 'settings', path: '/settings', screenId: 'settings' },
     ],
-  },
+  ),
   screens: {
     home: {
       id: 'home',
@@ -425,8 +388,8 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('home-title', 'Good morning, Maya', 1),
-          copy('home-support', 'A thoughtful meal is already a good start.', 'lead'),
+          createHeadingNode('home-title', 'Good morning, Maya', 1),
+          createTextNode('home-support', 'A thoughtful meal is already a good start.', 'lead'),
           {
             id: 'home-meal-count',
             type: 'MetricCard',
@@ -468,7 +431,7 @@ const manifest = {
               },
             ],
           },
-          heading('home-meals', 'Today’s meals'),
+          createHeadingNode('home-meals', 'Today’s meals'),
           {
             id: 'home-meal-list',
             type: 'List',
@@ -477,14 +440,17 @@ const manifest = {
               source: mealCollection(),
               itemAlias: 'meal',
               empty: [
-                copy('home-meals-empty', 'No meals logged yet. Add a local sample to begin.'),
+                createTextNode(
+                  'home-meals-empty',
+                  'No meals logged yet. Add a local sample to begin.',
+                ),
               ],
             },
             children: [{ id: 'home-meal', type: 'Card', props: {} }],
           },
-          action('home-log-meal', 'Log a meal'),
-          action('home-plan', 'View today’s plan'),
-          heading('home-discover', 'Make the next meal easy'),
+          createPrimaryActionNode('home-log-meal', 'Log a meal'),
+          createPrimaryActionNode('home-plan', 'View today’s plan'),
+          createHeadingNode('home-discover', 'Make the next meal easy'),
           {
             id: 'home-recipes',
             type: 'MediaCard',
@@ -508,7 +474,7 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('log-meal-title', 'Preview a meal', 1),
+          createHeadingNode('log-meal-title', 'Preview a meal', 1),
           {
             id: 'log-meal-modes',
             type: 'Tabs',
@@ -542,11 +508,11 @@ const manifest = {
                     type: 'SearchInput',
                     props: { placeholder: 'Search local sample foods' },
                   },
-                  copy(
+                  createTextNode(
                     'log-search-note',
                     'Submit a search to browse the portable starter’s local sample foods.',
                   ),
-                  action('log-search-results', 'Browse sample foods'),
+                  createPrimaryActionNode('log-search-results', 'Browse sample foods'),
                 ],
               },
               {
@@ -566,7 +532,7 @@ const manifest = {
                       manualEntryLabel: 'Browse sample foods',
                     },
                   },
-                  action('log-manual-entry', 'Browse sample foods'),
+                  createPrimaryActionNode('log-manual-entry', 'Browse sample foods'),
                 ],
               },
               {
@@ -585,7 +551,7 @@ const manifest = {
                       recipeImage('log-recent-image', 'berry-oats', 'Berry overnight oats'),
                     ],
                   },
-                  action('log-add-recent', 'Review serving'),
+                  createPrimaryActionNode('log-add-recent', 'Review serving'),
                 ],
               },
             ],
@@ -603,8 +569,8 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('log-results-title', 'Sample food results', 1),
-          copy(
+          createHeadingNode('log-results-title', 'Sample food results', 1),
+          createTextNode(
             'log-results-copy',
             'These local samples keep the meal-log flow usable without a food service.',
           ),
@@ -614,7 +580,7 @@ const manifest = {
             props: { title: 'Berry overnight oats', description: '1 bowl · 320 kcal' },
             children: [
               recipeImage('log-results-berry-oats-image', 'berry-oats', 'Berry overnight oats'),
-              action('log-result-berry-oats', 'Choose serving'),
+              createPrimaryActionNode('log-result-berry-oats', 'Choose serving'),
             ],
           },
           {
@@ -623,7 +589,7 @@ const manifest = {
             props: { title: 'Green grain bowl', description: '1 bowl · 480 kcal' },
             children: [
               recipeImage('log-results-green-bowl-image', 'green-bowl', 'Green grain bowl'),
-              action('log-result-green-bowl', 'Choose serving'),
+              createPrimaryActionNode('log-result-green-bowl', 'Choose serving'),
             ],
           },
           {
@@ -632,7 +598,7 @@ const manifest = {
             props: { title: 'Lemon herb salmon', description: '1 plate · 540 kcal' },
             children: [
               recipeImage('log-results-lemon-salmon-image', 'lemon-salmon', 'Lemon herb salmon'),
-              action('log-result-lemon-salmon', 'Choose serving'),
+              createPrimaryActionNode('log-result-lemon-salmon', 'Choose serving'),
             ],
           },
         ],
@@ -696,7 +662,7 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('recipes-title', 'Recipes', 1),
+          createHeadingNode('recipes-title', 'Recipes', 1),
           {
             id: 'recipes-search',
             type: 'SearchInput',
@@ -757,7 +723,7 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('plan-title', 'Meal plan', 1),
+          createHeadingNode('plan-title', 'Meal plan', 1),
           {
             id: 'plan-modes',
             type: 'Tabs',
@@ -782,7 +748,7 @@ const manifest = {
                 type: 'TabPanel',
                 props: { value: 'daily' },
                 children: [
-                  copy('plan-date', 'Sample Tuesday · local starter plan'),
+                  createTextNode('plan-date', 'Sample Tuesday · local starter plan'),
                   {
                     id: 'plan-breakfast',
                     type: 'Card',
@@ -808,7 +774,7 @@ const manifest = {
                       recipeImage('plan-dinner-image', 'lemon-salmon', 'Lemon herb salmon'),
                     ],
                   },
-                  action('plan-add-meal', 'Browse sample recipes'),
+                  createPrimaryActionNode('plan-add-meal', 'Browse sample recipes'),
                 ],
               },
               {
@@ -816,7 +782,7 @@ const manifest = {
                 type: 'TabPanel',
                 props: { value: 'weekly' },
                 children: [
-                  copy(
+                  createTextNode(
                     'plan-weekly-copy',
                     'The starter keeps one sample day visible until you connect your own planning data.',
                   ),
@@ -827,7 +793,7 @@ const manifest = {
                 type: 'TabPanel',
                 props: { value: 'goals' },
                 children: [
-                  copy(
+                  createTextNode(
                     'plan-goals-copy',
                     'Set personal preferences with a qualified professional when needed; this starter does not prescribe nutrition goals.',
                   ),
@@ -848,7 +814,7 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('progress-title', 'Progress', 1),
+          createHeadingNode('progress-title', 'Progress', 1),
           {
             id: 'progress-range',
             type: 'Tabs',
@@ -894,24 +860,28 @@ const manifest = {
                       tone: 'success',
                     },
                   },
-                  copy(
+                  createTextNode(
                     'progress-empty',
                     'No connected history yet. Connect a meal service to see your own patterns.',
                   ),
-                  action('progress-plan', 'Open meal plan'),
+                  createPrimaryActionNode('progress-plan', 'Open meal plan'),
                 ],
               },
               {
                 id: 'progress-month-panel',
                 type: 'TabPanel',
                 props: { value: 'month' },
-                children: [copy('progress-month-empty', 'No monthly sample history is available.')],
+                children: [
+                  createTextNode('progress-month-empty', 'No monthly sample history is available.'),
+                ],
               },
               {
                 id: 'progress-year-panel',
                 type: 'TabPanel',
                 props: { value: 'year' },
-                children: [copy('progress-year-empty', 'No yearly sample history is available.')],
+                children: [
+                  createTextNode('progress-year-empty', 'No yearly sample history is available.'),
+                ],
               },
             ],
           },
@@ -928,7 +898,7 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('community-title', 'Community', 1),
+          createHeadingNode('community-title', 'Community', 1),
           {
             id: 'community-filter',
             type: 'ChipGroup',
@@ -951,11 +921,11 @@ const manifest = {
             },
             children: [recipeImage('community-post-image', 'green-bowl', 'Green grain bowl')],
           },
-          copy(
+          createTextNode(
             'community-offline',
             'Community is offline in this portable starter. Your local meal plan remains available.',
           ),
-          action('community-home', 'Return home'),
+          createPrimaryActionNode('community-home', 'Return home'),
         ],
       },
     },
@@ -969,8 +939,8 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('profile-title', 'Maya Chen', 1),
-          copy('profile-intro', 'NutriFlow starter profile · local sample data', 'lead'),
+          createHeadingNode('profile-title', 'Maya Chen', 1),
+          createTextNode('profile-intro', 'NutriFlow starter profile · local sample data', 'lead'),
           {
             id: 'profile-streak',
             type: 'MetricCard',
@@ -981,7 +951,7 @@ const manifest = {
               tone: 'success',
             },
           },
-          heading('profile-preferences', 'Preferences'),
+          createHeadingNode('profile-preferences', 'Preferences'),
           {
             id: 'profile-dietary',
             type: 'Card',
@@ -995,12 +965,12 @@ const manifest = {
             type: 'Switch',
             props: { children: 'Meal planning reminders', checked: false, disabled: true },
           },
-          copy(
+          createTextNode(
             'profile-integrations',
             'Connected apps are unavailable until a real integration is configured.',
           ),
-          action('profile-community', 'Open community'),
-          action('profile-settings', 'Privacy and settings'),
+          createPrimaryActionNode('profile-community', 'Open community'),
+          createPrimaryActionNode('profile-settings', 'Privacy and settings'),
         ],
       },
     },
@@ -1035,8 +1005,8 @@ const manifest = {
         type: 'Screen',
         props: { width: 'narrow', scroll: true },
         children: [
-          heading('settings-title', 'Privacy and settings', 1),
-          copy(
+          createHeadingNode('settings-title', 'Privacy and settings', 1),
+          createTextNode(
             'settings-copy',
             'NutriFlow includes portable sample content until you configure a service.',
           ),
@@ -1045,11 +1015,11 @@ const manifest = {
             type: 'Switch',
             props: { children: 'Meal reminders', checked: false, disabled: true },
           },
-          copy(
+          createTextNode(
             'settings-privacy',
             'No health service, account connection, or medical profile is configured.',
           ),
-          action('settings-profile', 'Back to profile'),
+          createPrimaryActionNode('settings-profile', 'Back to profile'),
         ],
       },
     },

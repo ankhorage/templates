@@ -7,35 +7,18 @@ import type {
   UiNode,
   UiNodeRepeatSpec,
 } from '@ankhorage/contracts';
-import { validateNavigatorManifest } from '@ankhorage/navigator';
 
 import { BASE_INFRA } from '../../../../internal/defaults.js';
+import { createHeadingNode } from '../../../../internal/createHeadingNode.js';
+import { createTextNode } from '../../../../internal/createTextNode.js';
+import { createPrimaryActionNode } from '../../../../internal/createPrimaryActionNode.js';
+import { createNavigateBinding } from '../../../../internal/createNavigateBinding.js';
+import { createValidatedManifest } from '../../../../internal/createValidatedManifest.js';
+import { createTabbedStackNavigator } from '../../../../internal/createTabbedStackNavigator.js';
 
 /*** Return the complete portable Reeda reading application manifest. */
 export default function createAppManifest(): AppManifest {
-  const diagnostics = validateNavigatorManifest(manifest.navigator, {
-    platform: 'ios',
-    expoRouterVersion: '57.0.18',
-  });
-  if (diagnostics.some((diagnostic) => diagnostic.severity === 'error')) {
-    throw new Error(diagnostics.map((diagnostic) => diagnostic.message).join(' '));
-  }
-  return structuredClone(manifest);
-}
-
-/*** Create a semantic heading node with the shared reading-template hierarchy. */
-function heading(id: string, text: string, level: 1 | 2 | 3 = 2): UiNode {
-  return { id, type: 'Heading', props: { text, level, size: `h${level}` } };
-}
-
-/*** Create body copy without duplicating the owner-backed Text node shape. */
-function text(id: string, value: string, variant: 'body' | 'bodySmall' | 'lead' = 'body'): UiNode {
-  return { id, type: 'Text', props: { text: value, variant } };
-}
-
-/*** Create a routed primary action and retain one explicit binding owner for it. */
-function action(id: string, label: string): UiNode {
-  return { id, type: 'Button', props: { children: label, variant: 'solid', size: 'l' } };
+  return createValidatedManifest(manifest);
 }
 
 /*** Render the canonical public-domain sample-book cover through bundled media. */
@@ -161,7 +144,7 @@ function catalogueRepeat(id: string, rules: readonly BindingArrayFilterRule[]): 
   return {
     source: catalogueSource(rules),
     itemAlias: 'book',
-    empty: [text(`${id}-empty`, 'No books match your search or filter.')],
+    empty: [createTextNode(`${id}-empty`, 'No books match your search or filter.')],
   };
 }
 
@@ -225,46 +208,31 @@ const bindings: ComponentDataBindingRegistry = {
     'chipGroup.valueChange',
     'value',
   ),
-  'home-featured-book': navigateBinding('home-featured-book', 'Card', '/book-details'),
-  'home-read-sample': navigateBinding('home-read-sample', 'Button', '/reader'),
-  'library-continue': navigateBinding('library-continue', 'Button', '/reader'),
-  'library-jungle-book': navigateBinding(
+  'home-featured-book': createNavigateBinding('home-featured-book', 'Card', '/book-details'),
+  'home-read-sample': createNavigateBinding('home-read-sample', 'Button', '/reader'),
+  'library-continue': createNavigateBinding('library-continue', 'Button', '/reader'),
+  'library-jungle-book': createNavigateBinding(
     'library-jungle-book',
     'MediaExplorer',
     '/book-details',
     'activate',
   ),
-  'home-jungle-book': navigateBinding('home-jungle-book', 'MediaCard', '/book-details'),
-  'discover-featured-book': navigateBinding('discover-featured-book', 'Button', '/book-details'),
-  'discover-jungle-book': navigateBinding('discover-jungle-book', 'MediaCard', '/book-details'),
-  'profile-settings': navigateBinding('profile-settings', 'IconButton', '/settings'),
-  'book-continue': navigateBinding('book-continue', 'Button', '/reader'),
-  'book-back': navigateBinding('book-back', 'IconButton', '/'),
-  'settings-back': navigateBinding('settings-back', 'IconButton', '/profile'),
+  'home-jungle-book': createNavigateBinding('home-jungle-book', 'MediaCard', '/book-details'),
+  'discover-featured-book': createNavigateBinding(
+    'discover-featured-book',
+    'Button',
+    '/book-details',
+  ),
+  'discover-jungle-book': createNavigateBinding(
+    'discover-jungle-book',
+    'MediaCard',
+    '/book-details',
+  ),
+  'profile-settings': createNavigateBinding('profile-settings', 'IconButton', '/settings'),
+  'book-continue': createNavigateBinding('book-continue', 'Button', '/reader'),
+  'book-back': createNavigateBinding('book-back', 'IconButton', '/'),
+  'settings-back': createNavigateBinding('settings-back', 'IconButton', '/profile'),
 };
-
-/*** Bind a metadata-backed component interaction to a canonical Navigator route. */
-function navigateBinding(
-  componentId: string,
-  componentType: string,
-  route: string,
-  event = 'press',
-): ComponentDataBindingRegistry[string] {
-  return {
-    componentId,
-    componentType,
-    events: {
-      [event]: [
-        {
-          target: {
-            capability: 'navigator.navigate',
-            input: { route: { kind: 'literal', value: route } },
-          },
-        },
-      ],
-    },
-  };
-}
 
 const manifest = {
   metadata: {
@@ -290,56 +258,43 @@ const manifest = {
   activeThemeMode: 'light',
   settings: { localization: { defaultLocale: 'en', locales: ['en'] } },
   infra: structuredClone(BASE_INFRA),
-  navigator: {
-    type: 'stack',
-    implementation: 'native',
-    options: { headerShown: false },
-    initialRouteName: '(tabs)',
-    routes: [
+  navigator: createTabbedStackNavigator(
+    [
       {
-        name: '(tabs)',
-        navigator: {
-          type: 'tabs',
-          implementation: 'headless',
-          presentation: 'bottom',
-          initialRouteName: 'home',
-          routes: [
-            {
-              name: 'home',
-              path: '/',
-              label: 'Home',
-              screenId: 'home',
-              icon: { source: { mediaId: 'nav-home' } },
-            },
-            {
-              name: 'library',
-              path: '/library',
-              label: 'Library',
-              screenId: 'library',
-              icon: { source: { mediaId: 'nav-library' } },
-            },
-            {
-              name: 'discover',
-              path: '/discover',
-              label: 'Discover',
-              screenId: 'discover',
-              icon: { source: { mediaId: 'nav-discover' } },
-            },
-            {
-              name: 'profile',
-              path: '/profile',
-              label: 'Profile',
-              screenId: 'profile',
-              icon: { source: { mediaId: 'nav-profile' } },
-            },
-          ],
-        },
+        name: 'home',
+        path: '/',
+        label: 'Home',
+        screenId: 'home',
+        icon: { source: { mediaId: 'nav-home' } },
       },
+      {
+        name: 'library',
+        path: '/library',
+        label: 'Library',
+        screenId: 'library',
+        icon: { source: { mediaId: 'nav-library' } },
+      },
+      {
+        name: 'discover',
+        path: '/discover',
+        label: 'Discover',
+        screenId: 'discover',
+        icon: { source: { mediaId: 'nav-discover' } },
+      },
+      {
+        name: 'profile',
+        path: '/profile',
+        label: 'Profile',
+        screenId: 'profile',
+        icon: { source: { mediaId: 'nav-profile' } },
+      },
+    ],
+    [
       { name: 'book-details', screenId: 'book-details' },
       { name: 'reader', screenId: 'reader' },
       { name: 'settings', screenId: 'settings' },
     ],
-  },
+  ),
   screens: {
     home: {
       id: 'home',
@@ -351,7 +306,7 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('home-title', 'Good morning, Maya', 1),
+          createHeadingNode('home-title', 'Good morning, Maya', 1),
           {
             id: 'home-search',
             type: 'SearchInput',
@@ -368,13 +323,13 @@ const manifest = {
                 props: { title: 'The Jungle Book' },
                 children: [
                   jungleBookCover('home-featured-cover', 'The Jungle Book cover'),
-                  text('home-featured-author', 'Rudyard Kipling', 'lead'),
+                  createTextNode('home-featured-author', 'Rudyard Kipling', 'lead'),
                 ],
               },
-              action('home-read-sample', 'Read a sample'),
+              createPrimaryActionNode('home-read-sample', 'Read a sample'),
             ],
           }),
-          heading('home-made-for-you', 'Made for you'),
+          createHeadingNode('home-made-for-you', 'Made for you'),
           {
             id: 'home-recommendations',
             type: 'ContentRail',
@@ -396,8 +351,8 @@ const manifest = {
               },
             ],
           },
-          heading('home-trending', 'Trending now'),
-          text('home-trending-copy', 'The Paper Birds · 4.6    Echoes of Home · 4.5'),
+          createHeadingNode('home-trending', 'Trending now'),
+          createTextNode('home-trending-copy', 'The Paper Birds · 4.6    Echoes of Home · 4.5'),
         ],
       },
     },
@@ -411,25 +366,28 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('library-title', 'My Library', 1),
+          createHeadingNode('library-title', 'My Library', 1),
           {
             id: 'library-progress',
             type: 'ProgressRing',
             props: { value: 68, max: 100, label: '68% of your library read' },
           },
-          text('library-metrics', '24 owned · 16 finished · 2 in progress'),
-          heading('library-continue-title', 'Continue reading'),
+          createTextNode('library-metrics', '24 owned · 16 finished · 2 in progress'),
+          createHeadingNode('library-continue-title', 'Continue reading'),
           {
             id: 'library-continue-card',
             type: 'Card',
             props: { title: 'The Jungle Book' },
             children: [
               jungleBookCover('library-continue-cover', 'The Jungle Book cover'),
-              text('library-continue-progress', 'Reading progress is tracked by the reader'),
-              action('library-continue', 'Continue'),
+              createTextNode(
+                'library-continue-progress',
+                'Reading progress is tracked by the reader',
+              ),
+              createPrimaryActionNode('library-continue', 'Continue'),
             ],
           },
-          heading('library-all-books', 'All books'),
+          createHeadingNode('library-all-books', 'All books'),
           {
             id: 'library-filter',
             type: 'ChipGroup',
@@ -471,8 +429,8 @@ const manifest = {
         type: 'Screen',
         props: { width: 'default', scroll: true },
         children: [
-          heading('discover-title', 'Discover', 1),
-          text('discover-lead', 'Find your next unforgettable book', 'lead'),
+          createHeadingNode('discover-title', 'Discover', 1),
+          createTextNode('discover-lead', 'Find your next unforgettable book', 'lead'),
           {
             id: 'discover-search',
             type: 'SearchInput',
@@ -497,11 +455,11 @@ const manifest = {
             props: { title: 'The Jungle Book' },
             children: [
               jungleBookCover('discover-release-cover', 'The Jungle Book cover'),
-              text('discover-release-author', 'Rudyard Kipling · Public domain'),
-              action('discover-featured-book', 'View book'),
+              createTextNode('discover-release-author', 'Rudyard Kipling · Public domain'),
+              createPrimaryActionNode('discover-featured-book', 'View book'),
             ],
           }),
-          heading('discover-because', 'A reading classic'),
+          createHeadingNode('discover-because', 'A reading classic'),
           {
             id: 'discover-recommendations',
             type: 'ContentRail',
@@ -523,8 +481,8 @@ const manifest = {
               },
             ],
           },
-          heading('discover-moods', 'Browse by mood'),
-          text('discover-moods-copy', 'Immersive · Hopeful · Wild · Thoughtful'),
+          createHeadingNode('discover-moods', 'Browse by mood'),
+          createTextNode('discover-moods-copy', 'Immersive · Hopeful · Wild · Thoughtful'),
         ],
       },
     },
@@ -543,18 +501,24 @@ const manifest = {
             type: 'IconButton',
             props: { iconName: 'settings-outline', label: 'Open settings', variant: 'ghost' },
           },
-          heading('profile-title', 'Maya Chen', 1),
-          text('profile-handle', '@mayareads · Reeda member since 2023', 'lead'),
+          createHeadingNode('profile-title', 'Maya Chen', 1),
+          createTextNode('profile-handle', '@mayareads · Reeda member since 2023', 'lead'),
           {
             id: 'profile-goal',
             type: 'ProgressRing',
             props: { value: 16, max: 24, label: '2026 Reading Goal · 8 books to go' },
           },
-          text('profile-metrics', '47 day streak · 1,284 pages · 31 highlights'),
-          heading('profile-taste', 'Your reading taste'),
-          text('profile-taste-chips', 'Literary fiction · Nature writing · Fantasy · History'),
-          heading('profile-achievements', 'Recent achievements'),
-          text('profile-achievement-copy', 'Night Reader · Book Voyager · Thoughtful Notes'),
+          createTextNode('profile-metrics', '47 day streak · 1,284 pages · 31 highlights'),
+          createHeadingNode('profile-taste', 'Your reading taste'),
+          createTextNode(
+            'profile-taste-chips',
+            'Literary fiction · Nature writing · Fantasy · History',
+          ),
+          createHeadingNode('profile-achievements', 'Recent achievements'),
+          createTextNode(
+            'profile-achievement-copy',
+            'Night Reader · Book Voyager · Thoughtful Notes',
+          ),
         ],
       },
     },
@@ -573,16 +537,19 @@ const manifest = {
             type: 'IconButton',
             props: { iconName: 'chevron-back', label: 'Back', variant: 'ghost' },
           },
-          heading('book-title', 'The Jungle Book', 1),
+          createHeadingNode('book-title', 'The Jungle Book', 1),
           {
             id: 'book-cover',
             type: 'Card',
             props: { title: 'The Jungle Book' },
             children: [
               jungleBookCover('book-cover-image', 'The Jungle Book cover'),
-              text('book-author', 'Rudyard Kipling', 'lead'),
-              text('book-facts', '1894 · Public domain · EPUB edition from Project Gutenberg'),
-              action('book-continue', 'Continue reading'),
+              createTextNode('book-author', 'Rudyard Kipling', 'lead'),
+              createTextNode(
+                'book-facts',
+                '1894 · Public domain · EPUB edition from Project Gutenberg',
+              ),
+              createPrimaryActionNode('book-continue', 'Continue reading'),
             ],
           },
           {
@@ -619,8 +586,8 @@ const manifest = {
                 type: 'TabPanel',
                 props: { value: 'overview' },
                 children: [
-                  heading('book-about', 'About this book'),
-                  text(
+                  createHeadingNode('book-about', 'About this book'),
+                  createTextNode(
                     'book-synopsis',
                     'Mowgli grows up among the wolves of the Indian jungle and learns its laws from Baloo and Bagheera.',
                   ),
@@ -631,7 +598,7 @@ const manifest = {
                 type: 'TabPanel',
                 props: { value: 'reviews' },
                 children: [
-                  text(
+                  createTextNode(
                     'book-review-copy',
                     'Reader reviews are unavailable in this portable sample.',
                   ),
@@ -642,7 +609,10 @@ const manifest = {
                 type: 'TabPanel',
                 props: { value: 'details' },
                 children: [
-                  text('book-details-copy', 'Project Gutenberg ebook #236 · English · EPUB 3'),
+                  createTextNode(
+                    'book-details-copy',
+                    'Project Gutenberg ebook #236 · English · EPUB 3',
+                  ),
                 ],
               },
             ],
@@ -693,8 +663,8 @@ const manifest = {
             type: 'IconButton',
             props: { iconName: 'chevron-back', label: 'Back to profile', variant: 'ghost' },
           },
-          heading('settings-title', 'Settings', 1),
-          heading('settings-reading', 'Reading'),
+          createHeadingNode('settings-title', 'Settings', 1),
+          createHeadingNode('settings-reading', 'Reading'),
           {
             id: 'settings-awake',
             type: 'Switch',
@@ -712,13 +682,13 @@ const manifest = {
               ],
             },
           },
-          heading('settings-downloads', 'Downloads'),
+          createHeadingNode('settings-downloads', 'Downloads'),
           {
             id: 'settings-download',
             type: 'Switch',
             props: { children: 'Auto-download purchases', checked: true, disabled: true },
           },
-          heading('settings-notifications', 'Notifications'),
+          createHeadingNode('settings-notifications', 'Notifications'),
           {
             id: 'settings-reminders',
             type: 'Switch',
@@ -733,8 +703,11 @@ const manifest = {
               disabled: true,
             },
           },
-          heading('settings-privacy', 'Privacy & account'),
-          text('settings-privacy-copy', 'Privacy controls · Payment methods · Restore purchases'),
+          createHeadingNode('settings-privacy', 'Privacy & account'),
+          createTextNode(
+            'settings-privacy-copy',
+            'Privacy controls · Payment methods · Restore purchases',
+          ),
           {
             id: 'settings-delete',
             type: 'Button',
