@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.32.8
+
+### Patch Changes
+
+- 5f0c30b: Update dependencies: `@ankhorage/contracts`, `@ankhorage/zora`.
+
 ## 13.32.7
 
 ### Patch Changes
