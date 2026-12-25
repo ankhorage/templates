@@ -102,6 +102,8 @@ test('Publication sends the autosaved revision and reports approval instead of s
 
   expect(host.operations()).toEqual([
     'publications.publish',
+    'publications.approval.status',
+    'publications.execution.status',
     'publications.calendar.list',
     'publications.scheduled.list',
     'publications.history.list',
@@ -111,7 +113,7 @@ test('Publication sends the autosaved revision and reports approval instead of s
   ]);
   expect(host.calls[0]?.input).toEqual({ destinationIndex: 0, draftId: 'draft-1', revision: 1 });
   expect(host.prop('composer-publication-status', 'text')).toBe(
-    'Waiting for approval. Not published yet.',
+    'Awaiting approval. Not published yet.',
   );
 
   await type(host, 'composer-title-input', 'Edited');
