@@ -3495,6 +3495,25 @@ function libraryVisibility(
   return { componentId, componentType: 'View', props: { when: { value } } };
 }
 
+/*** Describe a compact post preview column for publication tables. */
+function postPreviewColumn(minWidth: number) {
+  return {
+    id: 'post',
+    header: 'Post',
+    minWidth,
+    cell: {
+      kind: 'stack' as const,
+      direction: 'row' as const,
+      align: 'center' as const,
+      gap: 's' as const,
+      children: [
+        { kind: 'image' as const, source: 'thumbnail', alt: 'title' },
+        { kind: 'text' as const, value: 'title', weight: 'bold' as const },
+      ],
+    },
+  };
+}
+
 /*** Give the Calendar the dominant wide column, preserve its host events, and place the queue beneath it. */
 function calendarColumn(): UiNode {
   return view('calendar-dashboard-calendar-column', { gap: 'm', flex: 65, minWidth: 0 }, [
@@ -3522,21 +3541,7 @@ function calendarColumn(): UiNode {
         type: 'DataTable',
         props: {
           columns: [
-            {
-              id: 'post',
-              header: 'Post',
-              minWidth: 240,
-              cell: {
-                kind: 'stack',
-                direction: 'row',
-                align: 'center',
-                gap: 's',
-                children: [
-                  { kind: 'image', source: 'thumbnail', alt: 'title' },
-                  { kind: 'text', value: 'title', weight: 'bold' },
-                ],
-              },
-            },
+            postPreviewColumn(240),
             {
               id: 'channel',
               header: 'Channel',
@@ -3593,21 +3598,7 @@ function historyColumn(): UiNode {
         type: 'DataTable',
         props: {
           columns: [
-            {
-              id: 'post',
-              header: 'Post',
-              minWidth: 220,
-              cell: {
-                kind: 'stack',
-                direction: 'row',
-                align: 'center',
-                gap: 's',
-                children: [
-                  { kind: 'image', source: 'thumbnail', alt: 'title' },
-                  { kind: 'text', value: 'title', weight: 'bold' },
-                ],
-              },
-            },
+            postPreviewColumn(220),
             {
               id: 'channel',
               header: 'Channel',
