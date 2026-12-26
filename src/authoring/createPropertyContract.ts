@@ -1,3 +1,4 @@
+import { isMediaAssetReference, type MediaAsset } from '@ankhorage/contracts';
 import type { UiComponentPropSchema } from '@ankhorage/contracts/ui';
 import { type StructureDescriptor, validateValue } from '@ankhorage/structure';
 import { isDeepEqual, isRecord, readOwnProperty } from '@ankhorage/utility/object';
@@ -18,19 +19,49 @@ type ItemField = NonNullable<UiComponentPropSchema['itemSchema']>[number];
 
 /***
  * Derive the one contract that projects an instance property, validates its drafts and authorizes the
- * manifest update: scalar literals, colors held to their `colorDomain`, and keyed item lists that
- * declare a color. Returns `undefined` for every other value shape.
+ * manifest update: scalar literals, colors held to their `colorDomain`, keyed item lists that
+ * declare a color, and references to one of the `mediaAssets` of a published media kind. Returns
+ * `undefined` for every other value shape.
  */
 export function createPropertyContract(
   schema: UiComponentPropSchema,
   swatchIds: readonly string[],
+  mediaAssets: readonly MediaAsset[] = [],
 ): PropertyContract | undefined {
+  if (schema.type === 'media') return mediaContract(schema.mediaKinds, mediaAssets);
   if (schema.type === 'color') return colorContract(schema, '', swatchIds);
   if (schema.type === 'array') return itemListContract(schema.itemSchema, swatchIds);
   const structure = scalarStructure(schema);
   return structure
     ? { structure, presentation: {}, accepts: (value) => isStructureValue(structure, value) }
     : undefined;
+}
+
+/***
+ * Accept a reference to a registered asset of a published kind. `null` removes the reference the node
+ * holds; any other current value, such as a URL source, cannot be removed this way.
+ */
+function mediaContract(
+  mediaKinds: UiComponentPropSchema['mediaKinds'],
+  mediaAssets: readonly MediaAsset[],
+): PropertyContract {
+  return {
+    structure: {
+      kind: 'object',
+      fields: { mediaId: { value: { kind: 'scalar', type: 'string' } } },
+    },
+    presentation: {},
+    accepts: (value, current) => {
+      if (value === null) return isMediaAssetReference(current);
+      return (
+        isMediaAssetReference(value) &&
+        mediaAssets.some(
+          (asset) =>
+            asset.id === value.mediaId && (!mediaKinds?.length || mediaKinds.includes(asset.kind)),
+        )
+      );
+    },
+  };
 }
 
 /*** Describe the boolean, number, string and enum literals published metadata declares. */
@@ -116,10 +147,13 @@ function itemFieldContract(
   { key, required, schema }: ItemField,
   swatchIds: readonly string[],
 ): { readonly contract: PropertyContract; readonly key: string; readonly required: boolean } {
+  // A media item field stays opaque: list drafts offer no media assignment.
   const authored =
     schema.type === 'color'
       ? colorContract(schema, `*/${key}`, swatchIds)
-      : createPropertyContract(schema, swatchIds);
+      : schema.type === 'media'
+        ? undefined
+        : createPropertyContract(schema, swatchIds);
   return {
     key,
     required: required === true,

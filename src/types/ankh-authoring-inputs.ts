@@ -2,6 +2,7 @@ import type {
   ApiDefinitionRegistry,
   ComponentDataBindingRegistry,
   EventBinding,
+  MediaAsset,
   MediaAssetKind,
   PropBinding,
   ThemeConfig,
@@ -161,6 +162,8 @@ export interface AnkhAuthoringInputTarget {
   readonly screenId: string;
   readonly stateSources: AnkhAuthoringInputContext['stateSources'];
   readonly theme: ThemeConfig | undefined;
+  /*** Registered media of the supplied media manifest; absent when the host supplied none. */
+  readonly mediaAssets?: readonly MediaAsset[] | undefined;
 }
 
 /*** Rendered nodes, their Runtime bindings and the explicit availability of each control. */
