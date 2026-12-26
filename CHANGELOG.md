@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.35.1
+
+### Patch Changes
+
+- 21dabab: Show Runtime's failure message in the media pool when a host operation, such as a device import or a replacement, fails.
+
 ## 13.35.0
 
 ### Minor Changes
