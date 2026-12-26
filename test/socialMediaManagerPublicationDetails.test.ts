@@ -143,10 +143,52 @@ test('A selection without exact owner data shows no other publication', () => {
   expect(node('calendar-publication-record').repeat?.empty).toHaveLength(1);
 });
 
+test('Content publication details follow the latest host row for their stable selection identity', () => {
+  const selected = {
+    content: {
+      editorMode: 'publication',
+      selection: [{ draftId: 'draft-1', id: 'publication:run-1', kind: 'publication' }],
+    },
+  };
+  const initial = {
+    draftId: 'draft-1',
+    id: 'publication:run-1',
+    kind: 'publication',
+    provider: 'instagram',
+    status: 'waiting_for_approval',
+    title: 'Awaiting review',
+  };
+  const updated = { ...initial, status: 'cancelled', title: 'Cancelled by host' };
+
+  for (const [row, title, status] of [
+    [initial, 'Awaiting review', 'Awaiting approval'],
+    [updated, 'Cancelled by host', 'Cancelled'],
+  ] as const) {
+    const [item] = records(
+      'content-publication-record',
+      { 'social-manager.projects.social.content.list': [row] },
+      selected,
+    );
+    expect(prop('content-publication-title-value', 'text', item)).toBe(title);
+    expect(prop('content-publication-status-value', 'text', item)).toBe(status);
+  }
+});
+
+test('Calendar publications can be explicitly deselected', async () => {
+  const host = await activate('calendar-schedule', 'run-2');
+  await host.dispatch('calendar-publication-clear-selection');
+  expect(host.read('queue.selectedPublicationId')).toBeUndefined();
+});
+
 test('Post details list every attempt of exactly the shown draft', () => {
   const states = [
     { content: { editorMode: 'draft' }, draft: { id: 'draft-1' } },
-    { content: { editorMode: 'publication', selectedRow: [{ draftId: 'draft-1' }] } },
+    {
+      content: {
+        editorMode: 'publication',
+        selection: [{ draftId: 'draft-1', id: 'publication:run-4', kind: 'publication' }],
+      },
+    },
   ];
 
   for (const state of states) {

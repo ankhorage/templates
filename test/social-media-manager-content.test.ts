@@ -172,10 +172,9 @@ test('Social Media Manager keeps publication details read-only', () => {
       { key: 'new', value: { kind: 'literal', value: true } },
     ],
   });
-  expect(publicationDetails?.props?.when?.value).toMatchObject({
-    kind: 'lookup',
-    cases: [{ key: 'publication', value: { kind: 'literal', value: true } }],
-  });
+  expect(JSON.stringify(publicationDetails?.props?.when?.value)).toContain(
+    'content.selection.0.id',
+  );
   expect(publicationNode).not.toContain('composer-save-draft');
   expect(publicationNode).not.toContain('composer-publish-now');
   expect(publicationNode).toContain('content-publication-status-value');

@@ -86,11 +86,13 @@ function resolveProp(
   prop: string,
   resultSlots: Readonly<Record<string, unknown>>,
   state: Readonly<Record<string, BindingValue>> = {},
+  context?: Readonly<Record<string, unknown>>,
 ): unknown {
   const binding = new Map(Object.entries(manifest.dataBindings ?? {})).get(componentId);
   const expression = new Map(Object.entries(binding?.props ?? {})).get(prop)?.value;
   if (expression === undefined) throw new Error(`Missing ${componentId}.${prop} binding.`);
   return runtime.resolveRuntimeBindingExpressionSync(expression, {
+    ...(context === undefined ? {} : { context }),
     resultSlots: resultSlots as Record<string, BindingValue>,
     stateAdapter: runtime.createRuntimeMemoryStateAdapter({
       initialState: { 'social-media-manager': state },
@@ -153,6 +155,8 @@ test('Cancel and approval refresh the enriched events and keep the run identity'
     'publications.calendar.list',
     'media.content',
     ...REFRESH.slice(1),
+    'drafts.list',
+    'content.list',
   ]);
   expect(cancel.calls[0]?.input).toEqual({ runId: 'run-1' });
 
@@ -166,6 +170,7 @@ test('Cancel and approval refresh the enriched events and keep the run identity'
     'publications.calendar.list',
     'media.content',
     'media.content',
+    'drafts.list',
     'content.list',
   ]);
   expect(approve.read('approval.runId')).toBeUndefined();
@@ -185,25 +190,20 @@ test('Tables label providers and statuses and format instants in the workspace t
   expect(tables).toContain('{"kind":"dateTime","value":"plannedAt"}');
 });
 
-test('Publication details show readable values while the selected row stays raw', () => {
-  const content = {
-    selectedRow: [
-      {
-        id: 'publication:run-1',
-        plannedAt: '2026-12-30T09:00:00.000Z',
-        provider: 'instagram',
-        status: 'pending',
-      },
-    ],
+test('Publication details format the current authoritative publication record', () => {
+  const item = {
+    id: 'publication:run-1',
+    plannedAt: '2026-12-30T09:00:00.000Z',
+    provider: 'instagram',
+    status: 'pending',
   };
-
-  expect(resolveProp('content-publication-channel-value', 'text', {}, { content })).toBe(
+  expect(resolveProp('content-publication-channel-value', 'text', {}, {}, { item })).toBe(
     'Instagram',
   );
-  expect(resolveProp('content-publication-status-value', 'text', {}, { content })).toBe(
+  expect(resolveProp('content-publication-status-value', 'text', {}, {}, { item })).toBe(
     'Scheduled',
   );
-  expect(resolveProp('content-publication-planned-at-value', 'rows', {}, { content })).toEqual([
+  expect(resolveProp('content-publication-planned-at-value', 'rows', {}, {}, { item })).toEqual([
     { id: 'publication:run-1', plannedAt: '2026-12-30T09:00:00.000Z' },
   ]);
 });
