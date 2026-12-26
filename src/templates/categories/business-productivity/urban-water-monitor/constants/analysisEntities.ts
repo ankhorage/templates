@@ -7,9 +7,37 @@ export const ANALYSIS_ENTITIES = [
     resource: 'pollutant',
     table: 'pollutants',
     required: { name: 'text' },
-    optional: { cas_number: 'text', category: 'text', default_unit: 'text' },
+    optional: {
+      cas_number: 'text',
+      category: 'text',
+      default_unit: 'text',
+      aliases: 'text',
+      matrices: 'text',
+    },
     unique: ['name'],
-    updatable: ['name', 'cas_number', 'category', 'default_unit'],
+    updatable: ['name', 'cas_number', 'category', 'default_unit', 'aliases', 'matrices'],
+  }),
+  createUwmEntity({
+    resource: 'reference_value',
+    table: 'reference_values',
+    required: {
+      pollutant_id: 'uuid',
+      matrix: 'text',
+      jurisdiction: 'text',
+      document_title: 'text',
+      document_version: 'text',
+      applicability: 'text',
+    },
+    optional: { value: 'number', unit: 'text', document_url: 'text' },
+    references: { pollutant_id: 'uwm_pollutants' },
+    // A number without its unit is never a usable reference.
+    variants: [
+      { properties: { value: { type: 'null' } } },
+      {
+        required: ['value', 'unit'],
+        properties: { value: { type: 'number' }, unit: { type: 'string' } },
+      },
+    ],
   }),
   createUwmEntity({
     resource: 'lab_result',

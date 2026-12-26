@@ -2,8 +2,8 @@
 
 `createUrbanWaterMonitorDatabase.ts` declares one PostgreSQL data source and one internal REST API
 (`/api/urban-water-monitor`, capabilities `api.urban-water-monitor.<resource>.<verb>`). It is a
-declaration only: no screen consumes it yet, nothing is deployed and no schema is provisioned.
-Connecting it to the app manifest is a separate integration task.
+declaration only: nothing is deployed and no schema is provisioned. The screens in `laboratory/`
+consume it, but connecting both to the app manifest is a separate integration task.
 
 ## Collections
 
@@ -14,7 +14,7 @@ All names carry the `uwm_` prefix. "Append-only" means `list`, `get` and `create
 | Sites        |                                                                                  | receiving_waters, catchments, infrastructure, locations, bgi_pairs |
 | Observations | environmental_observations, model_estimates, field_observations, media           | source_datasets, events                                            |
 | Sampling     | samples, passive_sampler_deployments, passive_sampler_retrievals, custody_events | campaigns, sampling_tasks                                          |
-| Analysis     | lab_results, bioassay_results, qa_reviews                                        | pollutants, hypotheses                                             |
+| Analysis     | lab_results, bioassay_results, qa_reviews, reference_values                      | pollutants, hypotheses                                             |
 | Reports      |                                                                                  | reports                                                            |
 
 `published_reports` has `list`, `get`, `create` and `delete`; it is the only removable collection.
@@ -35,6 +35,8 @@ Relationships are listed in the data source `metadata.relationships`.
   own `evidence_class`.
 - Corrections of results and observations are new records naming `supersedes_id`. The current
   quality status is the latest `qa_reviews` record, otherwise the value stored at ingestion.
+- A `reference_value` is a documented statement for one substance, matrix, jurisdiction and document
+  version. Nothing evaluates a result against it, and no default threshold exists.
 - Custody is the ordered list of `custody_events`; a BGI pair links inflow and outflow samples or
   observations of one infrastructure asset.
 
@@ -51,3 +53,6 @@ The declaration uses only what the published owner contracts enforce. These gaps
 | One record per operation, no cross-operation transaction   | `@ankhorage/api`                                  | A sample and its first custody event are written separately.                                                                                                     |
 | Media is a reference only                                  | storage owner                                     | `media` stores `uri`, `media_type` and `checksum`; binary upload is not declared.                                                                                |
 | JSON arrays are bound as SQL arrays                        | `@ankhorage/db-postgres`                          | JSON fields accept objects only.                                                                                                                                 |
+| No binding creates a record id or the current time         | `@ankhorage/runtime` / `@ankhorage/contracts`     | Laboratory forms ask for the UUID and the date of entry.                                                                                                         |
+| No tabular file (CSV/XLSX) parsing or bulk import          | no published owner                                | Results are entered one by one.                                                                                                                                  |
+| A picked file is a local URI and no binding stores bytes   | `@ankhorage/runtime` / storage owner              | Laboratory forms register an existing file address instead of uploading.                                                                                         |
