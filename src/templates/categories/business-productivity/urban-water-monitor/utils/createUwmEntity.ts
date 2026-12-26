@@ -1,0 +1,51 @@
+import type { DbFieldDefinition, DbFieldType } from '@ankhorage/contracts/db';
+
+import type { UwmEntity } from '../types/database.js';
+
+/** Declaration of one entity; every entity additionally receives a client-supplied `id`. */
+interface UwmEntityInput extends Partial<Omit<UwmEntity, 'collection' | 'resource'>> {
+  readonly resource: string;
+  readonly table: string;
+  readonly required: Readonly<Record<string, DbFieldType>>;
+  readonly optional?: Readonly<Record<string, DbFieldType>>;
+  readonly unique?: readonly string[];
+  readonly defaults?: Readonly<Record<string, string>>;
+}
+
+/*** Declare one Urban Water Monitor entity and its `uwm_` collection. */
+export default function createUwmEntity(input: UwmEntityInput): UwmEntity {
+  const { resource, table, required, optional = {}, unique = [], defaults = {}, ...rest } = input;
+  const defaultValues = new Map(Object.entries(defaults));
+
+  /*** Declare the fields of one requiredness group. */
+  const toFields = (
+    group: Readonly<Record<string, DbFieldType>>,
+    isRequired: boolean,
+  ): readonly DbFieldDefinition[] =>
+    Object.entries(group).map(([name, type]) => {
+      const defaultValue = defaultValues.get(name);
+      return {
+        name,
+        type,
+        ...(isRequired ? { required: true } : {}),
+        ...(unique.includes(name) ? { unique: true } : {}),
+        ...(defaultValue === undefined ? {} : { defaultValue }),
+      };
+    });
+
+  return {
+    resource,
+    collection: {
+      name: `uwm_${table}`,
+      primaryKey: 'id',
+      fields: [...toFields({ id: 'uuid', ...required }, true), ...toFields(optional, false)],
+    },
+    choices: {},
+    references: {},
+    updatable: [],
+    variants: [],
+    published: false,
+    removable: false,
+    ...rest,
+  };
+}
