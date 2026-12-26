@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.40.3
+
+### Patch Changes
+
+- e319252: Update dependencies: `@ankhorage/contracts`, `@ankhorage/data-sources`, `@ankhorage/navigator`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
 ## 13.40.2
 
 ### Patch Changes
