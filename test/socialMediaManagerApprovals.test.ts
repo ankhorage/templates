@@ -33,14 +33,11 @@ test('Social Media Manager binds the approval inbox to the exact selected host p
     type: 'DataTable',
     props: { rowKey: 'id' },
   });
-  expect(findNode(approvals.root, 'approvals-post-card')?.type).toBe('PostCard');
+  expect(findNode(approvals.root, 'approvals-content')?.type).toBe('View');
   const selectApproval = manifest.dataBindings?.['approvals-table']?.events?.rowActivate;
-  expect(selectApproval?.[0]).toMatchObject({ target: { capability: 'state.set' } });
-  expect(selectApproval?.[2]).toMatchObject({
-    target: {
-      capability: 'api.social-manager.projects.social.publications.approval.status',
-      input: { runId: { capability: 'dataTable.rowActivate', path: 'payload.rowId' } },
-    },
+  expect(selectApproval?.[1]).toMatchObject({ target: { capability: 'state.set' } });
+  expect(selectApproval?.at(-1)).toMatchObject({
+    target: { capability: 'api.social-manager.projects.social.preview.prepare' },
   });
   expect(pressTargets(manifest, 'approvals-approve')[0]).toMatchObject({
     capability: 'api.social-manager.projects.social.publications.approval.resolve',

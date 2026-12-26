@@ -209,6 +209,43 @@ test('keeps the ContentRail as the default desktop presentation', () => {
   expect(configure({ screenBrowserPresentation: 'content-rail' })).toEqual(configure());
 });
 
+test('uses the released card-pile Carousel presentation only when the host requests it', () => {
+  const rail = configure({ ...removal, screenSelection });
+  const cardPile = configure({
+    ...removal,
+    screenBrowserPresentation: 'card-pile',
+    screenSelection,
+  });
+  const railNodes = flatten(rail.screens.screens);
+  const cardPileNodes = flatten(cardPile.screens.screens);
+  const find = (nodes: readonly UiNode[], id: string) => nodes.find((node) => node.id === id);
+
+  expect(find(cardPileNodes, 'ankh-screen-browser-desktop')?.props?.when).toEqual({
+    base: false,
+    md: true,
+  });
+  expect(find(cardPileNodes, 'ankh-screen-card-pile-frame')?.props).toEqual({ height: 320 });
+  expect(find(cardPileNodes, 'ankh-screen-card-pile')).toMatchObject({
+    children: find(railNodes, 'ankh-screen-rail')?.children,
+    props: {
+      autoPlay: false,
+      loop: false,
+      presentation: 'card-pile',
+      showArrows: true,
+      showIndicators: true,
+      transition: 'none',
+    },
+    type: 'Carousel',
+  });
+  expect(find(cardPileNodes, 'ankh-screen-browser-mobile')).toEqual(
+    find(railNodes, 'ankh-screen-browser-mobile'),
+  );
+  expect(cardPile.dataBindings).toEqual(rail.dataBindings);
+  expect(cardPile.routes).toEqual(rail.routes);
+  expect(cardPile.operationActions).toEqual(rail.operationActions);
+  expect(cardPile.ownerGaps).toEqual(rail.ownerGaps);
+});
+
 function flatten(node: UiNode | undefined): readonly UiNode[] {
   return node ? [node, ...(node.children ?? []).flatMap(flatten)] : [];
 }

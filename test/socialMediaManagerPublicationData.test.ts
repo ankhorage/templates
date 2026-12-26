@@ -15,7 +15,7 @@ const REFRESH = [
   'publications.receipts.list',
 ];
 
-/*** Build one Calendar event as Projects 1.9.1 publishes it for a pinned draft revision. */
+/*** Build one Calendar event as Projects 2.2.1 publishes it for a pinned draft revision. */
 function calendarEvent(id: string, publicationStatus: string) {
   return {
     id,
@@ -32,6 +32,7 @@ function calendarEvent(id: string, publicationStatus: string) {
       channel: 'instagram-professional',
       mediaIds: ['media-1', 'media-2'],
       publicationStatus,
+      approvalStatus: 'pending',
     },
   };
 }
@@ -50,7 +51,8 @@ function publicationHost(initial: Readonly<Record<string, BindingValue>> = {}) {
       'publications.history.list': [],
       'publications.receipts.list': [],
       'publications.cancel': { id: 'run-1', status: 'cancelled' },
-      'publications.approval.resolve': { status: 'approved' },
+      'publications.approval.resolve': { runId: 'run-2', status: 'approved' },
+      'content.list': [],
       'media.content': { url: 'blob:launch' },
     },
     initial,
@@ -84,11 +86,13 @@ function resolveProp(
   prop: string,
   resultSlots: Readonly<Record<string, unknown>>,
   state: Readonly<Record<string, BindingValue>> = {},
+  context?: Readonly<Record<string, unknown>>,
 ): unknown {
   const binding = new Map(Object.entries(manifest.dataBindings ?? {})).get(componentId);
   const expression = new Map(Object.entries(binding?.props ?? {})).get(prop)?.value;
   if (expression === undefined) throw new Error(`Missing ${componentId}.${prop} binding.`);
   return runtime.resolveRuntimeBindingExpressionSync(expression, {
+    ...(context === undefined ? {} : { context }),
     resultSlots: resultSlots as Record<string, BindingValue>,
     stateAdapter: runtime.createRuntimeMemoryStateAdapter({
       initialState: { 'social-media-manager': state },
@@ -115,11 +119,12 @@ test('Calendar loader enriches the first pinned media and keeps the host event c
   );
 });
 
-test('Queue rows use the pinned title, provider code and publication status', async () => {
+test('Queue rows state the approval decision beside the run status', async () => {
   const { resultSlots } = await loadScreen('calendar');
 
   expect(resolveProp('scheduled-queue', 'rows', resultSlots)).toEqual([
     {
+      approval: 'pending',
       channel: 'instagram-professional',
       id: 'run-1',
       plannedAt: '2026-12-30T09:00:00.000Z',
@@ -132,10 +137,11 @@ test('Queue rows use the pinned title, provider code and publication status', as
   ]);
 });
 
-test('Approval inbox loads the publication events and lists only awaiting runs', async () => {
+test('Approval inbox lists every pending run, including one that is not yet due', async () => {
   const { resultSlots } = await loadScreen('approvals');
 
   expect(resolveProp('approvals-table', 'rows', resultSlots)).toEqual([
+    expect.objectContaining({ id: 'run-1', provider: 'instagram' }),
     expect.objectContaining({ id: 'run-2', provider: 'instagram' }),
   ]);
 });
@@ -149,14 +155,25 @@ test('Cancel and approval refresh the enriched events and keep the run identity'
     'publications.calendar.list',
     'media.content',
     ...REFRESH.slice(1),
+    'drafts.list',
+    'content.list',
   ]);
   expect(cancel.calls[0]?.input).toEqual({ runId: 'run-1' });
 
   const approve = publicationHost({ approval: { runId: 'run-2' } });
+  approve.seed(CALENDAR_SLOT, [{ id: 'run-2', metadata: { approvalStatus: 'pending' } }]);
   await approve.dispatch('approvals-approve');
 
   expect(approve.calls[0]?.input).toEqual({ runId: 'run-2', approved: true });
-  expect(approve.operations().filter((operation) => operation === 'media.content')).toHaveLength(2);
+  expect(approve.operations()).toEqual([
+    'publications.approval.resolve',
+    'publications.calendar.list',
+    'media.content',
+    'media.content',
+    'drafts.list',
+    'content.list',
+  ]);
+  expect(approve.read('approval.runId')).toBeUndefined();
 });
 
 test('Tables label providers and statuses and format instants in the workspace time zone', () => {
@@ -173,25 +190,20 @@ test('Tables label providers and statuses and format instants in the workspace t
   expect(tables).toContain('{"kind":"dateTime","value":"plannedAt"}');
 });
 
-test('Publication details show readable values while the selected row stays raw', () => {
-  const content = {
-    selectedRow: [
-      {
-        id: 'publication:run-1',
-        plannedAt: '2026-12-30T09:00:00.000Z',
-        provider: 'instagram',
-        status: 'pending',
-      },
-    ],
+test('Publication details format the current authoritative publication record', () => {
+  const item = {
+    id: 'publication:run-1',
+    plannedAt: '2026-12-30T09:00:00.000Z',
+    provider: 'instagram',
+    status: 'pending',
   };
-
-  expect(resolveProp('content-publication-channel-value', 'text', {}, { content })).toBe(
+  expect(resolveProp('content-publication-channel-value', 'text', {}, {}, { item })).toBe(
     'Instagram',
   );
-  expect(resolveProp('content-publication-status-value', 'text', {}, { content })).toBe(
+  expect(resolveProp('content-publication-status-value', 'text', {}, {}, { item })).toBe(
     'Scheduled',
   );
-  expect(resolveProp('content-publication-planned-at-value', 'rows', {}, { content })).toEqual([
+  expect(resolveProp('content-publication-planned-at-value', 'rows', {}, {}, { item })).toEqual([
     { id: 'publication:run-1', plannedAt: '2026-12-30T09:00:00.000Z' },
   ]);
 });
