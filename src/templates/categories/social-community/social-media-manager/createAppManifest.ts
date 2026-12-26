@@ -3062,25 +3062,30 @@ function refreshContent(when?: BindingCondition): readonly EventBinding[] {
   return [...refresh, ...clearObsoletePublicationSelection()];
 }
 
-/*** Clear a publication selection only after its authoritative record is no longer available. */
+/***
+ * Clear a publication selection only after its authoritative record is no longer available. Each
+ * guard is re-evaluated against current state, so the identity it depends on is removed last.
+ */
 function clearObsoletePublicationSelection(): readonly EventBinding[] {
-  const missing = whenAll(
-    {
-      mode: sessionValue('content.editorMode', 'new'),
-      selectionId: stateValue('content.selection.0.id'),
-      selectedCount: {
-        kind: 'transform' as const,
-        value: selectedContentPublicationRows(),
-        transforms: ['length'],
-      },
+  const values: Record<string, BindingExpression> = {
+    kind: stateValue('content.selection.0.kind'),
+    selectedCount: {
+      kind: 'transform',
+      value: selectedContentPublicationRows(),
+      transforms: ['length'],
     },
-    { mode: literal('publication'), selectedCount: literal(0) },
+  };
+  const expected = { kind: literal('publication'), selectedCount: literal(0) };
+  const missing = whenAll(values, expected);
+  const shown = whenAll(
+    { ...values, mode: sessionValue('content.editorMode', 'new') },
+    { ...expected, mode: literal('publication') },
   );
   return [
-    deleteState('content.selection', missing),
+    setState('content.activePane', literal('master'), shown),
+    setState('content.editorMode', literal('new'), shown),
     deleteState('content.selectedRowId', missing),
-    setState('content.editorMode', literal('new'), missing),
-    setState('content.activePane', literal('master'), missing),
+    deleteState('content.selection', missing),
   ];
 }
 
@@ -3116,21 +3121,21 @@ function selectedContentPublicationRows(): BindingExpression {
   };
 }
 
-/*** Determine whether the selected Content Hub row remains an editable current draft. */
-function selectedContentRowIsDraft(): BindingCondition & { readonly value: BindingExpression } {
+/*** Determine whether the activated Content Hub row is an editable current draft. */
+function pendingContentRowIsDraft(): BindingCondition & { readonly value: BindingExpression } {
   return {
-    source: stateValue('content.selection.0.kind'),
+    source: stateValue('content.pendingRow.0.kind'),
     operator: 'eq',
     value: literal('draft'),
   };
 }
 
-/*** Determine whether the selected Content Hub row is a read-only publication. */
-function selectedContentRowIsPublication(): BindingCondition & {
+/*** Determine whether the activated Content Hub row is a read-only publication. */
+function pendingContentRowIsPublication(): BindingCondition & {
   readonly value: BindingExpression;
 } {
   return {
-    source: stateValue('content.selection.0.kind'),
+    source: stateValue('content.pendingRow.0.kind'),
     operator: 'eq',
     value: literal('publication'),
   };
@@ -3212,26 +3217,23 @@ function shownDraftId(): BindingExpression {
   };
 }
 
-/*** Read one selected current draft into the shared composer without dereferencing publication rows. */
+/***
+ * Read one activated current draft into the shared composer without dereferencing publication rows.
+ * The activated row stays pending until it can be shown: a publication at once, a draft only after a
+ * successful read, so a failed read leaves the previous selection in place.
+ */
 function selectContentDraft(): readonly EventBinding[] {
-  const selectedDraftId = stateValue('content.selection.0.draftId');
-  const selectedPublication = selectedContentRowIsPublication();
-  const selectedDraft = selectedContentRowIsDraft();
+  const selectedDraftId = stateValue('content.pendingRow.0.draftId');
+  const selectedPublication = pendingContentRowIsPublication();
+  const selectedDraft = pendingContentRowIsDraft();
   const readDraft = successfulDraftOperation('projects.social.drafts.read', selectedDraft);
   return afterDraftSaved([
-    setState('content.selectedRowId', {
+    setState('content.pendingRow', activatedContentRow()),
+    setState('content.pendingRowId', {
       capability: 'dataTable.rowActivate' as Capability['id'],
       path: 'payload.rowId',
     }),
-    setState(
-      'content.selection',
-      {
-        kind: 'project',
-        source: activatedContentRow(),
-        fields: { draftId: 'draftId', id: 'id', kind: 'kind' },
-      },
-      selectedPublication,
-    ),
+    ...commitContentSelection(selectedPublication),
     setState('content.editorMode', literal('publication'), selectedPublication),
     ...clearDraftValues(selectedPublication),
     setState('content.activePane', literal('detail'), selectedPublication),
@@ -3245,6 +3247,22 @@ function selectContentDraft(): readonly EventBinding[] {
     ),
     ...restoreDraft(readDraft),
   ]);
+}
+
+/*** Keep only the stable identity of the pending Content Hub row, never its displayed fields. */
+function commitContentSelection(when: BindingCondition): readonly EventBinding[] {
+  return [
+    setState(
+      'content.selection',
+      {
+        kind: 'project',
+        source: stateValue('content.pendingRow'),
+        fields: { draftId: 'draftId', id: 'id', kind: 'kind' },
+      },
+      when,
+    ),
+    setState('content.selectedRowId', stateValue('content.pendingRowId'), when),
+  ];
 }
 
 /*** Remove every value owned by the previously opened draft. */
@@ -3277,6 +3295,7 @@ function restoreDraft(readDraft: BindingCondition): readonly EventBinding[] {
   const mediaUrl = slotValue('projects.social.media.content', SLOTS.selectedMediaContent, 'url');
   return [
     ...clearDraftValues(readDraft),
+    ...commitContentSelection(readDraft),
     restore('draft.id', 'id'),
     setState('content.editorMode', literal('draft'), readDraft),
     restore('draft.revision', 'revision'),

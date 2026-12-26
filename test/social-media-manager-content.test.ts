@@ -84,7 +84,7 @@ test('Social Media Manager projects authoritative Content Hub rows with actual s
   expect(resolveContentRows('', 'published')).toEqual([]);
 });
 
-test('Social Media Manager retains only a stable Content selection identity', () => {
+test('Social Media Manager keeps table identity separate from selected draft identity', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const activation = manifest.dataBindings?.['content-draft-table']?.events?.rowActivate;
 
@@ -92,8 +92,13 @@ test('Social Media Manager retains only a stable Content selection identity', ()
     value: { capability: 'state.social-media-manager', path: 'content.selectedRowId' },
   });
   expect(activation?.[0]?.target.input).toMatchObject({
-    path: { kind: 'literal', value: 'social-media-manager.content.selectedRowId' },
-    value: { capability: 'dataTable.rowActivate', path: 'payload.rowId' },
+    path: { kind: 'literal', value: 'social-media-manager.content.pendingRow' },
+    value: {
+      kind: 'filter',
+      rules: [
+        { path: 'id', value: { capability: 'dataTable.rowActivate', path: 'payload.rowId' } },
+      ],
+    },
   });
   expect(JSON.stringify(manifest.dataBindings?.['composer-title-input'])).toContain(
     'projects.social.drafts.update',
@@ -101,11 +106,12 @@ test('Social Media Manager retains only a stable Content selection identity', ()
   expect(JSON.stringify(manifest.dataBindings?.['composer-title-input'])).toContain(
     'projects.social.drafts.create',
   );
-  expect(JSON.stringify(activation)).toContain('social-media-manager.content.selection');
-  expect(JSON.stringify(activation)).not.toContain('"social-media-manager.content.selectedRow"');
+  expect(JSON.stringify(manifest.dataBindings?.['content-new-post'])).toContain(
+    'content.selectedRow',
+  );
 });
 
-test('Social Media Manager derives a publication selection from its stable identity', () => {
+test('Social Media Manager derives a publication selection from the activated pending row', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const activation = manifest.dataBindings?.['content-draft-table']?.events?.rowActivate;
 
@@ -119,13 +125,13 @@ test('Social Media Manager derives a publication selection from its stable ident
   ).toMatchObject({
     when: {
       operator: 'eq',
-      source: { capability: 'state.social-media-manager', path: 'content.selection.0.kind' },
+      source: { capability: 'state.social-media-manager', path: 'content.pendingRow.0.kind' },
       value: { kind: 'literal', value: 'publication' },
     },
   });
 });
 
-test('Social Media Manager reads a draft from its stable Content selection identity', () => {
+test('Social Media Manager derives a draft selection after publication from the activated pending row', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const activation = manifest.dataBindings?.['content-draft-table']?.events?.rowActivate;
 
@@ -136,7 +142,7 @@ test('Social Media Manager reads a draft from its stable Content selection ident
   ).toMatchObject({
     when: {
       operator: 'eq',
-      source: { capability: 'state.social-media-manager', path: 'content.selection.0.kind' },
+      source: { capability: 'state.social-media-manager', path: 'content.pendingRow.0.kind' },
       value: { kind: 'literal', value: 'draft' },
     },
   });
