@@ -1,4 +1,5 @@
 import createUwmEntity from '../utils/createUwmEntity.js';
+import { AUDIENCE_ROLES } from './values.js';
 
 /**
  * Private working reports and their public copies. Publishing copies reviewed text into its own
@@ -13,14 +14,7 @@ export const REPORT_ENTITIES = [
     defaults: { status: 'draft', audience_role: 'research_team' },
     choices: {
       status: ['draft', 'in_review', 'approved'],
-      audience_role: [
-        'research_team',
-        'municipality',
-        'operator',
-        'regulator',
-        'ngo',
-        'citizen_scientist',
-      ],
+      audience_role: AUDIENCE_ROLES,
     },
     references: { campaign_id: 'uwm_campaigns' },
     updatable: ['title', 'body', 'status', 'audience_role'],

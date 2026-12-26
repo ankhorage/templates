@@ -27,8 +27,10 @@ All names carry the `uwm_` prefix. "Append-only" means `list`, `get` and `create
 | Sampling     | samples, passive_sampler_deployments, passive_sampler_retrievals, custody_events | campaigns, sampling_tasks                                          |
 | Analysis     | lab_results, bioassay_results, qa_reviews                                        | pollutants, hypotheses                                             |
 | Reports      |                                                                                  | reports                                                            |
+| Exchange     | dataset_versions                                                                 |                                                                    |
 
-`published_reports` has `list`, `get`, `create` and `delete`; it is the only removable collection.
+`published_reports`, `published_datasets` and `dataset_shares` have `list`, `get`, `create` and
+`delete`; they are the only removable collections.
 Relationships are listed in the data source `metadata.relationships`.
 
 ## Scientific rules
@@ -53,12 +55,35 @@ Relationships are listed in the data source `metadata.relationships`.
 
 The declaration uses only what the published owner contracts enforce. These gaps remain:
 
-| Gap                                                        | Owner                                             | Consequence                                                                                                                                                      |
-| ---------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No per-operation role or row-level rule in the declaration | host `authorizeAsync` policy of `@ankhorage/api`  | Every collection except `published_reports` is private. Without a host policy the composed API denies all requests. `audience_role` is data, not access control. |
-| No server-stamped actor or time                            | `@ankhorage/api`                                  | `recorded_by`, `reviewed_by` and `ingested_at` are client claims.                                                                                                |
-| No foreign keys, check constraints or composite uniqueness | `@ankhorage/contracts` / `@ankhorage/db-postgres` | References, interval order and duplicate `(source_dataset_id, source_record_id)` records are not rejected by storage.                                            |
-| Request rules see the request body only                    | `@ankhorage/api`                                  | A publication does not verify that the report is approved, and a partial update cannot check the stored row.                                                     |
-| One record per operation, no cross-operation transaction   | `@ankhorage/api`                                  | A sample and its first custody event are written separately.                                                                                                     |
-| Media is a reference only                                  | storage owner                                     | `media` stores `uri`, `media_type` and `checksum`; binary upload is not declared.                                                                                |
-| JSON arrays are bound as SQL arrays                        | `@ankhorage/db-postgres`                          | JSON fields accept objects only.                                                                                                                                 |
+| Gap                                                        | Owner                                             | Consequence                                                                                                                                                |
+| ---------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No per-operation role or row-level rule in the declaration | host `authorizeAsync` policy of `@ankhorage/api`  | Only the two `published_` collections are public. Without a host policy the composed API denies all requests. `audience_role` is data, not access control. |
+| No server-stamped actor or time                            | `@ankhorage/api`                                  | `recorded_by`, `reviewed_by` and `ingested_at` are client claims.                                                                                          |
+| No foreign keys, check constraints or composite uniqueness | `@ankhorage/contracts` / `@ankhorage/db-postgres` | References, interval order and duplicate `(source_dataset_id, source_record_id)` records are not rejected by storage.                                      |
+| Request rules see the request body only                    | `@ankhorage/api`                                  | A publication does not verify that the report is approved, and a partial update cannot check the stored row.                                               |
+| One record per operation, no cross-operation transaction   | `@ankhorage/api`                                  | A sample and its first custody event are written separately.                                                                                               |
+| Media is a reference only                                  | storage owner                                     | `media` stores `uri`, `media_type` and `checksum`; binary upload is not declared.                                                                          |
+| JSON arrays are bound as SQL arrays                        | `@ankhorage/db-postgres`                          | JSON fields accept objects only.                                                                                                                           |
+
+## Data exchange
+
+`createDataExchangeFeature.ts` returns the screens, routes and bindings under `/data`. They are not
+part of the app manifest until composed with this database.
+
+- A `dataset_version` is one preserved file, `raw` or `normalized`, of a source dataset version. It
+  keeps provider, license, checksum and retrieval time and is never updated.
+- Tables show every scalar field of their collection; `provenance` stays in the JSON response.
+- `dataset_shares` name a project and a role for a host access policy. Publishing adds a
+  `published_datasets` copy, which requires provider and license; withdrawing deletes that copy.
+- The normalized exchange is the JSON of the declared list operations. Downloads return registered
+  files unchanged. `constants/interoperability.ts` maps the fields to WaterML 2.0 and SensorThings.
+
+Not provided, because no published owner contract supports it:
+
+| Missing                                    | Owner                                   |
+| ------------------------------------------ | --------------------------------------- |
+| CSV and XLSX generation                    | `@ankhorage/utility` / `@ankhorage/api` |
+| Record identifiers for new shares          | `@ankhorage/runtime`                    |
+| Binary upload of raw files                 | storage owner                           |
+| Rows restricted by project or role         | host policy of `@ankhorage/api`         |
+| WaterML serialization, SensorThings server | no released Ankhorage capability        |
