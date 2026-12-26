@@ -213,7 +213,9 @@ test('Social Media Manager binds host-owned provider connections without exposin
     capability: 'api.social-manager.projects.social.connections.list',
     result: 'social-manager.projects.social.connections.list',
   });
-  const [connectionAction] = pressTargets(manifest, 'onboarding-connect-provider');
+  const connectionAction = pressTargets(manifest, 'onboarding-connect-provider').find(
+    ({ capability }) => capability.startsWith('api.'),
+  );
   expect(connectionAction).toMatchObject({
     capability: 'api.social-manager.projects.social.connections.connect',
   });
@@ -254,22 +256,30 @@ test('Social Media Manager selects released host accounts, destinations, and med
   });
 });
 
-test('Social Media Manager offers all released fixture providers and completes their lifecycle', () => {
+test('Social Media Manager only starts authorization from a Connect action', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const providerNode = findNode(
     manifest.screens.channels?.root ?? { id: '', type: '' },
     'channels-provider',
   );
-  const press = pressTargets(manifest, 'channels-connect');
+  const operations = (componentId: string) =>
+    pressTargets(manifest, componentId)
+      .map(({ capability }) => capability)
+      .filter((capability) => capability.startsWith('api.'));
+  const connect = ['api.social-manager.projects.social.connections.connect' as const];
 
   expect(
     (providerNode?.props?.options as readonly { readonly value: string }[]).map(
       ({ value }) => value,
     ),
   ).toEqual(['facebook-login', 'instagram-login', 'linkedin', 'pinterest']);
-  expect(press[0]?.capability).toBe('api.social-manager.projects.social.connections.connect');
-  expect(press[1]?.capability).toBe('api.social-manager.projects.social.connections.complete');
-  expect(press[2]?.capability).toBe('api.social-manager.projects.social.connections.list');
+  expect(operations('channels-connect')).toEqual(connect);
+  expect(operations('onboarding-connect-provider')).toEqual(connect);
+  for (const prefix of ['channels', 'onboarding']) {
+    expect(operations(`${prefix}-add-test-account`)).toContain(
+      'api.social-manager.projects.social.connections.complete',
+    );
+  }
 });
 
 test('Social Media Manager resolves approvals and cancellations through released host operations', () => {
