@@ -150,8 +150,8 @@ test('create requests carry every required field except the two the service must
     const operationId = capability.slice(`api.${api.id}.`.length);
     const name = operations.get(operationId)?.database?.collection;
     const fields = collections.find((collection) => collection.name === name)?.fields ?? [];
-    const { body } = input;
-    const sent = body !== undefined && 'fields' in body ? Object.keys(body.fields ?? {}) : [];
+    const body = new Map(Object.entries(input ?? {})).get('body');
+    const sent = body !== undefined && 'fields' in body ? Object.keys(body.fields) : [];
 
     expect(sent.filter((key) => !fields.some((field) => field.name === key))).toEqual([]);
     const missing = fields
