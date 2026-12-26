@@ -96,18 +96,21 @@ test('a reference value needs jurisdiction, document version and a unit beside a
   expect(schema?.oneOf?.[1]?.required).toEqual(['value', 'unit']);
 });
 
-test('starter substances cover the classes with well-formed CAS numbers and no limits', () => {
+test('starter substances preserve reviewed identities and mark PMT only as candidates', () => {
   const classes = SUBSTANCE_CATALOG.map(({ category }) => category).join(' ');
-  for (const name of ['PFAS', 'PMT', 'tire wear', 'biocide', 'pharmaceutical', 'metal']) {
+  expect(SUBSTANCE_CATALOG).toHaveLength(16);
+  for (const name of ['PFAS', 'PMT candidate', 'tire wear', 'biocide', 'pharmaceutical', 'metal']) {
     expect(classes).toContain(name);
   }
   expect(classes).toContain('transformation product');
   expect(SUBSTANCE_CATALOG.map(({ name }) => name)).toContain('6PPD-quinone');
 
-  for (const { cas_number } of SUBSTANCE_CATALOG) {
+  for (const { cas_number, category, identity_source } of SUBSTANCE_CATALOG) {
     const digits = [...cas_number.replaceAll('-', '')].map(Number).reverse();
     const sum = digits.slice(1).reduce((total, digit, index) => total + digit * (index + 1), 0);
     expect(sum % 10).toBe(digits[0] ?? -1);
+    expect(identity_source).toMatch(/^https:\/\//u);
+    if (category.includes('PMT')) expect(category).toContain('PMT candidate');
   }
   expect(Object.keys(SUBSTANCE_CATALOG[0] ?? {})).not.toContain('value');
 });

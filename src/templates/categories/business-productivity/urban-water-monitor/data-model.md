@@ -40,6 +40,14 @@ Relationships are listed in the data source `metadata.relationships`.
 - Custody is the ordered list of `custody_events`; a BGI pair links inflow and outflow samples or
   observations of one infrastructure asset.
 
+## Starter substance evidence
+
+Each starter substance preserves its reviewed name/CAS identity record in `identity_source`. This
+source establishes only the identity mapping. It does not verify the starter taxonomy, source
+hypothesis, or a regulatory classification. In particular, entries labelled `PMT candidate` are
+unverified candidates, not PMT determinations; the PMT/vPvM criteria remain the responsibility of
+the relevant regulatory assessment.
+
 ## Owner boundaries that are not satisfied
 
 The declaration uses only what the published owner contracts enforce. These gaps remain:
