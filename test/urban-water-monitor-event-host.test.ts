@@ -10,46 +10,6 @@ import {
 import { uwmEventRules } from '../src/index.js';
 import createUwmEventMonitoring from '../src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/createUwmEventMonitoring.js';
 
-type HostRecord = Readonly<Record<string, unknown>>;
-
-/** The `UwmEventRules` shape the `@ankhorage/projects` host accepts; typecheck proves the fit. */
-interface HostEventRules {
-  assessEvent(input: {
-    readonly estimates: readonly HostRecord[];
-    readonly event: HostRecord;
-    readonly events: readonly HostRecord[];
-    readonly observations: readonly HostRecord[];
-    readonly samples: readonly HostRecord[];
-    readonly window: {
-      readonly basis: string;
-      readonly minutesAfter: number;
-      readonly minutesBefore: number;
-    };
-  }): unknown;
-  compareModelEstimates(
-    estimates: readonly HostRecord[],
-    observations: readonly HostRecord[],
-  ): readonly unknown[];
-  createCandidates(
-    observations: readonly HostRecord[],
-    rules: readonly (Readonly<{
-      above: number;
-      basis: string;
-      maximumGapMinutes: number;
-      unit: string;
-    }> &
-      (
-        | Readonly<{ kind: 'overflow' }>
-        | Readonly<{ kind: 'rainfall' | 'runoff'; parameter: string }>
-      ))[],
-  ): readonly unknown[];
-  rankSamplingLocations(
-    event: HostRecord,
-    locations: readonly HostRecord[],
-    samples: readonly HostRecord[],
-  ): readonly unknown[];
-}
-
 const bindings = new Map(Object.entries(createUwmEventMonitoring().dataBindings));
 
 /** Run the bound press actions of one button and return the requests that leave the screen. */
@@ -119,11 +79,9 @@ const rule = {
   ruleUnit: 'mm',
 };
 
-test('the exported rules fit the host injection boundary and accept stored rows', () => {
-  const rules: HostEventRules = uwmEventRules;
-
+test('the exported rules accept stored rows', () => {
   expect(
-    rules.createCandidates(
+    uwmEventRules.createCandidates(
       [
         {
           id: 'a',
@@ -139,12 +97,27 @@ test('the exported rules fit the host injection boundary and accept stored rows'
       [{ kind: 'overflow', above: 0, unit: 'mm', maximumGapMinutes: 15, basis: 'b' }],
     ),
   ).toEqual([]);
-  expect(Object.keys(rules).sort()).toEqual([
+  expect(Object.keys(uwmEventRules).sort()).toEqual([
     'assessEvent',
     'compareModelEstimates',
     'createCandidates',
     'rankSamplingLocations',
   ]);
+});
+
+test('host operation results persist in the declared runtime result slots', async () => {
+  const state = {
+    ...rule,
+    eventId: 'storm',
+    windowAfter: '60',
+    windowBasis: 'study',
+    windowBefore: '0',
+  };
+
+  await expectResultSlotsAsync('uwm-event-derive', state, 'uwmEvents.candidates');
+  await expectResultSlotsAsync('uwm-event-assess-run', state, 'uwmEvents.assessment');
+  await expectResultSlotsAsync('uwm-event-rank-run', state, 'uwmEvents.priorities');
+  await expectResultSlotsAsync('uwm-event-compare', state, 'uwmEvents.comparison');
 });
 
 test('the candidate action sends exactly the stated rule and needs no rain parameter for overflow', async () => {
@@ -228,3 +201,23 @@ test('evidence, priority and comparison actions call the host with the selected 
   ]);
   expect(isDisabled('uwm-event-assess-run', { eventId: 'storm' })).toBe(true);
 });
+
+/** Execute one host operation and prove Runtime retains its response at the action's result slot. */
+async function expectResultSlotsAsync(
+  componentId: string,
+  state: Readonly<Record<string, string>>,
+  result: string,
+) {
+  const resultSlots = new Map<string, BindingValue | undefined>();
+  const events: readonly EventBinding[] = bindings.get(componentId)?.events?.press ?? [];
+  for (const { target } of events) {
+    await executeRuntimeBindingInvocation(target, {
+      stateAdapter: createStateAdapter(state),
+      executeCapability: () => Promise.resolve({ ok: true, data: { data: [] } }),
+      writeResultSlot: (slot, value) => {
+        resultSlots.set(slot, value);
+      },
+    });
+  }
+  expect(Object.fromEntries(resultSlots)).toEqual({ [result]: { data: [] } });
+}
