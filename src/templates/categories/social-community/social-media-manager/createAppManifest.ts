@@ -123,8 +123,18 @@ const SOCIAL_MANAGER_OPERATIONS = {
     intent: 'read',
     method: 'GET',
     path: '/analytics/capabilities',
+    request: analyticsCapabilitiesRequest(),
+    response: { status: 200, contentType: 'application/json', schema: analyticsSchema(false) },
+    validationError: analyticsValidationError(),
   },
-  'projects.social.analytics.retrieve': { intent: 'create', method: 'POST', path: '/analytics' },
+  'projects.social.analytics.retrieve': {
+    intent: 'create',
+    method: 'POST',
+    path: '/analytics',
+    request: analyticsRetrieveRequest(),
+    response: { status: 200, contentType: 'application/json', schema: analyticsSchema(true) },
+    validationError: analyticsValidationError(),
+  },
   'projects.social.connections.list': {
     intent: 'read',
     method: 'GET',
@@ -743,6 +753,124 @@ function publicationScheduleValidationError() {
   };
 }
 
+/*** Declare the fields of the two exclusive Projects analytics selections: account or publication. */
+function analyticsSelectionProperties() {
+  return {
+    connectionId: { type: 'string' as const },
+    targetId: { type: 'string' as const },
+    draftId: { type: 'string' as const },
+    revision: { type: 'integer' as const },
+    destinationIndex: { type: 'integer' as const },
+    contentId: { type: 'string' as const },
+  };
+}
+
+/*** Declare the capability query; the host requires exactly one selection and native metric names. */
+function analyticsCapabilitiesRequest() {
+  return {
+    parameters: [
+      ...Object.entries(analyticsSelectionProperties()).map(([name, schema]) => ({
+        name,
+        location: 'query' as const,
+        schema,
+      })),
+      {
+        name: 'providerMetricIds',
+        location: 'query' as const,
+        required: true,
+        schema: { type: 'array' as const, items: { type: 'string' as const } },
+      },
+    ],
+  };
+}
+
+/*** Declare the retrieval body with its freshness policy and optional reporting window. */
+function analyticsRetrieveRequest() {
+  return {
+    contentType: 'application/json',
+    schema: {
+      type: 'object' as const,
+      required: ['providerMetricIds', 'maximumAgeMs'],
+      properties: {
+        ...analyticsSelectionProperties(),
+        providerMetricIds: { type: 'array' as const, items: { type: 'string' as const } },
+        maximumAgeMs: { type: 'integer' as const },
+        window: {
+          type: 'object' as const,
+          required: ['startedAt', 'endedAt'],
+          properties: {
+            startedAt: { type: 'string' as const, format: 'date-time' },
+            endedAt: { type: 'string' as const, format: 'date-time' },
+          },
+        },
+      },
+    },
+  };
+}
+
+/*** Declare Social capability entries, or the observations that add window and freshness. */
+function analyticsSchema(observed: boolean) {
+  const text = { type: 'string' as const };
+  const timestamp = { type: 'string' as const, format: 'date-time' };
+  return {
+    type: 'array' as const,
+    items: {
+      type: 'object' as const,
+      required: [
+        'provenance',
+        'metric',
+        'availability',
+        ...(observed ? ['window', 'retrievedAt', 'freshness'] : []),
+      ],
+      properties: {
+        provenance: {
+          type: 'object' as const,
+          required: ['tenantId', 'provider', 'accountId', 'targetId'],
+          properties: {
+            tenantId: text,
+            provider: text,
+            accountId: text,
+            targetId: text,
+            contentId: text,
+          },
+        },
+        metric: {
+          type: 'object' as const,
+          required: ['providerMetricId', 'meaning', 'unit'],
+          properties: { providerMetricId: text, meaning: text, unit: text },
+        },
+        availability: {
+          type: 'object' as const,
+          required: ['kind'],
+          properties: {
+            kind: text,
+            value: { type: 'number' as const },
+            basis: text,
+            reason: text,
+            missingScopes: { type: 'array' as const, items: text },
+          },
+        },
+        ...(observed
+          ? {
+              window: {
+                type: 'object' as const,
+                required: ['startedAt', 'endedAt'],
+                properties: { startedAt: timestamp, endedAt: timestamp },
+              },
+              retrievedAt: timestamp,
+              freshness: text,
+            }
+          : {}),
+      },
+    },
+  };
+}
+
+/*** Make only the host's rejected-selection code bindable; other failures stay redacted. */
+function analyticsValidationError() {
+  return { codePath: 'error.code', codes: ['invalid_social_capability_request'] };
+}
+
 /*** Declare the connection target selected only from one caller-owned connection. */
 function connectionTargetRequest() {
   return {
@@ -841,6 +969,8 @@ const DRAFT_WRITES = ['projects.social.drafts.create', 'projects.social.drafts.u
 const SLOTS = {
   approval: 'social-manager.publication.approval',
   analyticsCapabilities: 'social-manager.projects.social.analytics.capabilities',
+  analyticsDestinations: 'social-manager.analytics.destinations',
+  analyticsObservations: 'social-manager.projects.social.analytics.retrieve',
   calendar: 'social-manager.projects.social.publications.calendar.list',
   cancellation: 'social-manager.publication.cancellation',
   complete: 'social-manager.projects.social.connections.complete',
@@ -3539,6 +3669,721 @@ function visibleWhen(
   return { componentId, componentType: 'View', props: { when: { value } } };
 }
 
+/***
+ * Provider-native metric names asked about per connection provider and source. The host's capability
+ * response stays authoritative for what is supported. LinkedIn publishes no metric names.
+ */
+const ANALYTICS_METRIC_IDS = {
+  'facebook-login:account': ['page_impressions', 'page_engaged_users'],
+  'facebook-login:publication': ['post_impressions', 'post_engaged_users'],
+  'instagram-login:account': [
+    'reach',
+    'views',
+    'accounts_engaged',
+    'total_interactions',
+    'likes',
+    'comments',
+    'shares',
+    'saves',
+    'replies',
+  ],
+  'instagram-login:publication': [
+    'reach',
+    'views',
+    'total_interactions',
+    'likes',
+    'comments',
+    'shares',
+    'saved',
+    'follows',
+    'profile_visits',
+    'ig_reels_avg_watch_time',
+    'ig_reels_video_view_total_time',
+  ],
+  'pinterest:account': ['IMPRESSION', 'SAVE', 'OUTBOUND_CLICK'],
+  'pinterest:publication': ['IMPRESSION', 'SAVE', 'OUTBOUND_CLICK'],
+};
+
+/*** An observation older than this at request time is reported as stale by Social. */
+const ANALYTICS_MAXIMUM_AGE_MS = 3_600_000;
+
+/*** A state entry that is never written, used where a requirement must count as missing. */
+function analyticsMissing(): BindingExpression {
+  return stateValue('analytics.unset');
+}
+
+/*** Read whether account totals or one published post is being measured. */
+function analyticsSource(): BindingExpression {
+  return sessionValue('analytics.source', 'account');
+}
+
+/*** Name the measured content; a publication source without a chosen post has none. */
+function analyticsContentKey(): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: analyticsSource(),
+    cases: [{ key: 'publication', value: stateValue('analytics.post.0.receipt.resourceId') }],
+    fallback: literal('account'),
+  };
+}
+
+/*** Identify the measured source so that a response is never shown under another selection. */
+function analyticsScopeKey(): BindingExpression {
+  return {
+    kind: 'string',
+    parts: [
+      stateValue('analytics.connectionId'),
+      literal('|'),
+      stateValue('analytics.targetId'),
+      literal('|'),
+      analyticsContentKey(),
+    ],
+  };
+}
+
+/*** Identify one retrieval by its measured source and requested reporting window. */
+function analyticsResultKey(): BindingExpression {
+  return {
+    kind: 'string',
+    parts: [
+      analyticsScopeKey(),
+      literal('|'),
+      stateValue('analytics.from'),
+      literal('|'),
+      stateValue('analytics.to'),
+    ],
+  };
+}
+
+/*** Read the metric names applicable to the chosen provider and source. */
+function analyticsCatalog(): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: {
+      kind: 'string',
+      parts: [stateValue('analytics.provider'), literal(':'), analyticsSource()],
+    },
+    cases: Object.entries(ANALYTICS_METRIC_IDS).map(([key, value]) => ({
+      key,
+      value: literal(value),
+    })),
+    fallback: analyticsMissing(),
+  };
+}
+
+/*** Read the chosen metric names; an empty choice counts as missing. */
+function analyticsMetrics(): BindingExpression {
+  const chosen = stateValue('analytics.metrics');
+  return {
+    kind: 'lookup',
+    source: { kind: 'transform', value: chosen, transforms: ['length'] },
+    cases: [{ key: 0, value: analyticsMissing() }],
+    fallback: chosen,
+  };
+}
+
+/*** Name the two exclusive host selections: an owned destination or a receipted publication. */
+function analyticsSelections() {
+  const connectionId = stateValue('analytics.connectionId');
+  const targetId = stateValue('analytics.targetId');
+  const post = (path: string) => stateValue(`analytics.post.0.${path}`);
+  return [
+    { mode: 'account', input: { connectionId, targetId }, required: { connectionId, targetId } },
+    {
+      mode: 'publication',
+      input: {
+        draftId: post('draftId'),
+        revision: post('revision'),
+        destinationIndex: post('destinationIndex'),
+        contentId: post('receipt.resourceId'),
+      },
+      required: { targetId, contentId: post('receipt.resourceId') },
+    },
+  ];
+}
+
+/*** Ask the host which of the applicable metric names it supports for the selected source. */
+function loadAnalyticsCapabilities(): readonly EventBinding[] {
+  const loaded = slotValue('projects.social.analytics.capabilities', SLOTS.analyticsCapabilities);
+  const requested = stateValue('analytics.requestedScope');
+  return [
+    deleteState('analytics.capabilityKey'),
+    deleteState('analytics.requestedScope'),
+    setState('analytics.requestedScope', analyticsScopeKey()),
+    ...analyticsSelections().map(({ mode, input, required }) =>
+      invoke(
+        'projects.social.analytics.capabilities',
+        { ...input, providerMetricIds: analyticsCatalog() },
+        {
+          result: SLOTS.analyticsCapabilities,
+          when: whenAll(
+            { ...required, catalog: analyticsCatalog(), mode: analyticsSource() },
+            { mode: literal(mode) },
+          ),
+        },
+      ),
+    ),
+    setState('analytics.capabilityKey', requested, whenAll({ requested, loaded })),
+  ];
+}
+
+/*** Require a chosen source, supported metrics and both window dates before retrieval. */
+function analyticsRetrieveRequirements() {
+  return {
+    values: {
+      scope: analyticsScopeKey(),
+      metrics: analyticsMetrics(),
+      from: stateValue('analytics.from'),
+      to: stateValue('analytics.to'),
+    },
+    expected: { scope: stateValue('analytics.capabilityKey') },
+  };
+}
+
+/*** Retrieve observations for the selected source over the chosen whole UTC days. */
+function retrieveAnalytics(): readonly EventBinding[] {
+  const loaded = slotValue('projects.social.analytics.retrieve', SLOTS.analyticsObservations);
+  const requested = stateValue('analytics.requestedResult');
+  const { values, expected } = analyticsRetrieveRequirements();
+  const boundary = (path: string, time: string): BindingExpression => ({
+    kind: 'string',
+    parts: [stateValue(path), literal(time)],
+  });
+  const window: BindingExpression = {
+    kind: 'object',
+    fields: {
+      startedAt: boundary('analytics.from', 'T00:00:00Z'),
+      endedAt: boundary('analytics.to', 'T23:59:59Z'),
+    },
+  };
+  return [
+    deleteState('analytics.resultKey'),
+    deleteState('analytics.requestedResult'),
+    setState('analytics.requestedResult', analyticsResultKey(), whenAll(values, expected)),
+    ...analyticsSelections().map(({ mode, input, required }) =>
+      invoke(
+        'projects.social.analytics.retrieve',
+        {
+          body: {
+            kind: 'object',
+            fields: {
+              ...input,
+              providerMetricIds: analyticsMetrics(),
+              maximumAgeMs: literal(ANALYTICS_MAXIMUM_AGE_MS),
+              window,
+            },
+          },
+        },
+        {
+          result: SLOTS.analyticsObservations,
+          when: whenAll(
+            { ...values, ...required, mode: analyticsSource() },
+            { ...expected, mode: literal(mode) },
+          ),
+        },
+      ),
+    ),
+    setState('analytics.resultKey', requested, whenAll({ requested, loaded })),
+  ];
+}
+
+/*** Forget every choice that depends on a changed part of the selection. */
+function clearAnalytics(...paths: readonly string[]): readonly EventBinding[] {
+  return [...paths, 'post', 'metrics', 'capabilityKey', 'resultKey'].map((path) =>
+    deleteState(`analytics.${path}`),
+  );
+}
+
+/*** Keep the capability entries of one support kind while they describe the current selection. */
+function analyticsCapabilityRows(
+  kind: 'supported' | 'unavailable' | 'unsupported',
+): BindingExpression {
+  const rows: BindingExpression = {
+    kind: 'project',
+    source: {
+      kind: 'filter',
+      source: slotValue('projects.social.analytics.capabilities', SLOTS.analyticsCapabilities),
+      rules: [{ path: 'availability.kind', value: literal(kind) }],
+    },
+    fields: {
+      id: 'metric.providerMetricId',
+      meaning: 'metric.meaning',
+      unit: 'metric.unit',
+      status: 'availability.kind',
+      reason: 'availability.reason',
+      scopes: 'availability.missingScopes',
+    },
+  };
+  const current = matchingRecords(
+    { scope: analyticsScopeKey() },
+    { scope: stateValue('analytics.capabilityKey') },
+  );
+  return matched(current, rows, literal([]));
+}
+
+/*** Read the observations of the current selection with the requested availability. */
+function analyticsObservations(
+  kind: 'available' | 'unavailable' | 'unsupported',
+): BindingExpression {
+  return {
+    kind: 'filter',
+    source: withFallback(
+      slotValue('projects.social.analytics.retrieve', SLOTS.analyticsObservations),
+      [],
+    ),
+    rules: [{ path: 'availability.kind', value: literal(kind) }],
+  };
+}
+
+/*** Flatten observations into table rows without converting units, values or windows. */
+function analyticsObservationRows(
+  kind: 'available' | 'unavailable' | 'unsupported',
+): BindingExpression {
+  const available = {
+    value: 'availability.value',
+    basis: 'availability.basis',
+    startedAt: 'window.startedAt',
+    endedAt: 'window.endedAt',
+    retrievedAt: 'retrievedAt',
+    freshness: 'freshness',
+    provider: 'provenance.provider',
+    accountId: 'provenance.accountId',
+    targetId: 'provenance.targetId',
+    contentId: 'provenance.contentId',
+  };
+  return {
+    kind: 'project',
+    source: analyticsObservations(kind),
+    fields: {
+      id: 'metric.providerMetricId',
+      meaning: 'metric.meaning',
+      unit: 'metric.unit',
+      ...(kind === 'available'
+        ? available
+        : {
+            status: 'availability.kind',
+            reason: 'availability.reason',
+            scopes: 'availability.missingScopes',
+          }),
+    },
+  };
+}
+
+/*** Show a retrieved region only while it describes the current selection and window. */
+function analyticsResultVisible(): BindingExpression {
+  return matched(
+    matchingRecords({ key: analyticsResultKey() }, { key: stateValue('analytics.resultKey') }),
+    literal(true),
+    literal(false),
+  );
+}
+
+/*** Report the latest analytics request truthfully while it runs or after it failed. */
+function analyticsRequestStatus(): BindingExpression {
+  const status = (loading: string, failed: string): BindingExpression => ({
+    kind: 'lookup',
+    source: eventOperationValue('status'),
+    cases: [
+      { key: 'loading', value: literal(loading) },
+      {
+        key: 'error',
+        value: {
+          kind: 'lookup',
+          source: eventOperationValue('errorCode'),
+          cases: [
+            {
+              key: 'invalid_social_capability_request',
+              value: literal('The host rejected this selection or reporting window.'),
+            },
+          ],
+          fallback: literal(failed),
+        },
+      },
+    ],
+    fallback: literal(''),
+  });
+  return {
+    kind: 'lookup',
+    source: eventOperationValue('capability'),
+    cases: [
+      {
+        key: apiCapability('projects.social.connections.destinations.list'),
+        value: status('Loading destinations…', 'Destinations could not be loaded.'),
+      },
+      {
+        key: apiCapability('projects.social.analytics.capabilities'),
+        value: status(
+          'Checking metric availability…',
+          'Metric availability could not be loaded. Nothing is assumed to be supported.',
+        ),
+      },
+      {
+        key: apiCapability('projects.social.analytics.retrieve'),
+        value: status(
+          'Loading analytics…',
+          'Analytics are unavailable because the request failed. No values are shown.',
+        ),
+      },
+    ],
+    fallback: literal(''),
+  };
+}
+
+/*** Explain the first missing choice before analytics can be loaded. */
+function analyticsHint(): BindingExpression {
+  const step = (values: Record<string, BindingExpression>, next: BindingExpression, hint: string) =>
+    matched(matchingRecords(values), next, literal(hint));
+  const dates = step(
+    { from: stateValue('analytics.from'), to: stateValue('analytics.to') },
+    literal(''),
+    'Choose the first and last day of the reporting window.',
+  );
+  const metrics = step(
+    { metrics: analyticsMetrics() },
+    dates,
+    'Select at least one supported metric.',
+  );
+  const post = step(
+    { contentId: analyticsContentKey() },
+    metrics,
+    'Choose a published post of this destination.',
+  );
+  const catalog = step(
+    { catalog: analyticsCatalog() },
+    post,
+    'No metric names are published for this provider, so nothing can be requested.',
+  );
+  return step(
+    {
+      connectionId: stateValue('analytics.connectionId'),
+      targetId: stateValue('analytics.targetId'),
+    },
+    catalog,
+    'Choose a provider, account and destination.',
+  );
+}
+
+/*** Offer host records as Select options. */
+function analyticsOptions(
+  source: BindingExpression,
+  value: string,
+  label: string,
+): BindingExpression {
+  return { kind: 'project', source: withFallback(source, []), fields: { value, label } };
+}
+
+/*** Bind one Analytics Select to session state and reset what depends on it. */
+function analyticsSelect(
+  componentId: string,
+  path: string,
+  fallback: string,
+  then: readonly EventBinding[],
+  options?: BindingExpression,
+): ComponentDataBindingRegistry[string] {
+  return {
+    componentId,
+    componentType: 'Select',
+    props: {
+      value: { value: sessionValue(`analytics.${path}`, fallback) },
+      ...(options === undefined ? {} : { options: { value: options } }),
+    },
+    events: {
+      valueChange: [
+        setState(`analytics.${path}`, {
+          capability: 'select.valueChange' as Capability['id'],
+          path: 'payload.value',
+        }),
+        ...then,
+      ],
+    },
+  };
+}
+
+/*** Bind one reporting window boundary. */
+function analyticsDate(componentId: string, path: string): ComponentDataBindingRegistry[string] {
+  return setSessionValue(
+    componentId,
+    'DatePicker',
+    'valueChange',
+    'datePicker.valueChange',
+    'payload.value',
+    `analytics.${path}`,
+    null,
+  );
+}
+
+/*** Bind the text of one repeated observation card. */
+function analyticsCardBinding(): ComponentDataBindingRegistry[string] {
+  const basis: BindingExpression = {
+    kind: 'lookup',
+    source: itemValue('availability.basis'),
+    cases: [
+      { key: 'measured', value: literal('Measured') },
+      { key: 'estimated', value: literal('Estimated') },
+    ],
+    fallback: literal('Measured or estimated not stated'),
+  };
+  return {
+    componentId: 'analytics-metric-card',
+    componentType: 'MetricCard',
+    props: {
+      label: { value: itemValue('metric.providerMetricId') },
+      value: {
+        value: {
+          kind: 'transform',
+          value: itemValue('availability.value'),
+          transforms: ['string'],
+        },
+      },
+      description: {
+        value: {
+          kind: 'string',
+          parts: [literal('Unit: '), itemValue('metric.unit'), literal(' · '), basis],
+        },
+      },
+    },
+  };
+}
+
+/*** Bind the Analytics workspace to the published Projects analytics operations. */
+function analyticsBindings(): ComponentDataBindingRegistry {
+  const connections = slotValue('projects.social.connections.list', SLOTS.connections);
+  const drafts = slotValue('projects.social.drafts.list', SLOTS.drafts);
+  const destinations = slotValue(
+    'projects.social.connections.destinations.list',
+    SLOTS.analyticsDestinations,
+  );
+  const firstTarget = slotValue(
+    'projects.social.connections.destinations.list',
+    SLOTS.analyticsDestinations,
+    '0.target.targetId',
+  );
+  const requirements = analyticsRetrieveRequirements();
+  const connectionCount: BindingExpression = {
+    kind: 'transform',
+    value: connections,
+    transforms: ['length'],
+  };
+  const rows = (componentId: string, value: BindingExpression) =>
+    textBinding(componentId, value, 'DataTable', 'rows');
+  return {
+    'analytics-provider-filter': analyticsSelect(
+      'analytics-provider-filter',
+      'provider',
+      '',
+      clearAnalytics('connectionId', 'targetId', 'destinations'),
+    ),
+    'analytics-account-filter': analyticsSelect(
+      'analytics-account-filter',
+      'connectionId',
+      '',
+      [
+        ...clearAnalytics('targetId', 'destinations'),
+        invoke(
+          'projects.social.connections.destinations.list',
+          { connectionId: stateValue('analytics.connectionId'), operation: 'publish' },
+          { result: SLOTS.analyticsDestinations },
+        ),
+        setState('analytics.destinations', destinations, whenAll({ destinations })),
+        setState('analytics.targetId', firstTarget, whenAll({ firstTarget })),
+        ...loadAnalyticsCapabilities(),
+      ],
+      analyticsOptions(
+        {
+          kind: 'filter',
+          source: connections,
+          rules: [{ path: 'provider', value: stateValue('analytics.provider') }],
+        },
+        'connectionId',
+        'accountId',
+      ),
+    ),
+    'analytics-destination-filter': analyticsSelect(
+      'analytics-destination-filter',
+      'targetId',
+      '',
+      [...clearAnalytics(), ...loadAnalyticsCapabilities()],
+      analyticsOptions(stateValue('analytics.destinations'), 'target.targetId', 'target.accountId'),
+    ),
+    'analytics-source-filter': analyticsSelect('analytics-source-filter', 'source', 'account', [
+      ...clearAnalytics(),
+      ...loadAnalyticsCapabilities(),
+    ]),
+    'analytics-connections-status': {
+      componentId: 'analytics-connections-status',
+      componentType: 'Text',
+      props: {
+        text: {
+          value: {
+            kind: 'lookup',
+            source: connectionCount,
+            cases: [
+              { key: 0, value: literal('No channels are connected. Connect one in Channels.') },
+            ],
+            fallback: {
+              kind: 'string',
+              parts: [connectionCount, literal(' channel connections available.')],
+            },
+          },
+          loading: { state: 'loading', value: literal('Loading channels…') },
+          error: { state: 'error', value: literal('Channels could not be loaded.') },
+        },
+      },
+    },
+    'analytics-post-picker': visibleWhen(
+      'analytics-post-picker',
+      matched(
+        matchingRecords({ source: analyticsSource() }, { source: literal('publication') }),
+        literal(true),
+        literal(false),
+      ),
+    ),
+    'analytics-drafts-status': {
+      componentId: 'analytics-drafts-status',
+      componentType: 'Text',
+      props: {
+        text: {
+          value: {
+            kind: 'lookup',
+            source: { kind: 'transform', value: drafts, transforms: ['length'] },
+            cases: [{ key: 0, value: literal('No posts exist yet.') }],
+            fallback: {
+              kind: 'string',
+              parts: [
+                { kind: 'transform', value: drafts, transforms: ['length'] },
+                literal(' posts available.'),
+              ],
+            },
+          },
+          loading: { state: 'loading', value: literal('Loading posts…') },
+          error: { state: 'error', value: literal('Posts could not be loaded.') },
+        },
+      },
+    },
+    'analytics-draft-filter': analyticsSelect(
+      'analytics-draft-filter',
+      'draftId',
+      '',
+      clearAnalytics(),
+      analyticsOptions(drafts, 'id', 'content.title'),
+    ),
+    'analytics-publications-table': {
+      componentId: 'analytics-publications-table',
+      componentType: 'DataTable',
+      props: {
+        rows: {
+          value: {
+            kind: 'filter',
+            source: withFallback(itemValue('publications'), []),
+            rules: [
+              { path: 'connectionId', value: stateValue('analytics.connectionId') },
+              { path: 'destination', value: stateValue('analytics.targetId') },
+              { path: 'status', value: literal('succeeded') },
+            ],
+            existence: [{ operator: 'exists', path: 'receipt.resourceId' }],
+          },
+        },
+      },
+      events: {
+        action: [
+          ...clearAnalytics(),
+          setState('analytics.post', {
+            kind: 'filter',
+            source: itemValue('publications'),
+            rules: [
+              {
+                path: 'runId',
+                value: {
+                  capability: 'dataTable.action' as Capability['id'],
+                  path: 'payload.rowId',
+                },
+              },
+            ],
+          }),
+          ...loadAnalyticsCapabilities(),
+        ],
+      },
+    },
+    'analytics-post-selected': textBinding('analytics-post-selected', {
+      kind: 'fallback',
+      value: {
+        kind: 'string',
+        parts: [
+          literal('Selected post: '),
+          stateValue('analytics.post.0.title'),
+          literal(' · revision '),
+          stateValue('analytics.post.0.revision'),
+        ],
+      },
+      fallback: literal('No published post selected.'),
+    }),
+    'analytics-metric-table': {
+      componentId: 'analytics-metric-table',
+      componentType: 'DataTable',
+      props: {
+        rows: { value: analyticsCapabilityRows('supported') },
+        selectedRowIds: { value: withFallback(stateValue('analytics.metrics'), []) },
+      },
+      events: {
+        selectionChange: [
+          deleteState('analytics.resultKey'),
+          setState('analytics.metrics', {
+            capability: 'dataTable.selectionChange' as Capability['id'],
+            path: 'payload.selectedRowIds',
+          }),
+        ],
+      },
+    },
+    'analytics-unsupported-table': rows(
+      'analytics-unsupported-table',
+      analyticsCapabilityRows('unsupported'),
+    ),
+    'analytics-unready-table': rows(
+      'analytics-unready-table',
+      analyticsCapabilityRows('unavailable'),
+    ),
+    'analytics-capabilities-load': pressBinding(
+      'analytics-capabilities-load',
+      'Button',
+      loadAnalyticsCapabilities(),
+    ),
+    'analytics-window-from': analyticsDate('analytics-window-from', 'from'),
+    'analytics-window-to': analyticsDate('analytics-window-to', 'to'),
+    'analytics-load': {
+      componentId: 'analytics-load',
+      componentType: 'Button',
+      props: { disabled: { value: unavailable(requirements) } },
+      events: { press: [...retrieveAnalytics()] },
+    },
+    'analytics-hint': textBinding('analytics-hint', analyticsHint()),
+    'analytics-status': textBinding('analytics-status', analyticsRequestStatus()),
+    'analytics-results': visibleWhen('analytics-results', analyticsResultVisible()),
+    'analytics-empty': visibleWhen('analytics-empty', {
+      kind: 'lookup',
+      source: {
+        kind: 'transform',
+        value: slotValue('projects.social.analytics.retrieve', SLOTS.analyticsObservations),
+        transforms: ['length'],
+      },
+      cases: [{ key: 0, value: literal(true) }],
+      fallback: literal(false),
+    }),
+    'analytics-metric-card': analyticsCardBinding(),
+    'analytics-observation-table': rows(
+      'analytics-observation-table',
+      analyticsObservationRows('available'),
+    ),
+    'analytics-unavailable-table': rows(
+      'analytics-unavailable-table',
+      analyticsObservationRows('unavailable'),
+    ),
+    'analytics-not-supported-table': rows(
+      'analytics-not-supported-table',
+      analyticsObservationRows('unsupported'),
+    ),
+  };
+}
+
 /*** Bind every workspace control to released Runtime events and trusted-host operations. */
 const bindings: ComponentDataBindingRegistry = {
   'channels-master-detail': {
@@ -4408,165 +5253,279 @@ const bindings: ComponentDataBindingRegistry = {
   'composer-publication-status': textBinding('composer-publication-status', composerFeedback()),
   'library-compose': navigate('library-compose', 'Button', '/calendar'),
   'analytics-open-audit': navigate('analytics-open-audit', 'Button', '/audit'),
+  ...analyticsBindings(),
 };
 
-/*** Create the portable analytics layout without inventing provider metrics or result contracts. */
+/*** Describe one text column of an Analytics table. */
+function analyticsColumn(
+  id: string,
+  header: string,
+  labels?: Readonly<Record<string, string>>,
+  minWidth = 140,
+) {
+  return {
+    id,
+    header,
+    minWidth,
+    cell: { kind: 'text' as const, value: id, ...(labels === undefined ? {} : { labels }) },
+  };
+}
+
+/*** Describe one timestamp column of an Analytics table. */
+function analyticsTimeColumn(id: string, header: string) {
+  return { id, header, minWidth: 180, cell: { kind: 'dateTime' as const, value: id } };
+}
+
+/*** Describe one Analytics table; rows arrive only from host responses. */
+function analyticsTable(
+  id: string,
+  columns: readonly object[],
+  emptyTitle: string,
+  rowKey = 'id',
+): UiNode {
+  return {
+    id,
+    type: 'DataTable',
+    props: { rows: [], rowKey, density: 'compact', emptyTitle, emptyDescription: '', columns },
+  };
+}
+
+/*** Describe the availability columns shared by capability and observation gaps. */
+function analyticsGapColumns() {
+  return [
+    analyticsColumn('id', 'Metric'),
+    analyticsColumn('status', 'Availability', {
+      unsupported: 'Unsupported',
+      unavailable: 'Unavailable',
+    }),
+    analyticsColumn('reason', 'Reason', {
+      hidden: 'Hidden by the provider',
+      'missing-permission': 'Missing permission',
+      'not-ready': 'Not ready',
+      'provider-unavailable': 'Provider unavailable',
+    }),
+    analyticsColumn('scopes', 'Missing scopes'),
+  ];
+}
+
+/*** Create the Analytics selection controls in the order in which they depend on each other. */
+function analyticsFilters(): UiNode {
+  const select = (id: string, label: string, options: readonly object[] = []): UiNode => ({
+    id,
+    type: 'Select',
+    props: { label, value: '', options },
+  });
+  return view('analytics-filters', { direction: { base: 'column', md: 'row' }, gap: 's' }, [
+    select('analytics-provider-filter', 'Provider', [
+      { value: 'facebook-login', label: 'Facebook Pages' },
+      { value: 'instagram-login', label: 'Instagram' },
+      { value: 'linkedin', label: 'LinkedIn' },
+      { value: 'pinterest', label: 'Pinterest' },
+    ]),
+    select('analytics-account-filter', 'Account'),
+    select('analytics-destination-filter', 'Destination'),
+    select('analytics-source-filter', 'Measure', [
+      { value: 'account', label: 'Account totals' },
+      { value: 'publication', label: 'One published post' },
+    ]),
+  ]);
+}
+
+/*** Create the choice of one receipted publication of the selected destination. */
+function analyticsPostPicker(): UiNode {
+  return view('analytics-post-picker', { gap: 's' }, [
+    card('analytics-post-card', [
+      sectionHeader('analytics-post', 'Published post'),
+      copy('analytics-drafts-status', 'Loading posts…', 'bodySmall'),
+      {
+        id: 'analytics-draft-filter',
+        type: 'Select',
+        props: { label: 'Post', value: '', options: [] },
+      },
+      {
+        id: 'analytics-post-record',
+        type: 'View',
+        props: {},
+        repeat: {
+          source: withFallback(
+            {
+              kind: 'filter',
+              source: slotValue('projects.social.drafts.list', SLOTS.drafts),
+              rules: [{ path: 'id', value: stateValue('analytics.draftId') }],
+            },
+            [],
+          ),
+          itemAlias: 'item',
+          keyPath: 'id',
+          empty: [copy('analytics-post-none', 'Choose a post to see its publications.', 'body')],
+        },
+        children: [
+          analyticsTable(
+            'analytics-publications-table',
+            [
+              analyticsColumn('title', 'Post', undefined, 200),
+              analyticsTimeColumn('plannedAt', 'Planned'),
+              analyticsColumn('revision', 'Revision'),
+              {
+                id: 'analyze',
+                header: 'Actions',
+                minWidth: 120,
+                cell: { kind: 'action', actionId: 'analyze', label: 'title', variant: 'ghost' },
+              },
+            ],
+            'No publication of this post was confirmed for this destination',
+            'runId',
+          ),
+        ],
+      },
+      copy('analytics-post-selected', 'No published post selected.', 'bodySmall'),
+    ]),
+  ]);
+}
+
+/*** Create the provider-native metric choice from the host's capability response. */
+function analyticsMetricChoice(): UiNode {
+  return card('analytics-metric-choice-card', [
+    sectionHeader('analytics-metric-choice', 'Metrics', [
+      action('analytics-capabilities-load', 'Check availability', { variant: 'outline' }),
+    ]),
+    analyticsTable(
+      'analytics-metric-table',
+      [
+        analyticsColumn('id', 'Metric'),
+        analyticsColumn('meaning', 'Meaning', undefined, 280),
+        analyticsColumn('unit', 'Unit'),
+      ],
+      'No supported metrics to show',
+    ),
+    analyticsTable(
+      'analytics-unsupported-table',
+      analyticsGapColumns(),
+      'No metric was declared unsupported',
+    ),
+    analyticsTable(
+      'analytics-unready-table',
+      analyticsGapColumns(),
+      'No metric was declared unavailable',
+    ),
+  ]);
+}
+
+/*** Create the reporting window and the retrieval action. */
+function analyticsWindowCard(): UiNode {
+  const date = (id: string, label: string): UiNode => ({
+    id,
+    type: 'DatePicker',
+    props: { label, value: null },
+  });
+  return card('analytics-window-card', [
+    sectionHeader('analytics-window', 'Reporting window'),
+    view('analytics-window-dates', { direction: { base: 'column', md: 'row' }, gap: 's' }, [
+      date('analytics-window-from', 'From (UTC day)'),
+      date('analytics-window-to', 'To (UTC day)'),
+    ]),
+    copy(
+      'analytics-window-note',
+      'Lifetime and snapshot metrics ignore this window. Each result lists the window it covers. Results older than one hour are marked stale.',
+      'bodySmall',
+    ),
+    copy('analytics-hint', '', 'bodySmall'),
+    action('analytics-load', 'Load analytics', { disabled: true }),
+    copy('analytics-status', '', 'bodySmall'),
+  ]);
+}
+
+/*** Create the retrieved observations and every gap among them. */
+function analyticsResults(): UiNode {
+  return view('analytics-results', { gap: 'm' }, [
+    view('analytics-empty', {}, [
+      copy('analytics-empty-copy', 'The provider returned no observations.', 'body'),
+    ]),
+    {
+      id: 'analytics-metrics',
+      type: 'View',
+      props: { direction: { base: 'column', md: 'row' }, wrap: true, gap: 'm' },
+      children: [
+        {
+          id: 'analytics-metric-card',
+          type: 'MetricCard',
+          props: { label: '', value: '' },
+          repeat: {
+            source: analyticsObservations('available'),
+            itemAlias: 'item',
+            keyPath: 'metric.providerMetricId',
+          },
+        },
+      ],
+    },
+    card('analytics-observation-card', [
+      sectionHeader('analytics-observation', 'Observations'),
+      analyticsTable(
+        'analytics-observation-table',
+        [
+          analyticsColumn('id', 'Metric'),
+          analyticsColumn('value', 'Value'),
+          analyticsColumn('unit', 'Unit'),
+          analyticsColumn('basis', 'Basis (blank: not stated)', {
+            measured: 'Measured',
+            estimated: 'Estimated',
+          }),
+          analyticsTimeColumn('startedAt', 'Window start'),
+          analyticsTimeColumn('endedAt', 'Window end'),
+          analyticsTimeColumn('retrievedAt', 'Retrieved'),
+          analyticsColumn('freshness', 'Freshness', { fresh: 'Fresh', stale: 'Stale' }),
+          analyticsColumn('provider', 'Provider', SOCIAL_PROVIDER_LABELS),
+          analyticsColumn('accountId', 'Account'),
+          analyticsColumn('targetId', 'Destination'),
+          analyticsColumn('contentId', 'Post ID'),
+        ],
+        'No measured or estimated values are available',
+      ),
+      analyticsTable(
+        'analytics-unavailable-table',
+        analyticsGapColumns(),
+        'No metric was reported unavailable',
+      ),
+      analyticsTable(
+        'analytics-not-supported-table',
+        analyticsGapColumns(),
+        'No metric was reported unsupported',
+      ),
+    ]),
+  ]);
+}
+
+/*** Create the responsive Analytics workspace; every figure comes from a host observation. */
 function analyticsScreen(): ScreenSpec {
   return {
     id: 'analytics',
     name: 'Analytics',
     title: 'Analytics',
-    description: 'Analytics dashboard that distinguishes unavailable data from measured outcomes.',
+    description: 'Provider-native observations for one owned destination or published post.',
     dataLoaders: [
-      {
-        capability: apiCapability('projects.social.analytics.capabilities'),
-        result: SLOTS.analyticsCapabilities,
-      },
+      { capability: apiCapability('projects.social.connections.list'), result: SLOTS.connections },
+      { capability: apiCapability('projects.social.drafts.list'), result: SLOTS.drafts },
     ],
     root: workspaceRoot(
       'analytics',
       workspaceAppBar('analytics-workspace-header'),
       { scroll: true, width: 'wide' },
       [
-        view(
-          'analytics-header',
-          { direction: { base: 'column', md: 'row' }, justify: 'space-between', gap: 'm' },
-          [
-            view('analytics-heading', { gap: 'xs' }, [
-              createHeadingNode('analytics-title', 'Analytics', 1),
-              copy(
-                'analytics-subtitle',
-                'Track available social performance measurements.',
-                'lead',
-              ),
-            ]),
-            view('analytics-filters', { direction: { base: 'column', md: 'row' }, gap: 's' }, [
-              {
-                id: 'analytics-provider-filter',
-                type: 'Select',
-                props: { label: 'Provider', value: '', options: [], disabled: true },
-              },
-              {
-                id: 'analytics-destination-filter',
-                type: 'Select',
-                props: { label: 'Destination', value: '', options: [], disabled: true },
-              },
-              {
-                id: 'analytics-range-filter',
-                type: 'Select',
-                props: { label: 'Date range', value: '', options: [], disabled: true },
-              },
-            ]),
-          ],
-        ),
+        view('analytics-heading', { gap: 'xs' }, [
+          createHeadingNode('analytics-title', 'Analytics', 1),
+          copy('analytics-subtitle', 'Track available social performance measurements.', 'lead'),
+        ]),
+        analyticsFilters(),
+        copy('analytics-connections-status', 'Loading channels…', 'bodySmall'),
+        analyticsPostPicker(),
+        analyticsMetricChoice(),
+        analyticsWindowCard(),
+        analyticsResults(),
         copy(
-          'analytics-unavailable',
-          'Provider, destination, and date-range options await the host analytics capability contract.',
+          'analytics-comparison-note',
+          'No trend chart or channel ranking is shown: providers report one total per metric and window, and unlike metrics are not comparable.',
           'bodySmall',
         ),
-        view('analytics-metrics', { direction: { base: 'column', md: 'row' }, gap: 'm' }, [
-          {
-            id: 'analytics-reach',
-            type: 'MetricCard',
-            props: {
-              label: 'Reach',
-              value: '—',
-              description: 'Unavailable until provider retrieval.',
-            },
-          },
-          {
-            id: 'analytics-impressions',
-            type: 'MetricCard',
-            props: {
-              label: 'Impressions',
-              value: '—',
-              description: 'Unavailable until provider retrieval.',
-            },
-          },
-          {
-            id: 'analytics-engagements',
-            type: 'MetricCard',
-            props: {
-              label: 'Engagements',
-              value: '—',
-              description: 'Unavailable until provider retrieval.',
-            },
-          },
-        ]),
-        view('analytics-summary', { direction: { base: 'column', lg: 'row' }, gap: 'm' }, [
-          card('analytics-trend-card', [
-            sectionHeader('analytics-trend', 'Reach trend'),
-            {
-              id: 'analytics-reach-trend',
-              type: 'LineChart',
-              props: {
-                data: [],
-                area: true,
-                height: 280,
-                xAxisLabel: 'Date',
-                yAxisLabel: 'Reach',
-              },
-            },
-            copy(
-              'analytics-trend-empty',
-              'No provider-native reach series is available.',
-              'bodySmall',
-            ),
-          ]),
-          card('analytics-channel-card', [
-            sectionHeader('analytics-channel-summary', 'Channel summary'),
-            {
-              id: 'analytics-channel-summary-table',
-              type: 'DataTable',
-              props: {
-                rows: [],
-                rowKey: 'id',
-                density: 'compact',
-                emptyTitle: 'No channel measurements available',
-                emptyDescription:
-                  'Connect a provider analytics adapter to show measured channel results.',
-                columns: [
-                  { id: 'provider', header: 'Provider', accessor: 'provider', minWidth: 160 },
-                  { id: 'reach', header: 'Reach', accessor: 'reach', align: 'end', minWidth: 100 },
-                  {
-                    id: 'engagements',
-                    header: 'Engagements',
-                    accessor: 'engagements',
-                    align: 'end',
-                    minWidth: 120,
-                  },
-                ],
-              },
-            },
-          ]),
-        ]),
-        card('analytics-posts-card', [
-          sectionHeader('analytics-posts', 'Top posts'),
-          {
-            id: 'analytics-posts-table',
-            type: 'DataTable',
-            props: {
-              rows: [],
-              rowKey: 'id',
-              density: 'compact',
-              emptyTitle: 'No post measurements available',
-              emptyDescription:
-                'Post-level analytics appear only after the host returns supported metrics.',
-              columns: [
-                { id: 'title', header: 'Post', accessor: 'title', minWidth: 240 },
-                { id: 'provider', header: 'Provider', accessor: 'provider', minWidth: 140 },
-                { id: 'reach', header: 'Reach', accessor: 'reach', align: 'end', minWidth: 100 },
-                {
-                  id: 'engagements',
-                  header: 'Engagements',
-                  accessor: 'engagements',
-                  align: 'end',
-                  minWidth: 120,
-                },
-              ],
-            },
-          },
-        ]),
         action('analytics-open-audit', 'Open analytics integration status', { variant: 'outline' }),
       ],
     ),
@@ -5418,7 +6377,7 @@ const manifest = {
             createHeadingNode('audit-analytics-title', 'Analytics integration', 2),
             copy(
               'audit-analytics-copy',
-              'The host exposes projects.social.analytics.capabilities and projects.social.analytics.retrieve, but has not published provider, destination, date-range, aggregate, series, channel, or post response contracts. Analytics controls remain unavailable until those owner contracts are released.',
+              'Analytics reads provider-native totals for one owned destination or published post. No series, cross-channel aggregate or post ranking is published, so none is shown.',
             ),
           ]),
           card('audit-flow-gap', [
