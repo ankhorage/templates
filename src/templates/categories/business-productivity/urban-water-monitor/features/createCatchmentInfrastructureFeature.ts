@@ -5,7 +5,9 @@ import type {
   SerializableValue,
 } from '@ankhorage/contracts';
 
+import type { CatchmentGeometry } from '../types/catchmentGeometry.js';
 import { createBinding } from '../utils/createBinding.js';
+import { createCatchmentOverlays } from '../utils/createCatchmentOverlays.js';
 import { createDetailHeader } from '../utils/createDetailHeader.js';
 import { createLookup } from '../utils/createLookup.js';
 import { createNode } from '../utils/createNode.js';
@@ -133,6 +135,17 @@ const CATCHMENT_ASSETS: readonly CatchmentAsset[] = [
   },
 ];
 
+const GEOMETRY_ROLE_LABELS = {
+  catchment: 'Catchment',
+  drainage: 'Drainage path',
+  infrastructure: 'Infrastructure',
+} as const;
+
+const GEOMETRY_EVIDENCE_LABELS = {
+  recorded: 'Recorded geometry',
+  modelled: 'Modelled estimate, not a measurement',
+} as const;
+
 const CATCHMENT_CAMERA = {
   center: { latitude: 47.3768, longitude: 8.5421 },
   zoom: 13.5,
@@ -146,8 +159,14 @@ const DEFAULT_CAMERA_TARGET: SerializableValue = {
   zoom: 16,
 };
 
-/*** Build feature-local catchment, asset and BGI sampling screens for later manifest composition. */
-export function createCatchmentInfrastructureFeature(): {
+/***
+ * Build feature-local catchment, asset and BGI sampling screens for later manifest composition.
+ *
+ * The composing host supplies the available geometries; without any, only point markers are drawn.
+ */
+export function createCatchmentInfrastructureFeature(
+  geometries: readonly CatchmentGeometry[] = [],
+): {
   readonly screens: ScreenRegistry;
   readonly bindings: ComponentDataBindingRegistry;
   readonly routes: readonly {
@@ -163,7 +182,7 @@ export function createCatchmentInfrastructureFeature(): {
   );
   return {
     screens: {
-      'catchment-infrastructure': createCatchmentScreen(),
+      'catchment-infrastructure': createCatchmentScreen(geometries),
       'catchment-infrastructure-detail': createDetailScreen(detailHeader.node),
     },
     bindings: {
@@ -185,8 +204,8 @@ export function createCatchmentInfrastructureFeature(): {
   };
 }
 
-/*** Compose the catchment overview with supported point markers and a caller-owned selected asset card. */
-function createCatchmentScreen() {
+/*** Compose the catchment overview with markers, supplied overlays and a caller-owned asset card. */
+function createCatchmentScreen(geometries: readonly CatchmentGeometry[]) {
   return createPage(
     {
       id: 'catchment-infrastructure',
@@ -206,6 +225,7 @@ function createCatchmentScreen() {
       createNode('Map', 'catchment-map', {
         camera: CATCHMENT_CAMERA,
         markers: CATCHMENT_ASSETS.map(toMarker),
+        ...createCatchmentOverlays(geometries),
         selectedMarkerId: DEFAULT_ASSET_ID,
         showSelectedSummary: false,
         height: 360,
@@ -236,19 +256,35 @@ function createCatchmentScreen() {
           },
         ],
       }),
-      createNode('Card', 'catchment-layer-gap', {
-        title: 'Catchment geometry is not rendered',
-        description:
-          'The released ZORA Map authoring contract supports camera and point markers, not catchment polygons, drainage lines or geospatial layers. These remain documented as linked site context.',
-        tone: 'outline',
-      }),
+      createGeometryLegend(geometries),
       createNode('Text', 'catchment-modelled-note', {
-        text: 'Any future modelled scenario must remain labelled as modelled and separate from observations and measurements.',
+        text: 'Modelled geometry and scenarios are estimates. They stay labelled as modelled and separate from observations and measurements.',
         variant: 'caption',
         emphasis: 'muted',
       }),
     ],
   );
+}
+
+/*** List every drawn geometry with its evidence class, or state that none is available. */
+function createGeometryLegend(geometries: readonly CatchmentGeometry[]) {
+  if (geometries.length === 0) {
+    return createNode('Card', 'catchment-geometry-status', {
+      title: 'No geometry available',
+      description:
+        'No catchment, drainage or infrastructure geometry is recorded for this context, so only point markers are shown.',
+      tone: 'outline',
+    });
+  }
+  return createNode('DescriptionList', 'catchment-geometry-status', {
+    title: 'Mapped geometry',
+    dividers: true,
+    items: geometries.map(({ id, name, role, evidence }) => ({
+      id,
+      label: name,
+      value: `${GEOMETRY_ROLE_LABELS[role]} · ${GEOMETRY_EVIDENCE_LABELS[evidence]}`,
+    })),
+  });
 }
 
 /*** Compose the BGI comparison detail without calculating a removal claim from incomplete evidence. */
@@ -286,18 +322,13 @@ function createDetailScreen(header: ReturnType<typeof createDetailHeader>['node'
         ],
       }),
       createNode('LineChart', 'catchment-alignment-chart', {
-        data: [
-          { x: 'Inflow start', y: 0 },
-          { x: 'Inflow end', y: 0 },
-          { x: 'Outflow start', y: 0 },
-          { x: 'Outflow end', y: 0 },
-        ],
+        data: [],
         height: 180,
-        xAxisLabel: 'Sampling coverage checkpoint',
+        xAxisLabel: 'Sampling time',
         yAxisLabel: 'No comparable concentration or load recorded',
       }),
       createNode('Text', 'catchment-alignment-chart-note', {
-        text: 'The chart is a coverage-status view, not a concentration, load, removal or efficacy result.',
+        text: 'No values are plotted. This is not a concentration, load, removal or efficacy result.',
         variant: 'caption',
         emphasis: 'muted',
       }),

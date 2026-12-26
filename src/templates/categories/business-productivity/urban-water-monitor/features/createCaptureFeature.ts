@@ -6,6 +6,7 @@ import type {
   UiNode,
 } from '@ankhorage/contracts';
 
+import { DEMO_SITES } from '../constants/demoSites.js';
 import { createBinding } from '../utils/createBinding.js';
 import { createControl } from '../utils/createControl.js';
 import { createDetailHeader } from '../utils/createDetailHeader.js';
@@ -19,11 +20,13 @@ import { createSetStateAction } from '../utils/createSetStateAction.js';
 import { literal } from '../utils/literal.js';
 import { readState } from '../utils/readState.js';
 
-const LOCATIONS = [
-  { value: 'riverside-park', label: 'Riverside Park', address: '321 Riverfront Ave, Riverton' },
-  { value: 'canal-lock', label: 'Canal Lock', address: '8 Lockside Walk, Riverton' },
-  { value: 'central-district', label: 'Central District', address: '40 Market Street, Riverton' },
-] as const;
+const LOCATIONS = DEMO_SITES.map(({ id, name, address }) => ({
+  value: id,
+  label: name,
+  address,
+}));
+
+const DEFAULT_ADDRESS = LOCATIONS[0]?.address ?? '';
 
 const TYPES = {
   observation: [
@@ -125,7 +128,7 @@ function locationField(field: 'label' | 'address'): BindingExpression {
   return createLookup(
     readState('capture.location', 'riverside-park'),
     LOCATIONS.map((location) => [location.value, literal(location[field])] as const),
-    LOCATIONS[0][field],
+    LOCATIONS[0]?.[field] ?? '',
   );
 }
 
@@ -207,7 +210,7 @@ function createFormScreen() {
           createNode('View', 'capture-context', { gap: 's' }, [
             location.node,
             createNode('Text', 'capture-address', {
-              text: LOCATIONS[0].address,
+              text: DEFAULT_ADDRESS,
               variant: 'caption',
               emphasis: 'muted',
             }),

@@ -1,6 +1,6 @@
 {
   "name": "@ankhorage/templates",
-  "version": "13.37.0",
+  "version": "13.40.2",
   "description": "Portable Ankhorage app templates, presets, and manifest authoring helpers.",
   "keywords": [
     "ankhorage",
@@ -283,18 +283,18 @@
   "dependencies": {
     "@ankhorage/capability": "^0.2.4",
     "@ankhorage/color-theory": "^0.5.0",
-    "@ankhorage/contracts": "^31.2.0",
-    "@ankhorage/data-sources": "^2.6.22",
-    "@ankhorage/navigator": "^3.16.3",
-    "@ankhorage/runtime": "^6.8.18",
+    "@ankhorage/contracts": "^31.3.0",
+    "@ankhorage/data-sources": "^2.12.1",
+    "@ankhorage/navigator": "^3.16.4",
+    "@ankhorage/runtime": "^6.9.1",
     "@ankhorage/structure": "^0.5.1",
-    "@ankhorage/utility": "^1.14.0",
-    "@ankhorage/zora": "^36.4.0"
+    "@ankhorage/utility": "^1.15.0",
+    "@ankhorage/zora": "^36.9.0"
   },
   "devDependencies": {
-    "@ankhorage/ankh": "^0.13.53",
-    "@ankhorage/devtools": "^3.4.69",
-    "@ankhorage/doctor": "^0.16.59",
+    "@ankhorage/ankh": "^0.13.54",
+    "@ankhorage/devtools": "^3.4.75",
+    "@ankhorage/doctor": "^0.16.60",
     "@ankhorage/paradox": "^0.7.8",
     "@techstark/opencv-js": "^5.0.0-release.1",
     "@types/bun": "^1.4.5",

@@ -68,17 +68,74 @@ test('catchment feature does not calculate removal from infiltration or incomple
   expect(serialized).toContain('not a concentration, load, removal or efficacy result');
 });
 
-test('catchment feature reports the missing geospatial layer boundary without authoring fake Map props', () => {
-  const map = feature.screens['catchment-infrastructure']?.root.children?.find(
-    ({ id }) => id === 'catchment-map',
-  );
-  const layerGap = feature.screens['catchment-infrastructure']?.root.children?.find(
-    ({ id }) => id === 'catchment-layer-gap',
-  );
+// Test-only shapes; the feature itself ships no geometry.
+const RING = [
+  { latitude: 1, longitude: 1 },
+  { latitude: 1, longitude: 2 },
+  { latitude: 2, longitude: 2 },
+  { latitude: 1, longitude: 1 },
+];
 
-  expect(Object.hasOwn(ZORA_COMPONENT_META.Map?.props ?? {}, 'layers')).toBe(false);
-  expect(map?.props).not.toHaveProperty('layers');
-  expect(JSON.stringify(layerGap)).toContain(
-    'not catchment polygons, drainage lines or geospatial layers',
+test('catchment feature ships no geometry of its own and states that none is available', () => {
+  expect(findNode(feature, 'catchment-map')?.props).toMatchObject({ polygons: [], polylines: [] });
+  expect(findNode(feature, 'catchment-geometry-status')?.props?.title).toBe(
+    'No geometry available',
+  );
+  expect(findNode(feature, 'catchment-alignment-chart')?.props?.data).toEqual([]);
+});
+
+test('catchment feature draws supplied areas and paths and keeps modelled geometry distinct', () => {
+  const composed = createCatchmentInfrastructureFeature([
+    {
+      id: 'area',
+      name: 'Area',
+      role: 'catchment',
+      shape: 'area',
+      evidence: 'recorded',
+      coordinates: RING,
+    },
+    {
+      id: 'path',
+      name: 'Path',
+      role: 'drainage',
+      shape: 'line',
+      evidence: 'modelled',
+      coordinates: RING.slice(0, 2),
+    },
+  ]);
+  const map = findNode(composed, 'catchment-map');
+
+  expect(map?.props?.polygons).toEqual([
+    {
+      id: 'area',
+      coordinates: RING,
+      fill: { color: { alpha: 0.18, color: 'primary', step: 500 } },
+      line: { color: { alpha: 0.9, color: 'primary', step: 700 }, width: 2 },
+    },
+  ]);
+  expect(map?.props?.polylines).toEqual([
+    {
+      id: 'path',
+      coordinates: RING.slice(0, 2),
+      line: { color: { alpha: 0.9, color: 'warning', step: 700 }, width: 4 },
+    },
+  ]);
+  expect(map?.props).toMatchObject({
+    selectedMarkerId: 'meadow-bgi-inflow',
+    camera: findNode(feature, 'catchment-map')?.props?.camera,
+    markers: findNode(feature, 'catchment-map')?.props?.markers,
+  });
+  expect(composed.bindings).toEqual(feature.bindings);
+  expect(JSON.stringify(findNode(composed, 'catchment-geometry-status'))).toContain(
+    'Drainage path · Modelled estimate, not a measurement',
   );
 });
+
+function findNode(
+  source: ReturnType<typeof createCatchmentInfrastructureFeature>,
+  nodeId: string,
+): UiNode | undefined {
+  return Object.values(source.screens)
+    .flatMap(({ root }) => flatten(root))
+    .find(({ id }) => id === nodeId);
+}

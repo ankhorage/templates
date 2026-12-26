@@ -16,3 +16,4 @@ cropped and resized from the original. The listed licences are the ones Open Ima
 
 `profile-taylor.png` is the illustrative avatar region of this template's own design board.
 The SVG icons in `svg/` were authored for this template.
+The `marker-*.png` Map marker images are original artwork rendered for this template.

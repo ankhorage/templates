@@ -77,10 +77,10 @@ export interface AnkhAuthoringScreenSelection {
 }
 
 /***
- * Screen browser layout from the `md` breakpoint: a horizontal rail, or a vertical list suited to a
- * narrow editor side panel.
+ * Screen browser layout from the `md` breakpoint: a horizontal rail, a vertical list suited to a
+ * narrow editor side panel, or a ZORA card pile.
  */
-export type AnkhAuthoringScreenBrowserPresentation = 'content-rail' | 'vertical-list';
+export type AnkhAuthoringScreenBrowserPresentation = 'card-pile' | 'content-rail' | 'vertical-list';
 
 /*** Exact published inputs for one screen upsert request. */
 export interface AnkhAuthoringScreenUpsertAction extends AnkhAuthoringMutationAction {
