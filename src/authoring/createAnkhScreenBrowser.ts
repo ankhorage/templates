@@ -40,9 +40,9 @@ type Surface = 'desktop' | 'mobile';
 type CardDensity = 'compact' | 'regular';
 
 /***
- * Present the screen registry as one card per screen, in a ContentRail or an opted-in vertical list
- * from the `md` breakpoint and a Carousel below it. Vertical list cards are compact and omit the screen
- * description. Cards offer selection and removal only for the host capabilities supplied,
+ * Present the screen registry as one card per screen, in a ContentRail, a host-selected ZORA card
+ * pile, or an opted-in vertical list from the `md` breakpoint and a Carousel below it. Vertical list
+ * cards are compact and omit the screen description. Cards offer selection and removal only for the host capabilities supplied,
  * and never reordering, because `ScreenRegistry` publishes no ordered semantics.
  */
 export function createAnkhScreenBrowser(
@@ -117,16 +117,22 @@ function screenActions(input: ScreenBrowserInput): readonly ScreenAction[] {
   return [...select, ...remove];
 }
 
-/*** Keep the wide presentation from the `md` breakpoint upwards, as a rail unless a list is chosen. */
+/*** Keep the wide presentation from the `md` breakpoint upwards, as a rail unless the host chooses a list or card pile. */
 function createDesktopFrame(
   presentation: AnkhAuthoringScreenBrowserPresentation | undefined,
   cards: readonly UiNode[],
 ): UiNode {
+  const desktopPresentation =
+    presentation === 'vertical-list'
+      ? createList(cards)
+      : presentation === 'card-pile'
+        ? createCardPile(cards)
+        : createRail(cards);
   return {
     id: 'ankh-screen-browser-desktop',
     type: 'View',
     props: { when: { base: false, md: true } },
-    children: [presentation === 'vertical-list' ? createList(cards) : createRail(cards)],
+    children: [desktopPresentation],
   };
 }
 
@@ -156,6 +162,16 @@ function createList(cards: readonly UiNode[]): UiNode {
   };
 }
 
+/*** Arrange the active and following desktop cards through ZORA's released card-pile Carousel presentation. */
+function createCardPile(cards: readonly UiNode[]): UiNode {
+  return {
+    id: 'ankh-screen-card-pile-frame',
+    type: 'View',
+    props: { height: 320 },
+    children: [createCarousel('ankh-screen-card-pile', cards, 'card-pile')],
+  };
+}
+
 /*** Keep the narrow presentation in a swipeable, arrow-controlled Carousel below `md`. */
 function createMobileCarousel(cards: readonly UiNode[]): UiNode {
   return {
@@ -172,24 +188,28 @@ function createMobileCarousel(cards: readonly UiNode[]): UiNode {
         id: 'ankh-screen-carousel-frame',
         type: 'View',
         props: { height: 320 },
-        children: [
-          {
-            id: 'ankh-screen-carousel',
-            type: 'Carousel',
-            props: {
-              autoPlay: false,
-              loop: false,
-              nextLabel: 'Show next screen',
-              previousLabel: 'Show previous screen',
-              showArrows: true,
-              showIndicators: true,
-              transition: 'none',
-            },
-            children: [...cards],
-          },
-        ],
+        children: [createCarousel('ankh-screen-carousel', cards)],
       },
     ],
+  };
+}
+
+/*** Reuse the canonical Carousel configuration while allowing the desktop card-pile presentation. */
+function createCarousel(id: string, cards: readonly UiNode[], presentation?: 'card-pile'): UiNode {
+  return {
+    id,
+    type: 'Carousel',
+    props: {
+      autoPlay: false,
+      loop: false,
+      nextLabel: 'Show next screen',
+      previousLabel: 'Show previous screen',
+      ...(presentation === undefined ? {} : { presentation }),
+      showArrows: true,
+      showIndicators: true,
+      transition: 'none',
+    },
+    children: [...cards],
   };
 }
 
