@@ -5,67 +5,24 @@ import type {
   UiNode,
 } from '@ankhorage/contracts';
 
+import { DEMO_SITES } from '../constants/demoSites.js';
+import { MEASUREMENTS } from '../constants/measurements.js';
+import type { DemoSite } from '../types/demoSite.js';
 import { createBinding } from '../utils/createBinding.js';
 import { createControl } from '../utils/createControl.js';
 import { createHeader } from '../utils/createHeader.js';
 import { createLookup } from '../utils/createLookup.js';
-import { createNavigateAction } from '../utils/createNavigateAction.js';
 import { createNode } from '../utils/createNode.js';
 import { createPage } from '../utils/createPage.js';
 import { createPressAction } from '../utils/createPressAction.js';
 import { createSetStateAction } from '../utils/createSetStateAction.js';
+import { createSiteRouteAction } from '../utils/createSiteRouteAction.js';
+import { formatReading } from '../utils/formatReading.js';
+import { isWithinRange } from '../utils/isWithinRange.js';
 import { literal } from '../utils/literal.js';
 import { readState } from '../utils/readState.js';
 
-const SITES = [
-  {
-    value: 'riverside-park',
-    label: 'Riverside Park',
-    ph: '7.1',
-    turbidity: '2.4 NTU',
-    oxygen: '7.8 mg/L',
-    nitrate: '1.2 mg/L',
-    status: 'Within target range',
-    assessment: 'Good',
-    assessmentColor: 'success',
-  },
-  {
-    value: 'canal-lock',
-    label: 'Canal Lock',
-    ph: '7.4',
-    turbidity: '3.1 NTU',
-    oxygen: '7.2 mg/L',
-    nitrate: 'No measurement',
-    status: 'Measured values within target range; nitrate not measured',
-    assessment: 'Incomplete',
-    assessmentColor: 'warning',
-  },
-] as const;
-
-const MEASUREMENTS = [
-  { key: 'ph', label: 'pH', range: '6.5 – 8.5', source: 'field', provenance: 'Field observation' },
-  {
-    key: 'turbidity',
-    label: 'Turbidity',
-    range: '< 5.0',
-    source: 'sensor',
-    provenance: 'Sensor measurement',
-  },
-  {
-    key: 'oxygen',
-    label: 'Dissolved Oxygen',
-    range: '> 5.0',
-    source: 'sensor',
-    provenance: 'Sensor measurement',
-  },
-  {
-    key: 'nitrate',
-    label: 'Nitrate',
-    range: '< 10.0',
-    source: 'laboratory',
-    provenance: 'Laboratory result',
-  },
-] as const;
+const SITES = DEMO_SITES.filter((site) => site.kind === 'monitoring').map(toResultSite);
 
 const PERIODS = [
   { value: '7d', label: '7 Days', points: ['Apr 18', 'Apr 20', 'Apr 22', 'Apr 24'] },
@@ -73,18 +30,15 @@ const PERIODS = [
   { value: '3m', label: '3 Months', points: ['Feb', 'Mar', 'Apr'] },
 ] as const;
 
-/** Demo pH history per site, oldest first; the last value equals the current measurement. */
-const PH_HISTORY = {
-  'riverside-park': {
-    '7d': [7, 7.2, 7, 7.1],
-    '30d': [7.4, 7.3, 7, 7.2, 7.1],
-    '3m': [6.9, 7.3, 7.1],
-  },
-  'canal-lock': {
-    '7d': [7.6, 7.5, 7.5, 7.4],
-    '30d': [7.8, 7.6, 7.7, 7.5, 7.4],
-    '3m': [7.9, 7.6, 7.4],
-  },
+type ResultSite = ReturnType<typeof toResultSite>;
+
+const DEFAULT_SITE = { currentPh: 7.1 };
+
+/** Offsets from the current pH, oldest first; the last value equals the current measurement. */
+const PH_OFFSETS = {
+  '7d': [-0.1, 0.1, -0.1, 0],
+  '30d': [0.3, 0.2, -0.1, 0.1, 0],
+  '3m': [-0.2, 0.2, 0],
 } as const;
 
 /*** Build mode, period, site and provenance controls over deterministic demo evidence. */
@@ -153,7 +107,7 @@ export function createResultsFeature(): {
     type: 'Button',
     id: 'results-site',
     props: { children: 'View site evidence', variant: 'ghost' },
-    actions: [createNavigateAction('/map/riverside-park')],
+    actions: [createSiteRouteAction(readState('results.site', 'riverside-park'))],
   });
   const rows = MEASUREMENTS.map(createMeasurementRow);
   return {
@@ -183,14 +137,14 @@ export function createResultsFeature(): {
                   { direction: 'row', align: 'center', gap: 's' },
                   [
                     createNode('Badge', 'results-status-badge', {
-                      children: SITES[0].assessment,
-                      color: SITES[0].assessmentColor,
+                      children: SITES[0]?.assessment,
+                      color: SITES[0]?.assessmentColor,
                       variant: 'solid',
                       size: 'l',
                     }),
                     createNode('View', 'results-status-copy-box', { flex: 1 }, [
                       createNode('Text', 'results-status-copy', {
-                        text: SITES[0].status,
+                        text: SITES[0]?.status,
                         variant: 'caption',
                       }),
                     ]),
@@ -218,7 +172,7 @@ export function createResultsFeature(): {
                   size: 'h5',
                 }),
                 createNode('LineChart', 'results-chart', {
-                  data: chartData('riverside-park', PERIODS[1]),
+                  data: chartData(DEFAULT_SITE, PERIODS[1]),
                   height: 200,
                   yAxisLabel: 'pH',
                 }),
@@ -274,17 +228,17 @@ export function createResultsFeature(): {
           data: createLookup(
             readState('results.site', 'riverside-park'),
             SITES.map(
-              ({ value }) =>
+              (option) =>
                 [
-                  value,
+                  option.value,
                   createLookup(
                     readState('results.period', '30d'),
-                    PERIODS.map((item) => [item.value, literal(chartData(value, item))] as const),
-                    chartData(value, PERIODS[1]),
+                    PERIODS.map((item) => [item.value, literal(chartData(option, item))] as const),
+                    chartData(option, PERIODS[1]),
                   ),
                 ] as const,
             ),
-            chartData('riverside-park', PERIODS[1]),
+            chartData(DEFAULT_SITE, PERIODS[1]),
           ),
         },
       }),
@@ -306,21 +260,67 @@ function showsMode(mode: 'quality' | 'trends' | 'insights'): BindingExpression {
   );
 }
 
+/*** Summarize one monitoring site's readings for the Results screen. */
+function toResultSite(site: DemoSite) {
+  const checks = MEASUREMENTS.map(({ key }) => isWithinRange(site, key));
+  const assessment = checks.includes(false)
+    ? { assessment: 'Attention', status: 'A measured value is outside the target range' }
+    : checks.includes(undefined)
+      ? {
+          assessment: 'Incomplete',
+          status: 'Measured values within target range; some were not measured',
+        }
+      : { assessment: 'Good', status: 'Within target range' };
+  return {
+    value: site.id,
+    label: site.name,
+    currentPh: site.ph ?? 7,
+    ph: formatReading(site, 'ph'),
+    turbidity: formatReading(site, 'turbidity'),
+    oxygen: formatReading(site, 'oxygen'),
+    nitrate: formatReading(site, 'nitrate'),
+    ...assessment,
+    assessmentColor: assessment.assessment === 'Good' ? 'success' : 'warning',
+  };
+}
+
 /*** Resolve one measurement, status or assessment for the selected site. */
 function siteField(
-  field: Exclude<keyof (typeof SITES)[number], 'value' | 'label'>,
+  field: 'assessment' | 'assessmentColor' | 'status' | (typeof MEASUREMENTS)[number]['key'],
 ): BindingExpression {
   return createLookup(
     readState('results.site', 'riverside-park'),
     SITES.map((site) => [site.value, literal(site[field])] as const),
-    SITES[0][field],
+    SITES[0]?.[field] ?? '',
   );
 }
 
+/*** Say whether the selected site's reading is inside its reference range. */
+function rangeState(key: (typeof MEASUREMENTS)[number]['key']) {
+  const states = DEMO_SITES.filter((site) => site.kind === 'monitoring').map(
+    (site) => [site.id, isWithinRange(site, key) !== false] as const,
+  );
+  return {
+    children: createLookup(
+      readState('results.site', 'riverside-park'),
+      states.map(([id, within]) => [id, literal(within ? 'OK' : 'High')] as const),
+      'OK',
+    ),
+    color: createLookup(
+      readState('results.site', 'riverside-park'),
+      states.map(([id, within]) => [id, literal(within ? 'success' : 'warning')] as const),
+      'success',
+    ),
+  };
+}
+
 /*** Project one site's demo history onto the chart contract. */
-function chartData(site: keyof typeof PH_HISTORY, period: (typeof PERIODS)[number]) {
-  const history = PH_HISTORY[site][period.value];
-  return period.points.map((x, index) => ({ x, y: history[index] ?? 0 }));
+function chartData(site: Pick<ResultSite, 'currentPh'>, period: (typeof PERIODS)[number]) {
+  const offsets = PH_OFFSETS[period.value];
+  return period.points.map((x, index) => ({
+    x,
+    y: Math.round((site.currentPh + (offsets[index] ?? 0)) * 10) / 10,
+  }));
 }
 
 /*** Create one compact measurement row with value, range and provenance. */
@@ -342,7 +342,7 @@ function createMeasurementRow(measurement: (typeof MEASUREMENTS)[number]): {
         ]),
         createNode('View', `${id}-reading`, { flex: 1 }, [
           createNode('Text', `${id}-value`, {
-            text: SITES[0][measurement.key],
+            text: SITES[0]?.[measurement.key],
             weight: 'bold',
           }),
           createNode('Text', `${id}-range`, {
@@ -374,6 +374,7 @@ function createMeasurementRow(measurement: (typeof MEASUREMENTS)[number]): {
         },
       }),
       ...createBinding(`${id}-value`, 'Text', { props: { text: siteField(measurement.key) } }),
+      ...createBinding(`${id}-badge`, 'Badge', { props: rangeState(measurement.key) }),
       ...createBinding(`${id}-state`, 'View', {
         props: {
           when: createLookup(

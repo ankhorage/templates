@@ -1,5 +1,5 @@
 ---
-'@ankhorage/templates': patch
+'@ankhorage/templates': minor
 ---
 
-Update the released ZORA dependency to 36.4.0, which provides the Map and ProgressRing owner APIs required by the Urban Water Monitor follow-up.
+Complete the Urban Water Monitor Dashboard and Map to the original design: a gradient health ring with derived demo figures, recent activity, a searchable and filterable Map with registered marker artwork, a selected-site card with recenter, and one evidence screen per site. Requires the released `@ankhorage/zora` 36.7.1 portable marker media; native hosts load the marker images through Expo Runtime 11.3.1 or newer.

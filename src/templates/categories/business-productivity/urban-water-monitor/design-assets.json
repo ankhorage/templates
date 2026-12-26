@@ -1,14 +1,6 @@
 {
   "assets": [
     {
-      "mediaId": "urban-water-map",
-      "role": "image",
-      "sourcePath": "assets/images/urban-water-map.png",
-      "targetPath": "assets/images/urban-water-map.png",
-      "contentType": "image/png",
-      "usages": ["/screens/site-detail/root/children/1/props/source"]
-    },
-    {
       "mediaId": "uwm-campaign-cleaner-rivers",
       "role": "image",
       "sourcePath": "assets/images/campaign-cleaner-rivers.jpg",
@@ -101,6 +93,198 @@
       ]
     },
     {
+      "mediaId": "uwm-marker-drop",
+      "role": "image",
+      "sourcePath": "assets/images/marker-drop.png",
+      "targetPath": "assets/images/marker-drop.png",
+      "contentType": "image/png",
+      "usages": [
+        "/screens/map/root/children/5/children/0/props/markers/0/appearance/imageUri",
+        "/screens/map/root/children/5/children/0/props/markers/1/appearance/imageUri",
+        "/screens/map/root/children/5/children/0/props/markers/4/appearance/imageUri",
+        "/screens/map/root/children/5/children/0/props/markers/5/appearance/imageUri",
+        "/screens/site-detail/root/children/2/props/markers/0/appearance/imageUri",
+        "/screens/site-detail-canal-lock/root/children/2/props/markers/0/appearance/imageUri",
+        "/screens/site-detail-north-weir/root/children/2/props/markers/0/appearance/imageUri",
+        "/screens/site-detail-harbour-basin/root/children/2/props/markers/0/appearance/imageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/0/fields/appearance/value/imageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/1/fields/appearance/value/imageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/4/fields/appearance/value/imageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/5/fields/appearance/value/imageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/0/fields/appearance/value/imageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/1/fields/appearance/value/imageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/4/fields/appearance/value/imageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/5/fields/appearance/value/imageUri"
+      ]
+    },
+    {
+      "mediaId": "uwm-marker-drop-selected",
+      "role": "image",
+      "sourcePath": "assets/images/marker-drop-selected.png",
+      "targetPath": "assets/images/marker-drop-selected.png",
+      "contentType": "image/png",
+      "usages": [
+        "/screens/map/root/children/5/children/0/props/markers/0/appearance/selectedImageUri",
+        "/screens/map/root/children/5/children/0/props/markers/1/appearance/selectedImageUri",
+        "/screens/map/root/children/5/children/0/props/markers/4/appearance/selectedImageUri",
+        "/screens/map/root/children/5/children/0/props/markers/5/appearance/selectedImageUri",
+        "/screens/site-detail/root/children/2/props/markers/0/appearance/selectedImageUri",
+        "/screens/site-detail-canal-lock/root/children/2/props/markers/0/appearance/selectedImageUri",
+        "/screens/site-detail-north-weir/root/children/2/props/markers/0/appearance/selectedImageUri",
+        "/screens/site-detail-harbour-basin/root/children/2/props/markers/0/appearance/selectedImageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/0/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/1/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/4/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/5/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/0/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/1/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/4/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/5/fields/appearance/value/selectedImageUri"
+      ]
+    },
+    {
+      "mediaId": "uwm-marker-good",
+      "role": "image",
+      "sourcePath": "assets/images/marker-good.png",
+      "targetPath": "assets/images/marker-good.png",
+      "contentType": "image/png",
+      "usages": [
+        "/screens/map/root/children/5/children/0/props/markers/3/appearance/imageUri",
+        "/screens/map/root/children/5/children/0/props/markers/6/appearance/imageUri",
+        "/screens/map/root/children/5/children/0/props/markers/7/appearance/imageUri",
+        "/screens/map/root/children/5/children/0/props/markers/8/appearance/imageUri",
+        "/screens/map/root/children/5/children/0/props/markers/14/appearance/imageUri",
+        "/screens/site-detail-maplewood-creek/root/children/2/props/markers/0/appearance/imageUri",
+        "/screens/site-detail-meadow-brook/root/children/2/props/markers/0/appearance/imageUri",
+        "/screens/site-detail-linden-spring/root/children/2/props/markers/0/appearance/imageUri",
+        "/screens/site-detail-east-footbridge/root/children/2/props/markers/0/appearance/imageUri",
+        "/screens/site-detail-wetland-restoration/root/children/2/props/markers/0/appearance/imageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/3/fields/appearance/value/imageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/6/fields/appearance/value/imageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/7/fields/appearance/value/imageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/8/fields/appearance/value/imageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/14/fields/appearance/value/imageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/3/fields/appearance/value/imageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/6/fields/appearance/value/imageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/7/fields/appearance/value/imageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/8/fields/appearance/value/imageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/14/fields/appearance/value/imageUri"
+      ]
+    },
+    {
+      "mediaId": "uwm-marker-good-selected",
+      "role": "image",
+      "sourcePath": "assets/images/marker-good-selected.png",
+      "targetPath": "assets/images/marker-good-selected.png",
+      "contentType": "image/png",
+      "usages": [
+        "/screens/map/root/children/5/children/0/props/markers/3/appearance/selectedImageUri",
+        "/screens/map/root/children/5/children/0/props/markers/6/appearance/selectedImageUri",
+        "/screens/map/root/children/5/children/0/props/markers/7/appearance/selectedImageUri",
+        "/screens/map/root/children/5/children/0/props/markers/8/appearance/selectedImageUri",
+        "/screens/map/root/children/5/children/0/props/markers/14/appearance/selectedImageUri",
+        "/screens/site-detail-maplewood-creek/root/children/2/props/markers/0/appearance/selectedImageUri",
+        "/screens/site-detail-meadow-brook/root/children/2/props/markers/0/appearance/selectedImageUri",
+        "/screens/site-detail-linden-spring/root/children/2/props/markers/0/appearance/selectedImageUri",
+        "/screens/site-detail-east-footbridge/root/children/2/props/markers/0/appearance/selectedImageUri",
+        "/screens/site-detail-wetland-restoration/root/children/2/props/markers/0/appearance/selectedImageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/3/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/6/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/7/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/8/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/14/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/3/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/6/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/7/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/8/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/14/fields/appearance/value/selectedImageUri"
+      ]
+    },
+    {
+      "mediaId": "uwm-marker-warning",
+      "role": "image",
+      "sourcePath": "assets/images/marker-warning.png",
+      "targetPath": "assets/images/marker-warning.png",
+      "contentType": "image/png",
+      "usages": [
+        "/screens/map/root/children/5/children/0/props/markers/2/appearance/imageUri",
+        "/screens/map/root/children/5/children/0/props/markers/9/appearance/imageUri",
+        "/screens/map/root/children/5/children/0/props/markers/12/appearance/imageUri",
+        "/screens/map/root/children/5/children/0/props/markers/13/appearance/imageUri",
+        "/screens/site-detail-central-district/root/children/2/props/markers/0/appearance/imageUri",
+        "/screens/site-detail-foundry-ditch/root/children/2/props/markers/0/appearance/imageUri",
+        "/screens/site-detail-stormwater-outfall/root/children/2/props/markers/0/appearance/imageUri",
+        "/screens/site-detail-litter-hotspot/root/children/2/props/markers/0/appearance/imageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/2/fields/appearance/value/imageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/9/fields/appearance/value/imageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/12/fields/appearance/value/imageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/13/fields/appearance/value/imageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/2/fields/appearance/value/imageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/9/fields/appearance/value/imageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/12/fields/appearance/value/imageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/13/fields/appearance/value/imageUri"
+      ]
+    },
+    {
+      "mediaId": "uwm-marker-warning-selected",
+      "role": "image",
+      "sourcePath": "assets/images/marker-warning-selected.png",
+      "targetPath": "assets/images/marker-warning-selected.png",
+      "contentType": "image/png",
+      "usages": [
+        "/screens/map/root/children/5/children/0/props/markers/2/appearance/selectedImageUri",
+        "/screens/map/root/children/5/children/0/props/markers/9/appearance/selectedImageUri",
+        "/screens/map/root/children/5/children/0/props/markers/12/appearance/selectedImageUri",
+        "/screens/map/root/children/5/children/0/props/markers/13/appearance/selectedImageUri",
+        "/screens/site-detail-central-district/root/children/2/props/markers/0/appearance/selectedImageUri",
+        "/screens/site-detail-foundry-ditch/root/children/2/props/markers/0/appearance/selectedImageUri",
+        "/screens/site-detail-stormwater-outfall/root/children/2/props/markers/0/appearance/selectedImageUri",
+        "/screens/site-detail-litter-hotspot/root/children/2/props/markers/0/appearance/selectedImageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/2/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/9/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/12/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/13/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/2/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/9/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/12/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/13/fields/appearance/value/selectedImageUri"
+      ]
+    },
+    {
+      "mediaId": "uwm-marker-neutral",
+      "role": "image",
+      "sourcePath": "assets/images/marker-neutral.png",
+      "targetPath": "assets/images/marker-neutral.png",
+      "contentType": "image/png",
+      "usages": [
+        "/screens/map/root/children/5/children/0/props/markers/10/appearance/imageUri",
+        "/screens/map/root/children/5/children/0/props/markers/11/appearance/imageUri",
+        "/screens/site-detail-old-mill-pond/root/children/2/props/markers/0/appearance/imageUri",
+        "/screens/site-detail-south-reservoir/root/children/2/props/markers/0/appearance/imageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/10/fields/appearance/value/imageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/11/fields/appearance/value/imageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/10/fields/appearance/value/imageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/11/fields/appearance/value/imageUri"
+      ]
+    },
+    {
+      "mediaId": "uwm-marker-neutral-selected",
+      "role": "image",
+      "sourcePath": "assets/images/marker-neutral-selected.png",
+      "targetPath": "assets/images/marker-neutral-selected.png",
+      "contentType": "image/png",
+      "usages": [
+        "/screens/map/root/children/5/children/0/props/markers/10/appearance/selectedImageUri",
+        "/screens/map/root/children/5/children/0/props/markers/11/appearance/selectedImageUri",
+        "/screens/site-detail-old-mill-pond/root/children/2/props/markers/0/appearance/selectedImageUri",
+        "/screens/site-detail-south-reservoir/root/children/2/props/markers/0/appearance/selectedImageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/10/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-empty/props/when/value/source/value/source/items/11/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/10/fields/appearance/value/selectedImageUri",
+        "/dataBindings/map-view/props/markers/value/source/items/11/fields/appearance/value/selectedImageUri"
+      ]
+    },
+    {
       "mediaId": "uwm-profile-taylor",
       "role": "image",
       "sourcePath": "assets/images/profile-taylor.png",
@@ -189,6 +373,7 @@
       "targetPath": "assets/images/svg/about.svg",
       "contentType": "image/svg+xml",
       "usages": [
+        "/screens/map/root/children/5/children/2/children/0/children/0/children/4/children/0/props/source",
         "/screens/profile/root/children/1/children/1/children/7/children/0/children/0/children/0/props/source"
       ]
     },
@@ -199,6 +384,7 @@
       "targetPath": "assets/images/svg/chevron.svg",
       "contentType": "image/svg+xml",
       "usages": [
+        "/screens/map/root/children/5/children/2/children/0/children/0/children/0/children/2/props/source",
         "/screens/campaigns/root/children/2/children/0/children/0/children/0/children/3/props/source",
         "/screens/campaigns/root/children/2/children/1/children/0/children/0/children/3/props/source",
         "/screens/campaigns/root/children/2/children/2/children/0/children/0/children/3/props/source",
@@ -221,6 +407,8 @@
       "targetPath": "assets/images/svg/participants.svg",
       "contentType": "image/svg+xml",
       "usages": [
+        "/screens/dashboard/root/children/4/children/2/children/0/children/0/children/0/children/0/children/0/props/source",
+        "/screens/activity/root/children/3/children/0/children/0/children/0/children/0/children/0/props/source",
         "/screens/campaigns/root/children/2/children/0/children/0/children/0/children/1/props/source",
         "/screens/campaigns/root/children/2/children/1/children/0/children/0/children/1/props/source",
         "/screens/campaigns/root/children/2/children/2/children/0/children/0/children/1/props/source",
@@ -234,6 +422,7 @@
       "targetPath": "assets/images/svg/leaf.svg",
       "contentType": "image/svg+xml",
       "usages": [
+        "/screens/dashboard/root/children/2/children/2/children/0/children/0/props/source",
         "/screens/profile/root/children/1/children/0/children/2/children/0/children/1/props/source"
       ]
     },
@@ -243,7 +432,51 @@
       "sourcePath": "assets/images/svg/drop.svg",
       "targetPath": "assets/images/svg/drop.svg",
       "contentType": "image/svg+xml",
-      "usages": ["/screens/results/root/children/3/children/0/children/0/props/leadingIcon"]
+      "usages": [
+        "/screens/dashboard/root/children/2/children/0/children/0/children/0/props/source",
+        "/screens/results/root/children/3/children/0/children/0/props/leadingIcon"
+      ]
+    },
+    {
+      "mediaId": "uwm-icon-sun",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/sun.svg",
+      "targetPath": "assets/images/svg/sun.svg",
+      "contentType": "image/svg+xml",
+      "usages": ["/screens/dashboard/root/children/0/children/0/children/1/props/source"]
+    },
+    {
+      "mediaId": "uwm-icon-warning",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/warning.svg",
+      "targetPath": "assets/images/svg/warning.svg",
+      "contentType": "image/svg+xml",
+      "usages": [
+        "/screens/dashboard/root/children/2/children/1/children/0/children/0/props/source",
+        "/screens/dashboard/root/children/4/children/1/children/0/children/0/children/0/children/0/children/0/props/source",
+        "/screens/activity/root/children/2/children/0/children/0/children/0/children/0/children/0/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-icon-sample",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/sample.svg",
+      "targetPath": "assets/images/svg/sample.svg",
+      "contentType": "image/svg+xml",
+      "usages": [
+        "/screens/dashboard/root/children/4/children/0/children/0/children/0/children/0/children/0/children/0/props/source",
+        "/screens/activity/root/children/1/children/0/children/0/children/0/children/0/children/0/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-icon-dot",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/dot.svg",
+      "targetPath": "assets/images/svg/dot.svg",
+      "contentType": "image/svg+xml",
+      "usages": [
+        "/screens/map/root/children/5/children/2/children/0/children/0/children/0/children/0/props/source"
+      ]
     },
     {
       "mediaId": "uwm-nav-home",
