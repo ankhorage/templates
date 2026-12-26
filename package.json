@@ -289,7 +289,7 @@
     "@ankhorage/runtime": "^6.8.19",
     "@ankhorage/structure": "^0.5.1",
     "@ankhorage/utility": "^1.14.0",
-    "@ankhorage/zora": "^36.6.0"
+    "@ankhorage/zora": "^36.7.0"
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.53",
