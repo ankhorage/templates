@@ -1,0 +1,379 @@
+import type {
+  BindingExpression,
+  ComponentDataBindingRegistry,
+  ScreenRegistry,
+  UiNode,
+} from '@ankhorage/contracts';
+
+import { createBinding } from '../utils/createBinding.js';
+import { createControl } from '../utils/createControl.js';
+import { createHeader } from '../utils/createHeader.js';
+import { createLookup } from '../utils/createLookup.js';
+import { createNavigateAction } from '../utils/createNavigateAction.js';
+import { createNode } from '../utils/createNode.js';
+import { createPage } from '../utils/createPage.js';
+import { createPressAction } from '../utils/createPressAction.js';
+import { createSetStateAction } from '../utils/createSetStateAction.js';
+import { literal } from '../utils/literal.js';
+import { readState } from '../utils/readState.js';
+
+const SITES = [
+  {
+    value: 'riverside-park',
+    label: 'Riverside Park',
+    ph: '7.1',
+    turbidity: '2.4 NTU',
+    oxygen: '7.8 mg/L',
+    nitrate: '1.2 mg/L',
+    status: 'Within target range',
+  },
+  {
+    value: 'canal-lock',
+    label: 'Canal Lock',
+    ph: '7.4',
+    turbidity: '3.1 NTU',
+    oxygen: '7.2 mg/L',
+    nitrate: 'No measurement',
+    status: 'Measured values within target range; nitrate not measured',
+  },
+] as const;
+
+const MEASUREMENTS = [
+  { key: 'ph', label: 'pH', range: '6.5 – 8.5', source: 'field', provenance: 'Field observation' },
+  {
+    key: 'turbidity',
+    label: 'Turbidity',
+    range: '< 5.0',
+    source: 'sensor',
+    provenance: 'Sensor measurement',
+  },
+  {
+    key: 'oxygen',
+    label: 'Dissolved Oxygen',
+    range: '> 5.0',
+    source: 'sensor',
+    provenance: 'Sensor measurement',
+  },
+  {
+    key: 'nitrate',
+    label: 'Nitrate',
+    range: '< 10.0',
+    source: 'laboratory',
+    provenance: 'Laboratory result',
+  },
+] as const;
+
+const PERIODS = [
+  { value: '7d', label: '7 Days', points: ['Apr 18', 'Apr 20', 'Apr 22', 'Apr 24'] },
+  { value: '30d', label: '30 Days', points: ['Mar 27', 'Apr 3', 'Apr 10', 'Apr 17', 'Apr 24'] },
+  { value: '3m', label: '3 Months', points: ['Feb', 'Mar', 'Apr'] },
+] as const;
+
+/** Demo pH history per site, oldest first; the last value equals the current measurement. */
+const PH_HISTORY = {
+  'riverside-park': {
+    '7d': [7, 7.2, 7, 7.1],
+    '30d': [7.4, 7.3, 7, 7.2, 7.1],
+    '3m': [6.9, 7.3, 7.1],
+  },
+  'canal-lock': {
+    '7d': [7.6, 7.5, 7.5, 7.4],
+    '30d': [7.8, 7.6, 7.7, 7.5, 7.4],
+    '3m': [7.9, 7.6, 7.4],
+  },
+} as const;
+
+/*** Build mode, period, site and provenance controls over deterministic demo evidence. */
+export function createResultsFeature(): {
+  readonly screens: ScreenRegistry;
+  readonly bindings: ComponentDataBindingRegistry;
+} {
+  const mode = createControl({
+    type: 'SegmentedControl',
+    id: 'results-modes',
+    path: 'results.mode',
+    initial: 'quality',
+    props: {
+      items: [
+        { value: 'quality', label: 'Water Quality' },
+        { value: 'trends', label: 'Trends' },
+        { value: 'insights', label: 'Insights' },
+      ],
+    },
+  });
+  const period = createControl({
+    type: 'SegmentedControl',
+    id: 'results-period',
+    path: 'results.period',
+    initial: '30d',
+    props: { items: PERIODS.map(({ value, label }) => ({ value, label })), size: 's' },
+  });
+  const site = createControl({
+    type: 'Select',
+    id: 'results-site-select',
+    path: 'results.site',
+    initial: 'riverside-park',
+    props: {
+      label: 'Monitoring site',
+      leadingIcon: { mediaId: 'uwm-icon-drop' },
+      options: SITES.map(({ value, label }) => ({ value, label })),
+    },
+  });
+  const source = createControl({
+    type: 'SegmentedControl',
+    id: 'results-source',
+    path: 'results.source',
+    initial: 'all',
+    props: {
+      size: 's',
+      items: [
+        { value: 'all', label: 'All sources' },
+        { value: 'field', label: 'Field' },
+        { value: 'sensor', label: 'Sensor' },
+        { value: 'laboratory', label: 'Lab' },
+      ],
+    },
+  });
+  const filterToggle = createPressAction({
+    type: 'IconButton',
+    id: 'results-filter-toggle',
+    props: { iconName: 'filter-outline', label: 'Filter by measurement source', variant: 'ghost' },
+    actions: [
+      createSetStateAction(
+        'results.showFilter',
+        createLookup(readState('results.showFilter', false), [[true, literal(false)]], true),
+      ),
+    ],
+  });
+  const evidence = createPressAction({
+    type: 'Button',
+    id: 'results-site',
+    props: { children: 'View site evidence', variant: 'ghost' },
+    actions: [createNavigateAction('/map/riverside-park')],
+  });
+  const rows = MEASUREMENTS.map(createMeasurementRow);
+  return {
+    screens: {
+      results: createPage(
+        {
+          id: 'results',
+          title: 'Results',
+          description: 'Measured evidence is kept distinct from modelled decision support.',
+        },
+        [
+          createHeader('results', 'Results', filterToggle.node),
+          mode.node,
+          createNode('View', 'results-filter', { when: false }, [source.node]),
+          createNode('View', 'results-layout', { direction: 'row', wrap: 'wrap', gap: 'm' }, [
+            createNode('View', 'results-summary', { gap: 's', flexBasis: 300, flexGrow: 1 }, [
+              site.node,
+              period.node,
+              createNode('Card', 'results-status', { tone: 'subtle', compact: true }, [
+                createNode('Text', 'results-status-label', {
+                  text: 'Overall Status',
+                  variant: 'bodySmall',
+                }),
+                createNode(
+                  'View',
+                  'results-status-row',
+                  { direction: 'row', align: 'center', gap: 's' },
+                  [
+                    createNode('Badge', 'results-status-badge', {
+                      children: 'Good',
+                      color: 'success',
+                      variant: 'solid',
+                      size: 'l',
+                    }),
+                    createNode('View', 'results-status-copy-box', { flex: 1 }, [
+                      createNode('Text', 'results-status-copy', {
+                        text: SITES[0].status,
+                        variant: 'caption',
+                      }),
+                    ]),
+                  ],
+                ),
+              ]),
+              evidence.node,
+            ]),
+            createNode('View', 'results-quality', { gap: 's', flexBasis: 300, flexGrow: 1 }, [
+              createNode('Heading', 'results-measurements-title', {
+                text: 'Key Measurements',
+                level: 2,
+                size: 'h5',
+              }),
+              ...rows.map((row) => row.node),
+            ]),
+            createNode(
+              'View',
+              'results-trends',
+              { when: false, gap: 's', flexBasis: 300, flexGrow: 1 },
+              [
+                createNode('Heading', 'results-trends-title', {
+                  text: 'pH trend',
+                  level: 2,
+                  size: 'h5',
+                }),
+                createNode('LineChart', 'results-chart', {
+                  data: chartData('riverside-park', PERIODS[1]),
+                  height: 200,
+                  yAxisLabel: 'pH',
+                }),
+                createNode('Text', 'results-trends-note', {
+                  text: 'Demo field observations of pH for the selected site and period.',
+                  variant: 'caption',
+                  emphasis: 'muted',
+                }),
+              ],
+            ),
+            createNode(
+              'View',
+              'results-insights',
+              { when: false, gap: 's', flexBasis: 300, flexGrow: 1 },
+              [
+                createNode('Card', 'results-modelled', {
+                  title: 'Modelled runoff risk: low',
+                  description:
+                    'Modelled estimate · decision support only · not a verified pollution measurement.',
+                  tone: 'outline',
+                }),
+              ],
+            ),
+          ]),
+          createNode('Text', 'results-updated', {
+            text: 'Last updated Apr 24, 2026 · 10:30 AM · static demo data, not a live feed',
+            variant: 'caption',
+            emphasis: 'muted',
+          }),
+        ],
+      ),
+    },
+    bindings: Object.assign(
+      {},
+      mode.bindings,
+      period.bindings,
+      site.bindings,
+      source.bindings,
+      filterToggle.bindings,
+      evidence.bindings,
+      createBinding('results-filter', 'View', {
+        props: { when: readState('results.showFilter', false) },
+      }),
+      createBinding('results-status-copy', 'Text', { props: { text: siteField('status') } }),
+      createBinding('results-quality', 'View', { props: { when: showsMode('quality') } }),
+      createBinding('results-trends', 'View', { props: { when: showsMode('trends') } }),
+      createBinding('results-insights', 'View', { props: { when: showsMode('insights') } }),
+      createBinding('results-chart', 'LineChart', {
+        props: {
+          data: createLookup(
+            readState('results.site', 'riverside-park'),
+            SITES.map(
+              ({ value }) =>
+                [
+                  value,
+                  createLookup(
+                    readState('results.period', '30d'),
+                    PERIODS.map((item) => [item.value, literal(chartData(value, item))] as const),
+                    chartData(value, PERIODS[1]),
+                  ),
+                ] as const,
+            ),
+            chartData('riverside-park', PERIODS[1]),
+          ),
+        },
+      }),
+      ...rows.map((row) => row.bindings),
+    ),
+  };
+}
+
+/*** Show one results panel for the selected mode. */
+function showsMode(mode: 'quality' | 'trends' | 'insights'): BindingExpression {
+  return createLookup(
+    readState('results.mode', 'quality'),
+    [
+      ['quality', literal(mode === 'quality')],
+      ['trends', literal(mode === 'trends')],
+      ['insights', literal(mode === 'insights')],
+    ],
+    mode === 'quality',
+  );
+}
+
+/*** Resolve one measurement or status for the selected site. */
+function siteField(field: 'ph' | 'turbidity' | 'oxygen' | 'nitrate' | 'status'): BindingExpression {
+  return createLookup(
+    readState('results.site', 'riverside-park'),
+    SITES.map((site) => [site.value, literal(site[field])] as const),
+    SITES[0][field],
+  );
+}
+
+/*** Project one site's demo history onto the chart contract. */
+function chartData(site: keyof typeof PH_HISTORY, period: (typeof PERIODS)[number]) {
+  const history = PH_HISTORY[site][period.value];
+  return period.points.map((x, index) => ({ x, y: history[index] ?? 0 }));
+}
+
+/*** Create one compact measurement row with value, range and provenance. */
+function createMeasurementRow(measurement: (typeof MEASUREMENTS)[number]): {
+  readonly node: UiNode;
+  readonly bindings: ComponentDataBindingRegistry;
+} {
+  const id = `results-${measurement.key}`;
+  return {
+    node: createNode('View', id, {}, [
+      createNode('View', `${id}-row`, { direction: 'row', align: 'center', gap: 's', py: 'xs' }, [
+        createNode('View', `${id}-name`, { flex: 1 }, [
+          createNode('Text', `${id}-label`, { text: measurement.label, weight: 'medium' }),
+          createNode('Text', `${id}-provenance`, {
+            text: measurement.provenance,
+            variant: 'caption',
+            emphasis: 'muted',
+          }),
+        ]),
+        createNode('View', `${id}-reading`, { flex: 1 }, [
+          createNode('Text', `${id}-value`, {
+            text: SITES[0][measurement.key],
+            weight: 'bold',
+          }),
+          createNode('Text', `${id}-range`, {
+            text: `Target ${measurement.range}`,
+            variant: 'caption',
+          }),
+        ]),
+        createNode('View', `${id}-state`, {}, [
+          createNode('Badge', `${id}-badge`, {
+            children: 'OK',
+            color: 'success',
+            variant: 'soft',
+            size: 's',
+          }),
+        ]),
+      ]),
+      createNode('Divider', `${id}-divider`),
+    ]),
+    bindings: {
+      ...createBinding(id, 'View', {
+        props: {
+          when: createLookup(
+            readState('results.source', 'all'),
+            ['field', 'sensor', 'laboratory'].map(
+              (source) => [source, literal(source === measurement.source)] as const,
+            ),
+            true,
+          ),
+        },
+      }),
+      ...createBinding(`${id}-value`, 'Text', { props: { text: siteField(measurement.key) } }),
+      ...createBinding(`${id}-state`, 'View', {
+        props: {
+          when: createLookup(
+            siteField(measurement.key),
+            [['No measurement', literal(false)]],
+            true,
+          ),
+        },
+      }),
+    },
+  };
+}

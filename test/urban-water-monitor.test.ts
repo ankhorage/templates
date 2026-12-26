@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 
+import type { UiNode } from '@ankhorage/contracts';
 import { createNavigatorPlan } from '@ankhorage/navigator';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
@@ -36,16 +37,15 @@ test('Urban Water Monitor keeps seven product screens and five primary destinati
   ]) {
     expect(Object.hasOwn(manifest.screens, screenId)).toBe(true);
   }
-  expect(primaryRoutes.map((route) => route.name)).toEqual([
-    'dashboard',
-    'map',
-    'capture',
-    'campaigns',
-    'profile',
-  ]);
-  const detailRouteNames = manifest.navigator.routes.slice(1).map((route) => route.name);
-  expect(detailRouteNames.includes('events')).toBe(true);
-  expect(detailRouteNames.includes('results')).toBe(true);
+  expect(
+    primaryRoutes
+      .filter((route) => route.showInPrimaryNavigation !== false)
+      .map((route) => route.name),
+  ).toEqual(['dashboard', 'map', 'capture', 'campaigns', 'profile']);
+  const hiddenRouteNames = primaryRoutes
+    .filter((route) => route.showInPrimaryNavigation === false)
+    .map((route) => route.name);
+  expect(hiddenRouteNames).toEqual(['events', 'results']);
   expect(validateTemplateManifest(manifest, 'release')).toMatchObject({
     status: 'ready',
     diagnostics: [],
@@ -141,43 +141,82 @@ test('Urban Water Monitor keeps selected-site provenance and the static asset on
 
 test('Urban Water Monitor retains provenance and does not pass modelled context off as verified evidence', () => {
   const manifest = urbanWaterMonitor();
-  const results = manifest.screens.results?.root.children ?? [];
-  const modelled = results.find(({ id }) => id === 'results-modelled');
-  const capture = manifest.screens['field-capture']?.root.children ?? [];
+  const results = JSON.stringify(manifest.screens.results);
+  const capture = JSON.stringify([
+    manifest.screens['field-capture'],
+    manifest.dataBindings?.['capture-trust'],
+  ]);
 
-  expect(JSON.stringify(modelled)).toContain('not a verified pollution measurement');
-  expect(JSON.stringify(capture)).toContain('field observation');
-  expect(JSON.stringify(capture)).toContain('sensor or laboratory measurement');
-  expect(JSON.stringify(capture)).toContain('becomes a laboratory result only');
-  expect(results.map(({ props }) => props?.description).join(' ')).toContain('laboratory result');
-  expect(results.map(({ props }) => props?.description).join(' ')).toContain('sensor measurement');
+  expect(results).toContain('not a verified pollution measurement');
+  for (const provenance of ['Field observation', 'Sensor measurement', 'Laboratory result']) {
+    expect(results).toContain(provenance);
+  }
+  expect(results).toContain('Dissolved Oxygen');
+  expect(results).toContain('not a live feed');
+  expect(capture).toContain('not a sensor or laboratory measurement');
+  expect(capture).toContain('becomes a laboratory result only');
 });
 
-test('Urban Water Monitor labels static claims, event dates and unsaved capture truthfully', () => {
+test('Urban Water Monitor never claims a live assessment, registration or submission', () => {
   const manifest = urbanWaterMonitor();
   const dashboard = JSON.stringify(manifest.screens.dashboard);
-  const events = JSON.stringify(manifest.screens.events);
-  const eventDetail = JSON.stringify(manifest.screens['event-detail']);
-  const capture = JSON.stringify(manifest.screens['field-capture']);
-  const review = JSON.stringify(manifest.screens['capture-review']);
-  const completed = JSON.stringify(manifest.screens['capture-confirmed']);
 
   expect(dashboard).toContain('No live water-quality assessment is calculated');
-  expect(dashboard).toContain('Not calculated from demo records');
   expect(dashboard).not.toContain('96%');
-
-  expect(events).toContain('NOV 07, 2026');
-  expect(events).toContain('NOV 14, 2026');
-  expect(events).toContain('NOV 21, 2026');
-  expect(eventDetail).toContain('November 7, 2026');
-
-  expect(capture).toContain('never submits or saves a report');
-  expect(review).toContain('does not save or transmit a report');
-  expect(completed).toContain('nothing saved');
-  expect(completed).toContain('No data was stored or transmitted');
+  expect(JSON.stringify(manifest.screens['event-detail'])).toContain(
+    'No registration is offered or sent',
+  );
+  expect(JSON.stringify(manifest.screens['capture-review'])).toContain('Nothing is sent');
+  expect(JSON.stringify(manifest.screens['capture-confirmed'])).toContain(
+    'not submitted or transmitted',
+  );
 });
 
-test('Urban Water Monitor binds each primary demo journey to a valid route', () => {
+test('Urban Water Monitor authors only released props and events on every node', () => {
+  const manifest = urbanWaterMonitor();
+  const nodes = Object.values(manifest.screens).flatMap((screen) => flatten(screen.root));
+  const metadata = new Map(Object.entries(ZORA_COMPONENT_META));
+  const undeclared = nodes.flatMap((node) => {
+    const meta = metadata.get(node.type);
+    const binding = manifest.dataBindings?.[node.id];
+    const props = [...Object.keys(node.props ?? {}), ...Object.keys(binding?.props ?? {})];
+    return [
+      ...props.filter(
+        (name) =>
+          !Object.hasOwn(meta?.props ?? {}, name) &&
+          !Object.hasOwn(meta?.bindings?.props ?? {}, name),
+      ),
+      ...Object.keys(binding?.events ?? {}).filter(
+        (name) => !Object.hasOwn(meta?.events ?? {}, name),
+      ),
+    ].map((name) => `${node.type}.${name} on ${node.id}`);
+  });
+
+  expect(undeclared).toEqual([]);
+  expect(new Set(nodes.map((node) => node.id)).size).toBe(nodes.length);
+  expect(
+    Object.keys(manifest.dataBindings ?? {}).filter((id) => !nodes.some((node) => node.id === id)),
+  ).toEqual([]);
+});
+
+test('Urban Water Monitor gives every button, row, card and icon action a real behavior', () => {
+  const manifest = urbanWaterMonitor();
+  const actionTypes = new Set(['Button', 'IconButton', 'MediaCard', 'Pressable']);
+  const inert = Object.values(manifest.screens)
+    .flatMap((screen) => flatten(screen.root))
+    .filter((node) => actionTypes.has(node.type))
+    .filter((node) => !manifest.dataBindings?.[node.id]?.events?.press);
+  const paths = new Set(allRoutes(manifest.navigator.routes).map((route) => route.path));
+  const targets = [
+    ...JSON.stringify(manifest.dataBindings).matchAll(/"route":\{[^}]*?"value":"([^"]+)"/g),
+  ];
+
+  expect(inert.map(({ id }) => id)).toEqual([]);
+  expect(targets.length).toBeGreaterThan(0);
+  expect(targets.map((match) => match[1]).filter((route) => !paths.has(route))).toEqual([]);
+});
+
+test('Urban Water Monitor binds each primary journey to a route the Navigator can plan', () => {
   const manifest = urbanWaterMonitor();
   const serializedBindings = JSON.stringify(manifest.dataBindings);
   for (const route of [
@@ -186,15 +225,10 @@ test('Urban Water Monitor binds each primary demo journey to a valid route', () 
     '/campaigns',
     '/results',
     '/events',
-    '/capture/confirmed',
+    '/profile/reports',
   ]) {
     expect(serializedBindings).toContain(`"value":"${route}"`);
   }
-
-  expect(manifest.dataBindings?.['capture-confirm']).toMatchObject({
-    componentType: 'Button',
-    events: { press: [{ target: { input: { route: { value: '/capture/confirmed' } } } }] },
-  });
   expect(
     createNavigatorPlan(manifest.navigator, {
       platform: 'web',
@@ -204,14 +238,77 @@ test('Urban Water Monitor binds each primary demo journey to a valid route', () 
   ).toEqual([]);
 });
 
-test('Urban Water Monitor creates a portable artifact with its map asset', () => {
+test('Urban Water Monitor filters events and campaigns from local state', () => {
+  const manifest = urbanWaterMonitor();
+  const visibility = (nodeId: string) =>
+    JSON.stringify(manifest.dataBindings?.[nodeId]?.props?.when?.value);
+
+  expect(visibility('events-riverside-clean-up')).toContain('events.segment');
+  expect(visibility('events-sampling-induction')).toContain('events.segment');
+  expect(visibility('campaign-storm-drain-item')).toContain('campaigns.filter');
+  for (const route of ['cleaner-rivers', 'storm-drain', 'plastic-free', 'shoreline-survey']) {
+    expect(JSON.stringify(manifest.dataBindings)).toContain(`/campaigns/${route}`);
+  }
+});
+
+test('Urban Water Monitor appends actually selected photos and repeats them as thumbnails', () => {
+  const manifest = urbanWaterMonitor();
+  const nodes = Object.values(manifest.screens)
+    .filter(({ id }) => id === 'field-capture')
+    .flatMap((screen) => flatten(screen.root));
+
+  expect(
+    manifest.dataBindings?.['capture-add-photo']?.events?.valueChange?.[0]?.target,
+  ).toMatchObject({
+    capability: 'state.update',
+    input: {
+      path: { value: 'urbanWater.capture.photos' },
+      update: {
+        fields: {
+          kind: { value: 'append' },
+          value: { capability: 'uploader.valueChange', path: 'payload.value' },
+        },
+      },
+    },
+  });
+  expect(nodes.find(({ id }) => id === 'capture-photos')?.repeat).toMatchObject({
+    itemAlias: 'photo',
+    keyPath: 'uri',
+  });
+});
+
+test('Urban Water Monitor requires a valid draft and queues it only after a successful append', () => {
+  const manifest = urbanWaterMonitor();
+  const review = manifest.dataBindings?.['capture-review']?.events?.press;
+  const confirm = manifest.dataBindings?.['capture-confirm']?.events?.press ?? [];
+
+  expect(review?.[1]?.when).toMatchObject({ operator: 'eq', value: { value: 'ok' } });
+  expect(confirm[0]).toMatchObject({
+    when: { operator: 'eq' },
+    target: { capability: 'state.update', result: 'queued-report' },
+  });
+  expect(confirm.slice(1).every((action) => action.when?.operator === 'exists')).toBe(true);
+  expect(confirm[1]?.target).toMatchObject({
+    input: { route: { value: '/capture/confirmed' } },
+  });
+});
+
+test('Urban Water Monitor creates a portable artifact with every referenced asset', () => {
+  const manifest = urbanWaterMonitor();
   const artifact = createTemplateArtifact({ category: TEMPLATE_CATEGORY, slug: TEMPLATE_SLUG });
 
-  expect(artifact.assets).toHaveLength(1);
-  expect(artifact.assets[0]).toMatchObject({
-    mediaId: 'urban-water-map',
-    targetPath: 'assets/images/urban-water-map.png',
-    contentType: 'image/png',
-  });
-  expect(existsSync(artifact.assets[0]?.sourcePath ?? '')).toBe(true);
+  expect(artifact.assets.map(({ mediaId }) => mediaId).sort()).toEqual(
+    Object.keys(manifest.media?.assets ?? {}).sort(),
+  );
+  expect(artifact.assets.filter(({ sourcePath }) => !existsSync(sourcePath))).toEqual([]);
 });
+
+function flatten(node: UiNode): UiNode[] {
+  return [node, ...(node.children ?? []).flatMap(flatten)];
+}
+
+type Routes = ReturnType<typeof urbanWaterMonitor>['navigator']['routes'];
+
+function allRoutes(routes: Routes): Routes {
+  return routes.flatMap((route) => [route, ...allRoutes(route.navigator?.routes ?? [])]);
+}
