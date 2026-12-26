@@ -61,6 +61,11 @@ export interface CreateAnkhAuthoringConfigurationInput {
   readonly mediaDraft?: AnkhAuthoringMediaDraftContext;
   /*** Actual owner-supplied manifest used to derive the media registry, references, and usage context. */
   readonly mediaManifest?: AppManifest;
+  /***
+   * URIs the host actually resolved for stored media, keyed by media id. They are only presented as
+   * previews and never enter the manifest.
+   */
+  readonly mediaUris?: Readonly<Record<string, string>>;
   readonly mutationActions?: AnkhAuthoringMutationActions;
   readonly mutationCapabilities?: AnkhAuthoringMutationCapabilities;
   readonly mutationContext?: AnkhAuthoringMutationContext;
@@ -94,7 +99,7 @@ export function createAnkhAuthoringConfiguration(
   input: CreateAnkhAuthoringConfigurationInput,
 ): AnkhAuthoringConfiguration {
   const projections = createProjections(input);
-  const routeConfiguration = createAnkhAuthoringRoutes(projections);
+  const routeConfiguration = createRouteConfiguration(input, projections);
   const actionConfiguration = createAnkhAuthoringOperationActions(input, {
     bindings: projections.componentDataBindingRegistry !== undefined,
     properties: projections.uiNode !== undefined,
@@ -140,6 +145,20 @@ export function createAnkhAuthoringConfiguration(
   };
 }
 
+/*** Report the storage gap until both storage operations have their capability and context. */
+function createRouteConfiguration(
+  input: CreateAnkhAuthoringConfigurationInput,
+  projections: AnkhAuthoringProjections,
+): ReturnType<typeof createAnkhAuthoringRoutes> {
+  return createAnkhAuthoringRoutes({
+    ...projections,
+    mediaStorageOperations:
+      input.mutationContext !== undefined &&
+      input.mutationCapabilities?.mediaImport !== undefined &&
+      input.mutationCapabilities.mediaReplace !== undefined,
+  });
+}
+
 /*** Merge the bindings of both color modes and of an existing color configuration. */
 function themeColorBindings(projections: AnkhAuthoringProjections): ComponentDataBindingRegistry {
   const [light, dark] = projections.themeColors;
@@ -169,7 +188,7 @@ function createProjections(input: CreateAnkhAuthoringConfigurationInput): AnkhAu
     media:
       input.mediaManifest === undefined
         ? undefined
-        : createAnkhMediaPoolProjection(input.mediaManifest),
+        : createAnkhMediaPoolProjection(input.mediaManifest, input.mediaUris),
     ...screenContext,
     screenRegistry,
     theme,
@@ -248,6 +267,8 @@ function manifestMutationCapabilities(
     capabilities.bindingEventMove,
     capabilities.mediaUrlRegister,
     capabilities.mediaRemove,
+    capabilities.mediaImport,
+    capabilities.mediaReplace,
   ].filter((capability): capability is Capability['id'] => capability !== undefined);
 }
 

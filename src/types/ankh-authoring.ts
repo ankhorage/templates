@@ -33,7 +33,11 @@ export interface AnkhAuthoringMutationCapabilities {
   readonly bindingPropRemove?: Capability['id'];
   readonly bindingPropUpsert?: Capability['id'];
   readonly instancePropertyUpdate?: Capability['id'];
+  /*** Host operation that picks a device file, stores it and registers it as a new media asset. */
+  readonly mediaImport?: Capability['id'];
   readonly mediaRemove?: Capability['id'];
+  /*** Host operation that picks a device file and replaces the bytes of one stored media asset. */
+  readonly mediaReplace?: Capability['id'];
   readonly mediaUrlRegister?: Capability['id'];
   readonly screenCreate?: Capability['id'];
   readonly screenMetadata?: Capability['id'];

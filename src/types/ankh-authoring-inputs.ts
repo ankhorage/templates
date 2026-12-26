@@ -139,7 +139,12 @@ export type ApplyAnkhScreenDraftMutationResult =
 export interface AnkhAuthoringInputConfiguration {
   readonly availability: 'available' | 'unavailable';
   readonly operation:
-    'mediaRemove' | 'mediaUrlRegister' | 'screenCreate' | AnkhAuthoringManifestMutationOperation;
+    | 'mediaImport'
+    | 'mediaRemove'
+    | 'mediaReplace'
+    | 'mediaUrlRegister'
+    | 'screenCreate'
+    | AnkhAuthoringManifestMutationOperation;
   readonly index?: number;
   readonly name?: string;
   readonly reason?: string;

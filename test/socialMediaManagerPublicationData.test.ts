@@ -5,21 +5,17 @@ import type { BindingValue } from '@ankhorage/contracts';
 import { createHost, manifest } from './socialMediaManagerComposerHost';
 
 const runtime = await import('@ankhorage/runtime');
-const QUEUE_SLOT = 'social-manager.publication.queue';
 const CALENDAR_SLOT = 'social-manager.projects.social.publications.calendar.list';
 const CONTENT_SLOT = 'social-manager.projects.social.content.list';
 const REFRESH = [
   'publications.calendar.list',
   'media.content',
-  'publications.calendar.list',
-  'publications.approval.status',
-  'publications.approval.status',
   'publications.scheduled.list',
   'publications.history.list',
   'publications.receipts.list',
 ];
 
-/*** Build one Calendar event as Projects 1.9.1 publishes it for a pinned draft revision. */
+/*** Build one Calendar event as Projects 2.2.1 publishes it for a pinned draft revision. */
 function calendarEvent(id: string, publicationStatus: string) {
   return {
     id,
@@ -36,6 +32,7 @@ function calendarEvent(id: string, publicationStatus: string) {
       channel: 'instagram-professional',
       mediaIds: ['media-1', 'media-2'],
       publicationStatus,
+      approvalStatus: 'pending',
     },
   };
 }
@@ -55,7 +52,6 @@ function publicationHost(initial: Readonly<Record<string, BindingValue>> = {}) {
       'publications.receipts.list': [],
       'publications.cancel': { id: 'run-1', status: 'cancelled' },
       'publications.approval.resolve': { runId: 'run-2', status: 'approved' },
-      'publications.approval.status': { status: 'pending' },
       'content.list': [],
       'media.content': { url: 'blob:launch' },
     },
@@ -75,9 +71,7 @@ async function loadScreen(screenId: string) {
         ? EVENTS
         : capability.endsWith('media.content')
           ? { url: 'blob:launch' }
-          : capability.endsWith('approval.status')
-            ? { status: 'pending' }
-            : [];
+          : [];
       return Promise.resolve({ data, diagnostics: [], ok: true as const });
     },
     loaders: screen.dataLoaders ?? [],
@@ -129,10 +123,12 @@ test('Queue rows state the approval decision beside the run status', async () =>
   expect(resolveProp('scheduled-queue', 'rows', resultSlots)).toEqual([
     {
       approval: 'pending',
+      channel: 'instagram-professional',
       id: 'run-1',
       plannedAt: '2026-12-30T09:00:00.000Z',
       provider: 'instagram',
       status: 'pending',
+      thumbnail: 'blob:launch',
       title: 'Pinned launch title',
     },
     expect.objectContaining({ id: 'run-2', status: 'waiting_for_approval' }),
@@ -161,15 +157,15 @@ test('Cancel and approval refresh the enriched events and keep the run identity'
   expect(cancel.calls[0]?.input).toEqual({ runId: 'run-1' });
 
   const approve = publicationHost({ approval: { runId: 'run-2' } });
-  approve.seed(QUEUE_SLOT, [{ id: 'run-2', approval: { status: 'pending' } }]);
+  approve.seed(CALENDAR_SLOT, [{ id: 'run-2', metadata: { approvalStatus: 'pending' } }]);
   await approve.dispatch('approvals-approve');
 
   expect(approve.calls[0]?.input).toEqual({ runId: 'run-2', approved: true });
   expect(approve.operations()).toEqual([
     'publications.approval.resolve',
     'publications.calendar.list',
-    'publications.approval.status',
-    'publications.approval.status',
+    'media.content',
+    'media.content',
     'content.list',
   ]);
   expect(approve.read('approval.runId')).toBeUndefined();

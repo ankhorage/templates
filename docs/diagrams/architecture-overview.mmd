@@ -63,7 +63,7 @@ graph TD
   module_src_authoring_collectManifestNodeIds_ts --> module_src_authoring_ui_node_mutation_ts
   module_src_authoring_collectMediaAssetUsages_ts["src/authoring/collectMediaAssetUsages.ts"]
   package__ankhorage_templates -.-> module_src_authoring_collectMediaAssetUsages_ts
-  module_src_authoring_collectMediaAssetUsages_ts --> module_src_authoring_component_validation_ts
+  module_src_authoring_collectMediaAssetUsages_ts --> module_src_authoring_visitUiNode_ts
   module_src_authoring_collectMediaAssetUsages_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_combineAnkhAuthoringInputs_ts["src/authoring/combineAnkhAuthoringInputs.ts"]
   package__ankhorage_templates -.-> module_src_authoring_combineAnkhAuthoringInputs_ts
@@ -71,11 +71,12 @@ graph TD
   module_src_authoring_component_validation_ts["src/authoring/component-validation.ts"]
   package__ankhorage_templates -.-> module_src_authoring_component_validation_ts
   module_src_authoring_component_validation_ts --> module_src_authoring_compose_category_manifest_ts
-  module_src_authoring_component_validation_ts --> module_src_authoring_ui_node_lists_ts
+  module_src_authoring_component_validation_ts --> module_src_authoring_visitScreenNodes_ts
   module_src_authoring_compose_category_manifest_ts["src/authoring/compose-category-manifest.ts"]
   package__ankhorage_templates -.-> module_src_authoring_compose_category_manifest_ts
   module_src_authoring_compose_category_manifest_ts --> module_src_authoring_component_validation_ts
   module_src_authoring_compose_category_manifest_ts --> module_src_authoring_create_manifest_shell_ts
+  module_src_authoring_compose_category_manifest_ts --> module_src_authoring_visitScreenNodes_ts
   module_src_authoring_compose_category_manifest_ts --> module_src_internal_defaults_ts
   module_src_authoring_compose_category_manifest_ts --> module_src_presets_category_design_ts
   module_src_authoring_create_manifest_shell_ts["src/authoring/create-manifest-shell.ts"]
@@ -94,11 +95,11 @@ graph TD
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhMediaPoolProjection_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhScreenBrowser_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhScreenCreationInputs_ts
-  module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createComponentRecipeProjection_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_materializeScreenRequirements_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_projectAnkhAuthoringStructure_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_projectAnkhAuthoringTheme_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_types_ankh_authoring_inputs_ts
+  module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_types_ankh_authoring_projections_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhAuthoringDraftDescriptor_ts["src/authoring/createAnkhAuthoringDraftDescriptor.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringDraftDescriptor_ts
@@ -122,6 +123,8 @@ graph TD
   module_src_authoring_createAnkhAuthoringEventInputs_ts --> module_src_authoring_createAnkhAuthoringDraftInput_ts
   module_src_authoring_createAnkhAuthoringEventInputs_ts --> module_src_authoring_createAnkhAuthoringRequestInput_ts
   module_src_authoring_createAnkhAuthoringEventInputs_ts --> module_src_types_ankh_authoring_inputs_ts
+  module_src_authoring_createAnkhAuthoringFeedback_ts["src/authoring/createAnkhAuthoringFeedback.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringFeedback_ts
   module_src_authoring_createAnkhAuthoringInputs_ts["src/authoring/createAnkhAuthoringInputs.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringInputs_ts
   module_src_authoring_createAnkhAuthoringInputs_ts --> module_src_authoring_createAnkhAuthoringConfiguration_ts
@@ -154,6 +157,7 @@ graph TD
   module_src_authoring_createAnkhAuthoringRoutes_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhAuthoringScreens_ts["src/authoring/createAnkhAuthoringScreens.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringScreens_ts
+  module_src_authoring_createAnkhAuthoringScreens_ts --> module_src_types_ankh_authoring_projections_ts
   module_src_authoring_createAnkhAuthoringScreens_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhComponentPicker_ts["src/authoring/createAnkhComponentPicker.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhComponentPicker_ts
@@ -176,6 +180,7 @@ graph TD
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_combineAnkhAuthoringInputs_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_createAnkhAuthoringActionControl_ts
+  module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_createAnkhAuthoringFeedback_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_listMediaAssets_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_toStructureValue_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_constants_ankhAuthoringDraft_ts
@@ -197,6 +202,7 @@ graph TD
   module_src_authoring_createAnkhScreenBrowser_ts["src/authoring/createAnkhScreenBrowser.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhScreenBrowser_ts
   module_src_authoring_createAnkhScreenBrowser_ts --> module_src_authoring_createAnkhAuthoringActionControl_ts
+  module_src_authoring_createAnkhScreenBrowser_ts --> module_src_authoring_createAnkhAuthoringFeedback_ts
   module_src_authoring_createAnkhScreenBrowser_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhScreenCreationInputs_ts["src/authoring/createAnkhScreenCreationInputs.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhScreenCreationInputs_ts
@@ -326,7 +332,7 @@ graph TD
   module_src_authoring_removeScreen_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_resolve_manifest_ui_node_ts["src/authoring/resolve-manifest-ui-node.ts"]
   package__ankhorage_templates -.-> module_src_authoring_resolve_manifest_ui_node_ts
-  module_src_authoring_resolve_manifest_ui_node_ts --> module_src_authoring_component_validation_ts
+  module_src_authoring_resolve_manifest_ui_node_ts --> module_src_authoring_visitUiNode_ts
   module_src_authoring_resolve_manifest_ui_node_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_resolveContractReference_ts["src/authoring/resolveContractReference.ts"]
   package__ankhorage_templates -.-> module_src_authoring_resolveContractReference_ts
@@ -342,9 +348,9 @@ graph TD
   package__ankhorage_templates -.-> module_src_authoring_ui_node_lists_ts
   module_src_authoring_ui_node_mutation_ts["src/authoring/ui-node-mutation.ts"]
   package__ankhorage_templates -.-> module_src_authoring_ui_node_mutation_ts
-  module_src_authoring_ui_node_mutation_ts --> module_src_authoring_component_validation_ts
   module_src_authoring_ui_node_mutation_ts --> module_src_authoring_findRejectedColorReference_ts
   module_src_authoring_ui_node_mutation_ts --> module_src_authoring_ui_node_lists_ts
+  module_src_authoring_ui_node_mutation_ts --> module_src_authoring_visitUiNode_ts
   module_src_authoring_ui_node_mutation_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_ui_node_placement_ts["src/authoring/ui-node-placement.ts"]
   package__ankhorage_templates -.-> module_src_authoring_ui_node_placement_ts
@@ -372,6 +378,12 @@ graph TD
   module_src_authoring_upsertScreen_ts["src/authoring/upsertScreen.ts"]
   package__ankhorage_templates -.-> module_src_authoring_upsertScreen_ts
   module_src_authoring_upsertScreen_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_visitScreenNodes_ts["src/authoring/visitScreenNodes.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_visitScreenNodes_ts
+  module_src_authoring_visitScreenNodes_ts --> module_src_authoring_visitUiNode_ts
+  module_src_authoring_visitUiNode_ts["src/authoring/visitUiNode.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_visitUiNode_ts
+  module_src_authoring_visitUiNode_ts --> module_src_authoring_ui_node_lists_ts
   module_src_authoring_writeComponentDataBinding_ts["src/authoring/writeComponentDataBinding.ts"]
   package__ankhorage_templates -.-> module_src_authoring_writeComponentDataBinding_ts
   module_src_capabilities_index_ts["src/capabilities/index.ts"]
@@ -442,6 +454,16 @@ graph TD
   module_src_fixtures_oauth_ts["src/fixtures/oauth.ts"]
   package__ankhorage_templates -.-> module_src_fixtures_oauth_ts
   module_src_index_ts["src/index.ts"]
+  module_src_internal_createHeadingNode_ts["src/internal/createHeadingNode.ts"]
+  package__ankhorage_templates -.-> module_src_internal_createHeadingNode_ts
+  module_src_internal_createNavigateBinding_ts["src/internal/createNavigateBinding.ts"]
+  package__ankhorage_templates -.-> module_src_internal_createNavigateBinding_ts
+  module_src_internal_createPrimaryActionNode_ts["src/internal/createPrimaryActionNode.ts"]
+  package__ankhorage_templates -.-> module_src_internal_createPrimaryActionNode_ts
+  module_src_internal_createTabbedStackNavigator_ts["src/internal/createTabbedStackNavigator.ts"]
+  package__ankhorage_templates -.-> module_src_internal_createTabbedStackNavigator_ts
+  module_src_internal_createTextNode_ts["src/internal/createTextNode.ts"]
+  package__ankhorage_templates -.-> module_src_internal_createTextNode_ts
   module_src_internal_createValidatedManifest_ts["src/internal/createValidatedManifest.ts"]
   package__ankhorage_templates -.-> module_src_internal_createValidatedManifest_ts
   module_src_internal_defaults_ts["src/internal/defaults.ts"]
@@ -481,17 +503,32 @@ graph TD
   module_src_templates_catalog_ts --> module_src_templates_catalog_generated_ts
   module_src_templates_categories_books_reading_reader_createAppManifest_ts["src/templates/categories/books-reading/reader/createAppManifest.ts"]
   package__ankhorage_templates -.-> module_src_templates_categories_books_reading_reader_createAppManifest_ts
+  module_src_templates_categories_books_reading_reader_createAppManifest_ts --> module_src_internal_createHeadingNode_ts
+  module_src_templates_categories_books_reading_reader_createAppManifest_ts --> module_src_internal_createNavigateBinding_ts
+  module_src_templates_categories_books_reading_reader_createAppManifest_ts --> module_src_internal_createPrimaryActionNode_ts
+  module_src_templates_categories_books_reading_reader_createAppManifest_ts --> module_src_internal_createTabbedStackNavigator_ts
+  module_src_templates_categories_books_reading_reader_createAppManifest_ts --> module_src_internal_createTextNode_ts
+  module_src_templates_categories_books_reading_reader_createAppManifest_ts --> module_src_internal_createValidatedManifest_ts
   module_src_templates_categories_books_reading_reader_createAppManifest_ts --> module_src_internal_defaults_ts
   module_src_templates_categories_business_productivity_acquisition_createAcquisitionDatabase_ts["src/templates/categories/business-productivity/acquisition/createAcquisitionDatabase.ts"]
   package__ankhorage_templates -.-> module_src_templates_categories_business_productivity_acquisition_createAcquisitionDatabase_ts
   module_src_templates_categories_business_productivity_acquisition_createAcquisitionListScreen_ts["src/templates/categories/business-productivity/acquisition/createAcquisitionListScreen.ts"]
   package__ankhorage_templates -.-> module_src_templates_categories_business_productivity_acquisition_createAcquisitionListScreen_ts
+  module_src_templates_categories_business_productivity_acquisition_createAcquisitionListScreen_ts --> module_src_internal_createHeadingNode_ts
+  module_src_templates_categories_business_productivity_acquisition_createAcquisitionListScreen_ts --> module_src_internal_createTextNode_ts
   module_src_templates_categories_business_productivity_acquisition_createAppManifest_ts["src/templates/categories/business-productivity/acquisition/createAppManifest.ts"]
   package__ankhorage_templates -.-> module_src_templates_categories_business_productivity_acquisition_createAppManifest_ts
+  module_src_templates_categories_business_productivity_acquisition_createAppManifest_ts --> module_src_internal_createHeadingNode_ts
+  module_src_templates_categories_business_productivity_acquisition_createAppManifest_ts --> module_src_internal_createTextNode_ts
   module_src_templates_categories_business_productivity_acquisition_createAppManifest_ts --> module_src_templates_categories_business_productivity_acquisition_createAcquisitionDatabase_ts
   module_src_templates_categories_business_productivity_acquisition_createAppManifest_ts --> module_src_templates_categories_business_productivity_acquisition_createAcquisitionListScreen_ts
   module_src_templates_categories_business_productivity_urban_water_monitor_createAppManifest_ts["src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"]
   package__ankhorage_templates -.-> module_src_templates_categories_business_productivity_urban_water_monitor_createAppManifest_ts
+  module_src_templates_categories_business_productivity_urban_water_monitor_createAppManifest_ts --> module_src_internal_createHeadingNode_ts
+  module_src_templates_categories_business_productivity_urban_water_monitor_createAppManifest_ts --> module_src_internal_createNavigateBinding_ts
+  module_src_templates_categories_business_productivity_urban_water_monitor_createAppManifest_ts --> module_src_internal_createPrimaryActionNode_ts
+  module_src_templates_categories_business_productivity_urban_water_monitor_createAppManifest_ts --> module_src_internal_createTextNode_ts
+  module_src_templates_categories_business_productivity_urban_water_monitor_createAppManifest_ts --> module_src_internal_createValidatedManifest_ts
   module_src_templates_categories_business_productivity_urban_water_monitor_createAppManifest_ts --> module_src_internal_defaults_ts
   module_src_templates_categories_education_learning_sharkprey_createAppManifest_ts["src/templates/categories/education-learning/sharkprey/createAppManifest.ts"]
   package__ankhorage_templates -.-> module_src_templates_categories_education_learning_sharkprey_createAppManifest_ts
@@ -499,6 +536,12 @@ graph TD
   module_src_templates_categories_education_learning_sharkprey_createAppManifest_ts --> module_src_internal_defaults_ts
   module_src_templates_categories_food_drink_nutriflow_createAppManifest_ts["src/templates/categories/food-drink/nutriflow/createAppManifest.ts"]
   package__ankhorage_templates -.-> module_src_templates_categories_food_drink_nutriflow_createAppManifest_ts
+  module_src_templates_categories_food_drink_nutriflow_createAppManifest_ts --> module_src_internal_createHeadingNode_ts
+  module_src_templates_categories_food_drink_nutriflow_createAppManifest_ts --> module_src_internal_createNavigateBinding_ts
+  module_src_templates_categories_food_drink_nutriflow_createAppManifest_ts --> module_src_internal_createPrimaryActionNode_ts
+  module_src_templates_categories_food_drink_nutriflow_createAppManifest_ts --> module_src_internal_createTabbedStackNavigator_ts
+  module_src_templates_categories_food_drink_nutriflow_createAppManifest_ts --> module_src_internal_createTextNode_ts
+  module_src_templates_categories_food_drink_nutriflow_createAppManifest_ts --> module_src_internal_createValidatedManifest_ts
   module_src_templates_categories_food_drink_nutriflow_createAppManifest_ts --> module_src_internal_defaults_ts
   module_src_templates_categories_games_grossmeister_createAppManifest_ts["src/templates/categories/games/grossmeister/createAppManifest.ts"]
   package__ankhorage_templates -.-> module_src_templates_categories_games_grossmeister_createAppManifest_ts
@@ -513,16 +556,21 @@ graph TD
   module_src_templates_categories_social_community_chat_createAppManifest_ts --> module_src_internal_defaults_ts
   module_src_templates_categories_social_community_social_media_manager_createAppManifest_ts["src/templates/categories/social-community/social-media-manager/createAppManifest.ts"]
   package__ankhorage_templates -.-> module_src_templates_categories_social_community_social_media_manager_createAppManifest_ts
+  module_src_templates_categories_social_community_social_media_manager_createAppManifest_ts --> module_src_internal_createHeadingNode_ts
   module_src_templates_categories_social_community_social_media_manager_createAppManifest_ts --> module_src_internal_createValidatedManifest_ts
   module_src_templates_categories_social_community_social_media_manager_createAppManifest_ts --> module_src_internal_defaults_ts
   module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts["src/templates/categories/utilities-tools/minimal-application/createAppManifest.ts"]
   package__ankhorage_templates -.-> module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts
+  module_src_templates_categories_utilities_tools_minimal_application_createAppManifest_ts --> module_src_internal_createValidatedManifest_ts
   module_src_templateSelector_ts["src/templateSelector.ts"]
   package__ankhorage_templates -.-> module_src_templateSelector_ts
   module_src_types_ankh_authoring_inputs_ts["src/types/ankh-authoring-inputs.ts"]
   package__ankhorage_templates -.-> module_src_types_ankh_authoring_inputs_ts
   module_src_types_ankh_authoring_inputs_ts --> module_src_types_ankh_authoring_ts
   module_src_types_ankh_authoring_inputs_ts --> module_src_types_component_authoring_ts
+  module_src_types_ankh_authoring_projections_ts["src/types/ankh-authoring-projections.ts"]
+  package__ankhorage_templates -.-> module_src_types_ankh_authoring_projections_ts
+  module_src_types_ankh_authoring_projections_ts --> module_src_authoring_createComponentRecipeProjection_ts
   module_src_types_ankh_authoring_ts["src/types/ankh-authoring.ts"]
   package__ankhorage_templates -.-> module_src_types_ankh_authoring_ts
   module_src_types_ankh_binding_positions_ts["src/types/ankh-binding-positions.ts"]

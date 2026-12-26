@@ -129,7 +129,9 @@ test('A status that cannot be read stays an unconfirmed accepted request', async
 test('A decision taken in Approvals updates the tracked run shown in the composer', async () => {
   const host = await publish();
   await host.dispatch('composer-review-approval');
-  host.seed('social-manager.publication.queue', [{ id: RUN, approval: { status: 'pending' } }]);
+  host.seed('social-manager.projects.social.publications.calendar.list', [
+    { id: RUN, metadata: { approvalStatus: 'pending' } },
+  ]);
 
   host.respond('publications.approval.resolve', approval('approved'));
   await host.dispatch('approvals-approve');

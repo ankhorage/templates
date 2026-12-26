@@ -18,6 +18,8 @@ export function createAnkhAuthoringRoutes(input: {
       }
     | { readonly reason: string };
   readonly media: UiNode | undefined;
+  /*** Whether the host supplied both device import and stored-asset replacement with context. */
+  readonly mediaStorageOperations: boolean;
   readonly metadata: undefined | { readonly node: UiNode };
   readonly requirements: undefined | { readonly node: UiNode };
   readonly screenRegistry: undefined | { readonly node: UiNode };
@@ -94,11 +96,15 @@ function ownerGaps(
   input: Parameters<typeof createAnkhAuthoringRoutes>[0],
 ): readonly AnkhAuthoringOwnerGap[] {
   return [
-    {
-      routeIds: ['media'],
-      summary:
-        'A published storage/import capability is required before device uploads or stored files can be changed from the media pool.',
-    },
+    ...(input.mediaStorageOperations
+      ? []
+      : [
+          {
+            routeIds: ['media'] as const,
+            summary:
+              'A published storage/import capability is required before device uploads or stored files can be changed from the media pool.',
+          },
+        ]),
     ...(input.media
       ? []
       : [

@@ -123,8 +123,18 @@ const SOCIAL_MANAGER_OPERATIONS = {
     intent: 'read',
     method: 'GET',
     path: '/analytics/capabilities',
+    request: analyticsCapabilitiesRequest(),
+    response: { status: 200, contentType: 'application/json', schema: analyticsSchema(false) },
+    validationError: analyticsValidationError(),
   },
-  'projects.social.analytics.retrieve': { intent: 'create', method: 'POST', path: '/analytics' },
+  'projects.social.analytics.retrieve': {
+    intent: 'create',
+    method: 'POST',
+    path: '/analytics',
+    request: analyticsRetrieveRequest(),
+    response: { status: 200, contentType: 'application/json', schema: analyticsSchema(true) },
+    validationError: analyticsValidationError(),
+  },
   'projects.social.connections.list': {
     intent: 'read',
     method: 'GET',
@@ -173,7 +183,7 @@ const SOCIAL_MANAGER_OPERATIONS = {
       schema: {
         type: 'object',
         required: ['connection'],
-        properties: { connection: completedConnectionSchema() },
+        properties: { connection: connectionSchema() },
       },
     },
   },
@@ -338,6 +348,10 @@ function contentListSchema() {
         provider: { type: 'string' as const },
         destination: { type: 'string' as const },
         destinationIndex: { type: 'integer' as const },
+        approvalStatus: {
+          type: 'string' as const,
+          enum: ['pending', 'approved', 'rejected', 'expired', 'cancelled'],
+        },
         draftId: { type: 'string' as const },
         id: { type: 'string' as const },
         runId: { type: 'string' as const },
@@ -364,6 +378,7 @@ function scheduledPublicationRows(): BindingExpression {
         result: 'social-manager.projects.social.publications.calendar.list',
       },
       fields: {
+        approval: 'metadata.approvalStatus',
         channel: 'metadata.channel',
         id: 'id',
         plannedAt: 'range.start',
@@ -479,39 +494,6 @@ function calendarListInvocation(): BindingInvocation {
   };
 }
 
-/*** Attach the host's exact approval decision to every record that identifies a publication run. */
-function approvalEnrichment(): BindingCollectionItemEnrichment {
-  return {
-    path: '',
-    item: {
-      capability: apiCapability('projects.social.publications.approval.status'),
-      input: { runId: { capability: 'runtime.repeat.item' as Capability['id'], path: 'id' } },
-      result: 'approval',
-    },
-  };
-}
-
-/***
- * Read the active publication runs again with their approval decisions. Runtime reads one related
- * record per enrichment, so this stays apart from the media-enriched Calendar events.
- */
-function queueInvocation(): BindingInvocation {
-  return {
-    capability: apiCapability('projects.social.publications.calendar.list'),
-    enrich: approvalEnrichment(),
-    result: SLOTS.queue,
-  };
-}
-
-/*** Read the completed publication runs with the decision that tells rejection from failure. */
-function historyInvocation(): BindingInvocation {
-  return {
-    capability: apiCapability('projects.social.publications.history.list'),
-    enrich: approvalEnrichment(),
-    result: SLOTS.history,
-  };
-}
-
 /*** Read the authoritative Content Hub rows with their first pinned media. */
 function contentInvocation(): BindingInvocation {
   return {
@@ -521,30 +503,11 @@ function contentInvocation(): BindingInvocation {
   };
 }
 
-/*** Project the active runs and their approval decisions into queue and inbox rows. */
-function queueRows(): BindingExpression {
-  return withFallback(
-    {
-      kind: 'project',
-      source: slotValue('projects.social.publications.calendar.list', SLOTS.queue),
-      fields: {
-        approval: 'approval.status',
-        id: 'id',
-        plannedAt: 'range.start',
-        provider: 'metadata.provider',
-        status: 'metadata.publicationStatus',
-        title: 'title',
-      },
-    },
-    [],
-  );
-}
-
 /*** Keep only the runs whose approval the host still reports as pending, due or not. */
 function pendingApprovalRows(): BindingExpression {
   return {
     kind: 'filter',
-    source: queueRows(),
+    source: scheduledPublicationRows(),
     rules: [{ path: 'approval', value: literal('pending') }],
   };
 }
@@ -591,27 +554,26 @@ function calendarPublicationEvents(): BindingExpression {
 function connectionSchema() {
   return {
     type: 'object' as const,
-    required: ['connectionId', 'provider', 'accountId', 'status', 'scopes', 'revision'],
+    required: [
+      'authorizationProvenance',
+      'connectionId',
+      'provider',
+      'accountId',
+      'status',
+      'scopes',
+      'revision',
+    ],
     properties: {
+      authorizationProvenance: {
+        type: 'string' as const,
+        enum: ['local-fixture', 'provider', 'unknown'],
+      },
       connectionId: { type: 'string' as const },
       provider: { type: 'string' as const },
       accountId: { type: 'string' as const },
       status: { type: 'string' as const },
       scopes: { type: 'array' as const, items: { type: 'string' as const } },
       revision: { type: 'string' as const },
-    },
-  };
-}
-
-/*** Declare the completed authorization response, which carries the full trusted connection record. */
-function completedConnectionSchema() {
-  return {
-    type: 'object' as const,
-    required: ['connectionId', 'provider', 'status'],
-    properties: {
-      connectionId: { type: 'string' as const },
-      provider: { type: 'string' as const },
-      status: { type: 'string' as const },
     },
   };
 }
@@ -825,6 +787,124 @@ function publicationScheduleValidationError() {
   };
 }
 
+/*** Declare the fields of the two exclusive Projects analytics selections: account or publication. */
+function analyticsSelectionProperties() {
+  return {
+    connectionId: { type: 'string' as const },
+    targetId: { type: 'string' as const },
+    draftId: { type: 'string' as const },
+    revision: { type: 'integer' as const },
+    destinationIndex: { type: 'integer' as const },
+    contentId: { type: 'string' as const },
+  };
+}
+
+/*** Declare the capability query; the host requires exactly one selection and native metric names. */
+function analyticsCapabilitiesRequest() {
+  return {
+    parameters: [
+      ...Object.entries(analyticsSelectionProperties()).map(([name, schema]) => ({
+        name,
+        location: 'query' as const,
+        schema,
+      })),
+      {
+        name: 'providerMetricIds',
+        location: 'query' as const,
+        required: true,
+        schema: { type: 'array' as const, items: { type: 'string' as const } },
+      },
+    ],
+  };
+}
+
+/*** Declare the retrieval body with its freshness policy and optional reporting window. */
+function analyticsRetrieveRequest() {
+  return {
+    contentType: 'application/json',
+    schema: {
+      type: 'object' as const,
+      required: ['providerMetricIds', 'maximumAgeMs'],
+      properties: {
+        ...analyticsSelectionProperties(),
+        providerMetricIds: { type: 'array' as const, items: { type: 'string' as const } },
+        maximumAgeMs: { type: 'integer' as const },
+        window: {
+          type: 'object' as const,
+          required: ['startedAt', 'endedAt'],
+          properties: {
+            startedAt: { type: 'string' as const, format: 'date-time' },
+            endedAt: { type: 'string' as const, format: 'date-time' },
+          },
+        },
+      },
+    },
+  };
+}
+
+/*** Declare Social capability entries, or the observations that add window and freshness. */
+function analyticsSchema(observed: boolean) {
+  const text = { type: 'string' as const };
+  const timestamp = { type: 'string' as const, format: 'date-time' };
+  return {
+    type: 'array' as const,
+    items: {
+      type: 'object' as const,
+      required: [
+        'provenance',
+        'metric',
+        'availability',
+        ...(observed ? ['window', 'retrievedAt', 'freshness'] : []),
+      ],
+      properties: {
+        provenance: {
+          type: 'object' as const,
+          required: ['tenantId', 'provider', 'accountId', 'targetId'],
+          properties: {
+            tenantId: text,
+            provider: text,
+            accountId: text,
+            targetId: text,
+            contentId: text,
+          },
+        },
+        metric: {
+          type: 'object' as const,
+          required: ['providerMetricId', 'meaning', 'unit'],
+          properties: { providerMetricId: text, meaning: text, unit: text },
+        },
+        availability: {
+          type: 'object' as const,
+          required: ['kind'],
+          properties: {
+            kind: text,
+            value: { type: 'number' as const },
+            basis: text,
+            reason: text,
+            missingScopes: { type: 'array' as const, items: text },
+          },
+        },
+        ...(observed
+          ? {
+              window: {
+                type: 'object' as const,
+                required: ['startedAt', 'endedAt'],
+                properties: { startedAt: timestamp, endedAt: timestamp },
+              },
+              retrievedAt: timestamp,
+              freshness: text,
+            }
+          : {}),
+      },
+    },
+  };
+}
+
+/*** Make only the host's rejected-selection code bindable; other failures stay redacted. */
+function analyticsValidationError() {
+  return { codePath: 'error.code', codes: ['invalid_social_capability_request'] };
+}
+
 /*** Declare the connection target selected only from one caller-owned connection. */
 function connectionTargetRequest() {
   return {
@@ -896,6 +976,7 @@ const STATE_PREFIX = 'social-media-manager';
 /*** The single composer editor of an application instance; editor switches drain it first. */
 const EDITOR_SEQUENCE = 'social-media-manager.composer';
 const AUTOSAVE_DELAY_MS = 800;
+const CONTENT_REFRESH_SEQUENCE = 'social-media-manager.content-list';
 /** Display names for the Social provider codes the host pins on publications. */
 const SOCIAL_PROVIDER_LABELS = {
   facebook: 'Facebook Pages',
@@ -924,6 +1005,45 @@ const APPROVAL_LABELS = {
   pending: 'Awaiting approval',
   rejected: 'Rejected',
 };
+/** Display names for the delegated-authorization providers of host connections. */
+const CONNECTION_PROVIDER_LABELS = {
+  'facebook-login': 'Facebook Pages',
+  'instagram-login': 'Instagram',
+  linkedin: 'LinkedIn',
+  pinterest: 'Pinterest',
+};
+const CONNECTION_PROVIDER_OPTIONS = Object.entries(CONNECTION_PROVIDER_LABELS).map(
+  ([value, label]) => ({ value, label }),
+);
+/** Display names for the durable status of one host connection. */
+const CONNECTION_STATUS_LABELS = {
+  connected: 'Connected',
+  disconnected: 'Disconnected',
+  'reconnect-required': 'Reconnect needed',
+};
+/** Display names for the host-confirmed authorization health. */
+const CONNECTION_HEALTH_LABELS = {
+  active: 'Healthy',
+  expired: 'Expired',
+  'missing-scope': 'Permissions missing',
+  'provider-unavailable': 'Provider unavailable',
+  'reconnect-required': 'Reconnect needed',
+  revoked: 'Access revoked',
+};
+/** Display names for how the host recorded the authorization of one connection. */
+const CONNECTION_PROVENANCE_LABELS = {
+  'local-fixture': 'Local test account',
+  provider: 'Provider account',
+  unknown: 'Unknown origin',
+};
+const CONNECTION_PROVENANCE_DESCRIPTIONS = {
+  'local-fixture': 'A test account on the local host. Nothing is sent to a real platform.',
+  provider: 'Authorized with the platform.',
+};
+const UNKNOWN_PROVENANCE_DESCRIPTION =
+  'The host has no record of how this account was authorized and will not use it. Select Reconnect to authorize it again.';
+/** The released trusted-host protocol of local development fixtures. */
+const LOCAL_FIXTURE_AUTHORIZATION_URL = 'local-fixture://social-manager/authorize/';
 const SIGNATURE_SEPARATOR = '\u001f';
 const EMPTY_SIGNATURE = SIGNATURE_SEPARATOR.repeat(4);
 const DRAFT_WRITES = ['projects.social.drafts.create', 'projects.social.drafts.update'] as const;
@@ -934,6 +1054,8 @@ const SLOTS = {
   approvalDecision: 'social-manager.approval.decision',
   approvalPreview: 'social-manager.approval.preview',
   analyticsCapabilities: 'social-manager.projects.social.analytics.capabilities',
+  analyticsDestinations: 'social-manager.analytics.destinations',
+  analyticsObservations: 'social-manager.projects.social.analytics.retrieve',
   calendar: 'social-manager.projects.social.publications.calendar.list',
   cancellation: 'social-manager.publication.cancellation',
   complete: 'social-manager.projects.social.connections.complete',
@@ -941,6 +1063,7 @@ const SLOTS = {
   connect: 'social-manager.projects.social.connections.connect',
   connections: 'social-manager.projects.social.connections.list',
   destinations: 'social-manager.projects.social.connections.destinations.list',
+  disconnect: 'social-manager.projects.social.connections.disconnect',
   draft: 'social-manager.draft.current',
   draftCreated: 'social-manager.draft.created',
   draftUpdated: 'social-manager.draft.updated',
@@ -952,8 +1075,9 @@ const SLOTS = {
   mediaDetail: 'social-manager.library.media.detail',
   preview: 'social-manager.preview.current',
   publication: 'social-manager.publication.current',
-  queue: 'social-manager.publication.queue',
   receipts: 'social-manager.projects.social.publications.receipts.list',
+  health: 'social-manager.channel.health',
+  refresh: 'social-manager.projects.social.connections.refresh',
   scheduled: 'social-manager.projects.social.publications.scheduled.list',
   selectedMediaContent: 'social-manager.content.selected-media',
   upload: 'social-manager.projects.social.media.upload',
@@ -1030,6 +1154,16 @@ function isSelected(itemPath: string, selectedStatePath: string): BindingExpress
   };
 }
 
+/*** Fill the button of the selected choice and outline every other one. */
+function choiceVariant(selected: BindingExpression): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: selected,
+    cases: [{ key: true, value: literal('solid') }],
+    fallback: literal('outline'),
+  };
+}
+
 /*** Translate one raw publication value for text components, keeping the raw value untouched. */
 function valueLabel(
   source: BindingExpression,
@@ -1046,17 +1180,7 @@ function valueLabel(
 
 /*** Map the released provider identity of a repeated host item to its operator-facing channel name. */
 function providerLabel(source: BindingExpression, fallback = 'Channel'): BindingExpression {
-  return {
-    kind: 'lookup',
-    source,
-    cases: [
-      { key: 'facebook-login', value: literal('Facebook Pages') },
-      { key: 'instagram-login', value: literal('Instagram') },
-      { key: 'linkedin', value: literal('LinkedIn') },
-      { key: 'pinterest', value: literal('Pinterest') },
-    ],
-    fallback: literal(fallback),
-  };
+  return valueLabel(source, CONNECTION_PROVIDER_LABELS, fallback);
 }
 
 /*** Create explanatory copy, including explicit provider and runtime limitations. */
@@ -1151,30 +1275,66 @@ function workspaceAppBar(
   return {
     id,
     type: 'AppBar',
-    props: { divider: true, inverted, safeAreaTop: true, title },
-    ...(inverted || actions.length > 0
-      ? {
-          slots: {
-            ...(inverted
-              ? {
-                  branding: [
-                    {
-                      id: `${id}-brand-mark`,
-                      type: 'Image',
-                      props: {
-                        alt: 'Social Media Manager',
-                        fit: 'contain',
-                        source: { mediaId: 'social-manager-flow-mark' },
-                      },
-                    },
-                    createHeadingNode(`${id}-brand`, 'Social Media Manager', 3),
-                  ],
-                }
-              : {}),
-            ...(actions.length > 0 ? { actions: [...actions] } : {}),
-          },
-        }
-      : {}),
+    props: {
+      divider: true,
+      inverted,
+      safeAreaTop: true,
+      title,
+      ...(inverted ? { subtitle: 'Social Media Manager' } : {}),
+    },
+    slots: {
+      branding: [inverted ? brandMark(`${id}-brand-mark`) : workspaceIcon(`${id}-icon`)],
+      ...(actions.length > 0 ? { actions: [...actions] } : {}),
+    },
+  };
+}
+
+/*** Create the product mark shown beside the inverted compact More header. */
+function brandMark(id: string): UiNode {
+  return {
+    id,
+    type: 'Image',
+    props: {
+      alt: 'Social Media Manager',
+      fit: 'contain',
+      height: 32,
+      width: 32,
+      source: { mediaId: 'social-manager-flow-mark' },
+    },
+  };
+}
+
+/*** Create the layered workspace symbol that leads the light workspace header. */
+function workspaceIcon(id: string): UiNode {
+  return svgIcon(id, 'social-manager-workspace-icon', 28, 'primary');
+}
+
+/*** Reference one bundled SVG symbol with a theme-owned color. */
+function svgIcon(id: string, mediaId: string, size: number, color: string): UiNode {
+  return { id, type: 'Icon', props: { source: { mediaId }, size, color } };
+}
+
+/*** Create one full-width More destination whose whole surface navigates to its canonical route. */
+function destinationRow(id: string, label: string, description: string): UiNode {
+  return {
+    id,
+    type: 'Card',
+    props: { padding: 'm' },
+    children: [
+      view(`${id}-content`, { direction: 'row', align: 'center', gap: 'm' }, [
+        svgIcon(`${id}-icon`, `social-manager-${id}-icon`, 28, 'primary'),
+        view(
+          `${id}-labels`,
+          { gap: 'xs' },
+          [
+            createHeadingNode(`${id}-title`, label, 3),
+            copy(`${id}-description`, description, 'bodySmall', { emphasis: 'muted' }),
+          ],
+          { flex: 1, minWidth: 0 },
+        ),
+        svgIcon(`${id}-chevron`, 'social-manager-chevron-icon', 20, 'primary'),
+      ]),
+    ],
   };
 }
 
@@ -1339,26 +1499,11 @@ function setSessionValue(
   };
 }
 
-/*** Derive the deterministic local fixture callback only from the selected released provider. */
-function localFixtureCallback(provider: string | BindingExpression): BindingExpression {
+/*** Select the released delegated-authorization scopes for the chosen provider. */
+function requestedScopes(provider: BindingExpression): BindingExpression {
   return {
     kind: 'lookup',
-    source: providerSelection(provider),
-    cases: [
-      { key: 'facebook-login', value: literal('local-fixture:facebook-login:authorized') },
-      { key: 'instagram-login', value: literal('local-fixture:instagram-login:authorized') },
-      { key: 'linkedin', value: literal('local-fixture:linkedin:authorized') },
-      { key: 'pinterest', value: literal('local-fixture:pinterest:authorized') },
-    ],
-    fallback: literal(''),
-  };
-}
-
-/*** Select the released delegated-authorization scopes for the provider chosen in the workspace. */
-function localFixtureRequestedScopes(provider: string | BindingExpression): BindingExpression {
-  return {
-    kind: 'lookup',
-    source: providerSelection(provider),
+    source: provider,
     cases: [
       {
         key: 'facebook-login',
@@ -1371,39 +1516,156 @@ function localFixtureRequestedScopes(provider: string | BindingExpression): Bind
       { key: 'linkedin', value: literal(['w_member_social']) },
       { key: 'pinterest', value: literal(['boards:read', 'pins:write', 'pins:read']) },
     ],
-    fallback: literal(['instagram_business_basic', 'instagram_business_content_publishing']),
+    fallback: literal([]),
   };
 }
 
-/*** Run the provider-owned authorization attempt and its deterministic local completion in order. */
-function providerSelection(provider: string | BindingExpression): BindingExpression {
-  return typeof provider === 'string' ? sessionValue(provider, 'instagram-login') : provider;
-}
-
-/*** Run the provider-owned authorization attempt and local-fixture completion for one selected provider. */
-function connectProviderInvocations(provider: string | BindingExpression): readonly EventBinding[] {
+/***
+ * Start one provider-owned authorization. Completing it belongs to the provider and the trusted
+ * host, so nothing here completes or confirms the connection.
+ */
+function startAuthorization(provider: BindingExpression): readonly EventBinding[] {
   return [
+    deleteState('channels.notice'),
     invoke(
       'projects.social.connections.connect',
-      {
-        provider: providerSelection(provider),
-        requestedScopes: localFixtureRequestedScopes(provider),
-      },
+      { provider, requestedScopes: requestedScopes(provider) },
       { result: SLOTS.connect },
     ),
-    invoke(
-      'projects.social.connections.complete',
-      {
-        attemptId: slotValue('projects.social.connections.connect', SLOTS.connect, 'attemptId'),
-        payload: localFixtureCallback(provider),
-      },
-      { result: SLOTS.complete },
-    ),
-    ...refreshConnections(),
   ];
 }
 
-/*** Build the exact draft content shared by durable create and update requests. */
+/*** Read one field of the latest authorization attempt returned by the host. */
+function authorizationAttempt(path: 'attemptId' | 'authorizationUrl'): BindingExpression {
+  return slotValue('projects.social.connections.connect', SLOTS.connect, path);
+}
+
+/*** Compose the only authorization URL the local fixture host issues for this attempt. */
+function localFixtureUrl(provider: string): BindingExpression {
+  return {
+    kind: 'string',
+    parts: [
+      literal(`${LOCAL_FIXTURE_AUTHORIZATION_URL}${provider}/`),
+      authorizationAttempt('attemptId'),
+    ],
+  };
+}
+
+/*** Report whether the host issued a local fixture attempt rather than a provider authorization. */
+function isLocalFixtureAttempt(): BindingExpression {
+  return hasRecords({
+    kind: 'filter',
+    source: {
+      kind: 'array',
+      items: CONNECTION_PROVIDER_OPTIONS.map(({ value }) => ({
+        kind: 'object',
+        fields: { url: localFixtureUrl(value) },
+      })),
+    },
+    rules: [{ path: 'url', value: withFallback(authorizationAttempt('authorizationUrl'), '') }],
+  });
+}
+
+/*** Report whether the latest local fixture attempt still waits for its in-app completion. */
+function isLocalFixtureAttemptPending(): BindingExpression {
+  const completed = hasRecords({
+    kind: 'filter',
+    source: {
+      kind: 'array',
+      items: [{ kind: 'object', fields: { attemptId: authorizationAttempt('attemptId') } }],
+    },
+    rules: [
+      { path: 'attemptId', value: withFallback(stateValue('channels.completedAttemptId'), '') },
+    ],
+  });
+  return {
+    kind: 'lookup',
+    source: completed,
+    cases: [{ key: true, value: literal(false) }],
+    fallback: isLocalFixtureAttempt(),
+  };
+}
+
+/***
+ * Complete a local fixture attempt through the trusted host. Each step runs only for the exact
+ * fixture URL of its platform, so a provider authorization is never completed here.
+ */
+function completeLocalFixtureAuthorization(): readonly EventBinding[] {
+  const completed: BindingCondition = {
+    source: slotValue(
+      'projects.social.connections.complete',
+      SLOTS.complete,
+      'connection.connectionId',
+    ),
+    operator: 'exists',
+  };
+  return [
+    deleteState('channels.notice'),
+    ...CONNECTION_PROVIDER_OPTIONS.map(({ value }) =>
+      invoke(
+        'projects.social.connections.complete',
+        {
+          attemptId: authorizationAttempt('attemptId'),
+          payload: `local-fixture:${value}:authorized`,
+        },
+        {
+          result: SLOTS.complete,
+          when: {
+            source: authorizationAttempt('authorizationUrl'),
+            operator: 'eq',
+            value: localFixtureUrl(value),
+          },
+        },
+      ),
+    ),
+    setState('channels.completedAttemptId', authorizationAttempt('attemptId'), completed),
+    setState('channels.notice', literal('Local test account connected.'), completed),
+    invoke('projects.social.connections.list', {}, { result: SLOTS.connections, when: completed }),
+  ];
+}
+
+/*** Name a connection's platform, marking accounts that are not provider-authorized. */
+function connectionChoiceLabel(): BindingExpression {
+  const name = providerLabel(itemValue('provider'));
+  const marked = (mark: string): BindingExpression => ({
+    kind: 'string',
+    parts: [name, literal(` (${mark})`)],
+  });
+  return {
+    kind: 'lookup',
+    source: itemValue('authorizationProvenance'),
+    cases: [
+      { key: 'provider', value: name },
+      { key: 'local-fixture', value: marked('local test') },
+    ],
+    fallback: marked('unknown origin'),
+  };
+}
+
+/*** Count connected accounts separately by how the host recorded their authorization. */
+function connectedAccountSummary(): BindingExpression {
+  const count = (provenance: string): BindingExpression =>
+    countOf({
+      kind: 'filter',
+      source: hostConnections(),
+      rules: [
+        { path: 'status', value: literal('connected') },
+        { path: 'authorizationProvenance', value: literal(provenance) },
+      ],
+    });
+  return {
+    kind: 'string',
+    parts: [
+      literal('Connected provider accounts: '),
+      count('provider'),
+      literal(' · Local test accounts: '),
+      count('local-fixture'),
+      literal(' · Unknown origin: '),
+      count('unknown'),
+    ],
+  };
+}
+
 function draftContentInput(): BindingExpression {
   const mediaIds: BindingExpression = {
     kind: 'array',
@@ -1940,7 +2202,29 @@ function autosaveDraft(requires: readonly BindingExpression[] = []): readonly Ev
       when: updateNeeded(requires),
     },
     ...commitDraftWrite('projects.social.drafts.update', SLOTS.draftUpdated),
+    refreshSavedContent(requires),
   ];
+}
+
+/***
+ * Re-read the Content list once the writes of this edit succeeded; a failed or replaced write ends
+ * the event before it. The read runs in its own sequence, so it neither rejects nor is rejected by
+ * a concurrent operation such as the next keystroke, and the previous rows stay until it answers.
+ */
+function refreshSavedContent(requires: readonly BindingExpression[]): EventBinding {
+  const values = Object.fromEntries(
+    [stateValue('draft.id'), ...requires].map((value, index) => [`value${String(index)}`, value]),
+  );
+  return {
+    target: {
+      capability: apiCapability('projects.social.content.list'),
+      input: literalInput({}),
+      enrich: contentListEnrichment(),
+      result: SLOTS.content,
+      schedule: { kind: 'debounce', delayMs: 1, sequence: literal(CONTENT_REFRESH_SEQUENCE) },
+    },
+    when: whenAll(values),
+  };
 }
 
 /*** Run actions only after pending draft writes succeeded; a failed write blocks them visibly. */
@@ -1980,13 +2264,12 @@ function refreshPublications(when?: BindingCondition): readonly EventBinding[] {
   const guard = when === undefined ? {} : { when };
   return [
     { target: calendarListInvocation(), ...guard },
-    { target: queueInvocation(), ...guard },
     invoke(
       'projects.social.publications.scheduled.list',
       {},
       { result: SLOTS.scheduled, ...guard },
     ),
-    { target: historyInvocation(), ...guard },
+    invoke('projects.social.publications.history.list', {}, { result: SLOTS.history, ...guard }),
     invoke('projects.social.publications.receipts.list', {}, { result: SLOTS.receipts, ...guard }),
   ];
 }
@@ -1998,40 +2281,246 @@ function refreshConnections(): readonly EventBinding[] {
 
 /*** Read the selected host connection identity without substituting an invented account. */
 function selectedChannelConnectionId(): BindingExpression {
-  return stateValue('channels.connectionId');
+  return sessionValue('channels.connectionId', '');
 }
 
 /*** Read the selected host destination identity required by the destructive disconnect operation. */
 function selectedChannelTargetId(): BindingExpression {
-  return stateValue('channels.targetId');
+  return sessionValue('channels.targetId', '');
 }
 
-/*** Select a host-owned connection, then refresh its scoped health and publishing destinations. */
-function selectChannelBindings(connectionId: BindingExpression): readonly EventBinding[] {
+/*** Read the caller's host connections, the only authority on connection status. */
+function hostConnections(): BindingExpression {
+  return slotValue('projects.social.connections.list', SLOTS.connections);
+}
+
+/*** Keep the host connections matching one field; missing while the host list is unavailable. */
+function connectionsWhere(path: string, value: BindingExpression): BindingExpression {
+  return { kind: 'filter', source: hostConnections(), rules: [{ path, value }] };
+}
+
+/*** Count the records of one collection; missing while the collection is unavailable. */
+function countOf(source: BindingExpression): BindingExpression {
+  return { kind: 'transform', value: source, transforms: ['length'] };
+}
+
+/*** Report whether a collection holds records, treating an unavailable one as empty. */
+function hasRecords(source: BindingExpression): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: withFallback(countOf(source), 0),
+    cases: [{ key: 0, value: literal(false) }],
+    fallback: literal(true),
+  };
+}
+
+/*** Report whether the host connection list has arrived, so absence can be stated truthfully. */
+function connectionsKnown(): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: withFallback(countOf(hostConnections()), -1),
+    cases: [{ key: -1, value: literal(false) }],
+    fallback: literal(true),
+  };
+}
+
+/*** List only the platforms for which the host holds no connection record. */
+function unconnectedProviderRows(): BindingExpression {
+  return {
+    kind: 'filter',
+    source: {
+      kind: 'array',
+      items: CONNECTION_PROVIDER_OPTIONS.map(({ value, label }) => ({
+        kind: 'object',
+        fields: {
+          providerId: literal(value),
+          provider: literal(label),
+          status: literal('Not connected'),
+          actionLabel: literal('Connect'),
+          // An unavailable list must not be presented as "not connected".
+          records: withFallback(countOf(connectionsWhere('provider', literal(value))), -1),
+        },
+      })),
+    },
+    rules: [{ path: 'records', value: literal(0) }],
+  };
+}
+
+/*** Read the selected account from the current host list, so a removed one is no longer selected. */
+function selectedConnection(): BindingExpression {
+  return connectionsWhere('connectionId', selectedChannelConnectionId());
+}
+
+/*** Compose the connection choice, authorization handoff, and feedback shared by both screens. */
+function connectionControls(prefix: string, connectId: string): readonly UiNode[] {
   return [
+    {
+      id: `${prefix}-provider`,
+      type: 'Select',
+      props: {
+        label: 'Platform to connect',
+        value: 'instagram-login',
+        options: CONNECTION_PROVIDER_OPTIONS,
+      },
+    },
+    view(`${prefix}-connection-actions`, { direction: 'row', wrap: true, gap: 's' }, [
+      action(connectId, 'Connect account', { variant: 'soft' }),
+      action(`${prefix}-check-status`, 'Check status', { variant: 'ghost' }),
+    ]),
+    view(`${prefix}-authorization`, { gap: 'xs', when: false }, [
+      copy(
+        `${prefix}-authorization-copy`,
+        'Authorization is not complete yet. Continue with your provider, then select Check status.',
+      ),
+      {
+        id: `${prefix}-authorization-link`,
+        type: 'Link',
+        props: { children: 'Continue to provider authorization', href: '', target: '_blank' },
+      },
+    ]),
+    view(`${prefix}-test-account`, { gap: 'xs', when: false }, [
+      copy(
+        `${prefix}-test-account-copy`,
+        'This host is a local test setup. No platform is contacted and no real account is used.',
+      ),
+      action(`${prefix}-add-test-account`, 'Add local test account'),
+    ]),
+    view(`${prefix}-feedback`, { when: false }, [
+      copy(`${prefix}-feedback-text`, '', 'bodySmall', { accessibilityLiveRegion: 'polite' }),
+    ]),
+    copy(
+      `${prefix}-connections-status`,
+      'Account status is unavailable. Select Check status to try again.',
+      'bodySmall',
+    ),
+  ];
+}
+
+/*** Describe the current connection operation, or the confirmed outcome of the previous one. */
+function connectionFeedback(): BindingExpression {
+  const notice = withFallback(stateValue('channels.notice'), '');
+  return {
+    kind: 'lookup',
+    source: eventOperationValue('status'),
+    cases: [
+      { key: 'loading', value: literal('Working…') },
+      { key: 'error', value: eventOperationValue('errorMessage') },
+    ],
+    fallback: notice,
+  };
+}
+
+/*** Keep one choice or entry in the active session and show it in its control. */
+function sessionInput(
+  componentId: string,
+  componentType: 'Select' | 'TextInput',
+  path: string,
+  fallback: string,
+): ComponentDataBindingRegistry[string] {
+  const [eventName, capability] =
+    componentType === 'Select'
+      ? (['valueChange', 'select.valueChange'] as const)
+      : (['changeText', 'textInput.changeText'] as const);
+  return {
+    ...setSessionValue(
+      componentId,
+      componentType,
+      eventName,
+      capability,
+      'payload.value',
+      path,
+      fallback,
+    ),
+    props: { value: { value: sessionValue(path, fallback) } },
+  };
+}
+
+/*** Bind the shared connection controls of one screen to published host operations. */
+function connectionControlBindings(
+  prefix: string,
+  connectId: string,
+  providerPath: string,
+): ComponentDataBindingRegistry {
+  const authorizationUrl = withFallback(
+    slotValue('projects.social.connections.connect', SLOTS.connect, 'authorizationUrl'),
+    '',
+  );
+  const feedback = connectionFeedback();
+  return {
+    [`${prefix}-provider`]: sessionInput(
+      `${prefix}-provider`,
+      'Select',
+      providerPath,
+      'instagram-login',
+    ),
+    [connectId]: pressBinding(
+      connectId,
+      'Button',
+      startAuthorization(sessionValue(providerPath, 'instagram-login')),
+    ),
+    [`${prefix}-check-status`]: pressBinding(`${prefix}-check-status`, 'Button', [
+      deleteState('channels.notice'),
+      ...refreshConnections(),
+    ]),
+    [`${prefix}-authorization`]: visibleWhen(`${prefix}-authorization`, {
+      kind: 'lookup',
+      source: isLocalFixtureAttempt(),
+      cases: [{ key: true, value: literal(false) }],
+      fallback: hasText(authorizationUrl),
+    }),
+    [`${prefix}-test-account`]: visibleWhen(
+      `${prefix}-test-account`,
+      isLocalFixtureAttemptPending(),
+    ),
+    [`${prefix}-add-test-account`]: pressBinding(
+      `${prefix}-add-test-account`,
+      'Button',
+      completeLocalFixtureAuthorization(),
+    ),
+    [`${prefix}-authorization-link`]: textBinding(
+      `${prefix}-authorization-link`,
+      authorizationUrl,
+      'Link',
+      'href',
+    ),
+    [`${prefix}-feedback`]: visibleWhen(`${prefix}-feedback`, hasText(feedback)),
+    [`${prefix}-feedback-text`]: textBinding(`${prefix}-feedback-text`, feedback),
+    [`${prefix}-connections-status`]: {
+      componentId: `${prefix}-connections-status`,
+      componentType: 'Text',
+      props: {
+        text: {
+          value: connectedAccountSummary(),
+          loading: { state: 'loading', value: literal('Loading accounts…') },
+          error: {
+            state: 'error',
+            value: literal('Accounts could not be loaded. Select Check status to try again.'),
+          },
+        },
+      },
+    },
+  };
+}
+
+/*** Select a host-owned connection, then read its health and publishing destinations. */
+function selectChannelBindings(connectionId: BindingExpression): readonly EventBinding[] {
+  const targetId = slotValue(
+    'projects.social.connections.destinations.list',
+    SLOTS.destinations,
+    '0.target.targetId',
+  );
+  return [
+    deleteState('channels.notice'),
     setState('channels.connectionId', connectionId),
+    deleteState('channels.targetId'),
+    invoke('projects.social.connections.health', { connectionId }, { result: SLOTS.health }),
+    // Read last, so that a failed destination read stays the reported operation.
     invoke(
       'projects.social.connections.destinations.list',
       { connectionId, operation: 'publish' },
       { result: SLOTS.destinations },
     ),
-    setState(
-      'channels.targetId',
-      withFallback(
-        slotValue(
-          'projects.social.connections.destinations.list',
-          SLOTS.destinations,
-          '0.target.targetId',
-        ),
-        '',
-      ),
-    ),
-    invoke(
-      'projects.social.connections.health',
-      { connectionId },
-      { result: 'social-manager.channel.health' },
-    ),
-    setState('channels.activePane', literal('detail')),
+    setState('channels.targetId', targetId, { source: targetId, operator: 'exists' }),
   ];
 }
 
@@ -2043,6 +2532,187 @@ function selectedChannelWhen(): NonNullable<EventBinding['when']> {
 /*** Restrict disconnection to a destination returned by the selected host connection. */
 function selectedChannelTargetWhen(): NonNullable<EventBinding['when']> {
   return { source: selectedChannelTargetId(), operator: 'neq', value: literal('') };
+}
+
+/*** Refresh the selected connection and report only what the host confirmed. */
+function refreshSelectedChannel(): readonly EventBinding[] {
+  const read = (path: string): BindingExpression =>
+    slotValue('projects.social.connections.refresh', SLOTS.refresh, path);
+  const responded: BindingCondition = {
+    source: slotValue('projects.social.connections.refresh', SLOTS.refresh),
+    operator: 'exists',
+  };
+  const connectionId = selectedChannelConnectionId();
+  return [
+    deleteState('channels.notice'),
+    invoke(
+      'projects.social.connections.refresh',
+      { connectionId },
+      { result: SLOTS.refresh, when: selectedChannelWhen() },
+    ),
+    setState('channels.notice', literal('Connection refreshed.'), {
+      source: read('connection.connectionId'),
+      operator: 'exists',
+    }),
+    setState('channels.notice', literal('The provider requires you to reconnect this account.'), {
+      source: read('status'),
+      operator: 'eq',
+      value: literal('reconnect-required'),
+    }),
+    invoke(
+      'projects.social.connections.health',
+      { connectionId },
+      { result: SLOTS.health, when: responded },
+    ),
+    invoke('projects.social.connections.list', {}, { result: SLOTS.connections, when: responded }),
+  ];
+}
+
+/*** Disconnect the selected destination, keeping the selection until revocation is confirmed. */
+function disconnectSelectedChannel(): readonly EventBinding[] {
+  const status = slotValue('projects.social.connections.disconnect', SLOTS.disconnect, 'status');
+  const outcomeIs = (outcome: string): BindingCondition => ({
+    source: status,
+    operator: 'eq',
+    value: literal(outcome),
+  });
+  return [
+    deleteState('channels.notice'),
+    invoke(
+      'projects.social.connections.disconnect',
+      { connectionId: selectedChannelConnectionId(), targetId: selectedChannelTargetId() },
+      { result: SLOTS.disconnect, when: selectedChannelTargetWhen() },
+    ),
+    setState(
+      'channels.notice',
+      literal(
+        'Disconnect is waiting for the provider to confirm. Select Disconnect again to check.',
+      ),
+      outcomeIs('revocation-pending'),
+    ),
+    setState('channels.notice', literal('Account disconnected.'), outcomeIs('revoked')),
+    deleteState('channels.connectionId', outcomeIs('revoked')),
+    deleteState('channels.targetId', outcomeIs('revoked')),
+    invoke(
+      'projects.social.connections.list',
+      {},
+      { result: SLOTS.connections, when: { source: status, operator: 'exists' } },
+    ),
+  ];
+}
+
+/*** Bind account selection, availability, details, and lifecycle actions on Channels. */
+function channelManagementBindings(): ComponentDataBindingRegistry {
+  return {
+    ...channelListBindings(),
+    ...channelDetailBindings(),
+    'channels-refresh': pressBinding('channels-refresh', 'Button', refreshSelectedChannel()),
+    'channels-reconnect': pressBinding('channels-reconnect', 'Button', [
+      deleteState('channels.notice'),
+      invoke(
+        'projects.social.connections.reconnect',
+        { connectionId: selectedChannelConnectionId() },
+        { result: SLOTS.connect, when: selectedChannelWhen() },
+      ),
+    ]),
+    'channels-disconnect': pressBinding(
+      'channels-disconnect',
+      'Button',
+      disconnectSelectedChannel(),
+    ),
+  };
+}
+
+/*** Bind the account list and the platforms without a connection to the host list. */
+function channelListBindings(): ComponentDataBindingRegistry {
+  return {
+    'channels-connected': visibleWhen('channels-connected', connectionsKnown()),
+    'channels-table': {
+      componentId: 'channels-table',
+      componentType: 'DataTable',
+      props: {
+        rows: { value: withFallback(hostConnections(), []) },
+        activeRowId: { value: selectedChannelConnectionId() },
+      },
+      events: {
+        rowActivate: selectChannelBindings({
+          capability: 'dataTable.rowActivate',
+          path: 'payload.rowId',
+        }),
+      },
+    },
+    'channels-supported': visibleWhen('channels-supported', hasRecords(unconnectedProviderRows())),
+    'channels-supported-table': {
+      componentId: 'channels-supported-table',
+      componentType: 'DataTable',
+      props: { rows: { value: unconnectedProviderRows() } },
+      events: {
+        action: [...startAuthorization({ capability: 'dataTable.action', path: 'payload.rowId' })],
+      },
+    },
+  };
+}
+
+/*** Bind the selected account details to the current host record and its reads. */
+function channelDetailBindings(): ComponentDataBindingRegistry {
+  const health = slotValue('projects.social.connections.health', SLOTS.health, 'status');
+  return {
+    'channels-account-provider': textBinding(
+      'channels-account-provider',
+      providerLabel(itemValue('provider')),
+    ),
+    'channels-provenance': textBinding(
+      'channels-provenance',
+      valueLabel(
+        itemValue('authorizationProvenance'),
+        CONNECTION_PROVENANCE_LABELS,
+        CONNECTION_PROVENANCE_LABELS.unknown,
+      ),
+      'Badge',
+      'children',
+    ),
+    'channels-provenance-copy': textBinding(
+      'channels-provenance-copy',
+      valueLabel(
+        itemValue('authorizationProvenance'),
+        CONNECTION_PROVENANCE_DESCRIPTIONS,
+        UNKNOWN_PROVENANCE_DESCRIPTION,
+      ),
+    ),
+    'channels-account-id': textBinding('channels-account-id', itemValue('accountId')),
+    'channels-status': textBinding(
+      'channels-status',
+      valueLabel(itemValue('status'), CONNECTION_STATUS_LABELS, 'Unknown'),
+      'Badge',
+      'children',
+    ),
+    'channels-destination-id': textBinding(
+      'channels-destination-id',
+      withFallback(stateValue('channels.targetId'), 'No publishing destination returned.'),
+    ),
+    'channels-health': textBinding(
+      'channels-health',
+      valueLabel(health, CONNECTION_HEALTH_LABELS, 'Not checked'),
+      'Badge',
+      'children',
+    ),
+    // The host refuses to refresh a connection whose origin it did not record.
+    'channels-refresh-region': visibleWhen('channels-refresh-region', {
+      kind: 'lookup',
+      source: itemValue('authorizationProvenance'),
+      cases: [{ key: 'unknown', value: literal(false) }],
+      fallback: {
+        kind: 'lookup',
+        source: itemValue('status'),
+        cases: [{ key: 'disconnected', value: literal(false) }],
+        fallback: literal(true),
+      },
+    }),
+    'channels-disconnect-region': visibleWhen(
+      'channels-disconnect-region',
+      hasValue('channels.targetId'),
+    ),
+  };
 }
 
 /*** Compose the responsive host-backed Channels screen without placing credentials in the manifest. */
@@ -2061,177 +2731,188 @@ function channelsScreen(): ScreenSpec {
     root: workspaceRoot(
       'channels',
       workspaceAppBar('channels-workspace-header'),
-      { width: 'wide' },
+      { scroll: true, width: 'wide' },
       [
-        {
-          id: 'channels-master-detail',
-          type: 'MasterDetail',
-          props: { activePane: 'master', desktopMode: 'split', masterWidth: 58 },
-          children: [
-            view(
-              'channels-master-pane',
-              { flex: 1, p: 'm', gap: 'm', accessibilityLabel: 'Channels' },
-              [
-                view(
-                  'channels-header',
-                  { direction: 'row', justify: 'space-between', align: 'center', gap: 'm' },
-                  [
-                    view('channels-heading', { gap: 'xs', flex: 1 }, [
-                      createHeadingNode('channels-title', 'Channels', 1),
-                      copy(
-                        'channels-subtitle',
-                        'Manage host-authorized publishing accounts.',
-                        'body',
-                      ),
-                    ]),
-                    action('channels-connect', 'Connect account'),
-                  ],
-                ),
-                {
-                  id: 'channels-provider',
-                  type: 'Select',
-                  props: {
-                    label: 'Provider to connect',
-                    options: [
-                      { value: 'facebook-login', label: 'Facebook Pages' },
-                      { value: 'instagram-login', label: 'Instagram' },
-                      { value: 'linkedin', label: 'LinkedIn' },
-                      { value: 'pinterest', label: 'Pinterest' },
-                    ],
-                  },
-                },
-                {
-                  id: 'channels-table',
-                  type: 'DataTable',
-                  props: {
-                    rows: [],
-                    rowKey: 'connectionId',
-                    density: 'comfortable',
-                    emptyTitle: 'No channels connected',
-                    emptyDescription: 'Connect a supported provider in your host application.',
-                    columns: [
-                      {
-                        id: 'provider',
-                        header: 'Platform',
-                        cell: { kind: 'text', value: 'provider', weight: 'bold' },
-                        minWidth: 160,
-                      },
-                      {
-                        id: 'accountId',
-                        header: 'Account',
-                        cell: { kind: 'text', value: 'accountId' },
-                        minWidth: 180,
-                      },
-                      {
-                        id: 'status',
-                        header: 'Health',
-                        cell: { kind: 'badge', label: 'status', variant: 'soft' },
-                        minWidth: 120,
-                      },
-                      {
-                        id: 'open',
-                        header: 'Actions',
-                        cell: {
-                          kind: 'action',
-                          actionId: 'open',
-                          label: 'provider',
-                          variant: 'ghost',
-                        },
-                        minWidth: 120,
-                      },
-                    ],
-                  },
-                },
-                {
-                  id: 'channels-supported-table',
-                  type: 'DataTable',
-                  props: {
-                    rows: [
-                      {
-                        provider: 'Facebook Pages',
-                        providerId: 'facebook-login',
-                        status: 'Unconnected',
-                        actionLabel: 'Connect',
-                      },
-                      {
-                        provider: 'Instagram',
-                        providerId: 'instagram-login',
-                        status: 'Unconnected',
-                        actionLabel: 'Connect',
-                      },
-                      {
-                        provider: 'LinkedIn',
-                        providerId: 'linkedin',
-                        status: 'Unconnected',
-                        actionLabel: 'Connect',
-                      },
-                      {
-                        provider: 'Pinterest',
-                        providerId: 'pinterest',
-                        status: 'Unconnected',
-                        actionLabel: 'Connect',
-                      },
-                    ],
-                    rowKey: 'providerId',
-                    density: 'compact',
-                    columns: [
-                      {
-                        id: 'provider',
-                        header: 'Supported platform',
-                        cell: { kind: 'text', value: 'provider', weight: 'bold' },
-                        minWidth: 180,
-                      },
-                      {
-                        id: 'status',
-                        header: 'Status',
-                        cell: { kind: 'badge', label: 'status', variant: 'soft' },
-                        minWidth: 130,
-                      },
-                      {
-                        id: 'connect',
-                        header: 'Actions',
-                        cell: { kind: 'action', actionId: 'connect', label: 'actionLabel' },
-                        minWidth: 120,
-                      },
-                    ],
-                  },
-                },
-              ],
-            ),
-            view(
-              'channels-detail-pane',
-              { flex: 1, p: 'm', gap: 'm', accessibilityLabel: 'Selected channel details' },
-              [
-                action('channels-back', 'Back to channels', { variant: 'ghost' }),
-                createHeadingNode('channels-detail-title', 'Selected channel', 2),
-                card('channels-detail-card', [
-                  copy('channels-connection-label', 'Connection ID', 'label'),
-                  copy('channels-connection-id', 'No channel selected.', 'body'),
-                  copy('channels-health-label', 'Connection health', 'label'),
-                  {
-                    id: 'channels-health',
-                    type: 'Badge',
-                    props: { children: 'Unavailable', color: 'neutral', variant: 'soft' },
-                  },
-                  copy('channels-destination-label', 'Publishing destination', 'label'),
-                  copy('channels-destination-id', 'No destination available.', 'bodySmall'),
-                ]),
-                view(
-                  'channels-detail-actions',
-                  { direction: { base: 'column', md: 'row' }, wrap: true, gap: 's' },
-                  [
-                    action('channels-refresh', 'Refresh', { variant: 'outline' }),
-                    action('channels-reconnect', 'Reconnect'),
-                    action('channels-disconnect', 'Disconnect', { variant: 'outline' }),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        },
+        view(
+          'channels-layout',
+          {
+            direction: { base: 'column', xl: 'row' },
+            gap: 'm',
+            p: 'm',
+            align: { base: 'stretch', xl: 'flex-start' },
+          },
+          [channelListPane(), channelDetailPane()],
+        ),
       ],
     ),
   };
+}
+
+/*** Compose the connected accounts and the platforms that can still be connected. */
+function channelListPane(): UiNode {
+  return view('channels-master-pane', { flex: 58, minWidth: 0, accessibilityLabel: 'Channels' }, [
+    card('channels-master-card', [
+      createHeadingNode('channels-title', 'Channels', 1),
+      copy('channels-subtitle', 'Manage your connected social media accounts.', 'body'),
+      ...connectionControls('channels', 'channels-connect'),
+      view('channels-connected', { gap: 's', when: false }, [
+        createHeadingNode('channels-connected-title', 'Your accounts', 2),
+        {
+          id: 'channels-table',
+          type: 'DataTable',
+          props: {
+            rows: [],
+            rowKey: 'connectionId',
+            density: 'comfortable',
+            emptyTitle: 'No accounts connected',
+            emptyDescription: 'Connect a platform to start publishing.',
+            columns: [
+              {
+                id: 'provider',
+                header: 'Platform',
+                cell: {
+                  kind: 'text',
+                  value: 'provider',
+                  labels: CONNECTION_PROVIDER_LABELS,
+                  weight: 'bold',
+                },
+                minWidth: 130,
+              },
+              {
+                id: 'accountId',
+                header: 'Account ID',
+                cell: { kind: 'text', value: 'accountId' },
+                minWidth: 120,
+              },
+              {
+                id: 'authorizationProvenance',
+                header: 'Type',
+                cell: {
+                  kind: 'badge',
+                  label: 'authorizationProvenance',
+                  labels: CONNECTION_PROVENANCE_LABELS,
+                  variant: 'outline',
+                },
+                minWidth: 140,
+              },
+              {
+                id: 'status',
+                header: 'Status',
+                cell: {
+                  kind: 'badge',
+                  label: 'status',
+                  labels: CONNECTION_STATUS_LABELS,
+                  variant: 'soft',
+                },
+                minWidth: 120,
+              },
+            ],
+          },
+        },
+      ]),
+      view('channels-supported', { gap: 's', when: false }, [
+        createHeadingNode('channels-supported-title', 'Not connected', 2),
+        {
+          id: 'channels-supported-table',
+          type: 'DataTable',
+          props: {
+            rows: [],
+            rowKey: 'providerId',
+            density: 'compact',
+            columns: [
+              {
+                id: 'provider',
+                header: 'Platform',
+                cell: { kind: 'text', value: 'provider', weight: 'bold' },
+                minWidth: 130,
+              },
+              {
+                id: 'status',
+                header: 'Status',
+                cell: { kind: 'badge', label: 'status', variant: 'soft' },
+                minWidth: 120,
+              },
+              {
+                id: 'connect',
+                header: 'Actions',
+                cell: { kind: 'action', actionId: 'connect', label: 'actionLabel' },
+                minWidth: 100,
+              },
+            ],
+          },
+        },
+      ]),
+    ]),
+  ]);
+}
+
+/*** Compose the selected account details; actions exist only for a selected account. */
+function channelDetailPane(): UiNode {
+  return view(
+    'channels-detail-pane',
+    { flex: 42, minWidth: 0, accessibilityLabel: 'Selected channel details' },
+    [
+      card('channels-detail-card', [
+        {
+          id: 'channels-detail',
+          type: 'FlatList',
+          props: { emptyText: 'Select an account to see its details.' },
+          repeat: {
+            source: {
+              kind: 'filter',
+              source: withFallback(hostConnections(), []),
+              rules: [{ path: 'connectionId', value: selectedChannelConnectionId() }],
+            },
+            itemAlias: 'item',
+            keyPath: 'connectionId',
+          },
+          children: [channelDetail()],
+        },
+      ]),
+    ],
+  );
+}
+
+/*** Compose one selected account: identity, host-read facts, and its available actions. */
+function channelDetail(): UiNode {
+  return view('channels-account', { gap: 's' }, [
+    createHeadingNode('channels-account-provider', 'Channel', 2),
+    {
+      id: 'channels-provenance',
+      type: 'Badge',
+      props: { children: 'Unknown origin', color: 'neutral', variant: 'outline' },
+    },
+    copy('channels-provenance-copy', '', 'bodySmall'),
+    copy('channels-account-label', 'Account ID', 'label'),
+    copy('channels-account-id', '', 'body'),
+    copy('channels-status-label', 'Status', 'label'),
+    {
+      id: 'channels-status',
+      type: 'Badge',
+      props: { children: 'Unknown', color: 'neutral', variant: 'soft' },
+    },
+    copy('channels-destination-label', 'Publishing destination ID', 'label'),
+    copy('channels-destination-id', 'No publishing destination returned.', 'bodySmall'),
+    copy('channels-health-label', 'Connection health', 'label'),
+    {
+      id: 'channels-health',
+      type: 'Badge',
+      props: { children: 'Not checked', color: 'neutral', variant: 'soft' },
+    },
+    view(
+      'channels-detail-actions',
+      { direction: { base: 'column', md: 'row' }, wrap: true, gap: 's' },
+      [
+        view('channels-refresh-region', {}, [
+          action('channels-refresh', 'Refresh', { variant: 'outline' }),
+        ]),
+        action('channels-reconnect', 'Reconnect', { variant: 'soft' }),
+        view('channels-disconnect-region', { when: false }, [
+          action('channels-disconnect', 'Disconnect', { variant: 'outline' }),
+        ]),
+      ],
+    ),
+  ]);
 }
 
 /*** Enrich every host media record with its authenticated content URL without replacing host metadata. */
@@ -2280,20 +2961,79 @@ function libraryUploadRequests(): readonly EventBinding[] {
   ];
 }
 
-/*** Attach selected host media to the in-progress draft, leaving its editor values untouched. */
-function libraryUseInPost(): readonly EventBinding[] {
-  const fromPublication = composerModeIs('publication');
-  const hasSelection = whenAll({ mediaId: stateValue('library.selectedMediaId') });
+/*** Start a new post from the selected asset after pending edits of the open draft are saved. */
+function libraryNewPost(): readonly EventBinding[] {
+  const mediaId = stateValue('library.selectedMediaId');
+  const when = whenAll({ mediaId });
   return [
-    deleteState('content.selectedRow', fromPublication),
-    deleteState('content.selectedRowId', fromPublication),
-    setState('content.editorMode', literal('new'), fromPublication),
-    deleteState('content.selected-media', hasSelection),
+    ...afterDraftSaved(
+      [...resetComposer(), ...openComposerWithSelectedMedia()].map((event) => ({
+        ...event,
+        when,
+      })),
+    ),
+    ...autosaveDraft([mediaId]),
+  ];
+}
+
+/*** Attach the selected asset to the saved draft the button names, leaving its other values. */
+function libraryAttachToDraft(): readonly EventBinding[] {
+  const draftId = stateValue('draft.id');
+  const when = whenAll({ draftId, mediaId: stateValue('library.selectedMediaId') });
+  return [
+    ...afterDraftSaved(openComposerWithSelectedMedia().map((event) => ({ ...event, when }))),
+    ...autosaveDraft([draftId]),
+  ];
+}
+
+/*** Put the selected host media and its authenticated preview into the composer and show it. */
+function openComposerWithSelectedMedia(): readonly EventBinding[] {
+  return [
+    deleteState('content.selected-media'),
     setState('draft.mediaId', stateValue('library.selectedMediaId')),
     setState('content.selected-media', stateValue('library.previewUrl')),
     setState('content.activePane', literal('detail')),
     navigateTo('/content'),
-    ...autosaveDraft(),
+  ];
+}
+
+/*** Name the exact draft that attaching an asset changes. */
+function libraryAttachLabel(): BindingExpression {
+  const title = withFallback(stateValue('draft.title'), '');
+  return {
+    kind: 'lookup',
+    source: title,
+    cases: [{ key: '', value: literal('Attach to untitled draft') }],
+    fallback: { kind: 'string', parts: [literal('Attach to “'), title, literal('”')] },
+  };
+}
+
+/*** Bind the two explicit asset usages of one library layout. */
+function libraryUsageBindings(prefix: string): ComponentDataBindingRegistry {
+  return {
+    [`${prefix}-use-in-post`]: {
+      ...pressBinding(`${prefix}-use-in-post`, 'Button', libraryAttachToDraft()),
+      props: { children: { value: libraryAttachLabel() } },
+    },
+    [`${prefix}-attach-region`]: visibleWhen(`${prefix}-attach-region`, hasValue('draft.id')),
+    [`${prefix}-new-post`]: pressBinding(`${prefix}-new-post`, 'Button', libraryNewPost()),
+  };
+}
+
+/*** Offer a new post and, only with a saved draft open, attaching to that named draft. */
+function libraryUsageActions(prefix: string): readonly UiNode[] {
+  return [
+    view(`${prefix}-attach-region`, { when: false }, [
+      action(`${prefix}-use-in-post`, 'Attach to draft'),
+    ]),
+    action(`${prefix}-new-post`, 'Create new post', { variant: 'outline' }),
+    view(`${prefix}-usage-error`, { when: false }, [
+      copy(
+        `${prefix}-usage-error-copy`,
+        'Your current post could not be saved, so nothing changed.',
+        'bodySmall',
+      ),
+    ]),
   ];
 }
 
@@ -2455,11 +3195,6 @@ function selectContentDraft(): readonly EventBinding[] {
     setState('content.editorMode', literal('publication'), selectedPublication),
     ...clearDraftValues(selectedPublication),
     setState('content.activePane', literal('detail'), selectedPublication),
-    invoke(
-      'projects.social.publications.approval.status',
-      { runId: stateValue('content.pendingRow.0.runId') },
-      { result: SLOTS.approval, when: selectedPublication },
-    ),
     invoke(
       'projects.social.drafts.read',
       { draftId: selectedDraftId },
@@ -2739,6 +3474,19 @@ function librarySelectionBinding(componentId: string): ComponentDataBindingRegis
   };
 }
 
+/*** Report a blocked asset usage next to the buttons of the layout that requested it. */
+function libraryUsageError(prefix: string): ComponentDataBindingRegistry[string] {
+  return libraryVisibility(
+    `${prefix}-usage-error`,
+    libraryOperationState(
+      [`${prefix}-use-in-post`, `${prefix}-new-post`],
+      'error',
+      literal(true),
+      literal(false),
+    ),
+  );
+}
+
 /*** Show or hide one library region through a boolean Runtime binding. */
 function libraryVisibility(
   componentId: string,
@@ -2774,7 +3522,21 @@ function calendarColumn(): UiNode {
         type: 'DataTable',
         props: {
           columns: [
-            { id: 'post', header: 'Post', accessor: 'title', minWidth: 180 },
+            {
+              id: 'post',
+              header: 'Post',
+              minWidth: 240,
+              cell: {
+                kind: 'stack',
+                direction: 'row',
+                align: 'center',
+                gap: 's',
+                children: [
+                  { kind: 'image', source: 'thumbnail', alt: 'title' },
+                  { kind: 'text', value: 'title', weight: 'bold' },
+                ],
+              },
+            },
             {
               id: 'channel',
               header: 'Channel',
@@ -2871,6 +3633,7 @@ function historyColumn(): UiNode {
         type: 'DataTable',
         props: {
           columns: [
+            { id: 'post', header: 'Post', accessor: 'title', minWidth: 180 },
             {
               id: 'createdAt',
               header: 'Requested',
@@ -2889,7 +3652,7 @@ function historyColumn(): UiNode {
               minWidth: 140,
               cell: {
                 kind: 'badge',
-                label: 'approval.status',
+                label: 'approvalStatus',
                 labels: APPROVAL_LABELS,
                 variant: 'soft',
               },
@@ -2943,6 +3706,11 @@ function composerCard(children: readonly UiNode[]): UiNode {
   return { ...base, style: { ...base.style, gap: 20 } };
 }
 
+/*** Present one channel or destination as a spaced button that shows whether it is selected. */
+function composerChoice(id: string, label: string): UiNode {
+  return view(`${id}-item`, { pr: 's', pb: 'xs' }, [action(id, label, { variant: 'outline' })]);
+}
+
 /*** Compose the integrated composer that creates drafts, previews channels, and requests publication. */
 function composerColumn(): UiNode {
   return view('calendar-dashboard-composer-column', { gap: 'm', minWidth: 0 }, [
@@ -2955,6 +3723,7 @@ function composerColumn(): UiNode {
         },
       ]),
       view('composer-content-group', { gap: 's' }, [
+        createHeadingNode('composer-content-heading', 'Caption', 3),
         field('composer-title-field', 'Internal title', [
           {
             id: 'composer-title-input',
@@ -2971,6 +3740,7 @@ function composerColumn(): UiNode {
         ]),
       ]),
       view('composer-target-group', { gap: 's' }, [
+        createHeadingNode('composer-target-heading', 'Publish to', 3),
         field('composer-channel-field', 'Channel', [
           {
             id: 'calendar-composer-connections',
@@ -2988,9 +3758,7 @@ function composerColumn(): UiNode {
               itemAlias: 'item',
               keyPath: 'connectionId',
             },
-            children: [
-              { id: 'composer-connection-choice', type: 'Chip', props: { children: 'Channel' } },
-            ],
+            children: [composerChoice('composer-connection-choice', 'Channel')],
           },
         ]),
         field('composer-destination-field', 'Destination', [
@@ -3010,17 +3778,12 @@ function composerColumn(): UiNode {
               itemAlias: 'item',
               keyPath: 'target.targetId',
             },
-            children: [
-              {
-                id: 'composer-destination-choice',
-                type: 'Chip',
-                props: { children: 'Destination' },
-              },
-            ],
+            children: [composerChoice('composer-destination-choice', 'Destination')],
           },
         ]),
       ]),
-      field('composer-media-field', 'Image', [
+      view('composer-media-field', { gap: 's' }, [
+        createHeadingNode('composer-media-heading', 'Media', 3),
         view('composer-media-preview', {}, [
           {
             id: 'composer-selected-media',
@@ -3045,8 +3808,43 @@ function composerColumn(): UiNode {
             action('composer-remove-media', 'Remove', { variant: 'ghost' }),
           ]),
         ]),
+        view('composer-media-unavailable', { when: false }, [
+          copy('composer-media-unavailable-copy', 'Image preview is not available.', 'bodySmall'),
+        ]),
+      ]),
+      view('composer-preview-section', { gap: 's' }, [
+        sectionHeader('composer-preview-section', 'Preview', [
+          action('composer-preview-draft', 'Preview', { variant: 'outline', disabled: true }),
+        ]),
+        view('composer-preview-panel', {}, [
+          {
+            id: 'composer-preview',
+            type: 'PostCard',
+            props: {
+              author: { name: 'Channel' },
+              contentOrder: 'mediaFirst',
+              tone: 'subtle',
+            },
+            children: [copy('composer-preview-text', '', 'body')],
+            slots: {
+              media: [
+                {
+                  id: 'composer-preview-image',
+                  type: 'Image',
+                  props: {
+                    alt: 'Post media preview',
+                    aspectRatio: 16 / 9,
+                    fit: 'contain',
+                    width: '100%',
+                  },
+                },
+              ],
+            },
+          },
+        ]),
       ]),
       view('composer-publishing-group', { gap: 's' }, [
+        createHeadingNode('composer-publishing-heading', 'Publication', 3),
         view('composer-publish-mode-field', {}, [
           field('composer-publish-mode-group', 'When to publish', [
             {
@@ -3088,32 +3886,6 @@ function composerColumn(): UiNode {
           copy('composer-schedule-time-zone', 'Time zone: Europe/Zurich', 'caption'),
         ]),
       ]),
-      view('composer-preview-panel', {}, [
-        {
-          id: 'composer-preview',
-          type: 'PostCard',
-          props: {
-            author: { name: 'Channel' },
-            contentOrder: 'mediaFirst',
-            tone: 'subtle',
-          },
-          children: [copy('composer-preview-text', '', 'body')],
-          slots: {
-            media: [
-              {
-                id: 'composer-preview-image',
-                type: 'Image',
-                props: {
-                  alt: 'Post media preview',
-                  aspectRatio: 16 / 9,
-                  fit: 'contain',
-                  width: '100%',
-                },
-              },
-            ],
-          },
-        },
-      ]),
       view('composer-requirements-region', {}, [copy('composer-requirements', '', 'bodySmall')]),
       view('composer-feedback-region', { gap: 'xs' }, [
         copy('composer-publication-status', '', 'bodySmall'),
@@ -3125,7 +3897,6 @@ function composerColumn(): UiNode {
         'composer-draft-actions',
         { direction: 'row', gap: 's', justify: 'flex-end', wrap: 'wrap' },
         [
-          action('composer-preview-draft', 'Preview', { variant: 'outline', disabled: true }),
           view('composer-publish-now-action', {}, [
             action('composer-publish-now', 'Publish post', { disabled: true }),
           ]),
@@ -3193,7 +3964,6 @@ function calendarPublicationDetails(): UiNode {
   return view('calendar-publication-details', { gap: 'm' }, [
     card('calendar-publication-details-card', [
       createHeadingNode('calendar-publication-title', 'Selected publication', 2),
-      copy('calendar-publication-approval', '', 'label'),
       {
         id: 'calendar-publication-record',
         type: 'View',
@@ -3216,6 +3986,9 @@ function calendarPublicationDetails(): UiNode {
               { id: 'calendar-publication-image', type: 'Image', props: { alt: 'Post media' } },
             ]),
             ...publicationSummary('calendar-publication'),
+            field('calendar-publication-approval', 'Approval', [
+              copy('calendar-publication-approval-value', '—', 'body'),
+            ]),
           ]),
         ],
       },
@@ -3238,11 +4011,6 @@ function postPublicationHistory(): UiNode {
   return view('content-post-history', { gap: 'm' }, [
     card('content-post-history-card', [
       createHeadingNode('content-post-history-title', 'Publication history', 3),
-      copy(
-        'content-post-history-note',
-        'A rejected request is listed as Failed here. Publishing history shows the decision.',
-        'caption',
-      ),
       {
         id: 'content-post-history-record',
         type: 'View',
@@ -3285,6 +4053,17 @@ function postPublicationHistory(): UiNode {
                   header: 'Planned date & time',
                   minWidth: 180,
                   cell: { kind: 'dateTime', value: 'plannedAt' },
+                },
+                {
+                  id: 'approval',
+                  header: 'Approval',
+                  minWidth: 140,
+                  cell: {
+                    kind: 'badge',
+                    label: 'approval',
+                    labels: APPROVAL_LABELS,
+                    variant: 'soft',
+                  },
                 },
                 {
                   id: 'status',
@@ -3376,6 +4155,26 @@ function operationFailureMessage(): BindingExpression {
     fallback: eventOperationValue('errorMessage'),
   };
 }
+/*** Explain a failed composer upload; other states keep the Uploader's own validation message. */
+function composerUploadError(): BindingExpression {
+  return libraryOperationState(
+    ['composer-media-uploader'],
+    'error',
+    {
+      kind: 'lookup',
+      source: eventOperationValue('capability'),
+      cases: [
+        {
+          key: apiCapability('projects.social.media.upload'),
+          value: literal('Upload failed. Your post was not changed.'),
+        },
+      ],
+      fallback: eventOperationValue('errorMessage'),
+    },
+    { kind: 'transform', value: literal(null), transforms: ['string'] },
+  );
+}
+
 /*** Upload one image and attach it to the current draft only after the host accepted it. */
 function composerUpload(): readonly EventBinding[] {
   const mediaId = slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId');
@@ -3563,6 +4362,721 @@ function visibleWhen(
   return { componentId, componentType: 'View', props: { when: { value } } };
 }
 
+/***
+ * Provider-native metric names asked about per connection provider and source. The host's capability
+ * response stays authoritative for what is supported. LinkedIn publishes no metric names.
+ */
+const ANALYTICS_METRIC_IDS = {
+  'facebook-login:account': ['page_impressions', 'page_engaged_users'],
+  'facebook-login:publication': ['post_impressions', 'post_engaged_users'],
+  'instagram-login:account': [
+    'reach',
+    'views',
+    'accounts_engaged',
+    'total_interactions',
+    'likes',
+    'comments',
+    'shares',
+    'saves',
+    'replies',
+  ],
+  'instagram-login:publication': [
+    'reach',
+    'views',
+    'total_interactions',
+    'likes',
+    'comments',
+    'shares',
+    'saved',
+    'follows',
+    'profile_visits',
+    'ig_reels_avg_watch_time',
+    'ig_reels_video_view_total_time',
+  ],
+  'pinterest:account': ['IMPRESSION', 'SAVE', 'OUTBOUND_CLICK'],
+  'pinterest:publication': ['IMPRESSION', 'SAVE', 'OUTBOUND_CLICK'],
+};
+
+/*** An observation older than this at request time is reported as stale by Social. */
+const ANALYTICS_MAXIMUM_AGE_MS = 3_600_000;
+
+/*** A state entry that is never written, used where a requirement must count as missing. */
+function analyticsMissing(): BindingExpression {
+  return stateValue('analytics.unset');
+}
+
+/*** Read whether account totals or one published post is being measured. */
+function analyticsSource(): BindingExpression {
+  return sessionValue('analytics.source', 'account');
+}
+
+/*** Name the measured content; a publication source without a chosen post has none. */
+function analyticsContentKey(): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: analyticsSource(),
+    cases: [{ key: 'publication', value: stateValue('analytics.post.0.receipt.resourceId') }],
+    fallback: literal('account'),
+  };
+}
+
+/*** Identify the measured source so that a response is never shown under another selection. */
+function analyticsScopeKey(): BindingExpression {
+  return {
+    kind: 'string',
+    parts: [
+      stateValue('analytics.connectionId'),
+      literal('|'),
+      stateValue('analytics.targetId'),
+      literal('|'),
+      analyticsContentKey(),
+    ],
+  };
+}
+
+/*** Identify one retrieval by its measured source and requested reporting window. */
+function analyticsResultKey(): BindingExpression {
+  return {
+    kind: 'string',
+    parts: [
+      analyticsScopeKey(),
+      literal('|'),
+      stateValue('analytics.from'),
+      literal('|'),
+      stateValue('analytics.to'),
+    ],
+  };
+}
+
+/*** Read the metric names applicable to the chosen provider and source. */
+function analyticsCatalog(): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: {
+      kind: 'string',
+      parts: [stateValue('analytics.provider'), literal(':'), analyticsSource()],
+    },
+    cases: Object.entries(ANALYTICS_METRIC_IDS).map(([key, value]) => ({
+      key,
+      value: literal(value),
+    })),
+    fallback: analyticsMissing(),
+  };
+}
+
+/*** Read the chosen metric names; an empty choice counts as missing. */
+function analyticsMetrics(): BindingExpression {
+  const chosen = stateValue('analytics.metrics');
+  return {
+    kind: 'lookup',
+    source: { kind: 'transform', value: chosen, transforms: ['length'] },
+    cases: [{ key: 0, value: analyticsMissing() }],
+    fallback: chosen,
+  };
+}
+
+/*** Name the two exclusive host selections: an owned destination or a receipted publication. */
+function analyticsSelections() {
+  const connectionId = stateValue('analytics.connectionId');
+  const targetId = stateValue('analytics.targetId');
+  const post = (path: string) => stateValue(`analytics.post.0.${path}`);
+  return [
+    { mode: 'account', input: { connectionId, targetId }, required: { connectionId, targetId } },
+    {
+      mode: 'publication',
+      input: {
+        draftId: post('draftId'),
+        revision: post('revision'),
+        destinationIndex: post('destinationIndex'),
+        contentId: post('receipt.resourceId'),
+      },
+      required: { targetId, contentId: post('receipt.resourceId') },
+    },
+  ];
+}
+
+/*** Ask the host which of the applicable metric names it supports for the selected source. */
+function loadAnalyticsCapabilities(): readonly EventBinding[] {
+  const loaded = slotValue('projects.social.analytics.capabilities', SLOTS.analyticsCapabilities);
+  const requested = stateValue('analytics.requestedScope');
+  return [
+    deleteState('analytics.capabilityKey'),
+    deleteState('analytics.requestedScope'),
+    setState('analytics.requestedScope', analyticsScopeKey()),
+    ...analyticsSelections().map(({ mode, input, required }) =>
+      invoke(
+        'projects.social.analytics.capabilities',
+        { ...input, providerMetricIds: analyticsCatalog() },
+        {
+          result: SLOTS.analyticsCapabilities,
+          when: whenAll(
+            { ...required, catalog: analyticsCatalog(), mode: analyticsSource() },
+            { mode: literal(mode) },
+          ),
+        },
+      ),
+    ),
+    setState('analytics.capabilityKey', requested, whenAll({ requested, loaded })),
+  ];
+}
+
+/*** Require a chosen source, supported metrics and both window dates before retrieval. */
+function analyticsRetrieveRequirements() {
+  return {
+    values: {
+      scope: analyticsScopeKey(),
+      metrics: analyticsMetrics(),
+      from: stateValue('analytics.from'),
+      to: stateValue('analytics.to'),
+    },
+    expected: { scope: stateValue('analytics.capabilityKey') },
+  };
+}
+
+/*** Retrieve observations for the selected source over the chosen whole UTC days. */
+function retrieveAnalytics(): readonly EventBinding[] {
+  const loaded = slotValue('projects.social.analytics.retrieve', SLOTS.analyticsObservations);
+  const requested = stateValue('analytics.requestedResult');
+  const { values, expected } = analyticsRetrieveRequirements();
+  const boundary = (path: string, time: string): BindingExpression => ({
+    kind: 'string',
+    parts: [stateValue(path), literal(time)],
+  });
+  const window: BindingExpression = {
+    kind: 'object',
+    fields: {
+      startedAt: boundary('analytics.from', 'T00:00:00Z'),
+      endedAt: boundary('analytics.to', 'T23:59:59Z'),
+    },
+  };
+  return [
+    deleteState('analytics.resultKey'),
+    deleteState('analytics.requestedResult'),
+    setState('analytics.requestedResult', analyticsResultKey(), whenAll(values, expected)),
+    ...analyticsSelections().map(({ mode, input, required }) =>
+      invoke(
+        'projects.social.analytics.retrieve',
+        {
+          body: {
+            kind: 'object',
+            fields: {
+              ...input,
+              providerMetricIds: analyticsMetrics(),
+              maximumAgeMs: literal(ANALYTICS_MAXIMUM_AGE_MS),
+              window,
+            },
+          },
+        },
+        {
+          result: SLOTS.analyticsObservations,
+          when: whenAll(
+            { ...values, ...required, mode: analyticsSource() },
+            { ...expected, mode: literal(mode) },
+          ),
+        },
+      ),
+    ),
+    setState('analytics.resultKey', requested, whenAll({ requested, loaded })),
+  ];
+}
+
+/*** Forget every choice that depends on a changed part of the selection. */
+function clearAnalytics(...paths: readonly string[]): readonly EventBinding[] {
+  return [...paths, 'post', 'metrics', 'capabilityKey', 'resultKey'].map((path) =>
+    deleteState(`analytics.${path}`),
+  );
+}
+
+/*** Keep the capability entries of one support kind while they describe the current selection. */
+function analyticsCapabilityRows(
+  kind: 'supported' | 'unavailable' | 'unsupported',
+): BindingExpression {
+  const rows: BindingExpression = {
+    kind: 'project',
+    source: {
+      kind: 'filter',
+      source: slotValue('projects.social.analytics.capabilities', SLOTS.analyticsCapabilities),
+      rules: [{ path: 'availability.kind', value: literal(kind) }],
+    },
+    fields: {
+      id: 'metric.providerMetricId',
+      meaning: 'metric.meaning',
+      unit: 'metric.unit',
+      status: 'availability.kind',
+      reason: 'availability.reason',
+      scopes: 'availability.missingScopes',
+    },
+  };
+  const current = matchingRecords(
+    { scope: analyticsScopeKey() },
+    { scope: stateValue('analytics.capabilityKey') },
+  );
+  return matched(current, rows, literal([]));
+}
+
+/*** Read the observations of the current selection with the requested availability. */
+function analyticsObservations(
+  kind: 'available' | 'unavailable' | 'unsupported',
+): BindingExpression {
+  return {
+    kind: 'filter',
+    source: withFallback(
+      slotValue('projects.social.analytics.retrieve', SLOTS.analyticsObservations),
+      [],
+    ),
+    rules: [{ path: 'availability.kind', value: literal(kind) }],
+  };
+}
+
+/*** Flatten observations into table rows without converting units, values or windows. */
+function analyticsObservationRows(
+  kind: 'available' | 'unavailable' | 'unsupported',
+): BindingExpression {
+  const available = {
+    value: 'availability.value',
+    basis: 'availability.basis',
+    startedAt: 'window.startedAt',
+    endedAt: 'window.endedAt',
+    retrievedAt: 'retrievedAt',
+    freshness: 'freshness',
+    provider: 'provenance.provider',
+    accountId: 'provenance.accountId',
+    targetId: 'provenance.targetId',
+    contentId: 'provenance.contentId',
+  };
+  return {
+    kind: 'project',
+    source: analyticsObservations(kind),
+    fields: {
+      id: 'metric.providerMetricId',
+      meaning: 'metric.meaning',
+      unit: 'metric.unit',
+      ...(kind === 'available'
+        ? available
+        : {
+            status: 'availability.kind',
+            reason: 'availability.reason',
+            scopes: 'availability.missingScopes',
+          }),
+    },
+  };
+}
+
+/*** Show a retrieved region only while it describes the current selection and window. */
+function analyticsResultVisible(): BindingExpression {
+  return matched(
+    matchingRecords({ key: analyticsResultKey() }, { key: stateValue('analytics.resultKey') }),
+    literal(true),
+    literal(false),
+  );
+}
+
+/*** Report the latest analytics request truthfully while it runs or after it failed. */
+function analyticsRequestStatus(): BindingExpression {
+  const status = (loading: string, failed: string): BindingExpression => ({
+    kind: 'lookup',
+    source: eventOperationValue('status'),
+    cases: [
+      { key: 'loading', value: literal(loading) },
+      {
+        key: 'error',
+        value: {
+          kind: 'lookup',
+          source: eventOperationValue('errorCode'),
+          cases: [
+            {
+              key: 'invalid_social_capability_request',
+              value: literal('The host rejected this selection or reporting window.'),
+            },
+          ],
+          fallback: literal(failed),
+        },
+      },
+    ],
+    fallback: literal(''),
+  });
+  return {
+    kind: 'lookup',
+    source: eventOperationValue('capability'),
+    cases: [
+      {
+        key: apiCapability('projects.social.connections.destinations.list'),
+        value: status('Loading destinations…', 'Destinations could not be loaded.'),
+      },
+      {
+        key: apiCapability('projects.social.analytics.capabilities'),
+        value: status(
+          'Checking metric availability…',
+          'Metric availability could not be loaded. Nothing is assumed to be supported.',
+        ),
+      },
+      {
+        key: apiCapability('projects.social.analytics.retrieve'),
+        value: status(
+          'Loading analytics…',
+          'Analytics are unavailable because the request failed. No values are shown.',
+        ),
+      },
+    ],
+    fallback: literal(''),
+  };
+}
+
+/*** Explain the first missing choice before analytics can be loaded. */
+function analyticsHint(): BindingExpression {
+  const step = (values: Record<string, BindingExpression>, next: BindingExpression, hint: string) =>
+    matched(matchingRecords(values), next, literal(hint));
+  const dates = step(
+    { from: stateValue('analytics.from'), to: stateValue('analytics.to') },
+    literal(''),
+    'Choose the first and last day of the reporting window.',
+  );
+  const metrics = step(
+    { metrics: analyticsMetrics() },
+    dates,
+    'Select at least one supported metric.',
+  );
+  const post = step(
+    { contentId: analyticsContentKey() },
+    metrics,
+    'Choose a published post of this destination.',
+  );
+  const catalog = step(
+    { catalog: analyticsCatalog() },
+    post,
+    'No metric names are published for this provider, so nothing can be requested.',
+  );
+  return step(
+    {
+      connectionId: stateValue('analytics.connectionId'),
+      targetId: stateValue('analytics.targetId'),
+    },
+    catalog,
+    'Choose a provider, account and destination.',
+  );
+}
+
+/*** Offer host records as Select options. */
+function analyticsOptions(
+  source: BindingExpression,
+  value: string,
+  label: string,
+): BindingExpression {
+  return { kind: 'project', source: withFallback(source, []), fields: { value, label } };
+}
+
+/*** Bind one Analytics Select to session state and reset what depends on it. */
+function analyticsSelect(
+  componentId: string,
+  path: string,
+  fallback: string,
+  then: readonly EventBinding[],
+  options?: BindingExpression,
+): ComponentDataBindingRegistry[string] {
+  return {
+    componentId,
+    componentType: 'Select',
+    props: {
+      value: { value: sessionValue(`analytics.${path}`, fallback) },
+      ...(options === undefined ? {} : { options: { value: options } }),
+    },
+    events: {
+      valueChange: [
+        setState(`analytics.${path}`, {
+          capability: 'select.valueChange' as Capability['id'],
+          path: 'payload.value',
+        }),
+        ...then,
+      ],
+    },
+  };
+}
+
+/*** Bind one reporting window boundary. */
+function analyticsDate(componentId: string, path: string): ComponentDataBindingRegistry[string] {
+  return setSessionValue(
+    componentId,
+    'DatePicker',
+    'valueChange',
+    'datePicker.valueChange',
+    'payload.value',
+    `analytics.${path}`,
+    null,
+  );
+}
+
+/*** Bind the text of one repeated observation card. */
+function analyticsCardBinding(): ComponentDataBindingRegistry[string] {
+  const basis: BindingExpression = {
+    kind: 'lookup',
+    source: itemValue('availability.basis'),
+    cases: [
+      { key: 'measured', value: literal('Measured') },
+      { key: 'estimated', value: literal('Estimated') },
+    ],
+    fallback: literal('Measured or estimated not stated'),
+  };
+  return {
+    componentId: 'analytics-metric-card',
+    componentType: 'MetricCard',
+    props: {
+      label: { value: itemValue('metric.providerMetricId') },
+      value: {
+        value: {
+          kind: 'transform',
+          value: itemValue('availability.value'),
+          transforms: ['string'],
+        },
+      },
+      description: {
+        value: {
+          kind: 'string',
+          parts: [literal('Unit: '), itemValue('metric.unit'), literal(' · '), basis],
+        },
+      },
+    },
+  };
+}
+
+/*** Bind the Analytics workspace to the published Projects analytics operations. */
+function analyticsBindings(): ComponentDataBindingRegistry {
+  const connections = slotValue('projects.social.connections.list', SLOTS.connections);
+  const drafts = slotValue('projects.social.drafts.list', SLOTS.drafts);
+  const destinations = slotValue(
+    'projects.social.connections.destinations.list',
+    SLOTS.analyticsDestinations,
+  );
+  const firstTarget = slotValue(
+    'projects.social.connections.destinations.list',
+    SLOTS.analyticsDestinations,
+    '0.target.targetId',
+  );
+  const requirements = analyticsRetrieveRequirements();
+  const connectionCount: BindingExpression = {
+    kind: 'transform',
+    value: connections,
+    transforms: ['length'],
+  };
+  const rows = (componentId: string, value: BindingExpression) =>
+    textBinding(componentId, value, 'DataTable', 'rows');
+  return {
+    'analytics-provider-filter': analyticsSelect(
+      'analytics-provider-filter',
+      'provider',
+      '',
+      clearAnalytics('connectionId', 'targetId', 'destinations'),
+    ),
+    'analytics-account-filter': analyticsSelect(
+      'analytics-account-filter',
+      'connectionId',
+      '',
+      [
+        ...clearAnalytics('targetId', 'destinations'),
+        invoke(
+          'projects.social.connections.destinations.list',
+          { connectionId: stateValue('analytics.connectionId'), operation: 'publish' },
+          { result: SLOTS.analyticsDestinations },
+        ),
+        setState('analytics.destinations', destinations, whenAll({ destinations })),
+        setState('analytics.targetId', firstTarget, whenAll({ firstTarget })),
+        ...loadAnalyticsCapabilities(),
+      ],
+      analyticsOptions(
+        {
+          kind: 'filter',
+          source: connections,
+          rules: [{ path: 'provider', value: stateValue('analytics.provider') }],
+        },
+        'connectionId',
+        'accountId',
+      ),
+    ),
+    'analytics-destination-filter': analyticsSelect(
+      'analytics-destination-filter',
+      'targetId',
+      '',
+      [...clearAnalytics(), ...loadAnalyticsCapabilities()],
+      analyticsOptions(stateValue('analytics.destinations'), 'target.targetId', 'target.accountId'),
+    ),
+    'analytics-source-filter': analyticsSelect('analytics-source-filter', 'source', 'account', [
+      ...clearAnalytics(),
+      ...loadAnalyticsCapabilities(),
+    ]),
+    'analytics-connections-status': {
+      componentId: 'analytics-connections-status',
+      componentType: 'Text',
+      props: {
+        text: {
+          value: {
+            kind: 'lookup',
+            source: connectionCount,
+            cases: [
+              { key: 0, value: literal('No channels are connected. Connect one in Channels.') },
+            ],
+            fallback: {
+              kind: 'string',
+              parts: [connectionCount, literal(' channel connections available.')],
+            },
+          },
+          loading: { state: 'loading', value: literal('Loading channels…') },
+          error: { state: 'error', value: literal('Channels could not be loaded.') },
+        },
+      },
+    },
+    'analytics-post-picker': visibleWhen(
+      'analytics-post-picker',
+      matched(
+        matchingRecords({ source: analyticsSource() }, { source: literal('publication') }),
+        literal(true),
+        literal(false),
+      ),
+    ),
+    'analytics-drafts-status': {
+      componentId: 'analytics-drafts-status',
+      componentType: 'Text',
+      props: {
+        text: {
+          value: {
+            kind: 'lookup',
+            source: { kind: 'transform', value: drafts, transforms: ['length'] },
+            cases: [{ key: 0, value: literal('No posts exist yet.') }],
+            fallback: {
+              kind: 'string',
+              parts: [
+                { kind: 'transform', value: drafts, transforms: ['length'] },
+                literal(' posts available.'),
+              ],
+            },
+          },
+          loading: { state: 'loading', value: literal('Loading posts…') },
+          error: { state: 'error', value: literal('Posts could not be loaded.') },
+        },
+      },
+    },
+    'analytics-draft-filter': analyticsSelect(
+      'analytics-draft-filter',
+      'draftId',
+      '',
+      clearAnalytics(),
+      analyticsOptions(drafts, 'id', 'content.title'),
+    ),
+    'analytics-publications-table': {
+      componentId: 'analytics-publications-table',
+      componentType: 'DataTable',
+      props: {
+        rows: {
+          value: {
+            kind: 'filter',
+            source: withFallback(itemValue('publications'), []),
+            rules: [
+              { path: 'connectionId', value: stateValue('analytics.connectionId') },
+              { path: 'destination', value: stateValue('analytics.targetId') },
+              { path: 'status', value: literal('succeeded') },
+            ],
+            existence: [{ operator: 'exists', path: 'receipt.resourceId' }],
+          },
+        },
+      },
+      events: {
+        action: [
+          ...clearAnalytics(),
+          setState('analytics.post', {
+            kind: 'filter',
+            source: itemValue('publications'),
+            rules: [
+              {
+                path: 'runId',
+                value: {
+                  capability: 'dataTable.action' as Capability['id'],
+                  path: 'payload.rowId',
+                },
+              },
+            ],
+          }),
+          ...loadAnalyticsCapabilities(),
+        ],
+      },
+    },
+    'analytics-post-selected': textBinding('analytics-post-selected', {
+      kind: 'fallback',
+      value: {
+        kind: 'string',
+        parts: [
+          literal('Selected post: '),
+          stateValue('analytics.post.0.title'),
+          literal(' · revision '),
+          stateValue('analytics.post.0.revision'),
+        ],
+      },
+      fallback: literal('No published post selected.'),
+    }),
+    'analytics-metric-table': {
+      componentId: 'analytics-metric-table',
+      componentType: 'DataTable',
+      props: {
+        rows: { value: analyticsCapabilityRows('supported') },
+        selectedRowIds: { value: withFallback(stateValue('analytics.metrics'), []) },
+      },
+      events: {
+        selectionChange: [
+          deleteState('analytics.resultKey'),
+          setState('analytics.metrics', {
+            capability: 'dataTable.selectionChange' as Capability['id'],
+            path: 'payload.selectedRowIds',
+          }),
+        ],
+      },
+    },
+    'analytics-unsupported-table': rows(
+      'analytics-unsupported-table',
+      analyticsCapabilityRows('unsupported'),
+    ),
+    'analytics-unready-table': rows(
+      'analytics-unready-table',
+      analyticsCapabilityRows('unavailable'),
+    ),
+    'analytics-capabilities-load': pressBinding(
+      'analytics-capabilities-load',
+      'Button',
+      loadAnalyticsCapabilities(),
+    ),
+    'analytics-window-from': analyticsDate('analytics-window-from', 'from'),
+    'analytics-window-to': analyticsDate('analytics-window-to', 'to'),
+    'analytics-load': {
+      componentId: 'analytics-load',
+      componentType: 'Button',
+      props: { disabled: { value: unavailable(requirements) } },
+      events: { press: [...retrieveAnalytics()] },
+    },
+    'analytics-hint': textBinding('analytics-hint', analyticsHint()),
+    'analytics-status': textBinding('analytics-status', analyticsRequestStatus()),
+    'analytics-results': visibleWhen('analytics-results', analyticsResultVisible()),
+    'analytics-empty': visibleWhen('analytics-empty', {
+      kind: 'lookup',
+      source: {
+        kind: 'transform',
+        value: slotValue('projects.social.analytics.retrieve', SLOTS.analyticsObservations),
+        transforms: ['length'],
+      },
+      cases: [{ key: 0, value: literal(true) }],
+      fallback: literal(false),
+    }),
+    'analytics-metric-card': analyticsCardBinding(),
+    'analytics-observation-table': rows(
+      'analytics-observation-table',
+      analyticsObservationRows('available'),
+    ),
+    'analytics-unavailable-table': rows(
+      'analytics-unavailable-table',
+      analyticsObservationRows('unavailable'),
+    ),
+    'analytics-not-supported-table': rows(
+      'analytics-not-supported-table',
+      analyticsObservationRows('unsupported'),
+    ),
+  };
+}
+
 /*** Select one pending request and prepare the preview of exactly the revision it pins. */
 function selectApproval(): readonly EventBinding[] {
   const rowId: BindingExpression = {
@@ -3642,7 +5156,7 @@ function approvalDecision(
         ),
         setState('approval.decision', response('status'), decided),
         trackApprovalDecision(),
-        { target: queueInvocation(), when: decided },
+        { target: calendarListInvocation(), when: decided },
         { target: contentInvocation(), when: decided },
         setState('approval.activePane', literal('master'), decided),
         deleteState('approval.runId', decided),
@@ -3723,146 +5237,14 @@ function publishedRows(): BindingExpression {
   );
 }
 
-/*** Label the decision read for the publication selected in the Content Hub. */
-function contentApprovalLabel(): BindingExpression {
-  const approval = (path: string) =>
-    slotValue('projects.social.publications.approval.status', SLOTS.approval, path);
-  return matched(
-    matchingRecords(
-      { runId: approval('runId'), status: approval('status') },
-      { runId: stateValue('content.selectedRow.0.runId') },
-    ),
-    valueLabel(approval('status'), APPROVAL_LABELS, '—'),
-    literal('—'),
-  );
-}
-
-/*** Label the decision of the publication selected on the Calendar; finished runs show none. */
-function selectedQueueApprovalLabel(): BindingExpression {
-  const selected = (status: string): BindingExpression => ({
-    kind: 'transform',
-    value: {
-      kind: 'filter',
-      source: queueRows(),
-      rules: [
-        { path: 'id', value: withFallback(stateValue('queue.selectedPublicationId'), '') },
-        { path: 'approval', value: literal(status) },
-      ],
-    },
-    transforms: ['length'],
-  });
-  return Object.entries(APPROVAL_LABELS).reduce<BindingExpression>(
-    (fallback, [status, label]) => ({
-      kind: 'lookup',
-      source: selected(status),
-      cases: [{ key: 1, value: literal(label) }],
-      fallback,
-    }),
-    literal(''),
-  );
-}
-
 /*** Bind every workspace control to released Runtime events and trusted-host operations. */
 const bindings: ComponentDataBindingRegistry = {
-  'channels-master-detail': {
-    componentId: 'channels-master-detail',
-    componentType: 'MasterDetail',
-    props: { activePane: { value: sessionValue('channels.activePane', 'master') } },
-  },
-  'channels-provider': setSessionValue(
-    'channels-provider',
-    'Select',
-    'valueChange',
-    'select.valueChange',
-    'payload.value',
-    'channels.provider',
-    'instagram-login',
-  ),
-  'channels-connect': pressBinding('channels-connect', 'Button', [
-    ...connectProviderInvocations('channels.provider'),
-  ]),
-  'channels-table': {
-    componentId: 'channels-table',
-    componentType: 'DataTable',
-    props: {
-      rows: {
-        value: withFallback(slotValue('projects.social.connections.list', SLOTS.connections), []),
-      },
-      activeRowId: { value: sessionValue('channels.connectionId', '') },
-    },
-    events: {
-      rowActivate: selectChannelBindings({
-        capability: 'dataTable.rowActivate',
-        path: 'payload.rowId',
-      }),
-      action: selectChannelBindings({ capability: 'dataTable.action', path: 'payload.rowId' }),
-    },
-  },
-  'channels-supported-table': {
-    componentId: 'channels-supported-table',
-    componentType: 'DataTable',
-    events: {
-      action: [
-        ...connectProviderInvocations({ capability: 'dataTable.action', path: 'payload.rowId' }),
-      ],
-    },
-  },
-  'channels-back': pressBinding('channels-back', 'Button', [
-    setState('channels.activePane', literal('master')),
-  ]),
-  'channels-connection-id': textBinding(
-    'channels-connection-id',
-    withFallback(selectedChannelConnectionId(), 'No channel selected.'),
-  ),
-  'channels-destination-id': textBinding(
-    'channels-destination-id',
-    withFallback(selectedChannelTargetId(), 'No destination available.'),
-  ),
-  'channels-health': textBinding(
-    'channels-health',
-    withFallback(
-      slotValue('projects.social.connections.health', 'social-manager.channel.health', 'status'),
-      'Unavailable',
-    ),
-    'Badge',
-    'children',
-  ),
-  'channels-refresh': pressBinding('channels-refresh', 'Button', [
-    invoke(
-      'projects.social.connections.refresh',
-      { connectionId: selectedChannelConnectionId() },
-      { when: selectedChannelWhen() },
-    ),
-    invoke(
-      'projects.social.connections.health',
-      { connectionId: selectedChannelConnectionId() },
-      { result: 'social-manager.channel.health', when: selectedChannelWhen() },
-    ),
-    ...refreshConnections(),
-  ]),
-  'channels-reconnect': pressBinding('channels-reconnect', 'Button', [
-    invoke(
-      'projects.social.connections.reconnect',
-      { connectionId: selectedChannelConnectionId() },
-      { when: selectedChannelWhen() },
-    ),
-    ...refreshConnections(),
-  ]),
-  'channels-disconnect': pressBinding('channels-disconnect', 'Button', [
-    invoke(
-      'projects.social.connections.disconnect',
-      { connectionId: selectedChannelConnectionId(), targetId: selectedChannelTargetId() },
-      { when: selectedChannelTargetWhen() },
-    ),
-    setState('channels.connectionId', literal('')),
-    setState('channels.targetId', literal('')),
-    setState('channels.activePane', literal('master')),
-    ...refreshConnections(),
-  ]),
+  ...connectionControlBindings('channels', 'channels-connect', 'channels.provider'),
+  ...channelManagementBindings(),
   'onboarding-continue': navigate('onboarding-continue', 'Button', '/calendar'),
-  'more-channels': navigate('more-channels', 'Button', '/channels'),
-  'more-assets': navigate('more-assets', 'Button', '/library'),
-  'more-analytics': navigate('more-analytics', 'Button', '/insights'),
+  'more-channels': navigate('more-channels', 'Card', '/channels'),
+  'more-assets': navigate('more-assets', 'Card', '/library'),
+  'more-analytics': navigate('more-analytics', 'Card', '/insights'),
   'content-master-detail': {
     componentId: 'content-master-detail',
     componentType: 'MasterDetail',
@@ -3958,6 +5340,7 @@ const bindings: ComponentDataBindingRegistry = {
             kind: 'project',
             source: itemValue('publications'),
             fields: {
+              approval: 'approvalStatus',
               destination: 'destination',
               id: 'runId',
               plannedAt: 'plannedAt',
@@ -4040,32 +5423,8 @@ const bindings: ComponentDataBindingRegistry = {
     ...afterDraftSaved(refreshContent()),
   ]),
   'onboarding-ai-provider': setAiProviderMetadata('onboarding-ai-provider'),
-  'onboarding-provider': setSessionValue(
-    'onboarding-provider',
-    'Select',
-    'valueChange',
-    'select.valueChange',
-    'payload.value',
-    'connection.provider',
-    'instagram-login',
-  ),
-  'onboarding-connect-provider': pressBinding('onboarding-connect-provider', 'Button', [
-    ...connectProviderInvocations('connection.provider'),
-  ]),
-  'onboarding-connection-attempt': textBinding(
-    'onboarding-connection-attempt',
-    withFallback(
-      slotValue('projects.social.connections.connect', SLOTS.connect, 'authorizationUrl'),
-      'No provider authorization request has been started.',
-    ),
-  ),
-  'onboarding-connection-status': textBinding(
-    'onboarding-connection-status',
-    withFallback(
-      slotValue('projects.social.connections.list', SLOTS.connections, '0.provider'),
-      'No connected provider accounts are available yet.',
-    ),
-  ),
+  'workspace-name': sessionInput('workspace-name', 'TextInput', 'workspace.name', ''),
+  ...connectionControlBindings('onboarding', 'onboarding-connect-provider', 'connection.provider'),
   'library-media-uploader': {
     componentId: 'library-media-uploader',
     componentType: 'Uploader',
@@ -4134,13 +5493,11 @@ const bindings: ComponentDataBindingRegistry = {
       ],
     },
   },
-  'library-use-in-post': pressBinding('library-use-in-post', 'Button', libraryUseInPost()),
+  ...libraryUsageBindings('library'),
+  ...libraryUsageBindings('library-compact'),
+  'library-usage-error': libraryUsageError('library'),
+  'library-compact-usage-error': libraryUsageError('library-compact'),
   'library-delete-media': pressBinding('library-delete-media', 'Button', libraryDeleteMedia()),
-  'library-compact-use-in-post': pressBinding(
-    'library-compact-use-in-post',
-    'Button',
-    libraryUseInPost(),
-  ),
   'library-compact-delete-media': pressBinding(
     'library-compact-delete-media',
     'Button',
@@ -4233,7 +5590,7 @@ const bindings: ComponentDataBindingRegistry = {
           fallback: literal(''),
         },
       },
-      rows: { value: queueRows() },
+      rows: { value: scheduledPublicationRows() },
       timeZone: { value: workspaceTimeZone() },
     },
     events: {
@@ -4257,7 +5614,7 @@ const bindings: ComponentDataBindingRegistry = {
     ...refreshPublications(),
   ]),
   'approvals-refresh': pressBinding('approvals-refresh', 'Button', [
-    { target: queueInvocation() },
+    { target: calendarListInvocation() },
     { target: contentInvocation() },
   ]),
   'approvals-master-detail': {
@@ -4327,7 +5684,7 @@ const bindings: ComponentDataBindingRegistry = {
     ...refreshContent(),
   ]),
   'content-refresh': pressBinding('content-refresh', 'Button', [
-    { target: queueInvocation() },
+    { target: calendarListInvocation() },
     ...refreshContent(),
   ]),
   'content-awaiting-approval': visibleWhen(
@@ -4337,11 +5694,11 @@ const bindings: ComponentDataBindingRegistry = {
   'content-review-approvals': navigate('content-review-approvals', 'Button', '/approvals'),
   'content-publication-approval-value': textBinding(
     'content-publication-approval-value',
-    contentApprovalLabel(),
+    valueLabel(stateValue('content.selectedRow.0.approvalStatus'), APPROVAL_LABELS, '—'),
   ),
-  'calendar-publication-approval': textBinding(
-    'calendar-publication-approval',
-    selectedQueueApprovalLabel(),
+  'calendar-publication-approval-value': textBinding(
+    'calendar-publication-approval-value',
+    valueLabel(itemValue('approval'), APPROVAL_LABELS, '—'),
   ),
   'history-list': {
     componentId: 'history-list',
@@ -4405,21 +5762,18 @@ const bindings: ComponentDataBindingRegistry = {
     kind: 'string',
     parts: [literal('Time zone: '), workspaceTimeZone()],
   }),
-  'workspace-timezone': setSessionValue(
+  'workspace-timezone': sessionInput(
     'workspace-timezone',
     'Select',
-    'valueChange',
-    'select.valueChange',
-    'payload.value',
     'workspace.timeZone',
     'Europe/Zurich',
   ),
   'composer-connection-choice': {
     componentId: 'composer-connection-choice',
-    componentType: 'Chip',
+    componentType: 'Button',
     props: {
-      children: { value: providerLabel(itemValue('provider')) },
-      selected: { value: isSelected('connectionId', `draft.connectionId`) },
+      children: { value: connectionChoiceLabel() },
+      variant: { value: choiceVariant(isSelected('connectionId', `draft.connectionId`)) },
     },
     events: {
       press: [
@@ -4447,10 +5801,10 @@ const bindings: ComponentDataBindingRegistry = {
   },
   'composer-destination-choice': {
     componentId: 'composer-destination-choice',
-    componentType: 'Chip',
+    componentType: 'Button',
     props: {
       children: { value: itemValue('target.accountId') },
-      selected: { value: isSelected('target.targetId', 'draft.targetId') },
+      variant: { value: choiceVariant(isSelected('target.targetId', 'draft.targetId')) },
     },
     events: {
       press: [setState('draft.targetId', itemValue('target.targetId')), ...autosaveDraft()],
@@ -4472,10 +5826,17 @@ const bindings: ComponentDataBindingRegistry = {
     componentType: 'View',
     props: { when: { value: hasValue('draft.mediaId') } },
   },
+  'composer-media-unavailable': visibleWhen('composer-media-unavailable', {
+    kind: 'lookup',
+    source: hasValue('content.selected-media'),
+    cases: [{ key: true, value: literal(false) }],
+    fallback: hasValue('draft.mediaId'),
+  }),
   'composer-media-uploader': {
     componentId: 'composer-media-uploader',
     componentType: 'Uploader',
     props: {
+      errorText: { value: composerUploadError() },
       actionLabel: {
         value: {
           kind: 'lookup',
@@ -4603,165 +5964,279 @@ const bindings: ComponentDataBindingRegistry = {
   'composer-publication-status': textBinding('composer-publication-status', composerFeedback()),
   'library-compose': navigate('library-compose', 'Button', '/calendar'),
   'analytics-open-audit': navigate('analytics-open-audit', 'Button', '/audit'),
+  ...analyticsBindings(),
 };
 
-/*** Create the portable analytics layout without inventing provider metrics or result contracts. */
+/*** Describe one text column of an Analytics table. */
+function analyticsColumn(
+  id: string,
+  header: string,
+  labels?: Readonly<Record<string, string>>,
+  minWidth = 140,
+) {
+  return {
+    id,
+    header,
+    minWidth,
+    cell: { kind: 'text' as const, value: id, ...(labels === undefined ? {} : { labels }) },
+  };
+}
+
+/*** Describe one timestamp column of an Analytics table. */
+function analyticsTimeColumn(id: string, header: string) {
+  return { id, header, minWidth: 180, cell: { kind: 'dateTime' as const, value: id } };
+}
+
+/*** Describe one Analytics table; rows arrive only from host responses. */
+function analyticsTable(
+  id: string,
+  columns: readonly object[],
+  emptyTitle: string,
+  rowKey = 'id',
+): UiNode {
+  return {
+    id,
+    type: 'DataTable',
+    props: { rows: [], rowKey, density: 'compact', emptyTitle, emptyDescription: '', columns },
+  };
+}
+
+/*** Describe the availability columns shared by capability and observation gaps. */
+function analyticsGapColumns() {
+  return [
+    analyticsColumn('id', 'Metric'),
+    analyticsColumn('status', 'Availability', {
+      unsupported: 'Unsupported',
+      unavailable: 'Unavailable',
+    }),
+    analyticsColumn('reason', 'Reason', {
+      hidden: 'Hidden by the provider',
+      'missing-permission': 'Missing permission',
+      'not-ready': 'Not ready',
+      'provider-unavailable': 'Provider unavailable',
+    }),
+    analyticsColumn('scopes', 'Missing scopes'),
+  ];
+}
+
+/*** Create the Analytics selection controls in the order in which they depend on each other. */
+function analyticsFilters(): UiNode {
+  const select = (id: string, label: string, options: readonly object[] = []): UiNode => ({
+    id,
+    type: 'Select',
+    props: { label, value: '', options },
+  });
+  return view('analytics-filters', { direction: { base: 'column', md: 'row' }, gap: 's' }, [
+    select('analytics-provider-filter', 'Provider', [
+      { value: 'facebook-login', label: 'Facebook Pages' },
+      { value: 'instagram-login', label: 'Instagram' },
+      { value: 'linkedin', label: 'LinkedIn' },
+      { value: 'pinterest', label: 'Pinterest' },
+    ]),
+    select('analytics-account-filter', 'Account'),
+    select('analytics-destination-filter', 'Destination'),
+    select('analytics-source-filter', 'Measure', [
+      { value: 'account', label: 'Account totals' },
+      { value: 'publication', label: 'One published post' },
+    ]),
+  ]);
+}
+
+/*** Create the choice of one receipted publication of the selected destination. */
+function analyticsPostPicker(): UiNode {
+  return view('analytics-post-picker', { gap: 's' }, [
+    card('analytics-post-card', [
+      sectionHeader('analytics-post', 'Published post'),
+      copy('analytics-drafts-status', 'Loading posts…', 'bodySmall'),
+      {
+        id: 'analytics-draft-filter',
+        type: 'Select',
+        props: { label: 'Post', value: '', options: [] },
+      },
+      {
+        id: 'analytics-post-record',
+        type: 'View',
+        props: {},
+        repeat: {
+          source: withFallback(
+            {
+              kind: 'filter',
+              source: slotValue('projects.social.drafts.list', SLOTS.drafts),
+              rules: [{ path: 'id', value: stateValue('analytics.draftId') }],
+            },
+            [],
+          ),
+          itemAlias: 'item',
+          keyPath: 'id',
+          empty: [copy('analytics-post-none', 'Choose a post to see its publications.', 'body')],
+        },
+        children: [
+          analyticsTable(
+            'analytics-publications-table',
+            [
+              analyticsColumn('title', 'Post', undefined, 200),
+              analyticsTimeColumn('plannedAt', 'Planned'),
+              analyticsColumn('revision', 'Revision'),
+              {
+                id: 'analyze',
+                header: 'Actions',
+                minWidth: 120,
+                cell: { kind: 'action', actionId: 'analyze', label: 'title', variant: 'ghost' },
+              },
+            ],
+            'No publication of this post was confirmed for this destination',
+            'runId',
+          ),
+        ],
+      },
+      copy('analytics-post-selected', 'No published post selected.', 'bodySmall'),
+    ]),
+  ]);
+}
+
+/*** Create the provider-native metric choice from the host's capability response. */
+function analyticsMetricChoice(): UiNode {
+  return card('analytics-metric-choice-card', [
+    sectionHeader('analytics-metric-choice', 'Metrics', [
+      action('analytics-capabilities-load', 'Check availability', { variant: 'outline' }),
+    ]),
+    analyticsTable(
+      'analytics-metric-table',
+      [
+        analyticsColumn('id', 'Metric'),
+        analyticsColumn('meaning', 'Meaning', undefined, 280),
+        analyticsColumn('unit', 'Unit'),
+      ],
+      'No supported metrics to show',
+    ),
+    analyticsTable(
+      'analytics-unsupported-table',
+      analyticsGapColumns(),
+      'No metric was declared unsupported',
+    ),
+    analyticsTable(
+      'analytics-unready-table',
+      analyticsGapColumns(),
+      'No metric was declared unavailable',
+    ),
+  ]);
+}
+
+/*** Create the reporting window and the retrieval action. */
+function analyticsWindowCard(): UiNode {
+  const date = (id: string, label: string): UiNode => ({
+    id,
+    type: 'DatePicker',
+    props: { label, value: null },
+  });
+  return card('analytics-window-card', [
+    sectionHeader('analytics-window', 'Reporting window'),
+    view('analytics-window-dates', { direction: { base: 'column', md: 'row' }, gap: 's' }, [
+      date('analytics-window-from', 'From (UTC day)'),
+      date('analytics-window-to', 'To (UTC day)'),
+    ]),
+    copy(
+      'analytics-window-note',
+      'Lifetime and snapshot metrics ignore this window. Each result lists the window it covers. Results older than one hour are marked stale.',
+      'bodySmall',
+    ),
+    copy('analytics-hint', '', 'bodySmall'),
+    action('analytics-load', 'Load analytics', { disabled: true }),
+    copy('analytics-status', '', 'bodySmall'),
+  ]);
+}
+
+/*** Create the retrieved observations and every gap among them. */
+function analyticsResults(): UiNode {
+  return view('analytics-results', { gap: 'm' }, [
+    view('analytics-empty', {}, [
+      copy('analytics-empty-copy', 'The provider returned no observations.', 'body'),
+    ]),
+    {
+      id: 'analytics-metrics',
+      type: 'View',
+      props: { direction: { base: 'column', md: 'row' }, wrap: true, gap: 'm' },
+      children: [
+        {
+          id: 'analytics-metric-card',
+          type: 'MetricCard',
+          props: { label: '', value: '' },
+          repeat: {
+            source: analyticsObservations('available'),
+            itemAlias: 'item',
+            keyPath: 'metric.providerMetricId',
+          },
+        },
+      ],
+    },
+    card('analytics-observation-card', [
+      sectionHeader('analytics-observation', 'Observations'),
+      analyticsTable(
+        'analytics-observation-table',
+        [
+          analyticsColumn('id', 'Metric'),
+          analyticsColumn('value', 'Value'),
+          analyticsColumn('unit', 'Unit'),
+          analyticsColumn('basis', 'Basis (blank: not stated)', {
+            measured: 'Measured',
+            estimated: 'Estimated',
+          }),
+          analyticsTimeColumn('startedAt', 'Window start'),
+          analyticsTimeColumn('endedAt', 'Window end'),
+          analyticsTimeColumn('retrievedAt', 'Retrieved'),
+          analyticsColumn('freshness', 'Freshness', { fresh: 'Fresh', stale: 'Stale' }),
+          analyticsColumn('provider', 'Provider', SOCIAL_PROVIDER_LABELS),
+          analyticsColumn('accountId', 'Account'),
+          analyticsColumn('targetId', 'Destination'),
+          analyticsColumn('contentId', 'Post ID'),
+        ],
+        'No measured or estimated values are available',
+      ),
+      analyticsTable(
+        'analytics-unavailable-table',
+        analyticsGapColumns(),
+        'No metric was reported unavailable',
+      ),
+      analyticsTable(
+        'analytics-not-supported-table',
+        analyticsGapColumns(),
+        'No metric was reported unsupported',
+      ),
+    ]),
+  ]);
+}
+
+/*** Create the responsive Analytics workspace; every figure comes from a host observation. */
 function analyticsScreen(): ScreenSpec {
   return {
     id: 'analytics',
     name: 'Analytics',
     title: 'Analytics',
-    description: 'Analytics dashboard that distinguishes unavailable data from measured outcomes.',
+    description: 'Provider-native observations for one owned destination or published post.',
     dataLoaders: [
-      {
-        capability: apiCapability('projects.social.analytics.capabilities'),
-        result: SLOTS.analyticsCapabilities,
-      },
+      { capability: apiCapability('projects.social.connections.list'), result: SLOTS.connections },
+      { capability: apiCapability('projects.social.drafts.list'), result: SLOTS.drafts },
     ],
     root: workspaceRoot(
       'analytics',
       workspaceAppBar('analytics-workspace-header'),
       { scroll: true, width: 'wide' },
       [
-        view(
-          'analytics-header',
-          { direction: { base: 'column', md: 'row' }, justify: 'space-between', gap: 'm' },
-          [
-            view('analytics-heading', { gap: 'xs' }, [
-              createHeadingNode('analytics-title', 'Analytics', 1),
-              copy(
-                'analytics-subtitle',
-                'Track available social performance measurements.',
-                'lead',
-              ),
-            ]),
-            view('analytics-filters', { direction: { base: 'column', md: 'row' }, gap: 's' }, [
-              {
-                id: 'analytics-provider-filter',
-                type: 'Select',
-                props: { label: 'Provider', value: '', options: [], disabled: true },
-              },
-              {
-                id: 'analytics-destination-filter',
-                type: 'Select',
-                props: { label: 'Destination', value: '', options: [], disabled: true },
-              },
-              {
-                id: 'analytics-range-filter',
-                type: 'Select',
-                props: { label: 'Date range', value: '', options: [], disabled: true },
-              },
-            ]),
-          ],
-        ),
+        view('analytics-heading', { gap: 'xs' }, [
+          createHeadingNode('analytics-title', 'Analytics', 1),
+          copy('analytics-subtitle', 'Track available social performance measurements.', 'lead'),
+        ]),
+        analyticsFilters(),
+        copy('analytics-connections-status', 'Loading channels…', 'bodySmall'),
+        analyticsPostPicker(),
+        analyticsMetricChoice(),
+        analyticsWindowCard(),
+        analyticsResults(),
         copy(
-          'analytics-unavailable',
-          'Provider, destination, and date-range options await the host analytics capability contract.',
+          'analytics-comparison-note',
+          'No trend chart or channel ranking is shown: providers report one total per metric and window, and unlike metrics are not comparable.',
           'bodySmall',
         ),
-        view('analytics-metrics', { direction: { base: 'column', md: 'row' }, gap: 'm' }, [
-          {
-            id: 'analytics-reach',
-            type: 'MetricCard',
-            props: {
-              label: 'Reach',
-              value: '—',
-              description: 'Unavailable until provider retrieval.',
-            },
-          },
-          {
-            id: 'analytics-impressions',
-            type: 'MetricCard',
-            props: {
-              label: 'Impressions',
-              value: '—',
-              description: 'Unavailable until provider retrieval.',
-            },
-          },
-          {
-            id: 'analytics-engagements',
-            type: 'MetricCard',
-            props: {
-              label: 'Engagements',
-              value: '—',
-              description: 'Unavailable until provider retrieval.',
-            },
-          },
-        ]),
-        view('analytics-summary', { direction: { base: 'column', lg: 'row' }, gap: 'm' }, [
-          card('analytics-trend-card', [
-            sectionHeader('analytics-trend', 'Reach trend'),
-            {
-              id: 'analytics-reach-trend',
-              type: 'LineChart',
-              props: {
-                data: [],
-                area: true,
-                height: 280,
-                xAxisLabel: 'Date',
-                yAxisLabel: 'Reach',
-              },
-            },
-            copy(
-              'analytics-trend-empty',
-              'No provider-native reach series is available.',
-              'bodySmall',
-            ),
-          ]),
-          card('analytics-channel-card', [
-            sectionHeader('analytics-channel-summary', 'Channel summary'),
-            {
-              id: 'analytics-channel-summary-table',
-              type: 'DataTable',
-              props: {
-                rows: [],
-                rowKey: 'id',
-                density: 'compact',
-                emptyTitle: 'No channel measurements available',
-                emptyDescription:
-                  'Connect a provider analytics adapter to show measured channel results.',
-                columns: [
-                  { id: 'provider', header: 'Provider', accessor: 'provider', minWidth: 160 },
-                  { id: 'reach', header: 'Reach', accessor: 'reach', align: 'end', minWidth: 100 },
-                  {
-                    id: 'engagements',
-                    header: 'Engagements',
-                    accessor: 'engagements',
-                    align: 'end',
-                    minWidth: 120,
-                  },
-                ],
-              },
-            },
-          ]),
-        ]),
-        card('analytics-posts-card', [
-          sectionHeader('analytics-posts', 'Top posts'),
-          {
-            id: 'analytics-posts-table',
-            type: 'DataTable',
-            props: {
-              rows: [],
-              rowKey: 'id',
-              density: 'compact',
-              emptyTitle: 'No post measurements available',
-              emptyDescription:
-                'Post-level analytics appear only after the host returns supported metrics.',
-              columns: [
-                { id: 'title', header: 'Post', accessor: 'title', minWidth: 240 },
-                { id: 'provider', header: 'Provider', accessor: 'provider', minWidth: 140 },
-                { id: 'reach', header: 'Reach', accessor: 'reach', align: 'end', minWidth: 100 },
-                {
-                  id: 'engagements',
-                  header: 'Engagements',
-                  accessor: 'engagements',
-                  align: 'end',
-                  minWidth: 120,
-                },
-              ],
-            },
-          },
-        ]),
         action('analytics-open-audit', 'Open analytics integration status', { variant: 'outline' }),
       ],
     ),
@@ -4777,8 +6252,10 @@ function calendarScreen(): ScreenSpec {
     description: 'Plan, create, approve, and publish content across connected channels.',
     dataLoaders: [
       calendarListInvocation(),
-      queueInvocation(),
-      historyInvocation(),
+      {
+        capability: apiCapability('projects.social.publications.history.list'),
+        result: SLOTS.history,
+      },
       contentInvocation(),
       {
         capability: apiCapability('projects.social.publications.receipts.list'),
@@ -4816,7 +6293,7 @@ function contentScreen(): ScreenSpec {
     description: 'Review host-owned drafts and edit their exact immutable revisions.',
     dataLoaders: [
       contentInvocation(),
-      queueInvocation(),
+      calendarListInvocation(),
       {
         capability: apiCapability('projects.social.connections.list'),
         result: SLOTS.connections,
@@ -4983,31 +6460,10 @@ function moreScreen(): ScreenSpec {
       workspaceAppBar('more-workspace-header', 'More', true),
       { scroll: true, width: 'narrow' },
       [
-        card('more-destinations', [
-          view('more-channels-row', { gap: 'xs' }, [
-            action('more-channels', 'Channels', {
-              variant: 'ghost',
-              leadingIcon: { name: 'share-social-outline', provider: 'Ionicons' },
-              trailingIcon: { name: 'chevron-forward-outline', provider: 'Ionicons' },
-            }),
-            copy('more-channels-description', 'Manage connected accounts.', 'body'),
-          ]),
-          view('more-assets-row', { gap: 'xs' }, [
-            action('more-assets', 'Assets', {
-              variant: 'ghost',
-              leadingIcon: { name: 'image-outline', provider: 'Ionicons' },
-              trailingIcon: { name: 'chevron-forward-outline', provider: 'Ionicons' },
-            }),
-            copy('more-assets-description', 'Browse the media library.', 'body'),
-          ]),
-          view('more-analytics-row', { gap: 'xs' }, [
-            action('more-analytics', 'Analytics', {
-              variant: 'ghost',
-              leadingIcon: { name: 'bar-chart-outline', provider: 'Ionicons' },
-              trailingIcon: { name: 'chevron-forward-outline', provider: 'Ionicons' },
-            }),
-            copy('more-analytics-description', 'View post performance.', 'body'),
-          ]),
+        view('more-destinations', { gap: 's' }, [
+          destinationRow('more-channels', 'Channels', 'Manage connected accounts'),
+          destinationRow('more-assets', 'Assets', 'Browse media library'),
+          destinationRow('more-analytics', 'Analytics', 'View post performance'),
         ]),
       ],
     ),
@@ -5125,7 +6581,7 @@ function libraryMasterPane(): UiNode {
               librarySelectionTile('library-compact-selected', 148),
               view('library-compact-actions', { flex: 1, gap: 's' }, [
                 ...librarySelectionStatusLines('library-compact'),
-                action('library-compact-use-in-post', 'Use in post'),
+                ...libraryUsageActions('library-compact'),
                 action('library-compact-delete-media', 'Delete', { variant: 'outline' }),
               ]),
             ]),
@@ -5164,7 +6620,7 @@ function libraryDetailPane(): UiNode {
           ]),
           { id: 'library-detail-metadata', type: 'DescriptionList', props: { items: [] } },
           ...librarySelectionStatusLines('library-detail'),
-          action('library-use-in-post', 'Use in post'),
+          ...libraryUsageActions('library'),
           action('library-delete-media', 'Delete', { variant: 'outline' }),
         ]),
       ]),
@@ -5201,7 +6657,7 @@ function approvalsScreen(): ScreenSpec {
     name: 'Approval inbox',
     title: 'Approval inbox',
     description: 'Approve or reject exact publication requests held by the trusted host.',
-    dataLoaders: [queueInvocation(), contentInvocation()],
+    dataLoaders: [calendarListInvocation(), contentInvocation()],
     root: workspaceRoot(
       'approvals',
       workspaceAppBar('approvals-workspace-header'),
@@ -5368,13 +6824,59 @@ const manifest = {
         source: { kind: 'bundled', path: 'assets/images/svg/social-manager-flow-mark.svg' },
         metadata: { width: 32, height: 32 },
       },
+      'social-manager-workspace-icon': {
+        id: 'social-manager-workspace-icon',
+        name: 'Workspace symbol',
+        kind: 'image',
+        contentType: 'image/svg+xml',
+        source: { kind: 'bundled', path: 'assets/images/svg/social-manager-workspace-icon.svg' },
+        metadata: { width: 24, height: 24 },
+      },
+      'social-manager-more-channels-icon': {
+        id: 'social-manager-more-channels-icon',
+        name: 'Channels symbol',
+        kind: 'image',
+        contentType: 'image/svg+xml',
+        source: {
+          kind: 'bundled',
+          path: 'assets/images/svg/social-manager-more-channels-icon.svg',
+        },
+        metadata: { width: 24, height: 24 },
+      },
+      'social-manager-more-assets-icon': {
+        id: 'social-manager-more-assets-icon',
+        name: 'Assets symbol',
+        kind: 'image',
+        contentType: 'image/svg+xml',
+        source: { kind: 'bundled', path: 'assets/images/svg/social-manager-more-assets-icon.svg' },
+        metadata: { width: 24, height: 24 },
+      },
+      'social-manager-more-analytics-icon': {
+        id: 'social-manager-more-analytics-icon',
+        name: 'Analytics symbol',
+        kind: 'image',
+        contentType: 'image/svg+xml',
+        source: {
+          kind: 'bundled',
+          path: 'assets/images/svg/social-manager-more-analytics-icon.svg',
+        },
+        metadata: { width: 24, height: 24 },
+      },
+      'social-manager-chevron-icon': {
+        id: 'social-manager-chevron-icon',
+        name: 'Disclosure chevron',
+        kind: 'image',
+        contentType: 'image/svg+xml',
+        source: { kind: 'bundled', path: 'assets/images/svg/social-manager-chevron-icon.svg' },
+        metadata: { width: 24, height: 24 },
+      },
       'social-manager-sidebar-wave': {
         id: 'social-manager-sidebar-wave',
         name: 'Social Media Manager sidebar waves',
         kind: 'image',
         contentType: 'image/svg+xml',
         source: { kind: 'bundled', path: 'assets/images/svg/social-manager-sidebar-wave.svg' },
-        metadata: { width: 480, height: 480 },
+        metadata: { width: 280, height: 900 },
       },
     },
   },
@@ -5513,20 +7015,23 @@ const manifest = {
           createHeadingNode('onboarding-title', 'Make every post feel on-brand', 1),
           copy(
             'onboarding-copy',
-            'Start with a workspace, then connect publishing providers in your host application. No credentials are stored in this template.',
+            'Name your workspace and optionally connect a channel, then open your content calendar. You can do both later.',
             'lead',
           ),
-          {
-            id: 'workspace-name',
-            type: 'TextInput',
-            props: { label: 'Workspace name', placeholder: 'Northstar Studio', value: '' },
-          },
+          field('workspace-name-field', 'Workspace name', [
+            {
+              id: 'workspace-name',
+              type: 'TextInput',
+              props: { placeholder: 'Northstar Studio', value: '' },
+            },
+          ]),
           {
             id: 'workspace-timezone',
             type: 'Select',
             props: {
               label: 'Timezone',
               value: 'Europe/Zurich',
+              helperText: 'Kept for this session only. Scheduling uses this timezone.',
               options: [
                 { value: 'Europe/Zurich', label: 'Europe/Zurich' },
                 { value: 'America/New_York', label: 'America/New York' },
@@ -5548,37 +7053,12 @@ const manifest = {
             },
           },
           card('onboarding-accounts', [
-            createHeadingNode('onboarding-accounts-title', 'Channels', 2),
+            createHeadingNode('onboarding-accounts-title', 'Connect a channel (optional)', 2),
             copy(
               'onboarding-accounts-copy',
-              'Start a provider-owned authorization request here. Credentials remain with the provider and are never entered in this app.',
+              'You sign in with the provider. This app never asks for your password or keys.',
             ),
-            {
-              id: 'onboarding-provider',
-              type: 'Select',
-              props: {
-                label: 'Provider',
-                value: 'instagram-login',
-                options: [
-                  { value: 'facebook-login', label: 'Facebook Pages' },
-                  { value: 'instagram-login', label: 'Instagram' },
-                  { value: 'linkedin', label: 'LinkedIn' },
-                  { value: 'pinterest', label: 'Pinterest' },
-                ],
-              },
-            },
-            action('onboarding-connect-provider', 'Connect provider'),
-            copy(
-              'onboarding-connection-attempt',
-              'No provider authorization request has been started.',
-              'bodySmall',
-            ),
-            action('onboarding-complete-provider', 'Complete local fixture connection'),
-            copy(
-              'onboarding-connection-status',
-              'No connected provider accounts are available yet.',
-              'bodySmall',
-            ),
+            ...connectionControls('onboarding', 'onboarding-connect-provider'),
           ]),
           action('onboarding-continue', 'Open content calendar'),
         ],
@@ -5619,7 +7099,7 @@ const manifest = {
             createHeadingNode('audit-analytics-title', 'Analytics integration', 2),
             copy(
               'audit-analytics-copy',
-              'The host exposes projects.social.analytics.capabilities and projects.social.analytics.retrieve, but has not published provider, destination, date-range, aggregate, series, channel, or post response contracts. Analytics controls remain unavailable until those owner contracts are released.',
+              'Analytics reads provider-native totals for one owned destination or published post. No series, cross-channel aggregate or post ranking is published, so none is shown.',
             ),
           ]),
           card('audit-flow-gap', [

@@ -53,11 +53,12 @@ function expectQueueRows(manifest: AppManifest): void {
       kind: 'project',
       source: {
         capability: 'api.social-manager.projects.social.publications.calendar.list',
-        result: 'social-manager.publication.queue',
+        result: 'social-manager.projects.social.publications.calendar.list',
       },
       fields: {
-        approval: 'approval.status',
+        approval: 'metadata.approvalStatus',
         plannedAt: 'range.start',
+        thumbnail: 'media.url',
         title: 'title',
       },
     },
@@ -85,9 +86,7 @@ function expectDashboardLoaders(manifest: AppManifest): void {
     result: 'social-manager.projects.social.publications.calendar.list',
   });
   for (const operation of ['publications.history.list', 'publications.receipts.list']) {
-    expect(
-      calendar.dataLoaders?.map(({ capability, result }) => ({ capability, result })),
-    ).toContainEqual({
+    expect(calendar.dataLoaders).toContainEqual({
       capability: `api.social-manager.projects.social.${operation}`,
       result: `social-manager.projects.social.${operation}`,
     });

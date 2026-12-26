@@ -6,7 +6,61 @@
       "sourcePath": "assets/images/svg/social-manager-flow-mark.svg",
       "targetPath": "assets/images/svg/social-manager-flow-mark.svg",
       "contentType": "image/svg+xml",
-      "usages": ["/navigator/routes/1/navigator/appearance/branding/logo"]
+      "usages": [
+        "/navigator/routes/1/navigator/appearance/branding/logo",
+        "/screens/more/root/children/0/slots/branding/0"
+      ]
+    },
+    {
+      "mediaId": "social-manager-workspace-icon",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/social-manager-workspace-icon.svg",
+      "targetPath": "assets/images/svg/social-manager-workspace-icon.svg",
+      "contentType": "image/svg+xml",
+      "usages": [
+        "/screens/calendar/root/children/0/slots/branding/0",
+        "/screens/content/root/children/0/slots/branding/0",
+        "/screens/approvals/root/children/0/slots/branding/0",
+        "/screens/channels/root/children/0/slots/branding/0",
+        "/screens/library/root/children/0/slots/branding/0",
+        "/screens/analytics/root/children/0/slots/branding/0"
+      ]
+    },
+    {
+      "mediaId": "social-manager-more-channels-icon",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/social-manager-more-channels-icon.svg",
+      "targetPath": "assets/images/svg/social-manager-more-channels-icon.svg",
+      "contentType": "image/svg+xml",
+      "usages": ["/screens/more/root/children/1/children/0/children/0/children/0/children/0"]
+    },
+    {
+      "mediaId": "social-manager-more-assets-icon",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/social-manager-more-assets-icon.svg",
+      "targetPath": "assets/images/svg/social-manager-more-assets-icon.svg",
+      "contentType": "image/svg+xml",
+      "usages": ["/screens/more/root/children/1/children/0/children/1/children/0/children/0"]
+    },
+    {
+      "mediaId": "social-manager-more-analytics-icon",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/social-manager-more-analytics-icon.svg",
+      "targetPath": "assets/images/svg/social-manager-more-analytics-icon.svg",
+      "contentType": "image/svg+xml",
+      "usages": ["/screens/more/root/children/1/children/0/children/2/children/0/children/0"]
+    },
+    {
+      "mediaId": "social-manager-chevron-icon",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/social-manager-chevron-icon.svg",
+      "targetPath": "assets/images/svg/social-manager-chevron-icon.svg",
+      "contentType": "image/svg+xml",
+      "usages": [
+        "/screens/more/root/children/1/children/0/children/0/children/0/children/2",
+        "/screens/more/root/children/1/children/0/children/1/children/0/children/2",
+        "/screens/more/root/children/1/children/0/children/2/children/0/children/2"
+      ]
     }
   ],
   "screens": [

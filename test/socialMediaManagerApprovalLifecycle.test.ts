@@ -5,13 +5,13 @@ import type { BindingValue } from '@ankhorage/contracts';
 import { createHost } from './socialMediaManagerComposerHost';
 
 const RUN = 'run-7';
-const QUEUE_SLOT = 'social-manager.publication.queue';
+const CALENDAR_SLOT = 'social-manager.projects.social.publications.calendar.list';
 const CONTENT_SLOT = 'social-manager.projects.social.content.list';
 const RESOLVE = 'publications.approval.resolve';
 
-/*** Build one active run as the queue holds it after its approval read. */
-function queued(status: string): BindingValue {
-  return [{ id: RUN, title: 'Launch', approval: { status } }];
+/*** Build one active run as the host Calendar publishes it. */
+function queued(approvalStatus: string): BindingValue {
+  return [{ id: RUN, title: 'Launch', metadata: { approvalStatus, publicationStatus: 'pending' } }];
 }
 
 /*** Create a host with one selected request and the answers a decision needs. */
@@ -24,7 +24,7 @@ function approvalHost(decision: string) {
     },
     { approval: { runId: RUN } },
   );
-  host.seed(QUEUE_SLOT, queued('pending'));
+  host.seed(CALENDAR_SLOT, queued('pending'));
   return host;
 }
 
@@ -69,7 +69,7 @@ test('A refused decision keeps the request selected and says that nothing was re
 test('A run whose approval is no longer pending offers no decision', async () => {
   for (const status of ['approved', 'rejected', 'expired']) {
     const host = approvalHost('approved');
-    host.seed(QUEUE_SLOT, queued(status));
+    host.seed(CALENDAR_SLOT, queued(status));
 
     await host.dispatch('approvals-approve');
 
@@ -81,7 +81,7 @@ test('A run whose approval is no longer pending offers no decision', async () =>
 test('Selecting a request previews exactly the revision its run pins', async () => {
   const preview = { destinationIndex: 0, draftId: 'draft-1', revision: 2, text: 'Pinned caption' };
   const host = createHost({ 'preview.prepare': preview });
-  host.seed(QUEUE_SLOT, queued('pending'));
+  host.seed(CALENDAR_SLOT, queued('pending'));
   host.seed(CONTENT_SLOT, [{ runId: RUN, draftId: 'draft-1', destinationIndex: 0, revision: 2 }]);
 
   await host.dispatch('approvals-table', 'rowActivate', { rowId: RUN }, 'dataTable.rowActivate');

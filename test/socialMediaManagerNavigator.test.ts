@@ -27,22 +27,53 @@ function expectWorkspaceHeaders(manifest: AppManifest): void {
       type: 'AppBar',
       props: { divider: true, safeAreaTop: true, title: 'Social Media Manager' },
     });
-    if (screen.id !== 'calendar') expect(screen.root.children?.[0]?.slots).toBeUndefined();
+    expect(screen.root.children?.[0]?.slots?.branding).toEqual([
+      expect.objectContaining({
+        type: 'Icon',
+        props: { source: { mediaId: 'social-manager-workspace-icon' }, size: 28, color: 'primary' },
+      }),
+    ]);
   }
 }
 
 function expectMoreHeader(manifest: AppManifest): void {
   const moreHeader = manifest.screens.more?.root.children?.[0];
   if (moreHeader === undefined) throw new Error('Missing Social Media Manager More header.');
-  expect(moreHeader).toMatchObject({ type: 'AppBar', props: { inverted: true, title: 'More' } });
+  expect(moreHeader).toMatchObject({
+    type: 'AppBar',
+    props: { inverted: true, subtitle: 'Social Media Manager', title: 'More' },
+  });
+  expect(moreHeader.slots?.branding).toHaveLength(1);
   expect(moreHeader.slots?.branding?.[0]).toMatchObject({
     type: 'Image',
-    props: { source: { mediaId: 'social-manager-flow-mark' } },
+    props: { source: { mediaId: 'social-manager-flow-mark' }, height: 32, width: 32 },
   });
-  expect(moreHeader.slots?.branding?.[1]).toMatchObject({
-    type: 'Heading',
-    props: { text: 'Social Media Manager' },
-  });
+}
+
+/*** Assert each More row is one pressable card bound to its canonical route. */
+function expectMoreDestinations(manifest: AppManifest): void {
+  const content = manifest.screens.more?.root.children?.[1];
+  const destinations = content?.children?.[0];
+  expect(destinations?.children?.map(({ id, type }) => [id, type])).toEqual([
+    ['more-channels', 'Card'],
+    ['more-assets', 'Card'],
+    ['more-analytics', 'Card'],
+  ]);
+  for (const [id, route] of [
+    ['more-channels', '/channels'],
+    ['more-assets', '/library'],
+    ['more-analytics', '/insights'],
+  ] as const) {
+    const binding = Object.entries(manifest.dataBindings ?? {}).find(([key]) => key === id)?.[1];
+    expect(binding).toMatchObject({
+      componentType: 'Card',
+      events: {
+        press: [
+          { target: { capability: 'navigator.navigate', input: { route: { value: route } } } },
+        ],
+      },
+    });
+  }
 }
 
 function expectCalendarNewPostAction(manifest: AppManifest): void {
@@ -116,6 +147,7 @@ test('Social Media Manager uses one owner-backed workspace shell with valid Navi
   ]);
   expectWorkspaceHeaders(manifest);
   expectMoreHeader(manifest);
+  expectMoreDestinations(manifest);
   expectCalendarNewPostAction(manifest);
   expect(JSON.stringify(manifest)).not.toContain('ankhorage/flow');
 });
