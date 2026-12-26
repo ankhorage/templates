@@ -33,7 +33,13 @@ function expectPublishingQueue(manifest: AppManifest, root: UiNode): void {
     readonly id: string;
     readonly cell?: unknown;
   }[];
-  expect(columns.map(({ id }) => id)).toEqual(['post', 'channel', 'plannedAt', 'status']);
+  expect(columns.map(({ id }) => id)).toEqual([
+    'post',
+    'channel',
+    'plannedAt',
+    'approval',
+    'status',
+  ]);
   expect(columns.at(-1)?.cell).toMatchObject({ kind: 'badge', label: 'status', variant: 'soft' });
   expectQueueRows(manifest);
   expectQueueCancellation(manifest);
@@ -50,7 +56,7 @@ function expectQueueRows(manifest: AppManifest): void {
         result: 'social-manager.projects.social.publications.calendar.list',
       },
       fields: {
-        channel: 'metadata.channel',
+        approval: 'metadata.approvalStatus',
         plannedAt: 'range.start',
         thumbnail: 'media.url',
         title: 'title',
