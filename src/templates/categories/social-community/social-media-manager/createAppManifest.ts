@@ -57,6 +57,13 @@ const SOCIAL_MANAGER_OPERATIONS = {
     request: draftUpdateRequest(),
     response: { status: 200, contentType: 'application/json', schema: draftSchema() },
   },
+  'projects.social.drafts.delete': {
+    intent: 'delete',
+    method: 'DELETE',
+    path: '/drafts/:draftId',
+    request: pathRequest('draftId'),
+    response: { status: 204 },
+  },
   'projects.social.media.upload': {
     intent: 'create',
     method: 'POST',
@@ -1012,6 +1019,39 @@ const CONNECTION_PROVIDER_LABELS = {
   linkedin: 'LinkedIn',
   pinterest: 'Pinterest',
 };
+/** Platform symbols of connection providers and publication providers. */
+const PROVIDER_ICON_NAMES = {
+  facebook: 'logo-facebook',
+  'facebook-login': 'logo-facebook',
+  instagram: 'logo-instagram',
+  'instagram-login': 'logo-instagram',
+  linkedin: 'logo-linkedin',
+  pinterest: 'logo-pinterest',
+};
+const ADD_ICON = { name: 'add', provider: 'Ionicons' };
+const CONNECTION_STATUS_COLORS = {
+  connected: 'success',
+  disconnected: 'neutral',
+  'reconnect-required': 'warning',
+};
+const CONNECTION_HEALTH_COLORS = {
+  active: 'success',
+  expired: 'danger',
+  'missing-scope': 'warning',
+  'provider-unavailable': 'warning',
+  'reconnect-required': 'warning',
+  revoked: 'danger',
+};
+const COMPOSER_STATUS_COLORS = {
+  Approved: 'success',
+  Published: 'success',
+  'Awaiting approval': 'warning',
+  'Approval expired': 'warning',
+  'Timed out': 'danger',
+  Rejected: 'danger',
+  Failed: 'danger',
+  'Draft · Save failed': 'danger',
+};
 const CONNECTION_PROVIDER_OPTIONS = Object.entries(CONNECTION_PROVIDER_LABELS).map(
   ([value, label]) => ({ value, label }),
 );
@@ -1066,6 +1106,7 @@ const SLOTS = {
   disconnect: 'social-manager.projects.social.connections.disconnect',
   draft: 'social-manager.draft.current',
   draftCreated: 'social-manager.draft.created',
+  draftDeleted: 'social-manager.draft.deleted',
   draftUpdated: 'social-manager.draft.updated',
   drafts: 'social-manager.projects.social.drafts.list',
   execution: 'social-manager.publication.execution',
@@ -1183,6 +1224,32 @@ function providerLabel(source: BindingExpression, fallback = 'Channel'): Binding
   return valueLabel(source, CONNECTION_PROVIDER_LABELS, fallback);
 }
 
+/*** Resolve the platform symbol name of a connection or publication provider. */
+function providerIconName(source: BindingExpression): BindingExpression {
+  return valueLabel(source, PROVIDER_ICON_NAMES, 'share-social-outline');
+}
+
+/*** Resolve the Button icon of a connection provider. */
+function providerButtonIcon(source: BindingExpression): BindingExpression {
+  return {
+    kind: 'lookup',
+    source,
+    cases: Object.entries(PROVIDER_ICON_NAMES).map(([key, name]) => ({
+      key,
+      value: literal({ name, provider: 'Ionicons' }),
+    })),
+    fallback: literal({ name: 'share-social-outline', provider: 'Ionicons' }),
+  };
+}
+
+/*** Colour a status by its meaning; unknown values stay neutral. */
+function statusColor(
+  source: BindingExpression,
+  colors: Readonly<Record<string, string>>,
+): BindingExpression {
+  return valueLabel(source, colors, 'neutral');
+}
+
 /*** Create explanatory copy, including explicit provider and runtime limitations. */
 function copy(
   id: string,
@@ -1203,6 +1270,7 @@ function action(
     disabled?: boolean;
     leadingIcon?: Record<string, string>;
     trailingIcon?: Record<string, string>;
+    color?: 'danger' | 'neutral' | 'primary';
   } = {},
 ): UiNode {
   return {
@@ -1213,6 +1281,7 @@ function action(
       variant: options.variant ?? 'solid',
       size: options.size ?? 'm',
       disabled: options.disabled ?? false,
+      ...(options.color === undefined ? {} : { color: options.color }),
       ...(options.leadingIcon === undefined ? {} : { leadingIcon: options.leadingIcon }),
       ...(options.trailingIcon === undefined ? {} : { trailingIcon: options.trailingIcon }),
     },
@@ -1314,15 +1383,25 @@ function svgIcon(id: string, mediaId: string, size: number, color: string): UiNo
   return { id, type: 'Icon', props: { source: { mediaId }, size, color } };
 }
 
-/*** Create one full-width More destination whose whole surface navigates to its canonical route. */
-function destinationRow(id: string, label: string, description: string): UiNode {
+/*** Create one More destination whose whole surface navigates to its canonical route. */
+function destinationCard(id: string, label: string, description: string): UiNode {
   return {
     id,
     type: 'Card',
-    props: { padding: 'm' },
+    props: { padding: 'm', flex: { base: 0, lg: 1 }, minWidth: { base: 0, lg: 420 } },
     children: [
       view(`${id}-content`, { direction: 'row', align: 'center', gap: 'm' }, [
-        svgIcon(`${id}-icon`, `social-manager-${id}-icon`, 28, 'primary'),
+        {
+          id: `${id}-art`,
+          type: 'Image',
+          props: {
+            alt: '',
+            fit: 'contain',
+            height: 72,
+            width: 96,
+            source: { mediaId: `social-manager-${id}-art` },
+          },
+        },
         view(
           `${id}-labels`,
           { gap: 'xs' },
@@ -1359,6 +1438,120 @@ function workspaceRoot(
     ],
     { flex: 1, minHeight: 0 },
   );
+}
+
+/*** Head a More child with a way back on the widths where primary navigation only offers More. */
+function moreChildRoot(
+  id: string,
+  props: Record<string, unknown>,
+  children: readonly UiNode[],
+): UiNode {
+  const compactBar = workspaceAppBar(`${id}-compact-header`);
+  const backBar: UiNode = {
+    ...compactBar,
+    slots: {
+      leading: [
+        {
+          id: `${id}-back`,
+          type: 'IconButton',
+          props: { iconName: 'chevron-back', label: 'Back to More', variant: 'ghost' },
+        },
+      ],
+    },
+  };
+  return view(
+    `${id}-root`,
+    {},
+    [
+      view(`${id}-header`, {}, [
+        view(`${id}-header-compact`, { when: { base: true, lg: false } }, [backBar]),
+        view(`${id}-header-wide`, { when: { base: false, lg: true } }, [
+          workspaceAppBar(`${id}-workspace-header`),
+        ]),
+      ]),
+      {
+        id: `${id}-screen`,
+        type: 'Screen',
+        props: { ...props, safeArea: ['left', 'right', 'bottom'] },
+        children: [...children],
+      },
+    ],
+    { flex: 1, minHeight: 0 },
+  );
+}
+
+/***
+ * Show a table's columns from medium widths up and the same rows as one stacked column below, so
+ * narrow screens never scroll sideways. The narrow copy shares the bindings of the wide table.
+ */
+function responsiveTable(
+  table: UiNode,
+  header: string,
+  cells: readonly object[],
+  imageField?: string,
+): UiNode {
+  const text = { kind: 'stack', direction: 'column', gap: 'xxs', children: cells };
+  const cell =
+    imageField === undefined
+      ? text
+      : {
+          kind: 'stack',
+          direction: 'row',
+          align: 'center',
+          gap: 's',
+          children: [{ kind: 'image', source: imageField }, text],
+        };
+  return view(`${table.id}-responsive`, {}, [
+    view(`${table.id}-wide`, { when: { base: false, md: true } }, [table]),
+    view(`${table.id}-narrow`, { when: { base: true, md: false } }, [
+      {
+        ...table,
+        id: `${table.id}-compact`,
+        props: { ...table.props, columns: [{ id: 'summary', header, cell }] },
+      },
+    ]),
+  ]);
+}
+
+/*** Describe one stacked text line of a narrow table row. */
+function textLine(value: string, labels?: Readonly<Record<string, string>>, strong = false) {
+  return {
+    kind: 'text' as const,
+    value,
+    ...(labels === undefined ? {} : { labels }),
+    ...(strong ? { weight: 'bold' as const } : { variant: 'caption' as const }),
+  };
+}
+
+/*** Describe one stacked timestamp of a narrow table row. */
+function timeLine(value: string) {
+  return { kind: 'dateTime' as const, value, variant: 'caption' as const };
+}
+
+/*** Describe one stacked status badge of a narrow table row. */
+function badgeLine(label: string, labels: Readonly<Record<string, string>>) {
+  return { kind: 'badge' as const, label, labels, variant: 'soft' as const };
+}
+
+/*** Draw one platform symbol; the name follows the bound provider. */
+function providerSymbol(id: string): UiNode {
+  return {
+    id,
+    type: 'Icon',
+    props: { name: 'share-social-outline', provider: 'Ionicons', size: 28, color: 'primary' },
+  };
+}
+
+/*** Lead an availability card with its symbol and state. */
+function statusLine(id: string, icon: string, label: string, color: string): UiNode {
+  return view(`${id}-state`, { direction: 'row', align: 'center', justify: 'space-between' }, [
+    {
+      id: `${id}-symbol`,
+      type: 'Icon',
+      props: { name: icon, provider: 'Ionicons', size: 28, color: 'primary' },
+    },
+    { id: `${id}-badge`, type: 'Badge', props: { children: label, color, variant: 'soft' } },
+  ]);
 }
 
 /*** Create the released Navigator invocation for one canonical workspace path. */
@@ -2250,6 +2443,106 @@ function withAutosave(
   };
 }
 
+/*** Offer deletion only for an opened draft that the host already stores. */
+function draftDeletable(): BindingExpression {
+  return matched(
+    matchingRecords(
+      { mode: sessionValue('content.editorMode', 'new'), id: stateValue('draft.id') },
+      { mode: literal('draft') },
+    ),
+    literal(true),
+    literal(false),
+  );
+}
+
+/*** Report whether the shown draft is waiting for the user to confirm its deletion. */
+function draftDeletionConfirming(yes: boolean): BindingExpression {
+  return matched(
+    matchingRecords({ id: stateValue('draft.id') }, { id: stateValue('draft.deleteRequestId') }),
+    literal(yes),
+    literal(!yes),
+  );
+}
+
+/***
+ * Delete the confirmed draft after its pending saves. Only the host's empty success answer clears
+ * the editor and re-reads the projections; any refusal leaves the draft and selection unchanged.
+ * Publications are never cancelled here: the host refuses a draft that still has an active one.
+ */
+function deleteConfirmedDraft(): readonly EventBinding[] {
+  const requested = stateValue('draft.deleteRequestId');
+  const stillShown = whenAll({ id: stateValue('draft.id') }, { id: stateValue('draft.deletedId') });
+  const deleted: BindingCondition = { source: stateValue('draft.deletedId'), operator: 'exists' };
+  return [
+    deleteState('draft.deletedId'),
+    {
+      target: {
+        capability: apiCapability('projects.social.drafts.delete'),
+        input: literalInput({ draftId: requested }),
+        result: SLOTS.draftDeleted,
+        awaitSequence: literal(EDITOR_SEQUENCE),
+      },
+      when: whenAll({ id: stateValue('draft.id') }, { id: requested }),
+    },
+    setState('draft.deletedId', requested, {
+      source: slotValue('projects.social.drafts.delete', SLOTS.draftDeleted),
+      operator: 'eq',
+      value: literal(null),
+    }),
+    ...clearDeletedDraft(stillShown),
+    ...refreshContent(deleted),
+  ];
+}
+
+/***
+ * Empty the editor that still shows the deleted draft. Every guard reads the draft identity, so
+ * that identity is removed last.
+ */
+function clearDeletedDraft(when: BindingCondition): readonly EventBinding[] {
+  return [
+    setState('content.editorMode', literal('new'), when),
+    setState('content.activePane', literal('master'), when),
+    deleteState('content.selectedRowId', when),
+    deleteState('content.selection', when),
+    setState('draft.title', literal(''), when),
+    setState('draft.text', literal(''), when),
+    ...[
+      'draft.revision',
+      'draft.savedSignature',
+      'draft.mediaId',
+      'draft.connectionId',
+      'draft.targetId',
+      'draft.destinations',
+      'draft.deleteRequestId',
+      'content.selected-media',
+      'schedule.date',
+      'schedule.time',
+      'publish.mode',
+      'preview.key',
+      'publication.key',
+      'draft.id',
+    ].map((path) => deleteState(path, when)),
+  ];
+}
+
+/*** Explain a failed deletion without guessing the host's unexposed reason. */
+function draftDeletionFeedback(): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: {
+      kind: 'string',
+      parts: [eventOperationValue('capability'), literal(' '), eventOperationValue('status')],
+    },
+    cases: [
+      {
+        key: `${apiCapability('projects.social.drafts.delete')} error`,
+        value: literal('The draft was not deleted. It is unchanged.'),
+      },
+    ],
+    fallback: literal(''),
+  };
+}
+
 /*** Identify the exact saved draft revision selected for preview, publication, and scheduling. */
 function savedDraftSelection(): Record<string, BindingExpression | BindingValue> {
   return {
@@ -2623,10 +2916,48 @@ function channelManagementBindings(): ComponentDataBindingRegistry {
   };
 }
 
+/***
+ * Bind one MetricCard to the number of matching host records. The figure stays a dash until the
+ * host list itself has arrived, so an unread or failed list is never reported as zero.
+ */
+function countBinding(
+  componentId: string,
+  rows: BindingExpression,
+  hostList: BindingExpression,
+): ComponentDataBindingRegistry[string] {
+  const count: BindingExpression = {
+    kind: 'transform',
+    value: countOf(rows),
+    transforms: ['string'],
+  };
+  return textBinding(
+    componentId,
+    {
+      kind: 'lookup',
+      source: withFallback(countOf(hostList), -1),
+      cases: [{ key: -1, value: literal('—') }],
+      fallback: count,
+    },
+    'MetricCard',
+    'value',
+  );
+}
+
 /*** Bind the account list and the platforms without a connection to the host list. */
 function channelListBindings(): ComponentDataBindingRegistry {
   return {
     'channels-connected': visibleWhen('channels-connected', connectionsKnown()),
+    'channels-summary': visibleWhen('channels-summary', connectionsKnown()),
+    'channels-connected-count': countBinding(
+      'channels-connected-count',
+      connectionsWhere('status', literal('connected')),
+      hostConnections(),
+    ),
+    'channels-disconnected-count': countBinding(
+      'channels-disconnected-count',
+      connectionsWhere('status', literal('disconnected')),
+      hostConnections(),
+    ),
     'channels-table': {
       componentId: 'channels-table',
       componentType: 'DataTable',
@@ -2680,22 +3011,32 @@ function channelDetailBindings(): ComponentDataBindingRegistry {
       ),
     ),
     'channels-account-id': textBinding('channels-account-id', itemValue('accountId')),
-    'channels-status': textBinding(
-      'channels-status',
-      valueLabel(itemValue('status'), CONNECTION_STATUS_LABELS, 'Unknown'),
-      'Badge',
-      'children',
+    'channels-status': {
+      componentId: 'channels-status',
+      componentType: 'Badge',
+      props: {
+        children: { value: valueLabel(itemValue('status'), CONNECTION_STATUS_LABELS, 'Unknown') },
+        color: { value: statusColor(itemValue('status'), CONNECTION_STATUS_COLORS) },
+      },
+    },
+    'channels-account-icon': textBinding(
+      'channels-account-icon',
+      providerIconName(itemValue('provider')),
+      'Icon',
+      'name',
     ),
     'channels-destination-id': textBinding(
       'channels-destination-id',
       withFallback(stateValue('channels.targetId'), 'No publishing destination returned.'),
     ),
-    'channels-health': textBinding(
-      'channels-health',
-      valueLabel(health, CONNECTION_HEALTH_LABELS, 'Not checked'),
-      'Badge',
-      'children',
-    ),
+    'channels-health': {
+      componentId: 'channels-health',
+      componentType: 'Badge',
+      props: {
+        children: { value: valueLabel(health, CONNECTION_HEALTH_LABELS, 'Not checked') },
+        color: { value: statusColor(health, CONNECTION_HEALTH_COLORS) },
+      },
+    },
     // The host refuses to refresh a connection whose origin it did not record.
     'channels-refresh-region': visibleWhen('channels-refresh-region', {
       kind: 'lookup',
@@ -2728,24 +3069,30 @@ function channelsScreen(): ScreenSpec {
         result: SLOTS.connections,
       },
     ],
-    root: workspaceRoot(
-      'channels',
-      workspaceAppBar('channels-workspace-header'),
-      { scroll: true, width: 'wide' },
-      [
-        view(
-          'channels-layout',
-          {
-            direction: { base: 'column', xl: 'row' },
-            gap: 'm',
-            p: 'm',
-            align: { base: 'stretch', xl: 'flex-start' },
-          },
-          [channelListPane(), channelDetailPane()],
-        ),
-      ],
-    ),
+    root: moreChildRoot('channels', { scroll: true, width: 'wide' }, [
+      view(
+        'channels-layout',
+        {
+          direction: { base: 'column', xl: 'row' },
+          gap: 'm',
+          p: 'm',
+          align: { base: 'stretch', xl: 'flex-start' },
+        },
+        [channelListPane(), channelDetailPane()],
+      ),
+    ]),
   };
+}
+
+/*** Create one host-counted summary figure. */
+function metric(id: string, label: string, icon: string): UiNode {
+  return view(`${id}-item`, { flex: 1 }, [
+    {
+      id,
+      type: 'MetricCard',
+      props: { label, value: '—', compact: true, icon: { name: icon, provider: 'Ionicons' } },
+    },
+  ]);
 }
 
 /*** Compose the connected accounts and the platforms that can still be connected. */
@@ -2754,93 +3101,117 @@ function channelListPane(): UiNode {
     card('channels-master-card', [
       createHeadingNode('channels-title', 'Channels', 1),
       copy('channels-subtitle', 'Manage your connected social media accounts.', 'body'),
+      view(
+        'channels-summary',
+        { direction: { base: 'column', sm: 'row' }, gap: 's', when: false },
+        [
+          metric('channels-connected-count', 'Connected accounts', 'link-outline'),
+          metric('channels-disconnected-count', 'Disconnected', 'unlink-outline'),
+        ],
+      ),
       ...connectionControls('channels', 'channels-connect'),
       view('channels-connected', { gap: 's', when: false }, [
         createHeadingNode('channels-connected-title', 'Your accounts', 2),
-        {
-          id: 'channels-table',
-          type: 'DataTable',
-          props: {
-            rows: [],
-            rowKey: 'connectionId',
-            density: 'comfortable',
-            emptyTitle: 'No accounts connected',
-            emptyDescription: 'Connect a platform to start publishing.',
-            columns: [
-              {
-                id: 'provider',
-                header: 'Platform',
-                cell: {
-                  kind: 'text',
-                  value: 'provider',
-                  labels: CONNECTION_PROVIDER_LABELS,
-                  weight: 'bold',
+        responsiveTable(
+          {
+            id: 'channels-table',
+            type: 'DataTable',
+            props: {
+              rows: [],
+              rowKey: 'connectionId',
+              density: 'comfortable',
+              emptyTitle: 'No accounts connected',
+              emptyDescription: 'Connect a platform to start publishing.',
+              columns: [
+                {
+                  id: 'provider',
+                  header: 'Platform',
+                  cell: {
+                    kind: 'text',
+                    value: 'provider',
+                    labels: CONNECTION_PROVIDER_LABELS,
+                    weight: 'bold',
+                  },
+                  minWidth: 130,
                 },
-                minWidth: 130,
-              },
-              {
-                id: 'accountId',
-                header: 'Account ID',
-                cell: { kind: 'text', value: 'accountId' },
-                minWidth: 120,
-              },
-              {
-                id: 'authorizationProvenance',
-                header: 'Type',
-                cell: {
-                  kind: 'badge',
-                  label: 'authorizationProvenance',
-                  labels: CONNECTION_PROVENANCE_LABELS,
-                  variant: 'outline',
+                {
+                  id: 'accountId',
+                  header: 'Account ID',
+                  cell: { kind: 'text', value: 'accountId' },
+                  minWidth: 120,
                 },
-                minWidth: 140,
-              },
-              {
-                id: 'status',
-                header: 'Status',
-                cell: {
-                  kind: 'badge',
-                  label: 'status',
-                  labels: CONNECTION_STATUS_LABELS,
-                  variant: 'soft',
+                {
+                  id: 'authorizationProvenance',
+                  header: 'Type',
+                  cell: {
+                    kind: 'badge',
+                    label: 'authorizationProvenance',
+                    labels: CONNECTION_PROVENANCE_LABELS,
+                    variant: 'outline',
+                  },
+                  minWidth: 140,
                 },
-                minWidth: 120,
-              },
-            ],
+                {
+                  id: 'status',
+                  header: 'Status',
+                  cell: {
+                    kind: 'badge',
+                    label: 'status',
+                    labels: CONNECTION_STATUS_LABELS,
+                    variant: 'soft',
+                  },
+                  minWidth: 120,
+                },
+              ],
+            },
           },
-        },
+          'Account',
+          [
+            textLine('provider', CONNECTION_PROVIDER_LABELS, true),
+            textLine('accountId'),
+            badgeLine('status', CONNECTION_STATUS_LABELS),
+          ],
+        ),
       ]),
       view('channels-supported', { gap: 's', when: false }, [
         createHeadingNode('channels-supported-title', 'Not connected', 2),
-        {
-          id: 'channels-supported-table',
-          type: 'DataTable',
-          props: {
-            rows: [],
-            rowKey: 'providerId',
-            density: 'compact',
-            columns: [
-              {
-                id: 'provider',
-                header: 'Platform',
-                cell: { kind: 'text', value: 'provider', weight: 'bold' },
-                minWidth: 130,
-              },
-              {
-                id: 'status',
-                header: 'Status',
-                cell: { kind: 'badge', label: 'status', variant: 'soft' },
-                minWidth: 120,
-              },
-              {
-                id: 'connect',
-                header: 'Actions',
-                cell: { kind: 'action', actionId: 'connect', label: 'actionLabel' },
-                minWidth: 100,
-              },
-            ],
+        responsiveTable(
+          {
+            id: 'channels-supported-table',
+            type: 'DataTable',
+            props: {
+              rows: [],
+              rowKey: 'providerId',
+              density: 'compact',
+              columns: [
+                {
+                  id: 'provider',
+                  header: 'Platform',
+                  cell: { kind: 'text', value: 'provider', weight: 'bold' },
+                  minWidth: 130,
+                },
+                {
+                  id: 'status',
+                  header: 'Status',
+                  cell: { kind: 'badge', label: 'status', variant: 'soft' },
+                  minWidth: 120,
+                },
+                {
+                  id: 'connect',
+                  header: 'Actions',
+                  cell: { kind: 'action', actionId: 'connect', label: 'actionLabel' },
+                  minWidth: 100,
+                },
+              ],
+            },
           },
-        },
+          'Platform',
+          [
+            textLine('provider', undefined, true),
+            textLine('status'),
+            { kind: 'action', actionId: 'connect', label: 'actionLabel' },
+          ],
+        ),
       ]),
     ]),
   ]);
@@ -2876,7 +3247,10 @@ function channelDetailPane(): UiNode {
 /*** Compose one selected account: identity, host-read facts, and its available actions. */
 function channelDetail(): UiNode {
   return view('channels-account', { gap: 's' }, [
-    createHeadingNode('channels-account-provider', 'Channel', 2),
+    view('channels-account-identity', { direction: 'row', align: 'center', gap: 's' }, [
+      providerSymbol('channels-account-icon'),
+      createHeadingNode('channels-account-provider', 'Channel', 2),
+    ]),
     {
       id: 'channels-provenance',
       type: 'Badge',
@@ -3573,7 +3947,9 @@ function postPreviewColumn(minWidth: number) {
 
 /*** Give the Calendar the dominant wide column, preserve its host events, and place the queue beneath it. */
 function calendarColumn(): UiNode {
-  return view('calendar-dashboard-calendar-column', { gap: 'm', flex: 65, minWidth: 0 }, [
+  // Seven week columns need about 744 points; a narrower row wraps the side column below.
+  const main = { gap: 'm', flex: 65, minWidth: { base: 0, xl: 744 } };
+  return view('calendar-dashboard-calendar-column', main, [
     card('calendar-dashboard-calendar', [
       sectionHeader('calendar-dashboard-calendar', 'Content calendar'),
       {
@@ -3588,54 +3964,69 @@ function calendarColumn(): UiNode {
         },
       },
     ]),
-    calendarPublicationDetails(),
     card('calendar-dashboard-queue', [
       sectionHeader('calendar-dashboard-queue', 'Publishing queue', [
         action('calendar-refresh', 'Refresh', { variant: 'ghost', size: 's' }),
       ]),
-      {
-        id: 'scheduled-queue',
-        type: 'DataTable',
-        props: {
-          columns: [
-            postPreviewColumn(240),
-            {
-              id: 'channel',
-              header: 'Channel',
-              minWidth: 140,
-              cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
-            },
-            {
-              id: 'plannedAt',
-              header: 'Planned date & time',
-              minWidth: 200,
-              cell: { kind: 'dateTime', value: 'plannedAt' },
-            },
-            {
-              id: 'approval',
-              header: 'Approval',
-              minWidth: 160,
-              cell: { kind: 'badge', label: 'approval', labels: APPROVAL_LABELS, variant: 'soft' },
-            },
-            {
-              id: 'status',
-              header: 'Publication',
-              minWidth: 140,
-              cell: {
-                kind: 'badge',
-                label: 'status',
-                labels: RUN_PROGRESS_LABELS,
-                variant: 'soft',
+      responsiveTable(
+        {
+          id: 'scheduled-queue',
+          type: 'DataTable',
+          props: {
+            columns: [
+              postPreviewColumn(240),
+              {
+                id: 'channel',
+                header: 'Channel',
+                minWidth: 140,
+                cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
               },
-            },
-          ],
-          density: 'compact',
-          emptyDescription: 'Posts appear here from request until they finish or are cancelled.',
-          emptyTitle: 'No publications are in progress',
-          rowKey: 'id',
-          rows: [],
+              {
+                id: 'plannedAt',
+                header: 'Planned date & time',
+                minWidth: 200,
+                cell: { kind: 'dateTime', value: 'plannedAt' },
+              },
+              {
+                id: 'approval',
+                header: 'Approval',
+                minWidth: 160,
+                cell: {
+                  kind: 'badge',
+                  label: 'approval',
+                  labels: APPROVAL_LABELS,
+                  variant: 'soft',
+                },
+              },
+              {
+                id: 'status',
+                header: 'Publication',
+                minWidth: 140,
+                cell: {
+                  kind: 'badge',
+                  label: 'status',
+                  labels: RUN_PROGRESS_LABELS,
+                  variant: 'soft',
+                },
+              },
+            ],
+            density: 'compact',
+            emptyDescription: 'Posts appear here from request until they finish or are cancelled.',
+            emptyTitle: 'No publications are in progress',
+            rowKey: 'id',
+            rows: [],
+          },
         },
-      },
+        'Post',
+        [
+          textLine('title', undefined, true),
+          textLine('provider', SOCIAL_PROVIDER_LABELS),
+          timeLine('plannedAt'),
+          badgeLine('approval', APPROVAL_LABELS),
+          badgeLine('status', RUN_PROGRESS_LABELS),
+        ],
+        'thumbnail',
+      ),
       action('scheduled-queue-cancel', 'Cancel selected publication', {
         variant: 'outline',
         size: 's',
@@ -3646,83 +4037,103 @@ function calendarColumn(): UiNode {
 
 /*** Keep publication history and provider receipts on Calendar until a dedicated released destination owns them. */
 function historyColumn(): UiNode {
-  return view('calendar-history-column', { gap: 'm', minWidth: 0 }, [
+  const side = { gap: 'm', flex: { base: 0, xl: 35 }, minWidth: { base: 0, xl: 320 } };
+  return view('calendar-history-column', side, [
+    calendarPublicationDetails(),
     card('calendar-dashboard-history', [
       sectionHeader('calendar-dashboard-history', 'Publishing history'),
       copy('published-title', 'Published posts', 'label'),
-      {
-        id: 'published-list',
-        type: 'DataTable',
-        props: {
-          columns: [
-            postPreviewColumn(220),
-            {
-              id: 'channel',
-              header: 'Channel',
-              minWidth: 140,
-              cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
-            },
-            {
-              id: 'plannedAt',
-              header: 'Planned date & time',
-              minWidth: 180,
-              cell: { kind: 'dateTime', value: 'plannedAt' },
-            },
-          ],
-          density: 'compact',
-          emptyTitle: 'No confirmed publications yet',
-          rowKey: 'id',
-          rows: [],
+      responsiveTable(
+        {
+          id: 'published-list',
+          type: 'DataTable',
+          props: {
+            columns: [
+              postPreviewColumn(220),
+              {
+                id: 'channel',
+                header: 'Channel',
+                minWidth: 140,
+                cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
+              },
+              {
+                id: 'plannedAt',
+                header: 'Planned date & time',
+                minWidth: 180,
+                cell: { kind: 'dateTime', value: 'plannedAt' },
+              },
+            ],
+            density: 'compact',
+            emptyTitle: 'No confirmed publications yet',
+            rowKey: 'id',
+            rows: [],
+          },
         },
-      },
+        'Post',
+        [
+          textLine('title', undefined, true),
+          textLine('provider', SOCIAL_PROVIDER_LABELS),
+          timeLine('plannedAt'),
+        ],
+        'thumbnail',
+      ),
       copy('history-title', 'Finished requests', 'label'),
-      {
-        id: 'history-list',
-        type: 'DataTable',
-        props: {
-          columns: [
-            { id: 'post', header: 'Post', accessor: 'title', minWidth: 180 },
-            {
-              id: 'createdAt',
-              header: 'Requested',
-              minWidth: 160,
-              cell: { kind: 'dateTime', value: 'createdAt' },
-            },
-            {
-              id: 'completedAt',
-              header: 'Completed',
-              minWidth: 160,
-              cell: { kind: 'dateTime', value: 'completedAt' },
-            },
-            {
-              id: 'approval',
-              header: 'Approval',
-              minWidth: 140,
-              cell: {
-                kind: 'badge',
-                label: 'approvalStatus',
-                labels: APPROVAL_LABELS,
-                variant: 'soft',
+      responsiveTable(
+        {
+          id: 'history-list',
+          type: 'DataTable',
+          props: {
+            columns: [
+              { id: 'post', header: 'Post', accessor: 'title', minWidth: 180 },
+              {
+                id: 'createdAt',
+                header: 'Requested',
+                minWidth: 160,
+                cell: { kind: 'dateTime', value: 'createdAt' },
               },
-            },
-            {
-              id: 'status',
-              header: 'Status',
-              minWidth: 120,
-              cell: {
-                kind: 'badge',
-                label: 'status',
-                labels: PUBLICATION_STATUS_LABELS,
-                variant: 'soft',
+              {
+                id: 'completedAt',
+                header: 'Completed',
+                minWidth: 160,
+                cell: { kind: 'dateTime', value: 'completedAt' },
               },
-            },
-          ],
-          density: 'compact',
-          emptyTitle: 'Finished, failed, rejected and cancelled requests appear here.',
-          rowKey: 'id',
-          rows: [],
+              {
+                id: 'approval',
+                header: 'Approval',
+                minWidth: 140,
+                cell: {
+                  kind: 'badge',
+                  label: 'approvalStatus',
+                  labels: APPROVAL_LABELS,
+                  variant: 'soft',
+                },
+              },
+              {
+                id: 'status',
+                header: 'Status',
+                minWidth: 120,
+                cell: {
+                  kind: 'badge',
+                  label: 'status',
+                  labels: PUBLICATION_STATUS_LABELS,
+                  variant: 'soft',
+                },
+              },
+            ],
+            density: 'compact',
+            emptyTitle: 'Finished, failed, rejected and cancelled requests appear here.',
+            rowKey: 'id',
+            rows: [],
+          },
         },
-      },
+        'Post',
+        [
+          textLine('title', undefined, true),
+          timeLine('createdAt'),
+          badgeLine('approvalStatus', APPROVAL_LABELS),
+          badgeLine('status', PUBLICATION_STATUS_LABELS),
+        ],
+      ),
       copy('receipts-title', 'Receipts', 'label'),
       {
         id: 'receipt-list',
@@ -3748,6 +4159,9 @@ function historyColumn(): UiNode {
   ]);
 }
 
+/** Set each composer group on its own tinted surface. */
+const COMPOSER_SURFACE = { gap: 's', p: 'm', radius: 'm', bg: 'background' };
+
 /*** Separate the composer's field groups more clearly than the fields inside one group. */
 function composerCard(children: readonly UiNode[]): UiNode {
   const base = card('content-composer', children);
@@ -3770,8 +4184,11 @@ function composerColumn(): UiNode {
           props: { children: 'New draft', color: 'neutral', variant: 'soft' },
         },
       ]),
-      view('composer-content-group', { gap: 's' }, [
-        createHeadingNode('composer-content-heading', 'Caption', 3),
+      copy('composer-autosave-note', 'Changes are saved automatically.', 'bodySmall', {
+        emphasis: 'muted',
+      }),
+      view('composer-content-group', COMPOSER_SURFACE, [
+        createHeadingNode('composer-content-heading', 'Post', 3),
         field('composer-title-field', 'Internal title', [
           {
             id: 'composer-title-input',
@@ -3787,7 +4204,7 @@ function composerColumn(): UiNode {
           },
         ]),
       ]),
-      view('composer-target-group', { gap: 's' }, [
+      view('composer-target-group', COMPOSER_SURFACE, [
         createHeadingNode('composer-target-heading', 'Publish to', 3),
         field('composer-channel-field', 'Channel', [
           {
@@ -3830,7 +4247,7 @@ function composerColumn(): UiNode {
           },
         ]),
       ]),
-      view('composer-media-field', { gap: 's' }, [
+      view('composer-media-field', COMPOSER_SURFACE, [
         createHeadingNode('composer-media-heading', 'Media', 3),
         view('composer-media-preview', {}, [
           {
@@ -3860,7 +4277,7 @@ function composerColumn(): UiNode {
           copy('composer-media-unavailable-copy', 'Image preview is not available.', 'bodySmall'),
         ]),
       ]),
-      view('composer-preview-section', { gap: 's' }, [
+      view('composer-preview-section', COMPOSER_SURFACE, [
         sectionHeader('composer-preview-section', 'Preview', [
           action('composer-preview-draft', 'Preview', { variant: 'outline', disabled: true }),
         ]),
@@ -3891,7 +4308,7 @@ function composerColumn(): UiNode {
           },
         ]),
       ]),
-      view('composer-publishing-group', { gap: 's' }, [
+      view('composer-publishing-group', COMPOSER_SURFACE, [
         createHeadingNode('composer-publishing-heading', 'Publication', 3),
         view('composer-publish-mode-field', {}, [
           field('composer-publish-mode-group', 'When to publish', [
@@ -3956,7 +4373,29 @@ function composerColumn(): UiNode {
           ]),
         ],
       ),
+      composerDeletion(),
     ]),
+  ]);
+}
+
+/*** Offer draft deletion behind an explicit confirmation. */
+function composerDeletion(): UiNode {
+  return view('composer-delete', { gap: 's', when: false }, [
+    view('composer-delete-request', { direction: 'row' }, [
+      action('composer-delete-draft', 'Delete draft', {
+        variant: 'ghost',
+        color: 'danger',
+        leadingIcon: { name: 'trash-outline', provider: 'Ionicons' },
+      }),
+    ]),
+    view('composer-delete-confirmation', { gap: 's', when: false }, [
+      copy('composer-delete-question', 'Delete this draft? This cannot be undone.', 'label'),
+      view('composer-delete-choices', { direction: 'row', gap: 's', wrap: 'wrap' }, [
+        action('composer-delete-keep', 'Keep draft', { variant: 'outline' }),
+        action('composer-delete-confirm', 'Delete permanently', { color: 'danger' }),
+      ]),
+    ]),
+    copy('composer-delete-feedback', '', 'bodySmall', { accessibilityLiveRegion: 'polite' }),
   ]);
 }
 
@@ -4002,7 +4441,12 @@ function publicationDetailsColumn(): UiNode {
 function publicationSummary(prefix: string): UiNode[] {
   return [
     copy(`${prefix}-title-value`, '—', 'body'),
-    field(`${prefix}-channel`, 'Channel', [copy(`${prefix}-channel-value`, '—', 'body')]),
+    field(`${prefix}-channel`, 'Channel', [
+      view(`${prefix}-channel-row`, { direction: 'row', align: 'center', gap: 's' }, [
+        providerSymbol(`${prefix}-channel-icon`),
+        copy(`${prefix}-channel-value`, '—', 'body'),
+      ]),
+    ]),
     field(`${prefix}-planned-at`, 'Planned date & time', [
       {
         id: `${prefix}-planned-at-value`,
@@ -4113,70 +4557,81 @@ function postPublicationHistory(): UiNode {
           ],
         },
         children: [
-          {
-            id: 'content-post-history-table',
-            type: 'DataTable',
-            props: {
-              columns: [
-                {
-                  id: 'title',
-                  header: 'Post',
-                  minWidth: 160,
-                  cell: { kind: 'text', value: 'title' },
-                },
-                {
-                  id: 'channel',
-                  header: 'Channel',
-                  minWidth: 120,
-                  cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
-                },
-                {
-                  id: 'plannedAt',
-                  header: 'Planned date & time',
-                  minWidth: 180,
-                  cell: { kind: 'dateTime', value: 'plannedAt' },
-                },
-                {
-                  id: 'approval',
-                  header: 'Approval',
-                  minWidth: 140,
-                  cell: {
-                    kind: 'badge',
-                    label: 'approval',
-                    labels: APPROVAL_LABELS,
-                    variant: 'soft',
+          responsiveTable(
+            {
+              id: 'content-post-history-table',
+              type: 'DataTable',
+              props: {
+                columns: [
+                  {
+                    id: 'title',
+                    header: 'Post',
+                    minWidth: 160,
+                    cell: { kind: 'text', value: 'title' },
                   },
-                },
-                {
-                  id: 'status',
-                  header: 'Status',
-                  minWidth: 140,
-                  cell: {
-                    kind: 'badge',
-                    label: 'status',
-                    labels: PUBLICATION_STATUS_LABELS,
-                    variant: 'soft',
+                  {
+                    id: 'channel',
+                    header: 'Channel',
+                    minWidth: 120,
+                    cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
                   },
-                },
-                {
-                  id: 'revision',
-                  header: 'Revision',
-                  cell: { kind: 'text', value: 'revision' },
-                },
-                {
-                  id: 'destination',
-                  header: 'Destination',
-                  minWidth: 140,
-                  cell: { kind: 'text', value: 'destination' },
-                },
-                { id: 'run', header: 'Run', minWidth: 140, cell: { kind: 'text', value: 'id' } },
-              ],
-              density: 'compact',
-              emptyTitle: 'No publication attempts yet',
-              rowKey: 'id',
-              rows: [],
+                  {
+                    id: 'plannedAt',
+                    header: 'Planned date & time',
+                    minWidth: 180,
+                    cell: { kind: 'dateTime', value: 'plannedAt' },
+                  },
+                  {
+                    id: 'approval',
+                    header: 'Approval',
+                    minWidth: 140,
+                    cell: {
+                      kind: 'badge',
+                      label: 'approval',
+                      labels: APPROVAL_LABELS,
+                      variant: 'soft',
+                    },
+                  },
+                  {
+                    id: 'status',
+                    header: 'Status',
+                    minWidth: 140,
+                    cell: {
+                      kind: 'badge',
+                      label: 'status',
+                      labels: PUBLICATION_STATUS_LABELS,
+                      variant: 'soft',
+                    },
+                  },
+                  {
+                    id: 'revision',
+                    header: 'Revision',
+                    cell: { kind: 'text', value: 'revision' },
+                  },
+                  {
+                    id: 'destination',
+                    header: 'Destination',
+                    minWidth: 140,
+                    cell: { kind: 'text', value: 'destination' },
+                  },
+                  { id: 'run', header: 'Run', minWidth: 140, cell: { kind: 'text', value: 'id' } },
+                ],
+                density: 'compact',
+                emptyTitle: 'No publication attempts yet',
+                rowKey: 'id',
+                rows: [],
+              },
             },
-          },
+            'Post',
+            [
+              textLine('title', undefined, true),
+              textLine('provider', SOCIAL_PROVIDER_LABELS),
+              textLine('destination'),
+              timeLine('plannedAt'),
+              badgeLine('approval', APPROVAL_LABELS),
+              badgeLine('status', PUBLICATION_STATUS_LABELS),
+            ],
+          ),
         ],
       },
     ]),
@@ -5327,6 +5782,26 @@ const bindings: ComponentDataBindingRegistry = {
   'more-channels': navigate('more-channels', 'Card', '/channels'),
   'more-assets': navigate('more-assets', 'Card', '/library'),
   'more-analytics': navigate('more-analytics', 'Card', '/insights'),
+  'more-audit': navigate('more-audit', 'Card', '/audit'),
+  'more-automation': navigate('more-automation', 'Card', '/automation'),
+  'more-pending-count': countBinding(
+    'more-pending-count',
+    pendingApprovalRows(),
+    slotValue('projects.social.publications.calendar.list', SLOTS.calendar),
+  ),
+  'more-channel-count': countBinding(
+    'more-channel-count',
+    connectionsWhere('status', literal('connected')),
+    hostConnections(),
+  ),
+  'more-media-count': countBinding(
+    'more-media-count',
+    libraryMedia(),
+    slotValue('projects.social.media.list', SLOTS.media),
+  ),
+  'channels-back': navigate('channels-back', 'IconButton', '/more'),
+  'library-back': navigate('library-back', 'IconButton', '/more'),
+  'analytics-back': navigate('analytics-back', 'IconButton', '/more'),
   'content-master-detail': {
     componentId: 'content-master-detail',
     componentType: 'MasterDetail',
@@ -5373,6 +5848,12 @@ const bindings: ComponentDataBindingRegistry = {
   'content-publication-title-value': textBinding(
     'content-publication-title-value',
     itemValue('title'),
+  ),
+  'content-publication-channel-icon': textBinding(
+    'content-publication-channel-icon',
+    providerIconName(itemValue('provider')),
+    'Icon',
+    'name',
   ),
   'content-publication-channel-value': textBinding(
     'content-publication-channel-value',
@@ -5459,6 +5940,12 @@ const bindings: ComponentDataBindingRegistry = {
   'calendar-publication-title-value': textBinding(
     'calendar-publication-title-value',
     itemValue('title'),
+  ),
+  'calendar-publication-channel-icon': textBinding(
+    'calendar-publication-channel-icon',
+    providerIconName(itemValue('provider')),
+    'Icon',
+    'name',
   ),
   'calendar-publication-channel-value': textBinding(
     'calendar-publication-channel-value',
@@ -5726,6 +6213,12 @@ const bindings: ComponentDataBindingRegistry = {
   },
   'approvals-feedback': textBinding('approvals-feedback', approvalFeedback()),
   'approvals-title-value': textBinding('approvals-title-value', itemValue('title')),
+  'approvals-channel-icon': textBinding(
+    'approvals-channel-icon',
+    providerIconName(itemValue('provider')),
+    'Icon',
+    'name',
+  ),
   'approvals-channel-value': textBinding(
     'approvals-channel-value',
     valueLabel(itemValue('provider'), SOCIAL_PROVIDER_LABELS, '—'),
@@ -5862,6 +6355,7 @@ const bindings: ComponentDataBindingRegistry = {
     componentType: 'Button',
     props: {
       children: { value: connectionChoiceLabel() },
+      leadingIcon: { value: providerButtonIcon(itemValue('provider')) },
       variant: { value: choiceVariant(isSelected('connectionId', `draft.connectionId`)) },
     },
     events: {
@@ -5899,12 +6393,32 @@ const bindings: ComponentDataBindingRegistry = {
       press: [setState('draft.targetId', itemValue('target.targetId')), ...autosaveDraft()],
     },
   },
-  'composer-draft-status': textBinding(
-    'composer-draft-status',
-    composerDraftStatus(),
-    'Badge',
-    'children',
+  'composer-draft-status': {
+    componentId: 'composer-draft-status',
+    componentType: 'Badge',
+    props: {
+      children: { value: composerDraftStatus() },
+      color: { value: statusColor(composerDraftStatus(), COMPOSER_STATUS_COLORS) },
+    },
+  },
+  'composer-delete': visibleWhen('composer-delete', draftDeletable()),
+  'composer-delete-request': visibleWhen('composer-delete-request', draftDeletionConfirming(false)),
+  'composer-delete-confirmation': visibleWhen(
+    'composer-delete-confirmation',
+    draftDeletionConfirming(true),
   ),
+  'composer-delete-draft': pressBinding('composer-delete-draft', 'Button', [
+    setState('draft.deleteRequestId', stateValue('draft.id')),
+  ]),
+  'composer-delete-keep': pressBinding('composer-delete-keep', 'Button', [
+    deleteState('draft.deleteRequestId'),
+  ]),
+  'composer-delete-confirm': pressBinding(
+    'composer-delete-confirm',
+    'Button',
+    deleteConfirmedDraft(),
+  ),
+  'composer-delete-feedback': textBinding('composer-delete-feedback', draftDeletionFeedback()),
   'composer-media-preview': {
     componentId: 'composer-media-preview',
     componentType: 'View',
@@ -6056,6 +6570,34 @@ const bindings: ComponentDataBindingRegistry = {
   ...analyticsBindings(),
 };
 
+/** Tables that also render as one stacked column on narrow screens. */
+const RESPONSIVE_TABLE_IDS = [
+  'analytics-metric-table',
+  'analytics-not-supported-table',
+  'analytics-observation-table',
+  'analytics-publications-table',
+  'analytics-unavailable-table',
+  'analytics-unready-table',
+  'analytics-unsupported-table',
+  'approvals-table',
+  'channels-supported-table',
+  'channels-table',
+  'content-draft-table',
+  'content-post-history-table',
+  'history-list',
+  'published-list',
+  'scheduled-queue',
+] as const;
+
+/*** Give every narrow table copy exactly the bindings of its wide table. */
+function compactTableBindings(source: ComponentDataBindingRegistry): ComponentDataBindingRegistry {
+  return Object.fromEntries(
+    Object.entries(source)
+      .filter(([id]) => RESPONSIVE_TABLE_IDS.some((candidate) => candidate === id))
+      .map(([id, binding]) => [`${id}-compact`, { ...binding, componentId: `${id}-compact` }]),
+  );
+}
+
 /*** Describe one text column of an Analytics table. */
 function analyticsColumn(
   id: string,
@@ -6079,15 +6621,24 @@ function analyticsTimeColumn(id: string, header: string) {
 /*** Describe one Analytics table; rows arrive only from host responses. */
 function analyticsTable(
   id: string,
-  columns: readonly object[],
+  columns: readonly {
+    readonly id: string;
+    readonly header: string;
+    readonly minWidth: number;
+    readonly cell: object;
+  }[],
   emptyTitle: string,
   rowKey = 'id',
 ): UiNode {
-  return {
-    id,
-    type: 'DataTable',
-    props: { rows: [], rowKey, density: 'compact', emptyTitle, emptyDescription: '', columns },
-  };
+  return responsiveTable(
+    {
+      id,
+      type: 'DataTable',
+      props: { rows: [], rowKey, density: 'compact', emptyTitle, emptyDescription: '', columns },
+    },
+    'Result',
+    columns.map((column) => column.cell),
+  );
 }
 
 /*** Describe the availability columns shared by capability and observation gaps. */
@@ -6306,29 +6857,24 @@ function analyticsScreen(): ScreenSpec {
       { capability: apiCapability('projects.social.connections.list'), result: SLOTS.connections },
       { capability: apiCapability('projects.social.drafts.list'), result: SLOTS.drafts },
     ],
-    root: workspaceRoot(
-      'analytics',
-      workspaceAppBar('analytics-workspace-header'),
-      { scroll: true, width: 'wide' },
-      [
-        view('analytics-heading', { gap: 'xs' }, [
-          createHeadingNode('analytics-title', 'Analytics', 1),
-          copy('analytics-subtitle', 'Track available social performance measurements.', 'lead'),
-        ]),
-        analyticsFilters(),
-        copy('analytics-connections-status', 'Loading channels…', 'bodySmall'),
-        analyticsPostPicker(),
-        analyticsMetricChoice(),
-        analyticsWindowCard(),
-        analyticsResults(),
-        copy(
-          'analytics-comparison-note',
-          'No trend chart or channel ranking is shown: providers report one total per metric and window, and unlike metrics are not comparable.',
-          'bodySmall',
-        ),
-        action('analytics-open-audit', 'Open analytics integration status', { variant: 'outline' }),
-      ],
-    ),
+    root: moreChildRoot('analytics', { scroll: true, width: 'wide' }, [
+      view('analytics-heading', { gap: 'xs' }, [
+        createHeadingNode('analytics-title', 'Analytics', 1),
+        copy('analytics-subtitle', 'Track available social performance measurements.', 'lead'),
+      ]),
+      card('analytics-filter-card', [analyticsFilters()]),
+      copy('analytics-connections-status', 'Loading channels…', 'bodySmall'),
+      analyticsPostPicker(),
+      analyticsMetricChoice(),
+      analyticsWindowCard(),
+      analyticsResults(),
+      copy(
+        'analytics-comparison-note',
+        'No trend chart or channel ranking is shown: providers report one total per metric and window, and unlike metrics are not comparable.',
+        'bodySmall',
+      ),
+      action('analytics-open-audit', 'Open analytics integration status', { variant: 'outline' }),
+    ]),
   };
 }
 
@@ -6354,7 +6900,7 @@ function calendarScreen(): ScreenSpec {
     root: workspaceRoot(
       'calendar',
       workspaceAppBar('calendar-workspace-header', 'Social Media Manager', false, [
-        action('calendar-new-post', 'New post'),
+        action('calendar-new-post', 'New post', { leadingIcon: ADD_ICON }),
       ]),
       { scroll: true, width: 'wide' },
       [
@@ -6364,6 +6910,7 @@ function calendarScreen(): ScreenSpec {
             direction: { base: 'column', xl: 'row' },
             gap: 'm',
             align: { base: 'stretch', xl: 'flex-start' },
+            wrap: { base: 'nowrap', xl: 'wrap' },
             accessibilityLabel: 'Social Media Manager workspace',
           },
           [calendarColumn(), historyColumn()],
@@ -6411,16 +6958,16 @@ function contentScreen(): ScreenSpec {
                 },
                 [
                   view('content-heading-copy', { gap: 'xs' }, [
-                    createHeadingNode('content-title', 'Active Content', 1),
+                    createHeadingNode('content-title', 'Content', 1),
                     copy(
                       'content-subtitle',
-                      'Manage, edit, and schedule your social media posts.',
+                      'Plan, create, and manage your social media posts.',
                       'body',
                     ),
                   ]),
                   view('content-heading-actions', { direction: 'row', gap: 's', wrap: 'wrap' }, [
                     action('content-refresh', 'Refresh', { variant: 'ghost' }),
-                    action('content-new-post', 'New post'),
+                    action('content-new-post', 'New post', { leadingIcon: ADD_ICON }),
                   ]),
                 ],
               ),
@@ -6457,70 +7004,80 @@ function contentScreen(): ScreenSpec {
                 type: 'SearchInput',
                 props: { value: '', clearable: true, placeholder: 'Search drafts by exact title' },
               },
-              {
-                id: 'content-draft-table',
-                type: 'DataTable',
-                props: {
-                  rows: [],
-                  rowKey: 'id',
-                  density: 'comfortable',
-                  emptyTitle: 'No drafts yet',
-                  emptyDescription: 'Create a post to start your first draft.',
-                  columns: [
-                    {
-                      id: 'content',
-                      header: 'Content',
-                      minWidth: 260,
-                      cell: {
-                        kind: 'stack',
-                        direction: 'row',
-                        align: 'center',
-                        gap: 's',
-                        children: [
-                          { kind: 'image', source: 'thumbnail', alt: 'title' },
-                          {
-                            kind: 'stack',
-                            direction: 'column',
-                            gap: 'xxs',
-                            children: [
-                              { kind: 'text', value: 'title', weight: 'semiBold' },
-                              {
-                                kind: 'text',
-                                value: 'kind',
-                                labels: { draft: 'Draft', publication: 'Publication' },
-                                variant: 'caption',
-                              },
-                            ],
-                          },
-                        ],
+              responsiveTable(
+                {
+                  id: 'content-draft-table',
+                  type: 'DataTable',
+                  props: {
+                    rows: [],
+                    rowKey: 'id',
+                    density: 'comfortable',
+                    emptyTitle: 'No drafts yet',
+                    emptyDescription: 'Create a post to start your first draft.',
+                    columns: [
+                      {
+                        id: 'content',
+                        header: 'Content',
+                        minWidth: 260,
+                        cell: {
+                          kind: 'stack',
+                          direction: 'row',
+                          align: 'center',
+                          gap: 's',
+                          children: [
+                            { kind: 'image', source: 'thumbnail', alt: 'title' },
+                            {
+                              kind: 'stack',
+                              direction: 'column',
+                              gap: 'xxs',
+                              children: [
+                                { kind: 'text', value: 'title', weight: 'semiBold' },
+                                {
+                                  kind: 'text',
+                                  value: 'kind',
+                                  labels: { draft: 'Draft', publication: 'Publication' },
+                                  variant: 'caption',
+                                },
+                              ],
+                            },
+                          ],
+                        },
                       },
-                    },
-                    {
-                      id: 'channel',
-                      header: 'Channel',
-                      minWidth: 140,
-                      cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
-                    },
-                    {
-                      id: 'plannedAt',
-                      header: 'Planned date & time',
-                      minWidth: 180,
-                      cell: { kind: 'dateTime', value: 'plannedAt' },
-                    },
-                    {
-                      id: 'status',
-                      header: 'Status',
-                      cell: {
-                        kind: 'badge',
-                        label: 'status',
-                        labels: PUBLICATION_STATUS_LABELS,
-                        variant: 'soft',
+                      {
+                        id: 'channel',
+                        header: 'Channel',
+                        minWidth: 140,
+                        cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
                       },
-                      minWidth: 120,
-                    },
-                  ],
+                      {
+                        id: 'plannedAt',
+                        header: 'Planned date & time',
+                        minWidth: 180,
+                        cell: { kind: 'dateTime', value: 'plannedAt' },
+                      },
+                      {
+                        id: 'status',
+                        header: 'Status',
+                        cell: {
+                          kind: 'badge',
+                          label: 'status',
+                          labels: PUBLICATION_STATUS_LABELS,
+                          variant: 'soft',
+                        },
+                        minWidth: 120,
+                      },
+                    ],
+                  },
                 },
-              },
+                'Content',
+                [
+                  textLine('title', undefined, true),
+                  textLine('provider', SOCIAL_PROVIDER_LABELS),
+                  timeLine('plannedAt'),
+                  badgeLine('status', PUBLICATION_STATUS_LABELS),
+                ],
+                'thumbnail',
+              ),
             ]),
             view('content-detail-pane', { flex: 1, gap: 'm', p: 'm' }, [
               view('content-back-to-list-compact', { when: { base: true, xl: false } }, [
@@ -6544,18 +7101,65 @@ function moreScreen(): ScreenSpec {
     name: 'More',
     title: 'More',
     description: 'Open the remaining Social Media Manager workspace destinations.',
+    dataLoaders: [
+      calendarListInvocation(),
+      {
+        capability: apiCapability('projects.social.connections.list'),
+        result: SLOTS.connections,
+      },
+      mediaListLoader(),
+    ],
     root: workspaceRoot(
       'more',
       workspaceAppBar('more-workspace-header', 'More', true),
-      { scroll: true, width: 'narrow' },
+      { scroll: true, width: 'wide' },
       [
-        view('more-destinations', { gap: 's' }, [
-          destinationRow('more-channels', 'Channels', 'Manage connected accounts'),
-          destinationRow('more-assets', 'Assets', 'Browse media library'),
-          destinationRow('more-analytics', 'Analytics', 'View post performance'),
-        ]),
+        view(
+          'more-destinations',
+          {
+            direction: { base: 'column', lg: 'row' },
+            wrap: { base: 'nowrap', lg: 'wrap' },
+            gap: 's',
+          },
+          [
+            destinationCard('more-channels', 'Channels', 'Manage connected accounts'),
+            destinationCard('more-assets', 'Assets', 'Browse media library'),
+            destinationCard('more-analytics', 'Analytics', 'View post performance'),
+            destinationCard('more-audit', 'Audit status', 'See what this app has connected'),
+            destinationCard('more-automation', 'Advanced automation', 'Unavailable'),
+          ],
+        ),
+        moreOverview(),
       ],
     ),
+  };
+}
+
+/*** Summarize the workspace with its artwork and host-counted figures only. */
+function moreOverview(): UiNode {
+  return view('more-overview', { gap: 's' }, [
+    heroImage('more-hero'),
+    view('more-figures', { direction: { base: 'column', sm: 'row' }, gap: 's' }, [
+      metric('more-pending-count', 'Pending approval', 'paper-plane-outline'),
+      metric('more-channel-count', 'Connected accounts', 'link-outline'),
+      metric('more-media-count', 'Media items', 'images-outline'),
+    ]),
+  ]);
+}
+
+/*** Draw the workspace landscape banner. */
+function heroImage(id: string): UiNode {
+  return {
+    id,
+    type: 'Image',
+    props: {
+      alt: '',
+      aspectRatio: 4,
+      fit: 'cover',
+      radius: 'l',
+      width: '100%',
+      source: { mediaId: 'social-manager-hero' },
+    },
   };
 }
 
@@ -6725,17 +7329,12 @@ function libraryScreen(): ScreenSpec {
     title: 'Media library',
     description: 'Upload, select, preview, and use persisted media through the trusted host.',
     dataLoaders: [mediaListLoader()],
-    root: workspaceRoot(
-      'library',
-      workspaceAppBar('library-workspace-header'),
-      { scroll: false, width: 'wide' },
-      [
-        view('library-workspace', { direction: { base: 'column', lg: 'row' }, gap: 'm' }, [
-          libraryMasterPane(),
-          libraryDetailPane(),
-        ]),
-      ],
-    ),
+    root: moreChildRoot('library', { scroll: false, width: 'wide' }, [
+      view('library-workspace', { direction: { base: 'column', lg: 'row' }, gap: 'm' }, [
+        libraryMasterPane(),
+        libraryDetailPane(),
+      ]),
+    ]),
   };
 }
 
@@ -6780,36 +7379,51 @@ function approvalInboxPane(): UiNode {
     copy('approvals-feedback', '', 'bodySmall'),
     card('approvals-pending-card', [
       sectionHeader('approvals-pending', 'Pending requests'),
-      {
-        id: 'approvals-table',
-        type: 'DataTable',
-        props: {
-          columns: [
-            { id: 'title', header: 'Post title', accessor: 'title', minWidth: 180 },
-            {
-              id: 'channel',
-              header: 'Channel',
-              minWidth: 120,
-              cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
-            },
-            {
-              id: 'scheduled',
-              header: 'Planned date & time',
-              minWidth: 180,
-              cell: { kind: 'dateTime', value: 'plannedAt' },
-            },
-            {
-              id: 'approval',
-              header: 'Approval',
-              minWidth: 150,
-              cell: { kind: 'badge', label: 'approval', labels: APPROVAL_LABELS, variant: 'soft' },
-            },
-          ],
-          emptyDescription: 'New publication requests appear here after you publish or schedule.',
-          emptyTitle: 'Nothing is waiting for approval',
-          rowKey: 'id',
+      responsiveTable(
+        {
+          id: 'approvals-table',
+          type: 'DataTable',
+          props: {
+            columns: [
+              postPreviewColumn(220),
+              {
+                id: 'channel',
+                header: 'Channel',
+                minWidth: 120,
+                cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
+              },
+              {
+                id: 'scheduled',
+                header: 'Planned date & time',
+                minWidth: 180,
+                cell: { kind: 'dateTime', value: 'plannedAt' },
+              },
+              {
+                id: 'approval',
+                header: 'Approval',
+                minWidth: 150,
+                cell: {
+                  kind: 'badge',
+                  label: 'approval',
+                  labels: APPROVAL_LABELS,
+                  variant: 'soft',
+                },
+              },
+            ],
+            emptyDescription: 'New publication requests appear here after you publish or schedule.',
+            emptyTitle: 'Nothing is waiting for approval',
+            rowKey: 'id',
+          },
         },
-      },
+        'Post',
+        [
+          textLine('title', undefined, true),
+          textLine('provider', SOCIAL_PROVIDER_LABELS),
+          timeLine('plannedAt'),
+          badgeLine('approval', APPROVAL_LABELS),
+        ],
+        'thumbnail',
+      ),
     ]),
   ]);
 }
@@ -6821,12 +7435,41 @@ function approvalDetailPane(): UiNode {
       action('approvals-back', 'Back to approvals', { variant: 'ghost' }),
     ]),
     sectionHeader('approvals-detail', 'Selected post'),
-    card('approvals-identity-card', [approvalSummary(), approvalContent()]),
+    card('approvals-identity-card', [approvalMedia(), approvalSummary(), approvalContent()]),
     view('approvals-actions', { direction: 'row', gap: 's', justify: 'flex-end', wrap: 'wrap' }, [
-      action('approvals-reject', 'Reject', { variant: 'outline' }),
-      action('approvals-approve', 'Approve'),
+      action('approvals-reject', 'Reject', {
+        variant: 'outline',
+        color: 'danger',
+        leadingIcon: { name: 'close', provider: 'Ionicons' },
+      }),
+      action('approvals-approve', 'Approve', {
+        leadingIcon: { name: 'checkmark', provider: 'Ionicons' },
+      }),
     ]),
   ]);
+}
+
+/*** Lead the selected request with its pinned media. */
+function approvalMedia(): UiNode {
+  return {
+    id: 'approvals-media-record',
+    type: 'View',
+    props: {},
+    repeat: {
+      source: publicationContentRows(withFallback(stateValue('approval.runId'), '')),
+      itemAlias: 'item',
+      keyPath: 'runId',
+    },
+    children: [
+      view('approvals-media', {}, [
+        {
+          id: 'approvals-image',
+          type: 'Image',
+          props: { alt: 'Post media', aspectRatio: 16 / 9, radius: 'm', width: '100%' },
+        },
+      ]),
+    ],
+  };
 }
 
 /*** Show what the pending run itself states: title, channel, planned time, and decision. */
@@ -6867,9 +7510,6 @@ function approvalContent(): UiNode {
       children: [
         view('approvals-content-fields', { gap: 's' }, [
           field('approvals-caption', 'Caption', [copy('approvals-caption-value', '—')]),
-          view('approvals-media', {}, [
-            { id: 'approvals-image', type: 'Image', props: { alt: 'Post media' } },
-          ]),
           field('approvals-destination', 'Destination', [
             copy('approvals-destination-value', '—', 'bodySmall'),
           ]),
@@ -6880,6 +7520,19 @@ function approvalContent(): UiNode {
       ],
     },
   ]);
+}
+
+/*** Register one bundled vector illustration. */
+function illustration(key: string, name: string, width = 96, height = 72) {
+  const id = `social-manager-${key}`;
+  return {
+    id,
+    name,
+    kind: 'image' as const,
+    contentType: 'image/svg+xml',
+    source: { kind: 'bundled' as const, path: `assets/images/svg/${id}.svg` },
+    metadata: { width, height },
+  };
 }
 
 const manifest = {
@@ -6921,36 +7574,21 @@ const manifest = {
         source: { kind: 'bundled', path: 'assets/images/svg/social-manager-workspace-icon.svg' },
         metadata: { width: 24, height: 24 },
       },
-      'social-manager-more-channels-icon': {
-        id: 'social-manager-more-channels-icon',
-        name: 'Channels symbol',
-        kind: 'image',
-        contentType: 'image/svg+xml',
-        source: {
-          kind: 'bundled',
-          path: 'assets/images/svg/social-manager-more-channels-icon.svg',
-        },
-        metadata: { width: 24, height: 24 },
-      },
-      'social-manager-more-assets-icon': {
-        id: 'social-manager-more-assets-icon',
-        name: 'Assets symbol',
-        kind: 'image',
-        contentType: 'image/svg+xml',
-        source: { kind: 'bundled', path: 'assets/images/svg/social-manager-more-assets-icon.svg' },
-        metadata: { width: 24, height: 24 },
-      },
-      'social-manager-more-analytics-icon': {
-        id: 'social-manager-more-analytics-icon',
-        name: 'Analytics symbol',
-        kind: 'image',
-        contentType: 'image/svg+xml',
-        source: {
-          kind: 'bundled',
-          path: 'assets/images/svg/social-manager-more-analytics-icon.svg',
-        },
-        metadata: { width: 24, height: 24 },
-      },
+      'social-manager-more-channels-art': illustration(
+        'more-channels-art',
+        'Channels illustration',
+      ),
+      'social-manager-more-assets-art': illustration('more-assets-art', 'Assets illustration'),
+      'social-manager-more-analytics-art': illustration(
+        'more-analytics-art',
+        'Analytics illustration',
+      ),
+      'social-manager-more-audit-art': illustration('more-audit-art', 'Audit illustration'),
+      'social-manager-more-automation-art': illustration(
+        'more-automation-art',
+        'Automation illustration',
+      ),
+      'social-manager-hero': illustration('hero', 'Workspace landscape', 1200, 300),
       'social-manager-chevron-icon': {
         id: 'social-manager-chevron-icon',
         name: 'Disclosure chevron',
@@ -7072,15 +7710,25 @@ const manifest = {
               name: 'more',
               path: '/more',
               label: 'More',
-              icon: { name: 'grid-outline', provider: 'Ionicons' },
+              icon: { name: 'ellipsis-horizontal', provider: 'Ionicons' },
               screenId: 'more',
               primaryNavigation: { visibility: { expanded: false } },
             },
           ],
         },
       },
-      { name: 'audit', path: '/audit', screenId: 'audit' },
-      { name: 'automation', path: '/automation', screenId: 'automation' },
+      {
+        name: 'audit',
+        path: '/audit',
+        screenId: 'audit',
+        stackOptions: { headerShown: true, title: 'Audit status' },
+      },
+      {
+        name: 'automation',
+        path: '/automation',
+        screenId: 'automation',
+        stackOptions: { headerShown: true, title: 'Advanced automation' },
+      },
     ],
   },
   screens: {
@@ -7101,46 +7749,49 @@ const manifest = {
         type: 'Screen',
         props: { scroll: true, width: 'narrow' },
         children: [
+          heroImage('onboarding-hero'),
           createHeadingNode('onboarding-title', 'Make every post feel on-brand', 1),
           copy(
             'onboarding-copy',
             'Name your workspace and optionally connect a channel, then open your content calendar. You can do both later.',
             'lead',
           ),
-          field('workspace-name-field', 'Workspace name', [
+          card('onboarding-workspace', [
+            field('workspace-name-field', 'Workspace name', [
+              {
+                id: 'workspace-name',
+                type: 'TextInput',
+                props: { placeholder: 'Northstar Studio', value: '' },
+              },
+            ]),
             {
-              id: 'workspace-name',
-              type: 'TextInput',
-              props: { placeholder: 'Northstar Studio', value: '' },
+              id: 'workspace-timezone',
+              type: 'Select',
+              props: {
+                label: 'Timezone',
+                value: 'Europe/Zurich',
+                helperText: 'Kept for this session only. Scheduling uses this timezone.',
+                options: [
+                  { value: 'Europe/Zurich', label: 'Europe/Zurich' },
+                  { value: 'America/New_York', label: 'America/New York' },
+                ],
+              },
+            },
+            {
+              id: 'onboarding-ai-provider',
+              type: 'Select',
+              props: {
+                label: 'Optional AI provider',
+                defaultValue: 'manual',
+                helperText:
+                  'Save provider metadata for this session only. Connect credentials in your host application; never paste a key here.',
+                options: [
+                  { value: 'manual', label: 'Manual workflow only' },
+                  { value: 'host-managed-ai', label: 'Host-managed AI provider' },
+                ],
+              },
             },
           ]),
-          {
-            id: 'workspace-timezone',
-            type: 'Select',
-            props: {
-              label: 'Timezone',
-              value: 'Europe/Zurich',
-              helperText: 'Kept for this session only. Scheduling uses this timezone.',
-              options: [
-                { value: 'Europe/Zurich', label: 'Europe/Zurich' },
-                { value: 'America/New_York', label: 'America/New York' },
-              ],
-            },
-          },
-          {
-            id: 'onboarding-ai-provider',
-            type: 'Select',
-            props: {
-              label: 'Optional AI provider',
-              defaultValue: 'manual',
-              helperText:
-                'Save provider metadata for this session only. Connect credentials in your host application; never paste a key here.',
-              options: [
-                { value: 'manual', label: 'Manual workflow only' },
-                { value: 'host-managed-ai', label: 'Host-managed AI provider' },
-              ],
-            },
-          },
           card('onboarding-accounts', [
             createHeadingNode('onboarding-accounts-title', 'Connect a channel (optional)', 2),
             copy(
@@ -7171,6 +7822,12 @@ const manifest = {
         children: [
           createHeadingNode('audit-title', 'Audit status', 1),
           card('audit-local-flow', [
+            statusLine(
+              'audit-local-flow',
+              'shield-checkmark-outline',
+              'Declared host operations',
+              'primary',
+            ),
             createHeadingNode('audit-local-title', 'Trusted host workflow', 2),
             copy(
               'audit-local-copy',
@@ -7178,6 +7835,12 @@ const manifest = {
             ),
           ]),
           card('audit-provider-gap', [
+            statusLine(
+              'audit-provider-gap',
+              'cloud-offline-outline',
+              'Acceptance outstanding',
+              'warning',
+            ),
             createHeadingNode('audit-provider-title', 'External providers', 2),
             copy(
               'audit-provider-copy',
@@ -7185,6 +7848,7 @@ const manifest = {
             ),
           ]),
           card('audit-analytics-gap', [
+            statusLine('audit-analytics-gap', 'bar-chart-outline', 'Totals only', 'neutral'),
             createHeadingNode('audit-analytics-title', 'Analytics integration', 2),
             copy(
               'audit-analytics-copy',
@@ -7192,6 +7856,7 @@ const manifest = {
             ),
           ]),
           card('audit-flow-gap', [
+            statusLine('audit-flow-gap', 'git-network-outline', 'Unavailable', 'neutral'),
             createHeadingNode('audit-flow-title', 'Advanced automation', 2),
             copy(
               'audit-flow-copy',
@@ -7212,14 +7877,17 @@ const manifest = {
         props: { scroll: true, width: 'default' },
         children: [
           createHeadingNode('automation-title', 'Advanced automation', 1),
-          copy(
-            'automation-copy',
-            'Automation authoring is unavailable until @ankhorage/zora/flow publishes its public FlowCanvas API. Everyday drafting, review, and scheduling do not require a graph.',
-          ),
-          action('automation-unavailable', 'FlowCanvas unavailable', { disabled: true }),
+          card('automation-availability', [
+            statusLine('automation-availability', 'git-network-outline', 'Unavailable', 'neutral'),
+            copy(
+              'automation-copy',
+              'Automation authoring is unavailable until @ankhorage/zora/flow publishes its public FlowCanvas API. Everyday drafting, review, and scheduling do not require a graph.',
+            ),
+            action('automation-unavailable', 'FlowCanvas unavailable', { disabled: true }),
+          ]),
         ],
       },
     },
   },
-  dataBindings: bindings,
+  dataBindings: { ...bindings, ...compactTableBindings(bindings) },
 } satisfies AppManifest;

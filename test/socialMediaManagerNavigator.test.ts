@@ -23,16 +23,44 @@ function expectWorkspaceHeaders(manifest: AppManifest): void {
       type: 'Screen',
       props: { width: 'wide', safeArea: ['left', 'right', 'bottom'] },
     });
-    expect(screen.root.children?.[0]).toMatchObject({
+    const appBar = workspaceHeader(screen);
+    expect(appBar).toMatchObject({
       type: 'AppBar',
       props: { divider: true, safeAreaTop: true, title: 'Social Media Manager' },
     });
-    expect(screen.root.children?.[0]?.slots?.branding).toEqual([
+    expect(appBar?.slots?.branding).toEqual([
       expect.objectContaining({
         type: 'Icon',
         props: { source: { mediaId: 'social-manager-workspace-icon' }, size: 28, color: 'primary' },
       }),
     ]);
+  }
+}
+
+/*** Resolve the branded header; More children only show it beside the sidebar. */
+function workspaceHeader(screen: ScreenSpec) {
+  const header = screen.root.children?.[0];
+  return header?.type === 'AppBar' ? header : header?.children?.[1]?.children?.[0];
+}
+
+/*** Assert narrower widths give every More child one way back to More. */
+function expectMoreChildBackNavigation(manifest: AppManifest): void {
+  for (const id of ['channels', 'library', 'analytics'] as const) {
+    const screen = new Map(Object.entries(manifest.screens)).get(id);
+    const compact = screen?.root.children?.[0]?.children?.[0];
+    expect(compact?.props).toMatchObject({ when: { base: true, lg: false } });
+    expect(compact?.children?.[0]?.slots?.leading?.[0]).toMatchObject({
+      id: `${id}-back`,
+      type: 'IconButton',
+      props: { iconName: 'chevron-back', label: 'Back to More' },
+    });
+    expect(manifest.dataBindings?.[`${id}-back`]).toMatchObject({
+      events: {
+        press: [
+          { target: { capability: 'navigator.navigate', input: { route: { value: '/more' } } } },
+        ],
+      },
+    });
   }
 }
 
@@ -58,11 +86,15 @@ function expectMoreDestinations(manifest: AppManifest): void {
     ['more-channels', 'Card'],
     ['more-assets', 'Card'],
     ['more-analytics', 'Card'],
+    ['more-audit', 'Card'],
+    ['more-automation', 'Card'],
   ]);
   for (const [id, route] of [
     ['more-channels', '/channels'],
     ['more-assets', '/library'],
     ['more-analytics', '/insights'],
+    ['more-audit', '/audit'],
+    ['more-automation', '/automation'],
   ] as const) {
     const binding = Object.entries(manifest.dataBindings ?? {}).find(([key]) => key === id)?.[1];
     expect(binding).toMatchObject({
@@ -143,9 +175,10 @@ test('Social Media Manager uses one owner-backed workspace shell with valid Navi
     { icon: { name: 'share-social-outline', provider: 'Ionicons' }, name: 'channels' },
     { icon: { name: 'image-outline', provider: 'Ionicons' }, name: 'library' },
     { icon: { name: 'bar-chart-outline', provider: 'Ionicons' }, name: 'insights' },
-    { icon: { name: 'grid-outline', provider: 'Ionicons' }, name: 'more' },
+    { icon: { name: 'ellipsis-horizontal', provider: 'Ionicons' }, name: 'more' },
   ]);
   expectWorkspaceHeaders(manifest);
+  expectMoreChildBackNavigation(manifest);
   expectMoreHeader(manifest);
   expectMoreDestinations(manifest);
   expectCalendarNewPostAction(manifest);

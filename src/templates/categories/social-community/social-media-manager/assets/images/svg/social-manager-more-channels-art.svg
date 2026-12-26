@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="72" viewBox="0 0 96 72" role="img" aria-label="Connected channels">
+  <rect width="96" height="72" rx="14" fill="#EDE9FE"/>
+  <path d="M26 24 48 36 70 22M48 36 40 56" stroke="#A78BFA" stroke-width="3" fill="none"/>
+  <circle cx="48" cy="36" r="10" fill="#6D28D9"/>
+  <circle cx="26" cy="24" r="8" fill="#8B5CF6"/>
+  <circle cx="70" cy="22" r="7" fill="#C084FC"/>
+  <circle cx="40" cy="56" r="7" fill="#4C1D95"/>
+</svg>

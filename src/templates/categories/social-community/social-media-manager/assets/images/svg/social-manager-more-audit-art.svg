@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="72" viewBox="0 0 96 72" role="img" aria-label="Audit status">
+  <rect width="96" height="72" rx="14" fill="#EDE9FE"/>
+  <path d="M48 10 70 19v15c0 14-9 23-22 28-13-5-22-14-22-28V19Z" fill="#7C3AED"/>
+  <path d="m38 35 8 8 14-15" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
