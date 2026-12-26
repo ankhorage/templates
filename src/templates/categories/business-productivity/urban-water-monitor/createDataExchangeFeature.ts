@@ -1,15 +1,22 @@
-import type { ComponentDataBinding, EventBinding, UiNode } from '@ankhorage/contracts';
+import type { EventBinding, UiNode } from '@ankhorage/contracts';
 
 import { createHeadingNode } from '../../../../internal/createHeadingNode.js';
 import { createNavigateBinding } from '../../../../internal/createNavigateBinding.js';
 import { createTextNode } from '../../../../internal/createTextNode.js';
 import { INTEROPERABILITY_MAPPING } from './constants/interoperability.js';
-import type { DataExchangeFeature, RecordSection } from './types/dataExchange.js';
+import createUrbanWaterMonitorDatabase from './createUrbanWaterMonitorDatabase.js';
+import type { DataExchangeFeature, RecordSection, ScreenPart } from './types/dataExchange.js';
+import composeDataExchangeApi from './utils/composeDataExchangeApi.js';
+import createExportForm from './utils/createExportForm.js';
+import createFileDownloads from './utils/createFileDownloads.js';
 import createRecordSection from './utils/createRecordSection.js';
+import createSharingForm from './utils/createSharingForm.js';
+import createVersionForm from './utils/createVersionForm.js';
 
 /***
- * Create the screens, routes and bindings for datasets, normalized values, raw file downloads and
- * sharing. The app composes them next to the database from `createUrbanWaterMonitorDatabase`.
+ * Create the screens, routes, bindings and API for datasets, recorded values, file transfer,
+ * CSV/XLSX export and sharing. The app composes them next to the database data source from
+ * `createUrbanWaterMonitorDatabase`; the trusted host decides who may read and write.
  */
 export default function createDataExchangeFeature(): DataExchangeFeature {
   const screens = [
@@ -20,6 +27,7 @@ export default function createDataExchangeFeature(): DataExchangeFeature {
   ];
 
   return {
+    api: composeDataExchangeApi(createUrbanWaterMonitorDatabase().api),
     screens: Object.fromEntries(screens.map(({ screen }) => [screen.id, screen])),
     routes: PAGES.map(({ screenId, path }) => ({ name: screenId, path, screenId })),
     dataBindings: Object.assign({}, ...screens.map(({ dataBindings }) => dataBindings)),
@@ -33,15 +41,16 @@ const PAGES = [
   { screenId: 'data-sharing', path: '/data/sharing', title: 'Sharing' },
 ] as const;
 
-/*** Create the source dataset and preserved file version view. */
+/*** Create the source datasets, their preserved file versions and the form that adds one. */
 function createSourcesScreen() {
+  const sources = createRecordSection('data-source-datasets', 'Source datasets', 'source_dataset');
+  const versions = createRecordSection('data-versions', 'Dataset versions', 'dataset_version');
+
   return createPage(
     'data-sources',
     'Source datasets and versions, with provider, license and retrieval time.',
-    [
-      createRecordSection('data-source-datasets', 'Source datasets', 'source_dataset'),
-      createRecordSection('data-versions', 'Dataset versions', 'dataset_version'),
-    ],
+    [sources, versions],
+    [createVersionForm(sources, versions)],
   );
 }
 
@@ -65,32 +74,16 @@ function createValuesScreen() {
   );
 }
 
-/*** Create the raw and normalized file downloads and the standard exchange mapping. */
+/*** Create the record export, the file downloads and the standard exchange mapping. */
 function createExportScreen() {
-  const files = createRecordSection('data-files', 'Files', 'dataset_version');
-  const capability = files.loader.capability;
-  const item = 'context.datasetFile';
-
-  return createPage(
-    'data-export',
-    'Downloads return the preserved file unchanged. This app does not generate CSV or XLSX files; those formats can be downloaded only when such a file was registered. The declared API returns the normalized records as JSON with every field.',
-    [files],
-    [
-      createHeadingNode('data-downloads-title', 'Downloads', 2),
-      {
-        id: 'data-downloads',
-        type: 'View',
-        props: { gap: 's', accessibilityLabel: 'Dataset file downloads' },
-        repeat: {
-          source: { capability, result: files.loader.result, path: 'data' },
-          itemAlias: 'datasetFile',
-          empty: [createTextNode('data-downloads-empty', 'No file to download.', 'bodySmall')],
-        },
-        children: [
-          createTextNode('data-download-details', '', 'bodySmall'),
-          { id: 'data-download-link', type: 'Link', props: { href: '', download: true } },
-        ],
-      },
+  const files = createRecordSection('data-files', 'Registered files', 'dataset_version');
+  const published = createRecordSection(
+    'data-public-files',
+    'Published files',
+    'published_dataset',
+  );
+  const mapping: ScreenPart = {
+    nodes: [
       createHeadingNode('data-interoperability-title', 'WaterML 2.0 and SensorThings', 2),
       createTextNode(
         'data-interoperability-note',
@@ -99,41 +92,20 @@ function createExportScreen() {
       ),
       createMappingTable(),
     ],
-    {
-      'data-download-details': {
-        componentId: 'data-download-details',
-        componentType: 'Text',
-        props: {
-          text: {
-            value: {
-              kind: 'string',
-              parts: [
-                { capability: item, path: 'representation' },
-                { kind: 'literal', value: ' · version ' },
-                { capability: item, path: 'version' },
-                { kind: 'literal', value: ' · license ' },
-                { capability: item, path: 'license' },
-                { kind: 'literal', value: ' · checksum ' },
-                { capability: item, path: 'checksum' },
-              ],
-            },
-          },
-        },
-      },
-      'data-download-link': {
-        componentId: 'data-download-link',
-        componentType: 'Link',
-        props: {
-          children: { value: { capability: item, path: 'file_name' } },
-          href: { value: { capability: item, path: 'uri' } },
-        },
-      },
-    },
+    dataBindings: {},
+  };
+
+  return createPage(
+    'data-export',
+    'CSV and XLSX exports of scientific records, and unchanged downloads of preserved files.',
+    [files, published],
+    [createExportForm(), createFileDownloads([files, published]), mapping],
   );
 }
 
-/*** Create the share and publication view with revocation and withdrawal. */
+/*** Create the share and publication view with creation, revocation and withdrawal. */
 function createSharingScreen() {
+  const versions = createRecordSection('data-share-versions', 'Versions', 'dataset_version');
   const shares = createRecordSection('data-shares', 'Private shares', 'dataset_share');
   const published = createRecordSection(
     'data-published',
@@ -143,20 +115,13 @@ function createSharingScreen() {
 
   return createPage(
     'data-sharing',
-    'Datasets are private unless listed as published. A share records project and role for the host access policy and grants nothing by itself. File access is enforced by whoever serves the file address.',
+    'Datasets are private unless listed as published. A share records project and role; the host access policy decides who may read and download.',
     [
+      versions,
       withRemoval(shares, 'dataset_share', 'Revoke share', 'project_ref'),
       withRemoval(published, 'published_dataset', 'Withdraw', 'title'),
     ],
-    [
-      createTextNode(
-        'data-sharing-unavailable',
-        'Sharing and publishing a new dataset are not available here yet: the app cannot create record identifiers.',
-        'bodySmall',
-      ),
-      createDisabledButton('data-share-create', 'Share a dataset version'),
-      createDisabledButton('data-publish-create', 'Publish a dataset version'),
-    ],
+    [createSharingForm({ versions, shares, published })],
   );
 }
 
@@ -165,8 +130,7 @@ function createPage(
   screenId: (typeof PAGES)[number]['screenId'],
   introduction: string,
   sections: readonly RecordSection[],
-  extra: readonly UiNode[] = [],
-  extraBindings: Readonly<Record<string, ComponentDataBinding>> = {},
+  parts: readonly ScreenPart[] = [],
 ) {
   const page = PAGES.find((candidate) => candidate.screenId === screenId) ?? PAGES[0];
   const links = PAGES.filter((candidate) => candidate.screenId !== screenId).map((target) => ({
@@ -200,7 +164,7 @@ function createPage(
           navigation,
           createTextNode(`${screenId}-introduction`, introduction, 'lead'),
           ...sections.flatMap(({ nodes }) => nodes),
-          ...extra,
+          ...parts.flatMap(({ nodes }) => nodes),
         ],
       },
     },
@@ -210,7 +174,7 @@ function createPage(
         [id]: createNavigateBinding(id, 'Button', target.path),
       })),
       ...sections.map(({ dataBindings }) => dataBindings),
-      extraBindings,
+      ...parts.map(({ dataBindings }) => dataBindings),
     ),
   };
 }
@@ -293,9 +257,4 @@ function createMappingTable(): UiNode {
       ],
     },
   };
-}
-
-/*** Create an action that stays visible, disabled and unbound. */
-function createDisabledButton(id: string, label: string): UiNode {
-  return { id, type: 'Button', props: { children: label, variant: 'outline', disabled: true } };
 }

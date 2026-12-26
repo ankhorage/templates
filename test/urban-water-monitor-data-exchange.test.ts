@@ -1,14 +1,22 @@
 import { expect, test } from 'bun:test';
 
 import { isAppManifest } from '@ankhorage/contracts';
-import type { UiNode } from '@ankhorage/contracts';
+import type { BindingValue, StateValue, UiNode } from '@ankhorage/contracts';
+import {
+  composeRuntimeCapabilityExecutor,
+  createRuntimeApiCapabilityExecutor,
+  createRuntimeMemoryStateAdapter,
+  dispatchRuntimeComponentEvent,
+  type RuntimeApiOperationTransportInput,
+} from '@ankhorage/runtime';
 
 import { resolveTemplate } from '../src/index.js';
 import createDataExchangeFeature from '../src/templates/categories/business-productivity/urban-water-monitor/createDataExchangeFeature.js';
 import createUrbanWaterMonitorDatabase from '../src/templates/categories/business-productivity/urban-water-monitor/createUrbanWaterMonitorDatabase.js';
 
 const feature = createDataExchangeFeature();
-const { api, dataSources } = createUrbanWaterMonitorDatabase();
+const { api } = feature;
+const { api: databaseApi, dataSources } = createUrbanWaterMonitorDatabase();
 const [dataSource] = Object.values(dataSources);
 const bindings = Object.values(feature.dataBindings);
 
@@ -51,10 +59,7 @@ test('data exchange composes into a valid manifest without id or route collision
   }
 });
 
-test('every data capability targets a declared operation', () => {
-  const declared = Object.values(api.endpoints).flatMap((endpoint) =>
-    Object.keys(endpoint.operations).map((id) => `api.${api.id}.${id}`),
-  );
+test('every data capability targets a declared operation of the one API', () => {
   const used = [
     ...Object.values(feature.screens).flatMap(({ dataLoaders }) => dataLoaders ?? []),
     ...bindings.flatMap(({ events }) =>
@@ -64,10 +69,21 @@ test('every data capability targets a declared operation', () => {
     .map(({ capability }) => capability)
     .filter((capability) => capability.startsWith('api.'));
 
-  expect(used.length).toBeGreaterThan(0);
-  for (const capability of used) expect(declared).toContain(capability);
+  for (const capability of used) {
+    expect(resolveApiCapabilityTargetId(capability)).toBeDefined();
+  }
+  expect(api.id).toBe(databaseApi.id);
+  expect(Object.keys(api.endpoints)).toEqual([...Object.keys(databaseApi.endpoints), 'uwm_host']);
+  expect(used).toContain('api.urban-water-monitor.projects.uwm.files.upload');
 });
 
+/** Resolve a capability the way Runtime does: the API id ends at the first dot. */
+function resolveApiCapabilityTargetId(capability: string): string | undefined {
+  const operationId = capability.slice(`api.${api.id}.`.length);
+  return Object.values(api.endpoints).find((endpoint) =>
+    Object.hasOwn(endpoint.operations, operationId),
+  )?.id;
+}
 test('value and file tables keep every reported field, including uncertainty and license', () => {
   const tables = {
     'data-bioassays-table': 'uwm_bioassay_results',
@@ -87,21 +103,209 @@ test('value and file tables keep every reported field, including uncertainty and
   }
 });
 
-test('downloads serve the registered file and only shares and publications can be removed', () => {
-  expect(nodes.find((node) => node.id === 'data-download-link')?.props?.download).toBe(true);
-  expect(feature.dataBindings['data-download-link']?.props?.href?.value).toEqual({
-    capability: 'context.datasetFile',
-    path: 'uri',
+test('ids, receipt times and audit actors of new exchange records come from the server', () => {
+  const collections = new Map(Object.entries(dataSource?.collections ?? {}));
+  const generated = (name: string) =>
+    collections
+      .get(name)
+      ?.fields.flatMap(({ name: field, generatedOnInsert }) =>
+        generatedOnInsert === undefined ? [] : [`${field}:${generatedOnInsert}`],
+      );
+
+  expect(generated('uwm_dataset_versions')).toEqual(['id:uuid', 'ingested_at:utc-receipt-time']);
+  expect(generated('uwm_dataset_shares')).toEqual(['id:uuid', 'shared_at:utc-receipt-time']);
+  expect(generated('uwm_published_datasets')).toEqual(['id:uuid', 'published_at:utc-receipt-time']);
+});
+
+test('an upload becomes a version that keeps the dataset origin and license', async () => {
+  const app = createHarness({
+    'projects.uwm.files.upload': {
+      data: { checksum: 'sha256:abc', media_type: 'text/csv', uri: 'uwm-file://scope/abc.csv' },
+    },
+    'dataset_version.create': { data: [{ id: 'version-1' }] },
   });
+  app.set('source', {
+    id: 'source-1',
+    provider: 'BAFU',
+    license: 'CC BY 4.0',
+    url: 'https://example.invalid/data',
+    retrieved_at: '2026-01-02T00:00:00Z',
+  });
+  const picked = { fileName: 'river.csv', kind: 'local', uri: 'blob:picked' };
+
+  await app.fireAsync('data-version-file', 'uploader.valueChange', { value: picked });
+  app.set('version', '2026-01');
+  await app.fireAsync('data-version-create', 'button.press');
+
+  expect(app.calls.map(({ operationId }) => operationId)).toEqual([
+    'projects.uwm.files.upload',
+    'dataset_version.create',
+    'dataset_version.list',
+  ]);
+  expect(app.calls[0]?.input).toEqual({ body: picked });
+  expect(app.calls[1]?.input).toEqual({
+    body: {
+      checksum: 'sha256:abc',
+      file_name: 'sha256:abc',
+      license: 'CC BY 4.0',
+      media_type: 'text/csv',
+      provider: 'BAFU',
+      representation: 'raw',
+      retrieved_at: '2026-01-02T00:00:00Z',
+      source_dataset_id: 'source-1',
+      source_url: 'https://example.invalid/data',
+      uri: 'uwm-file://scope/abc.csv',
+      version: '2026-01',
+    },
+  });
+});
+
+test('a rejected upload or a source without license creates no version', async () => {
+  const app = createHarness({ 'dataset_version.create': { data: [] } });
+  app.set('source', { id: 'source-1', provider: 'BAFU', retrieved_at: '2026-01-02T00:00:00Z' });
+  app.set('version', '1');
+
+  await app.fireAsync('data-version-file', 'uploader.valueChange', {
+    value: { kind: 'local', uri: 'blob:picked' },
+  });
+  await app.fireAsync('data-version-create', 'button.press');
+
+  expect(app.calls.map(({ operationId }) => operationId)).toEqual([
+    'projects.uwm.files.upload',
+    'dataset_version.list',
+  ]);
+});
+
+test('sharing and publishing copy the chosen version and leave server fields out', async () => {
+  const version = {
+    checksum: 'sha256:abc',
+    file_name: 'river.csv',
+    id: 'version-1',
+    ingested_at: '2026-01-02T00:00:00Z',
+    license: 'CC BY 4.0',
+    provider: 'BAFU',
+    recorded_by: 'someone',
+    representation: 'normalized',
+    uri: 'uwm-file://scope/abc.csv',
+    version: '2026-01',
+  };
+  const app = createHarness({
+    'dataset_share.create': { data: [{ id: 'share-1' }] },
+    'published_dataset.create': { data: [{ id: 'publication-1' }] },
+  });
+
+  await app.fireAsync('data-share-create', 'button.press');
+  expect(app.calls.map(({ operationId }) => operationId)).toEqual(['dataset_share.list']);
+
+  app.set('shared', version);
+  app.set('project', 'project-a');
+  app.set('title', 'River water 2026');
+  await app.fireAsync('data-share-create', 'button.press');
+  await app.fireAsync('data-publish-create', 'button.press');
+
+  const sent = (operationId: string) =>
+    app.calls.find((call) => call.operationId === operationId)?.input;
+  expect(sent('dataset_share.create')).toEqual({
+    body: {
+      audience_role: 'research_team',
+      dataset_version_id: 'version-1',
+      project_ref: 'project-a',
+    },
+  });
+  expect(sent('published_dataset.create')).toEqual({
+    body: {
+      checksum: 'sha256:abc',
+      dataset_version_id: 'version-1',
+      file_name: 'river.csv',
+      license: 'CC BY 4.0',
+      provider: 'BAFU',
+      representation: 'normalized',
+      title: 'River water 2026',
+      uri: 'uwm-file://scope/abc.csv',
+      version: '2026-01',
+    },
+  });
+});
+
+test('exports and downloads ask the host and link only to what it returned', async () => {
+  const app = createHarness({ 'projects.uwm.science.export': { url: 'blob:export' } });
+
+  await app.fireAsync('data-export-prepare', 'button.press');
+  await app.fireAsync(
+    'data-downloads-prepare',
+    'button.press',
+    {},
+    {
+      'data-downloads-item': { uri: 'uwm-file://scope/abc.csv', file_name: 'river.csv' },
+    },
+  );
+
+  expect(app.calls.map(({ operationId, input }) => ({ operationId, input }))).toEqual([
+    {
+      operationId: 'projects.uwm.science.export',
+      input: { format: 'csv', representation: 'raw', resource: 'environmental_observation' },
+    },
+    { operationId: 'projects.uwm.files.download', input: { uri: 'uwm-file://scope/abc.csv' } },
+  ]);
+  expect(feature.dataBindings['data-download-link']?.props?.href?.value).toMatchObject({
+    value: { path: 'data.url', result: 'dataExchange.download' },
+    fallback: { value: '' },
+  });
+});
+
+test('only shares and publications can be removed', () => {
   const removals = bindings.flatMap(({ events }) =>
     Object.values(events ?? {}).flatMap((list) =>
       list.map(({ target }) => target.capability).filter((id) => id.endsWith('.delete')),
     ),
   );
+
   expect(removals).toEqual([
     'api.urban-water-monitor.dataset_share.delete',
     'api.urban-water-monitor.published_dataset.delete',
   ]);
-  expect(nodes.find((node) => node.id === 'data-share-create')?.props?.disabled).toBe(true);
-  expect(feature.dataBindings['data-share-create']).toBeUndefined();
 });
+
+/** Drive the authored bindings through the released Runtime with a recording transport. */
+function createHarness(responses: Readonly<Record<string, BindingValue>>) {
+  const stateAdapter = createRuntimeMemoryStateAdapter();
+  const calls: RuntimeApiOperationTransportInput[] = [];
+  const executeCapability = composeRuntimeCapabilityExecutor({
+    stateAdapter,
+    apiCapabilityExecutor: createRuntimeApiCapabilityExecutor({
+      apis: { [api.id]: api },
+      operationTransport: (request) => {
+        calls.push(request);
+        const data = new Map(Object.entries(responses)).get(request.operationId);
+        return Promise.resolve(
+          data === undefined && !request.operationId.endsWith('.list')
+            ? { ok: false, diagnostics: [] }
+            : { ok: true, data: data ?? { data: [] }, diagnostics: [] },
+        );
+      },
+    }),
+  });
+
+  return {
+    calls,
+    set: (path: string, value: StateValue) => {
+      stateAdapter.set(`urbanWater.dataExchange.${path}`, value);
+    },
+    fireAsync: async (
+      componentId: string,
+      type: string,
+      payload: Readonly<Record<string, unknown>> = {},
+      context: Record<string, unknown> = {},
+    ) => {
+      await dispatchRuntimeComponentEvent({
+        node: { id: componentId, type: 'View' },
+        event: { type, payload, sourceNodeId: componentId },
+        eventName: type.split('.').at(-1) ?? type,
+        context,
+        dataBindings: feature.dataBindings,
+        executeCapability,
+        stateAdapter,
+      });
+    },
+  };
+}

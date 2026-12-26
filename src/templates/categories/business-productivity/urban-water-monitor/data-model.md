@@ -35,7 +35,10 @@ Relationships are listed in the data source `metadata.relationships`.
 
 ## Scientific rules
 
-- `id` is a client-supplied UUID. `source_id` and `source_record_id` keep the identifiers of the
+- `id` is a client-supplied UUID, except for `dataset_versions`, `dataset_shares` and
+  `published_datasets`, whose `id` and time (`ingested_at`, `shared_at`, `published_at`) are
+  declared as server-generated. The trusted host also generates the other ids and `ingested_at`.
+  `source_id` and `source_record_id` keep the identifiers of the
   originating system, and `qr_code` identifies a physical sample.
 - `value_state` is `quantified`, `below_loq`, `non_detect`, `not_measured` or `unknown`. Only
   `quantified` has a `value`, so a measured zero stays distinct from a non-detect. "No sample" is a
@@ -53,37 +56,36 @@ Relationships are listed in the data source `metadata.relationships`.
 
 ## Owner boundaries that are not satisfied
 
-The declaration uses only what the published owner contracts enforce. These gaps remain:
+The declaration uses only what the published owner contracts enforce. The trusted Urban Water
+Monitor host of `@ankhorage/projects` supplies authentication, role grants, record visibility,
+server-derived actors and record ids. These gaps remain:
 
-| Gap                                                        | Owner                                             | Consequence                                                                                                                                                |
-| ---------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No per-operation role or row-level rule in the declaration | host `authorizeAsync` policy of `@ankhorage/api`  | Only the two `published_` collections are public. Without a host policy the composed API denies all requests. `audience_role` is data, not access control. |
-| No server-stamped actor or time                            | `@ankhorage/api`                                  | `recorded_by`, `reviewed_by` and `ingested_at` are client claims.                                                                                          |
-| No foreign keys, check constraints or composite uniqueness | `@ankhorage/contracts` / `@ankhorage/db-postgres` | References, interval order and duplicate `(source_dataset_id, source_record_id)` records are not rejected by storage.                                      |
-| Request rules see the request body only                    | `@ankhorage/api`                                  | A publication does not verify that the report is approved, and a partial update cannot check the stored row.                                               |
-| One record per operation, no cross-operation transaction   | `@ankhorage/api`                                  | A sample and its first custody event are written separately.                                                                                               |
-| Media is a reference only                                  | storage owner                                     | `media` stores `uri`, `media_type` and `checksum`; binary upload is not declared.                                                                          |
-| JSON arrays are bound as SQL arrays                        | `@ankhorage/db-postgres`                          | JSON fields accept objects only.                                                                                                                           |
+| Gap                                                        | Owner                                             | Consequence                                                                                                                                                 |
+| ---------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No per-operation role or row-level rule in the declaration | the composing host                                | Without a host policy the composed API denies all requests. `audience_role` and `project_ref` are data a policy may read; they grant nothing by themselves. |
+| No foreign keys, check constraints or composite uniqueness | `@ankhorage/contracts` / `@ankhorage/db-postgres` | Interval order and duplicate `(source_dataset_id, source_record_id)` records are not rejected by storage.                                                   |
+| Request rules see the request body only                    | `@ankhorage/api`                                  | A partial update cannot check the stored row.                                                                                                               |
+| One record per operation, no cross-operation transaction   | `@ankhorage/api`                                  | A sample and its first custody event are written separately.                                                                                                |
+| JSON arrays are bound as SQL arrays                        | `@ankhorage/db-postgres`                          | JSON fields accept objects only.                                                                                                                            |
 
 ## Data exchange
 
-`createDataExchangeFeature.ts` returns the screens, routes and bindings under `/data`. They are not
-part of the app manifest until composed with this database.
+`createDataExchangeFeature.ts` returns the screens, routes and bindings under `/data` and the API
+they call: the database API plus `projects.uwm.files.upload`, `projects.uwm.files.download` and
+`projects.uwm.science.export`. A host composes `createTrustedUwmHost` with the database API
+_without_ these operations. Nothing is part of the app manifest until composed.
 
 - A `dataset_version` is one preserved file, `raw` or `normalized`, of a source dataset version. It
-  keeps provider, license, checksum and retrieval time and is never updated.
+  is created from an authorized upload (at most 10 MiB) and is never updated. Provider, license and
+  source address are copied from the chosen source dataset.
 - Tables show every scalar field of their collection; `provenance` stays in the JSON response.
 - `dataset_shares` name a project and a role for a host access policy. Publishing adds a
-  `published_datasets` copy, which requires provider and license; withdrawing deletes that copy.
-- The normalized exchange is the JSON of the declared list operations. Downloads return registered
-  files unchanged. `constants/interoperability.ts` maps the fields to WaterML 2.0 and SensorThings.
-
-Not provided, because no published owner contract supports it:
-
-| Missing                                    | Owner                                   |
-| ------------------------------------------ | --------------------------------------- |
-| CSV and XLSX generation                    | `@ankhorage/utility` / `@ankhorage/api` |
-| Record identifiers for new shares          | `@ankhorage/runtime`                    |
-| Binary upload of raw files                 | storage owner                           |
-| Rows restricted by project or role         | host policy of `@ankhorage/api`         |
-| WaterML serialization, SensorThings server | no released Ankhorage capability        |
+  `published_datasets` copy of the chosen version, which requires provider and license; withdrawing
+  deletes that copy.
+- Files are downloaded unchanged through a short-lived signed address, only when the caller may see
+  a record that references them.
+- Visible records of observations, model estimates, samples, laboratory and bioassay results and
+  quality reviews export as CSV or XLSX. `raw` omits the normalized numeric `value` where the
+  reported text is kept; qualifiers and uncertainty remain.
+- `constants/interoperability.ts` maps the fields to WaterML 2.0 and SensorThings. No WaterML file
+  is written and no SensorThings server is provided.

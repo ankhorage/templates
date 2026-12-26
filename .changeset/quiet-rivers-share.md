@@ -3,5 +3,5 @@
 ---
 
 Add Urban Water Monitor data exchange: dataset version, share and publication collections, and
-composable screens for datasets, recorded values with quality and uncertainty, unchanged file
-downloads and sharing. CSV/XLSX generation and creating new shares or publications are not included.
+composable screens that upload and download files through the trusted host, create dataset versions,
+shares and publications, and export visible records as CSV or XLSX in raw or normalized form.

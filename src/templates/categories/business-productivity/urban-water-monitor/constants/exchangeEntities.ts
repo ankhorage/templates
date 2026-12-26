@@ -36,6 +36,7 @@ export const EXCHANGE_ENTITIES = [
       source_dataset_id: 'uwm_source_datasets',
       supersedes_id: 'uwm_dataset_versions',
     },
+    generated: { id: 'uuid', ingested_at: 'utc-receipt-time' },
   }),
   createUwmEntity({
     resource: 'dataset_share',
@@ -49,6 +50,7 @@ export const EXCHANGE_ENTITIES = [
     optional: { shared_by: 'text' },
     choices: { audience_role: AUDIENCE_ROLES },
     references: { dataset_version_id: 'uwm_dataset_versions' },
+    generated: { id: 'uuid', shared_at: 'utc-receipt-time' },
     removable: true,
   }),
   createUwmEntity({
@@ -66,8 +68,10 @@ export const EXCHANGE_ENTITIES = [
       checksum: 'text',
       published_at: 'datetime',
     },
+    optional: { published_by: 'text' },
     choices: { representation: REPRESENTATIONS },
     references: { dataset_version_id: 'uwm_dataset_versions' },
+    generated: { id: 'uuid', published_at: 'utc-receipt-time' },
     published: true,
     removable: true,
   }),
