@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.36.0
+
+### Minor Changes
+
+- 37925cf: Declare the Urban Water Monitor scientific data model as a portable database and internal REST
+  specification. No screen consumes it yet and nothing is provisioned.
+
 ## 13.35.6
 
 ### Patch Changes
