@@ -1,6 +1,6 @@
 import type { BindingExpression } from '@ankhorage/contracts';
 
-import { MEDIA_TYPE_CHOICES, SUBJECT_CHOICES } from '../constants/choices.js';
+import { SUBJECT_CHOICES } from '../constants/choices.js';
 import type { FormField, RecordList, ScienceScreen } from '../types/sampling.js';
 import createChoiceOptions from '../utils/createChoiceOptions.js';
 import createFormSection from '../utils/createFormSection.js';
@@ -11,7 +11,9 @@ import createRequestBody from '../utils/createRequestBody.js';
 import createScienceScreen from '../utils/createScienceScreen.js';
 import createSubmitSection from '../utils/createSubmitSection.js';
 import createTableSection from '../utils/createTableSection.js';
+import createUploadSection from '../utils/createUploadSection.js';
 import literal from '../utils/literal.js';
+import optionalStateRef from '../utils/optionalStateRef.js';
 import stateRef from '../utils/stateRef.js';
 
 const notes = createRecordList('field_observation');
@@ -34,20 +36,16 @@ const noteFields: readonly FormField[] = [
   { name: 'event_id', label: 'Event', options: createRecordOptions(events, 'started_at') },
   { name: 'task_id', label: 'Sampling task', options: createRecordOptions(tasks, 'scheduled_for') },
   { name: 'observed_at', label: 'Observed at', placeholder: '2027-03-02T09:30+01:00' },
-  { name: 'recorded_by', label: 'Recorded by' },
   { name: 'description', label: 'Field note', multiline: true },
 ];
 
 const photoFields: readonly FormField[] = [
   { name: 'subject_collection', label: 'About', options: createChoiceOptions(SUBJECT_CHOICES) },
   { name: 'subject_id', label: 'Record', options: createSubjectOptions() },
-  { name: 'uri', label: 'Address of the stored photo', placeholder: 'https://' },
-  { name: 'media_type', label: 'File type', options: createChoiceOptions(MEDIA_TYPE_CHOICES) },
   { name: 'captured_at', label: 'Captured at', placeholder: '2027-03-02T09:31+01:00' },
-  { name: 'recorded_by', label: 'Recorded by' },
 ];
 
-/*** Write field notes and reference photos that are already stored elsewhere. */
+/*** Write field notes and link privately stored photos and files to their records. */
 export default function createFieldNoteScreen(): ScienceScreen {
   return createScienceScreen({
     id: 'uwm-science-field-notes',
@@ -72,22 +70,28 @@ export default function createFieldNoteScreen(): ScienceScreen {
       }),
       createNoticeSection(
         'photo',
-        'Photo reference',
-        'Photo upload is not available. Only the address of an already stored photo can be saved.',
+        'Photos and files',
+        'Choose a photo or file up to 10 MB, then save it for one record.',
       ),
+      createUploadSection('photo'),
       createFormSection('photo', photoFields),
       createSubmitSection({
         formId: 'photo',
-        label: 'Save photo reference',
+        label: 'Save photo or file',
         operation: 'media.create',
-        body: createRequestBody('photo', photoFields),
+        body: {
+          ...createRequestBody('photo', photoFields),
+          uri: optionalStateRef('forms.photo.uri'),
+          media_type: optionalStateRef('forms.photo.media_type'),
+          checksum: optionalStateRef('forms.photo.checksum'),
+        },
         refresh: [media],
       }),
       createTableSection({
         id: 'photos',
-        title: 'Photo references',
+        title: 'Saved photos and files',
         list: media,
-        columns: { captured_at: 'Captured', subject_collection: 'About', uri: 'Address' },
+        columns: { captured_at: 'Captured', subject_collection: 'About', media_type: 'Type' },
       }),
     ],
   });

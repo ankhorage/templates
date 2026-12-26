@@ -34,7 +34,7 @@ Relationships are listed in the data source `metadata.relationships`.
 
 ## Scientific rules
 
-- `id` is a client-supplied UUID. `source_id` and `source_record_id` keep the identifiers of the
+- `id` and `ingested_at` are declared `generatedOnInsert`; the service rejects client values. `source_id` and `source_record_id` keep the identifiers of the
   originating system, and `qr_code` identifies a physical sample.
 - `value_state` is `quantified`, `below_loq`, `non_detect`, `not_measured` or `unknown`. Only
   `quantified` has a `value`, so a measured zero stays distinct from a non-detect. "No sample" is a
@@ -60,8 +60,12 @@ events and campaigns are not reused. List results are read from the `data` membe
   of a deployment or retrieval.
 - A continuous sensor yields `environmental_observations` with `method: continuous_sensor`, entered
   by a person. No readings are generated.
-- Identifiers from QR codes are typed, and photos are saved as the address of an already stored
-  file.
+- Sample, sampler and container codes are scanned through the ZORA `barcodeScanned` event or typed.
+- Photos and files are uploaded with `projects.uwm.files.upload` (10 MiB, private). The `media`
+  record stores the returned `uri`, `media_type` and `checksum`, and is written by a second step.
+- The composed client API declares the returned `apiEndpoints` beside the database operations. The
+  trusted host of `@ankhorage/projects` receives the database declaration without them.
+- `recorded_by` is not entered; that host derives it from the authenticated caller.
 
 ## Owner boundaries that are not satisfied
 
@@ -70,11 +74,8 @@ The declaration uses only what the published owner contracts enforce. These gaps
 | Gap                                                        | Owner                                             | Consequence                                                                                                                                                      |
 | ---------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | No per-operation role or row-level rule in the declaration | host `authorizeAsync` policy of `@ankhorage/api`  | Every collection except `published_reports` is private. Without a host policy the composed API denies all requests. `audience_role` is data, not access control. |
-| No server-stamped actor or time                            | `@ankhorage/api`                                  | `recorded_by`, `reviewed_by` and `ingested_at` are client claims.                                                                                                |
-| No generated record id or current time                     | `@ankhorage/api` or `@ankhorage/runtime`          | Bindings cannot produce the required `id` and `ingested_at`, so every `create` is rejected unless the host transport assigns both. The screens report the error. |
-| No camera scan event and no binary upload                  | `@ankhorage/zora` and storage owner               | QR codes are typed and photos are referenced by address.                                                                                                         |
+| No server-stamped actor                                    | `@ankhorage/api`                                  | `recorded_by` and `reviewed_by` are client claims unless the `@ankhorage/projects` host replaces them.                                                           |
 | No foreign keys, check constraints or composite uniqueness | `@ankhorage/contracts` / `@ankhorage/db-postgres` | References, interval order and duplicate `(source_dataset_id, source_record_id)` records are not rejected by storage.                                            |
 | Request rules see the request body only                    | `@ankhorage/api`                                  | A publication does not verify that the report is approved, and a partial update cannot check the stored row.                                                     |
 | One record per operation, no cross-operation transaction   | `@ankhorage/api`                                  | A sample and its first custody event are written separately.                                                                                                     |
-| Media is a reference only                                  | storage owner                                     | `media` stores `uri`, `media_type` and `checksum`; binary upload is not declared.                                                                                |
 | JSON arrays are bound as SQL arrays                        | `@ankhorage/db-postgres`                          | JSON fields accept objects only.                                                                                                                                 |

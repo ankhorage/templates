@@ -1,16 +1,8 @@
 import { expect, test } from 'bun:test';
 
+import { isAppManifest, type UiNode } from '@ankhorage/contracts';
 import {
-  isAppManifest,
-  type SerializableValue,
-  type StateAdapter,
-  type UiNode,
-} from '@ankhorage/contracts';
-import {
-  composeRuntimeCapabilityExecutor,
-  createRuntimeEventOperationLifecycle,
   createRuntimeMemoryStateAdapter,
-  dispatchRuntimeComponentEvent,
   resolveRuntimeBindingExpressionSync,
   type RuntimeEventOperationState,
 } from '@ankhorage/runtime';
@@ -19,17 +11,21 @@ import { resolveTemplate } from '../src/index.js';
 import createUrbanWaterMonitorDatabase from '../src/templates/categories/business-productivity/urban-water-monitor/createUrbanWaterMonitorDatabase.js';
 import createScientificSamplingFeature from '../src/templates/categories/business-productivity/urban-water-monitor/features/scientific-sampling/createScientificSamplingFeature.js';
 
+import { dispatchScienceEventAsync, resolveScienceText } from './fixtures/scienceEvents.js';
+
 const feature = createScientificSamplingFeature();
 const { api, dataSources } = createUrbanWaterMonitorDatabase();
 const operations = new Map(
-  Object.values(api.endpoints).flatMap(({ operations: own }) => Object.entries(own)),
+  Object.values({ ...api.endpoints, ...feature.apiEndpoints }).flatMap(({ operations: own }) =>
+    Object.entries(own),
+  ),
 );
 const collections = Object.values(dataSources).flatMap((source) =>
   Object.values(source.collections ?? {}),
 );
 
-/** Fields no released binding can generate; the service has to assign them. */
-const HOST_ASSIGNED = ['id', 'ingested_at'];
+/** Actor fields the trusted host derives from the authenticated caller. */
+const HOST_ACTORS = ['recorded_by'];
 
 /** Flatten the node tree of every feature screen. */
 function collectNodes(node: UiNode): readonly UiNode[] {
@@ -48,60 +44,6 @@ function collectInvocations() {
   ];
 }
 
-/** Dispatch one authored event against a fake service and record what it receives. */
-async function dispatch(args: {
-  readonly nodeId: string;
-  readonly accept?: boolean;
-  readonly forms?: Record<string, SerializableValue>;
-  readonly payload?: object;
-  readonly selected?: Record<string, SerializableValue>;
-  readonly type?: string;
-}) {
-  const stateAdapter: StateAdapter = createRuntimeMemoryStateAdapter({
-    initialState: { uwmSampling: { forms: args.forms ?? {}, selected: args.selected ?? {} } },
-  });
-  const calls: { readonly capability: string; readonly input: unknown }[] = [];
-  const statuses: RuntimeEventOperationState[] = [];
-  const event = {
-    type: args.type ?? 'button.press',
-    sourceNodeId: args.nodeId,
-    payload: args.payload ?? {},
-  };
-  await dispatchRuntimeComponentEvent({
-    node: { id: args.nodeId, type: 'Button' },
-    event,
-    dataBindings: feature.dataBindings,
-    stateAdapter,
-    eventOperationLifecycle: createRuntimeEventOperationLifecycle((state) => statuses.push(state)),
-    executeCapability: composeRuntimeCapabilityExecutor({
-      stateAdapter,
-      apiCapabilityExecutor: ({ capability, input }) => {
-        calls.push({ capability, input });
-        return Promise.resolve(
-          args.accept === false
-            ? { ok: false, diagnostics: [] }
-            : { ok: true, data: { data: [] }, diagnostics: [] },
-        );
-      },
-    }),
-  });
-  const read = (path: string) => {
-    const result = stateAdapter.get(path);
-    return result.ok ? result.data : undefined;
-  };
-  return { calls, statuses, read };
-}
-
-/** Read the status line of one submit button for an operation state. */
-function statusText(formId: string, state: RuntimeEventOperationState | undefined) {
-  const id = `uwm-${formId}-submit-status`;
-  const expression = new Map(Object.entries(feature.dataBindings)).get(id)?.props?.text?.value;
-  if (expression === undefined) return undefined;
-  return resolveRuntimeBindingExpressionSync(expression, {
-    context: { runtime: { eventOperation: state } },
-  });
-}
-
 test('scientific screens compose into the manifest without changing community routes', () => {
   const manifest = resolveTemplate(
     'business_productivity',
@@ -109,7 +51,7 @@ test('scientific screens compose into the manifest without changing community ro
   ).createAppManifest();
   const composed = {
     ...manifest,
-    apis: { [api.id]: api },
+    apis: { [api.id]: { ...api, endpoints: { ...api.endpoints, ...feature.apiEndpoints } } },
     dataSources,
     screens: { ...manifest.screens, ...feature.screens },
     dataBindings: { ...manifest.dataBindings, ...feature.dataBindings },
@@ -142,7 +84,7 @@ test('every API invocation targets a declared operation', () => {
   );
 });
 
-test('create requests carry every required field except the two the service must assign', () => {
+test('the nine create requests satisfy the declaration without server-generated fields', () => {
   const writes = collectInvocations().filter(({ capability }) => capability.endsWith('.create'));
 
   expect(writes).toHaveLength(9);
@@ -152,18 +94,23 @@ test('create requests carry every required field except the two the service must
     const fields = collections.find((collection) => collection.name === name)?.fields ?? [];
     const body = new Map(Object.entries(input ?? {})).get('body');
     const sent = body !== undefined && 'fields' in body ? Object.keys(body.fields) : [];
+    const generated = fields
+      .filter((field) => field.generatedOnInsert !== undefined)
+      .map((field) => field.name);
 
+    expect(generated).toContain('id');
+    expect(sent.filter((key) => generated.includes(key))).toEqual([]);
     expect(sent.filter((key) => !fields.some((field) => field.name === key))).toEqual([]);
     const missing = fields
       .filter((field) => field.required === true && field.defaultValue === undefined)
       .map((field) => field.name)
-      .filter((field) => !sent.includes(field));
-    expect(missing.filter((field) => !HOST_ASSIGNED.includes(field))).toEqual([]);
+      .filter((field) => !generated.includes(field) && !sent.includes(field));
+    expect(missing.filter((field) => !HOST_ACTORS.includes(field))).toEqual([]);
   }
 });
 
 test('a deployment submits its entries with calibration and leaves cleared inputs out', async () => {
-  const { calls, statuses, read } = await dispatch({
+  const { calls, statuses, read } = await dispatchScienceEventAsync({
     nodeId: 'uwm-deployment-submit',
     forms: {
       deployment: {
@@ -189,12 +136,14 @@ test('a deployment submits its entries with calibration and leaves cleared input
     'api.urban-water-monitor.deployment.list',
   );
   expect(statuses.map(({ status }) => status)).toContain('loading');
-  expect(statusText('deployment', statuses.at(-1))).toBe('Saved by the service.');
+  expect(resolveScienceText('uwm-deployment-submit-status', statuses.at(-1))).toBe(
+    'Saved by the service.',
+  );
   expect(read('uwmSampling.forms.deployment')).toBeUndefined();
 });
 
 test('a rejected submission stays an error and keeps the entries', async () => {
-  const { calls, statuses, read } = await dispatch({
+  const { calls, statuses, read } = await dispatchScienceEventAsync({
     nodeId: 'uwm-sample-submit',
     accept: false,
     forms: { sample: { qr_code: 'QR-1' } },
@@ -202,14 +151,14 @@ test('a rejected submission stays an error and keeps the entries', async () => {
 
   expect(calls).toHaveLength(1);
   expect(statuses.at(-1)?.status).toBe('error');
-  expect(statusText('sample', statuses.at(-1))).toStartWith('Not saved.');
-  expect(statusText('custody', statuses.at(-1))).toBe('');
+  expect(resolveScienceText('uwm-sample-submit-status', statuses.at(-1))).toStartWith('Not saved.');
+  expect(resolveScienceText('uwm-custody-submit-status', statuses.at(-1))).toBe('');
   expect(read('uwmSampling.forms.sample.qr_code')).toBe('QR-1');
 });
 
 test('only a quantified sensor reading carries a number', async () => {
   const bodyFor = async (value_state: string, raw_value: string) => {
-    const { calls } = await dispatch({
+    const { calls } = await dispatchScienceEventAsync({
       nodeId: 'uwm-sensor-submit',
       forms: { sensor: { value_state, raw_value } },
     });
@@ -226,12 +175,12 @@ test('only a quantified sensor reading carries a number', async () => {
 });
 
 test('task assignment and custody steps use the selected record', async () => {
-  const assignment = await dispatch({
+  const assignment = await dispatchScienceEventAsync({
     nodeId: 'uwm-assignment-submit',
     selected: { task: 'task-1' },
     forms: { assignment: { assignee: 'Field team B', status: 'assigned' } },
   });
-  const custody = await dispatch({
+  const custody = await dispatchScienceEventAsync({
     nodeId: 'uwm-custody-submit',
     selected: { sample: 'sample-1' },
     forms: { custody: { action: 'handed_over' } },
@@ -248,12 +197,12 @@ test('task assignment and custody steps use the selected record', async () => {
 });
 
 test('inputs and selections store the released event value', async () => {
-  const note = await dispatch({
+  const note = await dispatchScienceEventAsync({
     nodeId: 'uwm-note-description',
     type: 'textInput.changeText',
     payload: { value: 'Foam at the outfall' },
   });
-  const custody = await dispatch({
+  const custody = await dispatchScienceEventAsync({
     nodeId: 'uwm-custody-sample',
     type: 'select.valueChange',
     payload: { value: 'sample-2' },
@@ -281,4 +230,18 @@ test('custody history shows only the chosen sample', () => {
 
   expect(resolveFor('b')).toEqual([{ sample_id: 'b' }]);
   expect(resolveFor(undefined)).toEqual([]);
+});
+
+test('a failed list refresh after an accepted record is not reported as unsaved', () => {
+  const state: RuntimeEventOperationState = {
+    capability: 'api.urban-water-monitor.sample.list',
+    errorMessage: 'Unavailable',
+    loading: false,
+    nodeId: 'uwm-sample-submit',
+    status: 'error',
+  };
+
+  expect(resolveScienceText('uwm-sample-submit-status', state)).toBe(
+    'Saved, but the list could not be read again.',
+  );
 });

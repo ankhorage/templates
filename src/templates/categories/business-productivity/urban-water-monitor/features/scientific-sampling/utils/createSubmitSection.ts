@@ -47,7 +47,7 @@ export default function createSubmitSection(input: SubmitInput): ScienceSection 
     [statusId]: {
       componentId: statusId,
       componentType: 'Text',
-      props: { text: { value: createStatusText(id) } },
+      props: { text: { value: createStatusText(id, `${API_PREFIX}.${input.operation}`) } },
     },
   };
   return {
@@ -77,8 +77,8 @@ function createSubmitEvents(input: SubmitInput): readonly EventBinding[] {
   return [{ target: write }, ...followUps.map((target) => ({ target, when: accepted }))];
 }
 
-/*** Report the state of this button's operation only; idle and foreign operations stay silent. */
-function createStatusText(nodeId: string): BindingExpression {
+/*** Report the state of this button's operations only; idle and foreign operations stay silent. */
+function createStatusText(nodeId: string, write: string): BindingExpression {
   return {
     kind: 'lookup',
     source: { capability: 'runtime.eventOperation', path: 'nodeId' },
@@ -87,18 +87,31 @@ function createStatusText(nodeId: string): BindingExpression {
         key: nodeId,
         value: {
           kind: 'lookup',
-          source: { capability: 'runtime.eventOperation', path: 'status' },
+          source: { capability: 'runtime.eventOperation', path: 'capability' },
           cases: [
-            { key: 'loading', value: literal('Saving…') },
-            { key: 'success', value: literal('Saved by the service.') },
             {
-              key: 'error',
-              value: literal('Not saved. The service did not accept this submission.'),
+              key: write,
+              value: byStatus('Not saved. The service did not accept this submission.'),
             },
           ],
-          fallback: literal(''),
+          // Every other operation of this button runs only after the service accepted the record.
+          fallback: byStatus('Saved, but the list could not be read again.'),
         },
       },
+    ],
+    fallback: literal(''),
+  };
+}
+
+/*** Name the running, confirmed and failed state of one operation. */
+function byStatus(failure: string): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: { capability: 'runtime.eventOperation', path: 'status' },
+    cases: [
+      { key: 'loading', value: literal('Saving…') },
+      { key: 'success', value: literal('Saved by the service.') },
+      { key: 'error', value: literal(failure) },
     ],
     fallback: literal(''),
   };

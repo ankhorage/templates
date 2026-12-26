@@ -1,8 +1,8 @@
-import type { DbFieldDefinition, DbFieldType } from '@ankhorage/contracts/db';
+import type { DbFieldDefinition, DbFieldGeneration, DbFieldType } from '@ankhorage/contracts/db';
 
 import type { UwmEntity } from '../types/database.js';
 
-/** Declaration of one entity; every entity additionally receives a client-supplied `id`. */
+/** Declaration of one entity; every entity additionally receives a server-generated `id`. */
 interface UwmEntityInput extends Partial<Omit<UwmEntity, 'collection' | 'resource'>> {
   readonly resource: string;
   readonly table: string;
@@ -28,6 +28,7 @@ export default function createUwmEntity(input: UwmEntityInput): UwmEntity {
         name,
         type,
         ...(isRequired ? { required: true } : {}),
+        ...generationOf(name, type),
         ...(unique.includes(name) ? { unique: true } : {}),
         ...(defaultValue === undefined ? {} : { defaultValue }),
       };
@@ -48,4 +49,15 @@ export default function createUwmEntity(input: UwmEntityInput): UwmEntity {
     removable: false,
     ...rest,
   };
+}
+
+/*** Leave record ids and receipt times to the service, which rejects values supplied by a client. */
+function generationOf(
+  name: string,
+  type: DbFieldType,
+): { readonly generatedOnInsert?: DbFieldGeneration } {
+  if (name === 'id' && type === 'uuid') return { generatedOnInsert: 'uuid' };
+  return name === 'ingested_at' && type === 'datetime'
+    ? { generatedOnInsert: 'utc-receipt-time' }
+    : {};
 }

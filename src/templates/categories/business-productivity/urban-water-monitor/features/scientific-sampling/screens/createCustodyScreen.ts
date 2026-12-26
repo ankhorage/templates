@@ -8,6 +8,7 @@ import createNoticeSection from '../utils/createNoticeSection.js';
 import createRecordList from '../utils/createRecordList.js';
 import createRecordOptions from '../utils/createRecordOptions.js';
 import createRequestBody from '../utils/createRequestBody.js';
+import createScannerSection from '../utils/createScannerSection.js';
 import createScienceScreen from '../utils/createScienceScreen.js';
 import createSubmitSection from '../utils/createSubmitSection.js';
 import createTableSection from '../utils/createTableSection.js';
@@ -19,7 +20,6 @@ const samples = createRecordList('sample');
 const custodyFields: readonly FormField[] = [
   { name: 'action', label: 'Action', options: createChoiceOptions(CUSTODY_CHOICES) },
   { name: 'occurred_at', label: 'Time', placeholder: '2027-03-02T11:00+01:00' },
-  { name: 'recorded_by', label: 'Recorded by' },
   { name: 'scanned_code', label: 'Code read from the container' },
   { name: 'from_party', label: 'From' },
   { name: 'to_party', label: 'To' },
@@ -52,6 +52,7 @@ export default function createCustodyScreen(): ScienceScreen {
         },
       }),
       createNoticeSection('custody', 'Add custody step', 'The step applies to the chosen sample.'),
+      createScannerSection('custody', 'scanned_code', 'Scan container code'),
       createFormSection('custody', custodyFields),
       createSubmitSection({
         formId: 'custody',

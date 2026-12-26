@@ -6,6 +6,7 @@ import createNoticeSection from '../utils/createNoticeSection.js';
 import createRecordList from '../utils/createRecordList.js';
 import createRecordOptions from '../utils/createRecordOptions.js';
 import createRequestBody from '../utils/createRequestBody.js';
+import createScannerSection from '../utils/createScannerSection.js';
 import createScienceScreen from '../utils/createScienceScreen.js';
 import createSubmitSection from '../utils/createSubmitSection.js';
 import createTableSection from '../utils/createTableSection.js';
@@ -61,8 +62,9 @@ export default function createSampleScreen(): ScienceScreen {
       createNoticeSection(
         'sample',
         'Register a sample',
-        'Camera QR scanning is not available: type the code printed on the container. A grab sample needs its collection time, a composite its interval and a passive sample its deployment.',
+        'Scan the code on the container or type it. A grab sample needs its collection time, a composite its interval and a passive sample its deployment.',
       ),
+      createScannerSection('sample', 'qr_code', 'Scan sample code'),
       createFormSection('sample', fields),
       createSubmitSection({
         formId: 'sample',

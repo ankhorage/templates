@@ -55,5 +55,3 @@ export const SUBJECT_CHOICES = {
   uwm_passive_sampler_retrievals: 'Sampler retrieval',
   uwm_custody_events: 'Custody event',
 };
-
-export const MEDIA_TYPE_CHOICES = { 'image/jpeg': 'JPEG photo', 'image/png': 'PNG photo' };

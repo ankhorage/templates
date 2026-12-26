@@ -6,6 +6,7 @@ import createNoticeSection from '../utils/createNoticeSection.js';
 import createRecordList from '../utils/createRecordList.js';
 import createRecordOptions from '../utils/createRecordOptions.js';
 import createRequestBody from '../utils/createRequestBody.js';
+import createScannerSection from '../utils/createScannerSection.js';
 import createScienceScreen from '../utils/createScienceScreen.js';
 import createSubmitSection from '../utils/createSubmitSection.js';
 import createTableSection from '../utils/createTableSection.js';
@@ -54,6 +55,7 @@ export default function createSamplerScreen(): ScienceScreen {
     lists: [locations, tasks],
     sections: [
       createNoticeSection('deployment', 'Deploy', 'Record the sampler at its site.'),
+      createScannerSection('deployment', 'sampler_code', 'Scan sampler ID'),
       createFormSection('deployment', deploymentFields),
       createSubmitSection({
         formId: 'deployment',
