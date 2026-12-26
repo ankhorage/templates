@@ -74,7 +74,7 @@ test('blank inputs are omitted instead of becoming zero', () => {
   const result = submissions.find(({ id }) => id === 'lab-result-form-save');
 
   const numeric = Object.entries(result?.fields ?? {}).filter(([name]) =>
-    ['value', 'lod', 'loq', 'uncertainty'].includes(name),
+    ['lod', 'loq', 'uncertainty', 'value'].includes(name),
   );
 
   expect(numeric).toHaveLength(4);
