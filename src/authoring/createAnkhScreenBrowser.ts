@@ -15,6 +15,7 @@ import type {
 } from '../types/ankh-authoring.js';
 
 import { createAnkhAuthoringActionControl } from './createAnkhAuthoringActionControl.js';
+import { createAnkhAuthoringFeedback } from './createAnkhAuthoringFeedback.js';
 
 interface ScreenBrowserInput {
   readonly mutationCapabilities?: AnkhAuthoringMutationCapabilities;
@@ -55,7 +56,7 @@ export function createAnkhScreenBrowser(
   const density = input.screenBrowserPresentation === 'vertical-list' ? 'compact' : 'regular';
   const desktop = screens.map((screen) => createCard('desktop', screen, actions, density));
   const mobile = screens.map((screen) => createCard('mobile', screen, actions, 'regular'));
-  const feedback = createFeedback();
+  const feedback = createAnkhAuthoringFeedback('ankh-screen-browser-feedback');
   return {
     bindings: Object.fromEntries(
       [feedback, ...[...desktop, ...mobile].flatMap((card) => card.controls)].map(({ binding }) => [
@@ -114,27 +115,6 @@ function screenActions(input: ScreenBrowserInput): readonly ScreenAction[] {
           },
         ];
   return [...select, ...remove];
-}
-
-/*** Show Runtime's own failure message when a screen request is rejected. */
-function createFeedback(): ScreenControl {
-  const id = 'ankh-screen-browser-feedback';
-  return {
-    binding: {
-      componentId: id,
-      componentType: 'Text',
-      props: {
-        text: {
-          value: {
-            kind: 'fallback',
-            value: { capability: 'runtime.eventOperation', path: 'errorMessage' },
-            fallback: { kind: 'literal', value: '' },
-          },
-        },
-      },
-    },
-    node: { id, type: 'Text' },
-  };
 }
 
 /*** Keep the wide presentation from the `md` breakpoint upwards, as a rail unless a list is chosen. */

@@ -1,5 +1,61 @@
 # @ankhorage/templates
 
+## 13.35.2
+
+### Patch Changes
+
+- a0c3571: Repair the Social Media Manager composer and asset usage: channel and destination choices are
+  buttons that show the selection, the composer is grouped into caption, media, preview and
+  publication sections, the Content list is re-read after successful draft writes, and the asset
+  library offers "Create new post" or attaching to the named open draft.
+
+## 13.35.1
+
+### Patch Changes
+
+- 21dabab: Show Runtime's failure message in the media pool when a host operation, such as a device import or a replacement, fails.
+
+## 13.35.0
+
+### Minor Changes
+
+- 3cfb0b7: Social Media Manager: the Analytics screen now selects an owned account, destination or published post, reads provider-native metric availability and retrieves observations for a chosen reporting window through the Projects analytics operations.
+
+## 13.34.2
+
+### Patch Changes
+
+- 20576e0: Update dependencies: `@ankhorage/navigator`.
+
+## 13.34.1
+
+### Patch Changes
+
+- 37234be: Update dependencies: `@ankhorage/doctor`, `@ankhorage/zora`.
+
+## 13.34.0
+
+### Minor Changes
+
+- 8455729: Extend the canonical media pool with device import, stored-asset replacement and storage previews.
+  Hosts opt in with the `mediaImport` and `mediaReplace` capabilities and supply resolved preview URIs
+  through `mediaUris`; without them the controls stay explicitly unavailable.
+
+### Patch Changes
+
+- 3697173: Update dependencies: `@ankhorage/zora`.
+- a1065b7: Update dependencies: `@ankhorage/navigator`.
+- 3b2c715: Update dependencies: `@ankhorage/contracts`.
+- 0732d51: Update dependencies: `@ankhorage/runtime`.
+- 8c7a305: Update dependencies: `@ankhorage/navigator`.
+- ee990d3: Update dependencies: `@ankhorage/runtime`.
+- ae26d09: Update dependencies: `@ankhorage/data-sources`.
+- d706d87: Update dependencies: `@ankhorage/doctor`, `@ankhorage/runtime`, `@ankhorage/zora`.
+- 5d16605: Update dependencies: `@ankhorage/runtime`.
+- 9b48ab7: Update dependencies: `@ankhorage/zora`.
+- bb4b4a4: Update dependencies: `@ankhorage/runtime`.
+- 9232e62: Update dependencies: `@ankhorage/capability`.
+
 ## 13.33.0
 
 ### Minor Changes
