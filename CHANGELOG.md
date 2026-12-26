@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.35.0
+
+### Minor Changes
+
+- 3cfb0b7: Social Media Manager: the Analytics screen now selects an owned account, destination or published post, reads provider-native metric availability and retrieves observations for a chosen reporting window through the Projects analytics operations.
+
 ## 13.34.2
 
 ### Patch Changes
