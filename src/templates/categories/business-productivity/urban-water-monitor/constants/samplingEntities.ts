@@ -23,15 +23,19 @@ export const SAMPLING_ENTITIES = [
       event_id: 'uuid',
       assignee: 'text',
       scheduled_for: 'datetime',
+      method: 'text',
     },
     defaults: { status: 'planned' },
-    choices: { status: [...TASK_STATUSES_WITHOUT_REASON, ...TASK_STATUSES_WITH_REASON] },
+    choices: {
+      status: [...TASK_STATUSES_WITHOUT_REASON, ...TASK_STATUSES_WITH_REASON],
+      method: ['grab', 'composite', 'passive', 'continuous_sensor'],
+    },
     references: {
       campaign_id: 'uwm_campaigns',
       location_id: 'uwm_locations',
       event_id: 'uwm_events',
     },
-    updatable: ['status', 'status_reason', 'event_id', 'assignee', 'scheduled_for'],
+    updatable: ['status', 'status_reason', 'event_id', 'assignee', 'scheduled_for', 'method'],
     variants: [
       { properties: { status: { enum: TASK_STATUSES_WITHOUT_REASON } } },
       {
@@ -108,7 +112,7 @@ export const SAMPLING_ENTITIES = [
       method: 'text',
       ingested_at: 'datetime',
     },
-    optional: { task_id: 'uuid', deployed_by: 'text' },
+    optional: { task_id: 'uuid', deployed_by: 'text', calibration: 'json' },
     references: { location_id: 'uwm_locations', task_id: 'uwm_sampling_tasks' },
   }),
   createUwmEntity({
@@ -120,7 +124,7 @@ export const SAMPLING_ENTITIES = [
       condition: 'text',
       ingested_at: 'datetime',
     },
-    optional: { retrieved_by: 'text', notes: 'text' },
+    optional: { retrieved_by: 'text', notes: 'text', calibration: 'json' },
     unique: ['deployment_id'],
     choices: { condition: ['intact', 'damaged', 'lost'] },
     references: { deployment_id: 'uwm_passive_sampler_deployments' },
