@@ -942,6 +942,7 @@ const STATE_PREFIX = 'social-media-manager';
 /*** The single composer editor of an application instance; editor switches drain it first. */
 const EDITOR_SEQUENCE = 'social-media-manager.composer';
 const AUTOSAVE_DELAY_MS = 800;
+const CONTENT_REFRESH_SEQUENCE = 'social-media-manager.content-list';
 /** Display names for the Social provider codes the host pins on publications. */
 const SOCIAL_PROVIDER_LABELS = {
   facebook: 'Facebook Pages',
@@ -1062,6 +1063,16 @@ function isSelected(itemPath: string, selectedStatePath: string): BindingExpress
     },
     cases: [{ key: 1, value: literal(true) }],
     fallback: literal(false),
+  };
+}
+
+/*** Fill the button of the selected choice and outline every other one. */
+function choiceVariant(selected: BindingExpression): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: selected,
+    cases: [{ key: true, value: literal('solid') }],
+    fallback: literal('outline'),
   };
 }
 
@@ -1966,7 +1977,29 @@ function autosaveDraft(requires: readonly BindingExpression[] = []): readonly Ev
       when: updateNeeded(requires),
     },
     ...commitDraftWrite('projects.social.drafts.update', SLOTS.draftUpdated),
+    refreshSavedContent(requires),
   ];
+}
+
+/***
+ * Re-read the Content list once the writes of this edit succeeded; a failed or replaced write ends
+ * the event before it. The read runs in its own sequence, so it neither rejects nor is rejected by
+ * a concurrent operation such as the next keystroke, and the previous rows stay until it answers.
+ */
+function refreshSavedContent(requires: readonly BindingExpression[]): EventBinding {
+  const values = Object.fromEntries(
+    [stateValue('draft.id'), ...requires].map((value, index) => [`value${String(index)}`, value]),
+  );
+  return {
+    target: {
+      capability: apiCapability('projects.social.content.list'),
+      input: literalInput({}),
+      enrich: contentListEnrichment(),
+      result: SLOTS.content,
+      schedule: { kind: 'debounce', delayMs: 1, sequence: literal(CONTENT_REFRESH_SEQUENCE) },
+    },
+    when: whenAll(values),
+  };
 }
 
 /*** Run actions only after pending draft writes succeeded; a failed write blocks them visibly. */
@@ -2305,20 +2338,79 @@ function libraryUploadRequests(): readonly EventBinding[] {
   ];
 }
 
-/*** Attach selected host media to the in-progress draft, leaving its editor values untouched. */
-function libraryUseInPost(): readonly EventBinding[] {
-  const fromPublication = composerModeIs('publication');
-  const hasSelection = whenAll({ mediaId: stateValue('library.selectedMediaId') });
+/*** Start a new post from the selected asset after pending edits of the open draft are saved. */
+function libraryNewPost(): readonly EventBinding[] {
+  const mediaId = stateValue('library.selectedMediaId');
+  const when = whenAll({ mediaId });
   return [
-    deleteState('content.selectedRow', fromPublication),
-    deleteState('content.selectedRowId', fromPublication),
-    setState('content.editorMode', literal('new'), fromPublication),
-    deleteState('content.selected-media', hasSelection),
+    ...afterDraftSaved(
+      [...resetComposer(), ...openComposerWithSelectedMedia()].map((event) => ({
+        ...event,
+        when,
+      })),
+    ),
+    ...autosaveDraft([mediaId]),
+  ];
+}
+
+/*** Attach the selected asset to the saved draft the button names, leaving its other values. */
+function libraryAttachToDraft(): readonly EventBinding[] {
+  const draftId = stateValue('draft.id');
+  const when = whenAll({ draftId, mediaId: stateValue('library.selectedMediaId') });
+  return [
+    ...afterDraftSaved(openComposerWithSelectedMedia().map((event) => ({ ...event, when }))),
+    ...autosaveDraft([draftId]),
+  ];
+}
+
+/*** Put the selected host media and its authenticated preview into the composer and show it. */
+function openComposerWithSelectedMedia(): readonly EventBinding[] {
+  return [
+    deleteState('content.selected-media'),
     setState('draft.mediaId', stateValue('library.selectedMediaId')),
     setState('content.selected-media', stateValue('library.previewUrl')),
     setState('content.activePane', literal('detail')),
     navigateTo('/content'),
-    ...autosaveDraft(),
+  ];
+}
+
+/*** Name the exact draft that attaching an asset changes. */
+function libraryAttachLabel(): BindingExpression {
+  const title = withFallback(stateValue('draft.title'), '');
+  return {
+    kind: 'lookup',
+    source: title,
+    cases: [{ key: '', value: literal('Attach to untitled draft') }],
+    fallback: { kind: 'string', parts: [literal('Attach to “'), title, literal('”')] },
+  };
+}
+
+/*** Bind the two explicit asset usages of one library layout. */
+function libraryUsageBindings(prefix: string): ComponentDataBindingRegistry {
+  return {
+    [`${prefix}-use-in-post`]: {
+      ...pressBinding(`${prefix}-use-in-post`, 'Button', libraryAttachToDraft()),
+      props: { children: { value: libraryAttachLabel() } },
+    },
+    [`${prefix}-attach-region`]: visibleWhen(`${prefix}-attach-region`, hasValue('draft.id')),
+    [`${prefix}-new-post`]: pressBinding(`${prefix}-new-post`, 'Button', libraryNewPost()),
+  };
+}
+
+/*** Offer a new post and, only with a saved draft open, attaching to that named draft. */
+function libraryUsageActions(prefix: string): readonly UiNode[] {
+  return [
+    view(`${prefix}-attach-region`, { when: false }, [
+      action(`${prefix}-use-in-post`, 'Attach to draft'),
+    ]),
+    action(`${prefix}-new-post`, 'Create new post', { variant: 'outline' }),
+    view(`${prefix}-usage-error`, { when: false }, [
+      copy(
+        `${prefix}-usage-error-copy`,
+        'Your current post could not be saved, so nothing changed.',
+        'bodySmall',
+      ),
+    ]),
   ];
 }
 
@@ -2767,6 +2859,19 @@ function librarySelectionBinding(componentId: string): ComponentDataBindingRegis
   };
 }
 
+/*** Report a blocked asset usage next to the buttons of the layout that requested it. */
+function libraryUsageError(prefix: string): ComponentDataBindingRegistry[string] {
+  return libraryVisibility(
+    `${prefix}-usage-error`,
+    libraryOperationState(
+      [`${prefix}-use-in-post`, `${prefix}-new-post`],
+      'error',
+      literal(true),
+      literal(false),
+    ),
+  );
+}
+
 /*** Show or hide one library region through a boolean Runtime binding. */
 function libraryVisibility(
   componentId: string,
@@ -2925,6 +3030,11 @@ function composerCard(children: readonly UiNode[]): UiNode {
   return { ...base, style: { ...base.style, gap: 20 } };
 }
 
+/*** Present one channel or destination as a spaced button that shows whether it is selected. */
+function composerChoice(id: string, label: string): UiNode {
+  return view(`${id}-item`, { pr: 's', pb: 'xs' }, [action(id, label, { variant: 'outline' })]);
+}
+
 /*** Compose the integrated composer that creates drafts, previews channels, and requests publication. */
 function composerColumn(): UiNode {
   return view('calendar-dashboard-composer-column', { gap: 'm', minWidth: 0 }, [
@@ -2937,6 +3047,7 @@ function composerColumn(): UiNode {
         },
       ]),
       view('composer-content-group', { gap: 's' }, [
+        createHeadingNode('composer-content-heading', 'Caption', 3),
         field('composer-title-field', 'Internal title', [
           {
             id: 'composer-title-input',
@@ -2953,6 +3064,7 @@ function composerColumn(): UiNode {
         ]),
       ]),
       view('composer-target-group', { gap: 's' }, [
+        createHeadingNode('composer-target-heading', 'Publish to', 3),
         field('composer-channel-field', 'Channel', [
           {
             id: 'calendar-composer-connections',
@@ -2970,9 +3082,7 @@ function composerColumn(): UiNode {
               itemAlias: 'item',
               keyPath: 'connectionId',
             },
-            children: [
-              { id: 'composer-connection-choice', type: 'Chip', props: { children: 'Channel' } },
-            ],
+            children: [composerChoice('composer-connection-choice', 'Channel')],
           },
         ]),
         field('composer-destination-field', 'Destination', [
@@ -2992,17 +3102,12 @@ function composerColumn(): UiNode {
               itemAlias: 'item',
               keyPath: 'target.targetId',
             },
-            children: [
-              {
-                id: 'composer-destination-choice',
-                type: 'Chip',
-                props: { children: 'Destination' },
-              },
-            ],
+            children: [composerChoice('composer-destination-choice', 'Destination')],
           },
         ]),
       ]),
-      field('composer-media-field', 'Image', [
+      view('composer-media-field', { gap: 's' }, [
+        createHeadingNode('composer-media-heading', 'Media', 3),
         view('composer-media-preview', {}, [
           {
             id: 'composer-selected-media',
@@ -3027,8 +3132,43 @@ function composerColumn(): UiNode {
             action('composer-remove-media', 'Remove', { variant: 'ghost' }),
           ]),
         ]),
+        view('composer-media-unavailable', { when: false }, [
+          copy('composer-media-unavailable-copy', 'Image preview is not available.', 'bodySmall'),
+        ]),
+      ]),
+      view('composer-preview-section', { gap: 's' }, [
+        sectionHeader('composer-preview-section', 'Preview', [
+          action('composer-preview-draft', 'Preview', { variant: 'outline', disabled: true }),
+        ]),
+        view('composer-preview-panel', {}, [
+          {
+            id: 'composer-preview',
+            type: 'PostCard',
+            props: {
+              author: { name: 'Channel' },
+              contentOrder: 'mediaFirst',
+              tone: 'subtle',
+            },
+            children: [copy('composer-preview-text', '', 'body')],
+            slots: {
+              media: [
+                {
+                  id: 'composer-preview-image',
+                  type: 'Image',
+                  props: {
+                    alt: 'Post media preview',
+                    aspectRatio: 16 / 9,
+                    fit: 'contain',
+                    width: '100%',
+                  },
+                },
+              ],
+            },
+          },
+        ]),
       ]),
       view('composer-publishing-group', { gap: 's' }, [
+        createHeadingNode('composer-publishing-heading', 'Publication', 3),
         view('composer-publish-mode-field', {}, [
           field('composer-publish-mode-group', 'When to publish', [
             {
@@ -3070,32 +3210,6 @@ function composerColumn(): UiNode {
           copy('composer-schedule-time-zone', 'Time zone: Europe/Zurich', 'caption'),
         ]),
       ]),
-      view('composer-preview-panel', {}, [
-        {
-          id: 'composer-preview',
-          type: 'PostCard',
-          props: {
-            author: { name: 'Channel' },
-            contentOrder: 'mediaFirst',
-            tone: 'subtle',
-          },
-          children: [copy('composer-preview-text', '', 'body')],
-          slots: {
-            media: [
-              {
-                id: 'composer-preview-image',
-                type: 'Image',
-                props: {
-                  alt: 'Post media preview',
-                  aspectRatio: 16 / 9,
-                  fit: 'contain',
-                  width: '100%',
-                },
-              },
-            ],
-          },
-        },
-      ]),
       view('composer-requirements-region', {}, [copy('composer-requirements', '', 'bodySmall')]),
       view('composer-feedback-region', { gap: 'xs' }, [
         copy('composer-publication-status', '', 'bodySmall'),
@@ -3107,7 +3221,6 @@ function composerColumn(): UiNode {
         'composer-draft-actions',
         { direction: 'row', gap: 's', justify: 'flex-end', wrap: 'wrap' },
         [
-          action('composer-preview-draft', 'Preview', { variant: 'outline', disabled: true }),
           view('composer-publish-now-action', {}, [
             action('composer-publish-now', 'Publish post', { disabled: true }),
           ]),
@@ -3349,6 +3462,26 @@ function operationFailureMessage(): BindingExpression {
     fallback: eventOperationValue('errorMessage'),
   };
 }
+/*** Explain a failed composer upload; other states keep the Uploader's own validation message. */
+function composerUploadError(): BindingExpression {
+  return libraryOperationState(
+    ['composer-media-uploader'],
+    'error',
+    {
+      kind: 'lookup',
+      source: eventOperationValue('capability'),
+      cases: [
+        {
+          key: apiCapability('projects.social.media.upload'),
+          value: literal('Upload failed. Your post was not changed.'),
+        },
+      ],
+      fallback: eventOperationValue('errorMessage'),
+    },
+    { kind: 'transform', value: literal(null), transforms: ['string'] },
+  );
+}
+
 /*** Upload one image and attach it to the current draft only after the host accepted it. */
 function composerUpload(): readonly EventBinding[] {
   const mediaId = slotValue('projects.social.media.upload', SLOTS.upload, 'mediaId');
@@ -4623,13 +4756,11 @@ const bindings: ComponentDataBindingRegistry = {
       ],
     },
   },
-  'library-use-in-post': pressBinding('library-use-in-post', 'Button', libraryUseInPost()),
+  ...libraryUsageBindings('library'),
+  ...libraryUsageBindings('library-compact'),
+  'library-usage-error': libraryUsageError('library'),
+  'library-compact-usage-error': libraryUsageError('library-compact'),
   'library-delete-media': pressBinding('library-delete-media', 'Button', libraryDeleteMedia()),
-  'library-compact-use-in-post': pressBinding(
-    'library-compact-use-in-post',
-    'Button',
-    libraryUseInPost(),
-  ),
   'library-compact-delete-media': pressBinding(
     'library-compact-delete-media',
     'Button',
@@ -4932,10 +5063,10 @@ const bindings: ComponentDataBindingRegistry = {
   ),
   'composer-connection-choice': {
     componentId: 'composer-connection-choice',
-    componentType: 'Chip',
+    componentType: 'Button',
     props: {
       children: { value: providerLabel(itemValue('provider')) },
-      selected: { value: isSelected('connectionId', `draft.connectionId`) },
+      variant: { value: choiceVariant(isSelected('connectionId', `draft.connectionId`)) },
     },
     events: {
       press: [
@@ -4963,10 +5094,10 @@ const bindings: ComponentDataBindingRegistry = {
   },
   'composer-destination-choice': {
     componentId: 'composer-destination-choice',
-    componentType: 'Chip',
+    componentType: 'Button',
     props: {
       children: { value: itemValue('target.accountId') },
-      selected: { value: isSelected('target.targetId', 'draft.targetId') },
+      variant: { value: choiceVariant(isSelected('target.targetId', 'draft.targetId')) },
     },
     events: {
       press: [setState('draft.targetId', itemValue('target.targetId')), ...autosaveDraft()],
@@ -4988,10 +5119,17 @@ const bindings: ComponentDataBindingRegistry = {
     componentType: 'View',
     props: { when: { value: hasValue('draft.mediaId') } },
   },
+  'composer-media-unavailable': visibleWhen('composer-media-unavailable', {
+    kind: 'lookup',
+    source: hasValue('content.selected-media'),
+    cases: [{ key: true, value: literal(false) }],
+    fallback: hasValue('draft.mediaId'),
+  }),
   'composer-media-uploader': {
     componentId: 'composer-media-uploader',
     componentType: 'Uploader',
     props: {
+      errorText: { value: composerUploadError() },
       actionLabel: {
         value: {
           kind: 'lookup',
@@ -5739,7 +5877,7 @@ function libraryMasterPane(): UiNode {
               librarySelectionTile('library-compact-selected', 148),
               view('library-compact-actions', { flex: 1, gap: 's' }, [
                 ...librarySelectionStatusLines('library-compact'),
-                action('library-compact-use-in-post', 'Use in post'),
+                ...libraryUsageActions('library-compact'),
                 action('library-compact-delete-media', 'Delete', { variant: 'outline' }),
               ]),
             ]),
@@ -5778,7 +5916,7 @@ function libraryDetailPane(): UiNode {
           ]),
           { id: 'library-detail-metadata', type: 'DescriptionList', props: { items: [] } },
           ...librarySelectionStatusLines('library-detail'),
-          action('library-use-in-post', 'Use in post'),
+          ...libraryUsageActions('library'),
           action('library-delete-media', 'Delete', { variant: 'outline' }),
         ]),
       ]),

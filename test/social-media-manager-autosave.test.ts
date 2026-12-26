@@ -19,6 +19,11 @@ const publicationResponses = {
   'publications.receipts.list': [],
 };
 
+/*** Keep only the draft writes of the recorded calls. */
+function writes(host: ComposerHost): string[] {
+  return host.operations().filter((operation) => /^drafts\.(create|update)$/.test(operation));
+}
+
 /*** Read the latest revision-checked update request. */
 function lastInput(host: ComposerHost, operation: string): unknown {
   return host.calls.filter((call) => call.operation === operation).at(-1)?.input;
@@ -29,7 +34,7 @@ test('Edits to every composer field coalesce into one created draft', async () =
     {
       'connections.destinations.list': [{ target: { ...channel, accountId: '@brand' } }],
     },
-    { library: { previewUrl: 'https://media.example.test/9', selectedMediaId: 'media-9' } },
+    { draft: { mediaId: 'media-9' } },
   );
   const context = { item: { connectionId: channel.connectionId } };
 
@@ -40,8 +45,6 @@ test('Edits to every composer field coalesce into one created draft', async () =
   edits.push(type(host, 'composer-caption', 'Caption'));
   await tick();
   edits.push(host.dispatch('composer-connection-choice', 'press', {}, 'chip.press', context));
-  await tick();
-  edits.push(host.dispatch('library-use-in-post'));
   await Promise.all(edits);
 
   const content = {
@@ -50,7 +53,11 @@ test('Edits to every composer field coalesce into one created draft', async () =
     mediaIds: ['media-9'],
     destinations: [{ ...channel, text: 'Caption', mediaIds: ['media-9'] }],
   };
-  expect(host.operations()).toEqual(['connections.destinations.list', 'drafts.create']);
+  expect(host.operations()).toEqual([
+    'connections.destinations.list',
+    'drafts.create',
+    'content.list',
+  ]);
   expect(lastInput(host, 'drafts.create')).toEqual({ body: content });
   expect(host.read('draft.id')).toBe('draft-1');
   expect(host.prop('composer-draft-status', 'children')).toBe('Draft · Saved');
@@ -83,7 +90,7 @@ test('Edits during a running create or update follow it with the stored revision
   await Promise.all([first, second]);
   await tick(850);
 
-  expect(host.operations()).toEqual(['drafts.create', 'drafts.update']);
+  expect(writes(host)).toEqual(['drafts.create', 'drafts.update']);
   expect(lastInput(host, 'drafts.update')).toMatchObject({
     draftId: 'draft-1',
     body: { expectedRevision: 1, content: { title: 'Two' } },
@@ -143,7 +150,11 @@ test('A failed first save blocks preview, publication, and New post until a late
   await type(host, 'composer-title-input', 'Launch again');
   await host.dispatch('composer-publish-now');
 
-  expect(host.operations().slice(1, 3)).toEqual(['drafts.create', 'publications.publish']);
+  expect(host.operations().slice(1, 4)).toEqual([
+    'drafts.create',
+    'content.list',
+    'publications.publish',
+  ]);
 });
 
 test('New post drains pending edits and never revives the previous draft', async () => {
@@ -168,6 +179,7 @@ test('New post drains pending edits and never revives the previous draft', async
     'drafts.list',
     'content.list',
     'drafts.create',
+    'content.list',
   ]);
   expect(host.read('draft.id')).toBe('draft-2');
 });
@@ -175,12 +187,12 @@ test('New post drains pending edits and never revives the previous draft', async
 test('Reopening a newer revision is not overwritten by an earlier save response', async () => {
   const content = { title: 'Remote', text: '', mediaIds: [], destinations: [] };
   const host = createHost(
-    { 'drafts.read': draft(content, 7) },
+    {
+      'content.list': [{ id: 'draft:draft-1', kind: 'draft', draftId: 'draft-1' }],
+      'drafts.read': draft(content, 7),
+    },
     { draft: { id: 'draft-1', revision: 1 } },
   );
-  host.seed('social-manager.projects.social.content.list', [
-    { id: 'draft:draft-1', kind: 'draft', draftId: 'draft-1' },
-  ]);
 
   await type(host, 'composer-title-input', 'Local');
   await host.dispatch(
@@ -191,7 +203,10 @@ test('Reopening a newer revision is not overwritten by an earlier save response'
   );
   await host.dispatch('composer-remove-media');
 
-  expect(host.operations()).toEqual(['drafts.update', 'drafts.read']);
+  expect(host.operations().filter((operation) => operation.startsWith('drafts.'))).toEqual([
+    'drafts.update',
+    'drafts.read',
+  ]);
   expect(host.read('draft.revision')).toBe(7);
 });
 
@@ -217,7 +232,7 @@ test('New post after create and update never reactivates an earlier write respon
 
   await type(host, 'composer-title-input', 'Second');
 
-  expect(host.operations()).toEqual(['drafts.create']);
+  expect(host.operations()).toEqual(['drafts.create', 'content.list']);
   expect(lastInput(host, 'drafts.create')).toMatchObject({ body: { title: 'Second' } });
   expect(host.read('draft.id')).toBe('draft-2');
   expect(host.read('draft.revision')).toBe(1);
