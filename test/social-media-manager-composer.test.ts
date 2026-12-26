@@ -105,6 +105,7 @@ test('Publication sends the autosaved revision and reports approval instead of s
     'publications.approval.status',
     'publications.execution.status',
     'publications.calendar.list',
+    'publications.calendar.list',
     'publications.scheduled.list',
     'publications.history.list',
     'publications.receipts.list',

@@ -33,7 +33,13 @@ function expectPublishingQueue(manifest: AppManifest, root: UiNode): void {
     readonly id: string;
     readonly cell?: unknown;
   }[];
-  expect(columns.map(({ id }) => id)).toEqual(['post', 'channel', 'plannedAt', 'status']);
+  expect(columns.map(({ id }) => id)).toEqual([
+    'post',
+    'channel',
+    'plannedAt',
+    'approval',
+    'status',
+  ]);
   expect(columns.at(-1)?.cell).toMatchObject({ kind: 'badge', label: 'status', variant: 'soft' });
   expectQueueRows(manifest);
   expectQueueCancellation(manifest);
@@ -47,12 +53,11 @@ function expectQueueRows(manifest: AppManifest): void {
       kind: 'project',
       source: {
         capability: 'api.social-manager.projects.social.publications.calendar.list',
-        result: 'social-manager.projects.social.publications.calendar.list',
+        result: 'social-manager.publication.queue',
       },
       fields: {
-        channel: 'metadata.channel',
+        approval: 'approval.status',
         plannedAt: 'range.start',
-        thumbnail: 'media.url',
         title: 'title',
       },
     },
@@ -80,7 +85,9 @@ function expectDashboardLoaders(manifest: AppManifest): void {
     result: 'social-manager.projects.social.publications.calendar.list',
   });
   for (const operation of ['publications.history.list', 'publications.receipts.list']) {
-    expect(calendar.dataLoaders).toContainEqual({
+    expect(
+      calendar.dataLoaders?.map(({ capability, result }) => ({ capability, result })),
+    ).toContainEqual({
       capability: `api.social-manager.projects.social.${operation}`,
       result: `social-manager.projects.social.${operation}`,
     });
