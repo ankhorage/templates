@@ -76,6 +76,7 @@ function createRecorder(responses: Readonly<Record<string, BindingValue>>) {
   const answers = new Map(Object.entries<BindingValue>({ 'content.list': [], ...responses }));
   const revisions = new Map<string, number>();
   const failing = new Set<string>();
+  const refusals = new Map<string, string>();
   const held = new Map<string, Promise<void>>();
 
   const answer = createAnswers(answers, revisions);
@@ -83,6 +84,11 @@ function createRecorder(responses: Readonly<Record<string, BindingValue>>) {
   return {
     calls,
     failing,
+    /*** Fail the next calls of one operation with the diagnostic code a host transport reports. */
+    refuse: (operation: string, code: string) => {
+      failing.add(operation);
+      refusals.set(operation, code);
+    },
     respond: (operation: string, value: BindingValue) => answers.set(operation, value),
     /*** Keep the next calls of one operation in flight until released. */
     hold: (operation: string): (() => void) => {
@@ -98,8 +104,11 @@ function createRecorder(responses: Readonly<Record<string, BindingValue>>) {
       calls.push({ input: args.input, operation });
       await held.get(operation);
       const data = failing.has(operation) ? undefined : answer(operation, args.input);
+      const code = refusals.get(operation);
+      const diagnostics =
+        code === undefined ? [] : [{ code, message: 'Refused.', severity: 'error' as const }];
       return data === undefined
-        ? { diagnostics: [], ok: false as const }
+        ? { diagnostics, ok: false as const }
         : { data, diagnostics: [], ok: true as const };
     },
   };
@@ -135,10 +144,11 @@ function createExecutor(
 
 /*** Own the write sequences of one application and retain the latest reported event operation. */
 function createRuntimeInstance() {
-  const lifecycle = { capability: '', errorMessage: '', status: 'idle' };
+  const lifecycle = { capability: '', errorCode: '', errorMessage: '', status: 'idle' };
   const eventOperationLifecycle = runtime.createRuntimeEventOperationLifecycle((next) => {
     lifecycle.status = next.status;
     lifecycle.errorMessage = next.errorMessage;
+    lifecycle.errorCode = next.errorCode ?? '';
     lifecycle.capability = next.capability ?? '';
   });
   const registry = runtime.createRuntimeActionRegistry();
@@ -183,6 +193,7 @@ export function createHost(
       context?: Readonly<Record<string, unknown>>,
     ) =>
       registry.dispatchComponentEvent({
+        apis: manifest.infra.apis ?? {},
         ...(context === undefined ? {} : { context }),
         dataBindings: manifest.dataBindings ?? {},
         event: { payload, sourceNodeId: componentId, type: eventType },

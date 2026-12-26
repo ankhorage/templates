@@ -68,17 +68,6 @@ describe('Social Media Manager draft deletion outcomes', () => {
     expect(host.read('draft')).toMatchObject(OPENED.draft);
   });
 
-  test('reports a refused deletion without claiming a reason', async () => {
-    const host = createHost({}, OPENED);
-    host.failing.add(DELETE);
-
-    await confirmDeletion(host);
-
-    expect(host.prop('composer-delete-feedback', 'text')).toBe(
-      'The draft was not deleted. It is unchanged.',
-    );
-  });
-
   test('keeps a draft opened while the deletion was still running', async () => {
     const host = createHost({}, OPENED);
     host.respond(DELETE, null);
@@ -93,5 +82,37 @@ describe('Social Media Manager draft deletion outcomes', () => {
 
     expect(host.read('draft.id')).toBe('draft-2');
     expect(host.read('content.editorMode')).toBe('draft');
+  });
+});
+
+describe('Social Media Manager refused draft deletion', () => {
+  test.each([
+    [
+      'draft_has_active_publication',
+      'The draft was not deleted because it has an active publication.',
+    ],
+    ['draft_busy', 'The draft was not deleted because another deletion is in progress.'],
+    ['draft_unlisted', 'The draft was not deleted. It is unchanged.'],
+  ])('explains a deletion refused with %s and keeps the draft', async (code, message) => {
+    const host = createHost({}, OPENED);
+    host.refuse(DELETE, code);
+
+    await confirmDeletion(host);
+
+    expect(host.prop('composer-delete-feedback', 'text')).toBe(message);
+    expect(host.operations()).not.toContain('drafts.list');
+    expect(host.read('content')).toEqual(OPENED.content);
+    expect(host.read('draft')).toMatchObject(OPENED.draft);
+  });
+
+  test('reports a failure without a code without claiming a reason', async () => {
+    const host = createHost({}, OPENED);
+    host.failing.add(DELETE);
+
+    await confirmDeletion(host);
+
+    expect(host.prop('composer-delete-feedback', 'text')).toBe(
+      'The draft was not deleted. It is unchanged.',
+    );
   });
 });

@@ -63,6 +63,10 @@ const SOCIAL_MANAGER_OPERATIONS = {
     path: '/drafts/:draftId',
     request: pathRequest('draftId'),
     response: { status: 204 },
+    conflictError: {
+      codePath: 'error.code',
+      codes: ['draft_has_active_publication', 'draft_busy'],
+    },
   },
   'projects.social.media.upload': {
     intent: 'create',
@@ -2552,20 +2556,30 @@ function clearDeletedDraft(when: BindingCondition): readonly EventBinding[] {
   ];
 }
 
-/*** Explain a failed deletion without guessing the host's unexposed reason. */
+/*** Explain a failed deletion, naming a reason only for a conflict code the operation declares. */
 function draftDeletionFeedback(): BindingExpression {
+  const refusal: BindingExpression = {
+    kind: 'lookup',
+    source: eventOperationValue('errorCode'),
+    cases: [
+      {
+        key: 'draft_has_active_publication',
+        value: literal('The draft was not deleted because it has an active publication.'),
+      },
+      {
+        key: 'draft_busy',
+        value: literal('The draft was not deleted because another deletion is in progress.'),
+      },
+    ],
+    fallback: literal('The draft was not deleted. It is unchanged.'),
+  };
   return {
     kind: 'lookup',
     source: {
       kind: 'string',
       parts: [eventOperationValue('capability'), literal(' '), eventOperationValue('status')],
     },
-    cases: [
-      {
-        key: `${apiCapability('projects.social.drafts.delete')} error`,
-        value: literal('The draft was not deleted. It is unchanged.'),
-      },
-    ],
+    cases: [{ key: `${apiCapability('projects.social.drafts.delete')} error`, value: refusal }],
     fallback: literal(''),
   };
 }
