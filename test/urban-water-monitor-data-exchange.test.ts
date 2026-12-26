@@ -44,10 +44,10 @@ test('data exchange composes into a valid manifest without id or route collision
 
   expect(isAppManifest(composed)).toBe(true);
   expect(new Set(nodes.map(({ id }) => id)).size).toBe(nodes.length);
-  for (const id of Object.keys(feature.screens)) expect(app.screens[id]).toBeUndefined();
+  for (const id of Object.keys(feature.screens)) expect(Object.keys(app.screens)).not.toContain(id);
   for (const { componentId } of bindings) {
     expect(nodes.map(({ id }) => id)).toContain(componentId);
-    expect(app.dataBindings?.[componentId]).toBeUndefined();
+    expect(Object.keys(app.dataBindings ?? {})).not.toContain(componentId);
   }
 });
 
