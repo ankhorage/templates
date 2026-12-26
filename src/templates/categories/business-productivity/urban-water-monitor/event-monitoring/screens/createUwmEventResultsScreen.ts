@@ -4,6 +4,7 @@ import { createPrimaryActionNode } from '../../../../../../internal/createPrimar
 import { createTextNode } from '../../../../../../internal/createTextNode.js';
 import { UWM_EVENT_OPERATIONS, UWM_EVENT_ROUTES } from '../constants/eventMonitoring.js';
 import type { UwmFeatureScreen } from '../types/screens.js';
+import createComparisonSection from '../utils/createComparisonSection.js';
 import createRecordList from '../utils/createRecordList.js';
 import createSelectedEventCard from '../utils/createSelectedEventCard.js';
 import describeFields from '../utils/describeFields.js';
@@ -90,6 +91,7 @@ export default function createUwmEventResultsScreen(): UwmFeatureScreen {
       ['Interval end', 'interval_end'],
     ]),
   });
+  const comparison = createComparisonSection();
   return {
     screen: {
       id: 'monitoring-event-results',
@@ -139,6 +141,7 @@ export default function createUwmEventResultsScreen(): UwmFeatureScreen {
           labResults.node,
           createHeadingNode('uwm-event-estimates-title', 'Scenario and model results'),
           estimates.node,
+          ...comparison.nodes,
           createPrimaryActionNode('uwm-event-results-back', 'Back to event evidence'),
         ],
       },
@@ -149,6 +152,7 @@ export default function createUwmEventResultsScreen(): UwmFeatureScreen {
       ...samples.dataBindings,
       ...labResults.dataBindings,
       ...estimates.dataBindings,
+      ...comparison.dataBindings,
       'uwm-event-results-back': createNavigateBinding(
         'uwm-event-results-back',
         'Button',

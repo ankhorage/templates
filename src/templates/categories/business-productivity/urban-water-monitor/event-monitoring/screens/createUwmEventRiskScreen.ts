@@ -1,10 +1,10 @@
 import { createHeadingNode } from '../../../../../../internal/createHeadingNode.js';
 import { createNavigateBinding } from '../../../../../../internal/createNavigateBinding.js';
 import { createPrimaryActionNode } from '../../../../../../internal/createPrimaryActionNode.js';
-import { createTextNode } from '../../../../../../internal/createTextNode.js';
 import { UWM_EVENT_OPERATIONS, UWM_EVENT_ROUTES } from '../constants/eventMonitoring.js';
 import type { UwmFeatureScreen } from '../types/screens.js';
 import createInterpretationSection from '../utils/createInterpretationSection.js';
+import createPrioritySection from '../utils/createPrioritySection.js';
 import createRecordList from '../utils/createRecordList.js';
 import createSelectedEventCard from '../utils/createSelectedEventCard.js';
 import describeFields from '../utils/describeFields.js';
@@ -31,32 +31,7 @@ export default function createUwmEventRiskScreen(): UwmFeatureScreen {
       ['End', 'ended_at'],
     ]),
   });
-  const priorities = (
-    [
-      ['uwm-event-at-location', 'location_id', 'id', 'Priority 1 · Recorded event location'],
-      [
-        'uwm-event-at-asset',
-        'infrastructure_id',
-        'infrastructure_id',
-        'Priority 1 · At the event infrastructure',
-      ],
-      ['uwm-event-in-catchment', 'catchment_id', 'catchment_id', 'Priority 2 · Same catchment'],
-    ] as const
-  ).map(([id, eventField, filterField, basis]) => ({
-    loader: loadRecords(UWM_EVENT_OPERATIONS.locations, `uwmEvents.${id}`, {
-      [`filter[${filterField}]`]: idOrNone(selectedEventField(eventField)),
-      sort: literal('name'),
-    }),
-    list: createRecordList({
-      id,
-      capability: UWM_EVENT_OPERATIONS.locations,
-      result: `uwmEvents.${id}`,
-      empty: `${basis}: no sampling location is recorded.`,
-      title: recordField('name'),
-      eyebrow: literal(basis),
-      description: describeFields([['Kind', 'kind']]),
-    }),
-  }));
+  const priorities = createPrioritySection();
   const interpretation = createInterpretationSection();
   return {
     screen: {
@@ -72,7 +47,6 @@ export default function createUwmEventRiskScreen(): UwmFeatureScreen {
           'filter[ended_at][lte]': selectedEventField('ended_at'),
           sort: literal('-started_at'),
         }),
-        ...priorities.map(({ loader }) => loader),
         interpretation.loader,
       ],
       root: {
@@ -85,12 +59,7 @@ export default function createUwmEventRiskScreen(): UwmFeatureScreen {
           createHeadingNode('uwm-event-context-title', 'Events in this event window'),
           context.node,
           createHeadingNode('uwm-event-priority-title', 'Candidate sampling locations'),
-          createTextNode(
-            'uwm-event-priority-basis',
-            'Rule: the recorded event location and points at the same infrastructure come before other points in the catchment. This is a planning order, not a risk score, safety or compliance statement. A location can appear under more than one rule.',
-            'bodySmall',
-          ),
-          ...priorities.map(({ list }) => list.node),
+          ...priorities.nodes,
           ...interpretation.nodes,
           createPrimaryActionNode('uwm-event-risk-back', 'Back to event evidence'),
         ],
@@ -100,7 +69,7 @@ export default function createUwmEventRiskScreen(): UwmFeatureScreen {
       {},
       event.dataBindings,
       context.dataBindings,
-      ...priorities.map(({ list }) => list.dataBindings),
+      priorities.dataBindings,
       interpretation.dataBindings,
       {
         'uwm-event-risk-back': createNavigateBinding(

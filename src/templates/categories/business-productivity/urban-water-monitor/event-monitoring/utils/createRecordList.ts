@@ -15,7 +15,7 @@ export default function createRecordList(list: UwmRecordList): {
       id: list.id,
       type: 'View',
       repeat: {
-        source: { capability: list.capability, result: list.result, path: 'data' },
+        source: list.source ?? { capability: list.capability, result: list.result, path: 'data' },
         itemAlias: 'record',
         empty: [createTextNode(`${list.id}-empty`, list.empty, 'bodySmall')],
       },
@@ -30,6 +30,7 @@ export default function createRecordList(list: UwmRecordList): {
             props: { children: label, variant: 'outline' },
           })),
         },
+        ...(list.children ?? []),
       ],
     },
     dataBindings: {

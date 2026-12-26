@@ -2,6 +2,7 @@ import { createHeadingNode } from '../../../../../../internal/createHeadingNode.
 import { createTextNode } from '../../../../../../internal/createTextNode.js';
 import { UWM_EVENT_OPERATIONS, UWM_EVENT_ROUTES } from '../constants/eventMonitoring.js';
 import type { UwmFeatureScreen } from '../types/screens.js';
+import createCandidateSection from '../utils/createCandidateSection.js';
 import createRecordList from '../utils/createRecordList.js';
 import describeFields from '../utils/describeFields.js';
 import evidenceLabel from '../utils/evidenceLabel.js';
@@ -44,18 +45,18 @@ export default function createUwmEventTimelineScreen(): UwmFeatureScreen {
       },
     ],
   });
+  const loader = loadRecords(UWM_EVENT_OPERATIONS.events, 'uwmEvents.timeline', {
+    sort: literal('-started_at'),
+    'filter[kind]': { capability: 'state.uwmEvents', path: 'kind' },
+  });
+  const candidates = createCandidateSection(loader);
   return {
     screen: {
       id: 'monitoring-events',
       name: 'Monitoring events',
       title: 'Hydrological events',
       description: 'Rainfall, runoff and overflow records with their evidence status.',
-      dataLoaders: [
-        loadRecords(UWM_EVENT_OPERATIONS.events, 'uwmEvents.timeline', {
-          sort: literal('-started_at'),
-          'filter[kind]': { capability: 'state.uwmEvents', path: 'kind' },
-        }),
-      ],
+      dataLoaders: [loader],
       root: {
         id: 'uwm-event-timeline-root',
         type: 'Screen',
@@ -83,11 +84,13 @@ export default function createUwmEventTimelineScreen(): UwmFeatureScreen {
             },
           },
           events.node,
+          ...candidates.nodes,
         ],
       },
     },
     dataBindings: {
       ...events.dataBindings,
+      ...candidates.dataBindings,
       'uwm-event-kind': {
         componentId: 'uwm-event-kind',
         componentType: 'ChipGroup',

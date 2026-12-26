@@ -1,8 +1,9 @@
+/* Record shapes are type aliases so a host can pass its stored rows, typed as plain records. */
 /** How the time and occurrence of a stored event are known. */
 type UwmEvidenceClass = 'measured' | 'observed' | 'modelled';
 
 /** Stored hydrological event, using the field names of `uwm_events`. */
-export interface UwmEventRecord {
+export type UwmEventRecord = {
   readonly id: string;
   readonly kind: 'rainfall' | 'runoff' | 'overflow';
   readonly evidence_class: UwmEvidenceClass;
@@ -11,10 +12,10 @@ export interface UwmEventRecord {
   readonly catchment_id?: string;
   readonly location_id?: string;
   readonly infrastructure_id?: string;
-}
+};
 
 /** Imported weather or hydrology record, using `uwm_environmental_observations` field names. */
-export interface UwmSourceObservation {
+export type UwmSourceObservation = {
   readonly id: string;
   readonly location_id: string;
   readonly parameter: string;
@@ -28,7 +29,7 @@ export interface UwmSourceObservation {
   readonly interval_end?: string;
   readonly source_dataset_id?: string;
   readonly source_record_id?: string;
-}
+};
 
 /**
  * Explicit candidate rule. No threshold or gap has a default: each needs a stated basis. A rule for
@@ -67,16 +68,16 @@ export interface UwmContextWindow {
   readonly basis: string;
 }
 
-export interface UwmSampleRecord {
+export type UwmSampleRecord = {
   readonly id: string;
   readonly location_id: string;
   readonly event_id?: string;
   readonly collected_at?: string;
   readonly interval_start?: string;
   readonly interval_end?: string;
-}
+};
 
-export interface UwmModelEstimate {
+export type UwmModelEstimate = {
   readonly id: string;
   readonly parameter: string;
   readonly value: number;
@@ -88,11 +89,11 @@ export interface UwmModelEstimate {
   readonly interval_start?: string;
   readonly interval_end?: string;
   readonly uncertainty?: number;
-}
+};
 
-export interface UwmLocationRecord {
+export type UwmLocationRecord = {
   readonly id: string;
   readonly name: string;
   readonly catchment_id?: string;
   readonly infrastructure_id?: string;
-}
+};

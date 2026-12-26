@@ -143,6 +143,7 @@ export {
   type UrbanWaterMonitorEnvironmentalBinding,
   type UrbanWaterMonitorOfficialEnvironmentalDataSources,
 } from './templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.js';
+export { uwmEventRules } from './templates/categories/business-productivity/urban-water-monitor/event-monitoring/uwmEventRules.js';
 export type {
   InsertManifestUiNodeInput,
   ManifestUiNodeAuthoringDiagnostic,

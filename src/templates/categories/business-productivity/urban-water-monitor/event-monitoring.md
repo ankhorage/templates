@@ -18,17 +18,34 @@ does not include them yet, and nothing is deployed or provisioned.
 - **Comparison** (`compareUwmModelEstimates`): same parameter, unit, location and interval. No limit,
   compliance or safety judgement.
 
-## Screens
+## Host operations
 
-The screens read stored records and can revise a stored interpretation (`hypothesis.update`). The
-priority lists apply the location and infrastructure/catchment tiers; they do not reorder by sampling
-state. Overflow, context and measurement lists use the stored event start and end as declared range
-filters. An event without an end has no inferred window.
+`uwmEventRules`, exported by `@ankhorage/templates`, is the `UwmEventRules` implementation that
+`createTrustedUwmHost` from `@ankhorage/projects` accepts. The package does not depend on Projects.
 
-## Owner boundaries that are not satisfied
+The screens call that host's operations. They are not part of
+`createUrbanWaterMonitorDatabase`; a composing manifest has to declare them on the same API, for
+example with `composeUwmHostApiDefinition` from `@ankhorage/projects`. The host also generates record
+ids and `ingested_at`, so the screens never send them.
 
-| Gap                                                    | Owner                  | Consequence                                                                              |
-| ------------------------------------------------------ | ---------------------- | ---------------------------------------------------------------------------------------- |
-| Bindings cannot create a record `id` or a current time | contracts / runtime    | The screens cannot save event candidates or new interpretations; only updates are bound. |
-| Bindings cannot run a computation over records         | contracts / runtime    | Candidates, assessment and comparison run in code, not on the screens.                   |
-| `list` operations declare equality filters only        | UWM data model (#1641) | Screens cannot restrict records to the context window.                                   |
+| Screen             | Operation                                                  |
+| ------------------ | ---------------------------------------------------------- |
+| Timeline           | `projects.uwm.events.candidates`, then `event.create`      |
+| Event evidence     | `projects.uwm.events.evidence` (assessment)                |
+| Risk context       | `projects.uwm.events.evidence` (sampling priorities)       |
+| Risk context       | `hypothesis.create`, `hypothesis.update` (interpretations) |
+| Scientific results | `projects.uwm.measurements.compare`                        |
+
+Results of the three host operations are event result slots. The app's runtime has to keep them
+(`operationInvalidationSource` or `writeResultSlot` of the released Runtime), or the screens show
+nothing after the call.
+
+Overflow, context and measurement lists use the stored event start and end as declared range filters.
+An event without an end has no inferred window.
+
+## Limits
+
+- A saved candidate carries its location only. The source records state no catchment or
+  infrastructure, so none is added, and sampling priorities for it rank the recorded location only.
+- Every save adds a record; a repeated save of one candidate or interpretation is not detected.
+- The assessment is not stored. Interpretations are stored as hypotheses.

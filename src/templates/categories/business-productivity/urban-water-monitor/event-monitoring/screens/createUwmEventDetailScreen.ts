@@ -4,6 +4,7 @@ import { createPrimaryActionNode } from '../../../../../../internal/createPrimar
 import { createTextNode } from '../../../../../../internal/createTextNode.js';
 import { UWM_EVENT_OPERATIONS, UWM_EVENT_ROUTES } from '../constants/eventMonitoring.js';
 import type { UwmFeatureScreen } from '../types/screens.js';
+import createAssessmentSection from '../utils/createAssessmentSection.js';
 import createRecordList from '../utils/createRecordList.js';
 import createSelectedEventCard from '../utils/createSelectedEventCard.js';
 import describeFields from '../utils/describeFields.js';
@@ -46,6 +47,7 @@ export default function createUwmEventDetailScreen(): UwmFeatureScreen {
       ['Method', 'method'],
     ]),
   });
+  const assessment = createAssessmentSection();
   return {
     screen: {
       id: 'monitoring-event-detail',
@@ -81,6 +83,7 @@ export default function createUwmEventDetailScreen(): UwmFeatureScreen {
           overflows.node,
           createHeadingNode('uwm-event-samples-title', 'Linked samples'),
           samples.node,
+          ...assessment.nodes,
           createPrimaryActionNode('uwm-event-to-risk', 'Risk context and sampling priorities'),
           createPrimaryActionNode('uwm-event-to-results', 'Scientific results'),
           createPrimaryActionNode('uwm-event-to-timeline', 'Back to timeline'),
@@ -91,6 +94,7 @@ export default function createUwmEventDetailScreen(): UwmFeatureScreen {
       ...event.dataBindings,
       ...overflows.dataBindings,
       ...samples.dataBindings,
+      ...assessment.dataBindings,
       'uwm-event-to-risk': createNavigateBinding(
         'uwm-event-to-risk',
         'Button',

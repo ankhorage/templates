@@ -38,6 +38,13 @@ const event: UwmEventRecord = {
   started_at: '2026-05-01T10:00:00Z',
 };
 
+/** Operations the authorized host of `@ankhorage/projects` adds to this database API. */
+const HOST_OPERATION_IDS = [
+  'projects.uwm.events.candidates',
+  'projects.uwm.events.evidence',
+  'projects.uwm.measurements.compare',
+];
+
 const window = { basis: 'study protocol', minutesAfter: 60, minutesBefore: 0 };
 
 /** Return the names of the declared list query parameters for one UWM endpoint. */
@@ -214,7 +221,7 @@ test('event screens compose with the database into a release-valid manifest', ()
   expect(Object.keys(feature.screens).filter((id) => id in base.screens)).toEqual([]);
   expect(JSON.parse(serialized)).toEqual(feature);
   for (const [, operationId] of serialized.matchAll(/api\.urban-water-monitor\.([a-z_.]+)/g)) {
-    expect(operationIds).toContain(operationId ?? '');
+    expect([...operationIds, ...HOST_OPERATION_IDS]).toContain(operationId ?? '');
   }
 });
 

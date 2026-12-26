@@ -1,4 +1,4 @@
-/** Read and update capabilities of the declared Urban Water Monitor database API. */
+/** Database capabilities of the declared Urban Water Monitor API and its authorized host operations. */
 export const UWM_EVENT_OPERATIONS = {
   events: 'api.urban-water-monitor.event.list',
   event: 'api.urban-water-monitor.event.get',
@@ -9,6 +9,11 @@ export const UWM_EVENT_OPERATIONS = {
   locations: 'api.urban-water-monitor.location.list',
   hypotheses: 'api.urban-water-monitor.hypothesis.list',
   reviseHypothesis: 'api.urban-water-monitor.hypothesis.update',
+  createHypothesis: 'api.urban-water-monitor.hypothesis.create',
+  createEvent: 'api.urban-water-monitor.event.create',
+  deriveCandidates: 'api.urban-water-monitor.projects.uwm.events.candidates',
+  assessEvidence: 'api.urban-water-monitor.projects.uwm.events.evidence',
+  compareMeasurements: 'api.urban-water-monitor.projects.uwm.measurements.compare',
 } as const;
 
 /** Result slot of the selected event, shared by the detail, risk and results screens. */

@@ -1,7 +1,5 @@
 import type {
-  BindingExpression,
   ComponentDataBindingRegistry,
-  EventBinding,
   ScreenDataLoaderDefinition,
   UiNode,
 } from '@ankhorage/contracts';
@@ -9,14 +7,24 @@ import type {
 import { createHeadingNode } from '../../../../../../internal/createHeadingNode.js';
 import { createTextNode } from '../../../../../../internal/createTextNode.js';
 import { UWM_EVENT_OPERATIONS } from '../constants/eventMonitoring.js';
+import createActionButton from './createActionButton.js';
+import createDraftFields from './createDraftFields.js';
 import createRecordList from './createRecordList.js';
 import describeFields from './describeFields.js';
 import idOrNone from './idOrNone.js';
-import literal from './literal.js';
 import loadRecords from './loadRecords.js';
+import readDraft from './readDraft.js';
 import recordField from './recordField.js';
+import unlessFilled from './unlessFilled.js';
+import writeDraft from './writeDraft.js';
 
-/*** Create the stored interpretations of an event and the form that revises one of them. */
+const STATUS_OPTIONS = [
+  { value: 'open', label: 'Open' },
+  { value: 'supported', label: 'Supported' },
+  { value: 'rejected', label: 'Rejected' },
+] as const;
+
+/*** Create the stored interpretations of an event and the forms that add or revise one. */
 export default function createInterpretationSection(): {
   readonly loader: ScreenDataLoaderDefinition;
   readonly nodes: readonly UiNode[];
@@ -39,15 +47,63 @@ export default function createInterpretationSection(): {
       {
         id: 'uwm-event-revise',
         label: 'Revise',
-        events: [setDraft('revisionId', recordField('id'))],
+        events: [writeDraft('revisionId', recordField('id'))],
       },
     ],
   });
+  const fields = createDraftFields([
+    {
+      id: 'uwm-event-new-kind',
+      draft: 'newKind',
+      label: 'Interpretation of',
+      options: [
+        { value: 'source', label: 'Source' },
+        { value: 'receptor', label: 'Receptor' },
+      ],
+    },
+    { id: 'uwm-event-new-statement', draft: 'newStatement', placeholder: 'Interpretation' },
+    { id: 'uwm-event-new-status', draft: 'newStatus', label: 'Status', options: STATUS_OPTIONS },
+    { id: 'uwm-event-new-basis', draft: 'newBasis', placeholder: 'Evidence basis' },
+  ]);
+  const add = createActionButton(
+    {
+      id: 'uwm-event-new-save',
+      label: 'Save interpretation',
+      disabled: unlessFilled(['eventId', 'newKind', 'newStatement', 'newStatus', 'newBasis']),
+    },
+    [
+      {
+        target: {
+          capability: UWM_EVENT_OPERATIONS.createHypothesis,
+          input: {
+            body: {
+              kind: 'object',
+              fields: {
+                event_id: idOrNone(readDraft('eventId')),
+                kind: readDraft('newKind'),
+                statement: readDraft('newStatement'),
+                status: readDraft('newStatus'),
+                basis: readDraft('newBasis'),
+              },
+            },
+          },
+        },
+      },
+      { target: loader },
+    ],
+  );
   return {
     loader,
     nodes: [
       createHeadingNode('uwm-event-interpretation-title', 'Interpretation'),
       list.node,
+      createTextNode(
+        'uwm-event-new-note',
+        'A new interpretation is your reading of the evidence, not a measurement. Every save adds one.',
+        'bodySmall',
+      ),
+      ...fields.nodes,
+      ...add.nodes,
       createTextNode(
         'uwm-event-revision-note',
         'Choose Revise, then state the new status and its basis. The cards show what is stored; if a change is missing there, it was not saved.',
@@ -58,11 +114,7 @@ export default function createInterpretationSection(): {
         type: 'Select',
         props: {
           label: 'Status',
-          options: [
-            { value: 'open', label: 'Open' },
-            { value: 'supported', label: 'Supported' },
-            { value: 'rejected', label: 'Rejected' },
-          ],
+          options: [...STATUS_OPTIONS],
           value: '',
         },
       },
@@ -79,13 +131,15 @@ export default function createInterpretationSection(): {
     ],
     dataBindings: {
       ...list.dataBindings,
+      ...fields.dataBindings,
+      ...add.dataBindings,
       'uwm-event-revision-status': {
         componentId: 'uwm-event-revision-status',
         componentType: 'Select',
-        props: { value: { value: draft('revisionStatus') } },
+        props: { value: { value: readDraft('revisionStatus') } },
         events: {
           valueChange: [
-            setDraft('revisionStatus', {
+            writeDraft('revisionStatus', {
               capability: 'select.valueChange',
               path: 'payload.value',
             }),
@@ -95,10 +149,10 @@ export default function createInterpretationSection(): {
       'uwm-event-revision-basis': {
         componentId: 'uwm-event-revision-basis',
         componentType: 'TextInput',
-        props: { value: { value: draft('revisionBasis') } },
+        props: { value: { value: readDraft('revisionBasis') } },
         events: {
           changeText: [
-            setDraft('revisionBasis', {
+            writeDraft('revisionBasis', {
               capability: 'textInput.changeText',
               path: 'payload.value',
             }),
@@ -119,12 +173,12 @@ export default function createInterpretationSection(): {
               target: {
                 capability: UWM_EVENT_OPERATIONS.reviseHypothesis,
                 input: {
-                  params: { kind: 'object', fields: { id: draft('revisionId') } },
+                  params: { kind: 'object', fields: { id: readDraft('revisionId') } },
                   body: {
                     kind: 'object',
                     fields: {
-                      status: draft('revisionStatus'),
-                      basis: draft('revisionBasis'),
+                      status: readDraft('revisionStatus'),
+                      basis: readDraft('revisionBasis'),
                     },
                   },
                 },
@@ -136,33 +190,4 @@ export default function createInterpretationSection(): {
       },
     },
   };
-}
-
-/*** Read one revision draft value; an unset draft reads as empty. */
-function draft(name: string): BindingExpression {
-  return {
-    kind: 'fallback',
-    value: { capability: 'state.uwmEvents', path: name },
-    fallback: literal(''),
-  };
-}
-
-/*** Keep one revision draft value in session state. */
-function setDraft(name: string, value: BindingExpression): EventBinding {
-  return {
-    target: { capability: 'state.set', input: { path: literal(`uwmEvents.${name}`), value } },
-  };
-}
-
-/*** Disable saving until every named draft holds a non-blank value. */
-function unlessFilled(names: readonly string[]): BindingExpression {
-  return names.reduceRight<BindingExpression>(
-    (rest, name) => ({
-      kind: 'lookup',
-      source: { kind: 'transform', value: draft(name), transforms: ['trim', 'length'] },
-      cases: [{ key: 0, value: literal(true) }],
-      fallback: rest,
-    }),
-    literal(false),
-  );
 }
