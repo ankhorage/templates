@@ -1197,30 +1197,66 @@ function workspaceAppBar(
   return {
     id,
     type: 'AppBar',
-    props: { divider: true, inverted, safeAreaTop: true, title },
-    ...(inverted || actions.length > 0
-      ? {
-          slots: {
-            ...(inverted
-              ? {
-                  branding: [
-                    {
-                      id: `${id}-brand-mark`,
-                      type: 'Image',
-                      props: {
-                        alt: 'Social Media Manager',
-                        fit: 'contain',
-                        source: { mediaId: 'social-manager-flow-mark' },
-                      },
-                    },
-                    createHeadingNode(`${id}-brand`, 'Social Media Manager', 3),
-                  ],
-                }
-              : {}),
-            ...(actions.length > 0 ? { actions: [...actions] } : {}),
-          },
-        }
-      : {}),
+    props: {
+      divider: true,
+      inverted,
+      safeAreaTop: true,
+      title,
+      ...(inverted ? { subtitle: 'Social Media Manager' } : {}),
+    },
+    slots: {
+      branding: [inverted ? brandMark(`${id}-brand-mark`) : workspaceIcon(`${id}-icon`)],
+      ...(actions.length > 0 ? { actions: [...actions] } : {}),
+    },
+  };
+}
+
+/*** Create the product mark shown beside the inverted compact More header. */
+function brandMark(id: string): UiNode {
+  return {
+    id,
+    type: 'Image',
+    props: {
+      alt: 'Social Media Manager',
+      fit: 'contain',
+      height: 32,
+      width: 32,
+      source: { mediaId: 'social-manager-flow-mark' },
+    },
+  };
+}
+
+/*** Create the layered workspace symbol that leads the light workspace header. */
+function workspaceIcon(id: string): UiNode {
+  return svgIcon(id, 'social-manager-workspace-icon', 28, 'primary');
+}
+
+/*** Reference one bundled SVG symbol with a theme-owned color. */
+function svgIcon(id: string, mediaId: string, size: number, color: string): UiNode {
+  return { id, type: 'Icon', props: { source: { mediaId }, size, color } };
+}
+
+/*** Create one full-width More destination whose whole surface navigates to its canonical route. */
+function destinationRow(id: string, label: string, description: string): UiNode {
+  return {
+    id,
+    type: 'Card',
+    props: { padding: 'm' },
+    children: [
+      view(`${id}-content`, { direction: 'row', align: 'center', gap: 'm' }, [
+        svgIcon(`${id}-icon`, `social-manager-${id}-icon`, 28, 'primary'),
+        view(
+          `${id}-labels`,
+          { gap: 'xs' },
+          [
+            createHeadingNode(`${id}-title`, label, 3),
+            copy(`${id}-description`, description, 'bodySmall', { emphasis: 'muted' }),
+          ],
+          { flex: 1, minWidth: 0 },
+        ),
+        svgIcon(`${id}-chevron`, 'social-manager-chevron-icon', 20, 'primary'),
+      ]),
+    ],
   };
 }
 
@@ -4482,9 +4518,9 @@ const bindings: ComponentDataBindingRegistry = {
     ...refreshConnections(),
   ]),
   'onboarding-continue': navigate('onboarding-continue', 'Button', '/calendar'),
-  'more-channels': navigate('more-channels', 'Button', '/channels'),
-  'more-assets': navigate('more-assets', 'Button', '/library'),
-  'more-analytics': navigate('more-analytics', 'Button', '/insights'),
+  'more-channels': navigate('more-channels', 'Card', '/channels'),
+  'more-assets': navigate('more-assets', 'Card', '/library'),
+  'more-analytics': navigate('more-analytics', 'Card', '/insights'),
   'content-master-detail': {
     componentId: 'content-master-detail',
     componentType: 'MasterDetail',
@@ -5735,31 +5771,10 @@ function moreScreen(): ScreenSpec {
       workspaceAppBar('more-workspace-header', 'More', true),
       { scroll: true, width: 'narrow' },
       [
-        card('more-destinations', [
-          view('more-channels-row', { gap: 'xs' }, [
-            action('more-channels', 'Channels', {
-              variant: 'ghost',
-              leadingIcon: { name: 'share-social-outline', provider: 'Ionicons' },
-              trailingIcon: { name: 'chevron-forward-outline', provider: 'Ionicons' },
-            }),
-            copy('more-channels-description', 'Manage connected accounts.', 'body'),
-          ]),
-          view('more-assets-row', { gap: 'xs' }, [
-            action('more-assets', 'Assets', {
-              variant: 'ghost',
-              leadingIcon: { name: 'image-outline', provider: 'Ionicons' },
-              trailingIcon: { name: 'chevron-forward-outline', provider: 'Ionicons' },
-            }),
-            copy('more-assets-description', 'Browse the media library.', 'body'),
-          ]),
-          view('more-analytics-row', { gap: 'xs' }, [
-            action('more-analytics', 'Analytics', {
-              variant: 'ghost',
-              leadingIcon: { name: 'bar-chart-outline', provider: 'Ionicons' },
-              trailingIcon: { name: 'chevron-forward-outline', provider: 'Ionicons' },
-            }),
-            copy('more-analytics-description', 'View post performance.', 'body'),
-          ]),
+        view('more-destinations', { gap: 's' }, [
+          destinationRow('more-channels', 'Channels', 'Manage connected accounts'),
+          destinationRow('more-assets', 'Assets', 'Browse media library'),
+          destinationRow('more-analytics', 'Analytics', 'View post performance'),
         ]),
       ],
     ),
@@ -6126,13 +6141,59 @@ const manifest = {
         source: { kind: 'bundled', path: 'assets/images/svg/social-manager-flow-mark.svg' },
         metadata: { width: 32, height: 32 },
       },
+      'social-manager-workspace-icon': {
+        id: 'social-manager-workspace-icon',
+        name: 'Workspace symbol',
+        kind: 'image',
+        contentType: 'image/svg+xml',
+        source: { kind: 'bundled', path: 'assets/images/svg/social-manager-workspace-icon.svg' },
+        metadata: { width: 24, height: 24 },
+      },
+      'social-manager-more-channels-icon': {
+        id: 'social-manager-more-channels-icon',
+        name: 'Channels symbol',
+        kind: 'image',
+        contentType: 'image/svg+xml',
+        source: {
+          kind: 'bundled',
+          path: 'assets/images/svg/social-manager-more-channels-icon.svg',
+        },
+        metadata: { width: 24, height: 24 },
+      },
+      'social-manager-more-assets-icon': {
+        id: 'social-manager-more-assets-icon',
+        name: 'Assets symbol',
+        kind: 'image',
+        contentType: 'image/svg+xml',
+        source: { kind: 'bundled', path: 'assets/images/svg/social-manager-more-assets-icon.svg' },
+        metadata: { width: 24, height: 24 },
+      },
+      'social-manager-more-analytics-icon': {
+        id: 'social-manager-more-analytics-icon',
+        name: 'Analytics symbol',
+        kind: 'image',
+        contentType: 'image/svg+xml',
+        source: {
+          kind: 'bundled',
+          path: 'assets/images/svg/social-manager-more-analytics-icon.svg',
+        },
+        metadata: { width: 24, height: 24 },
+      },
+      'social-manager-chevron-icon': {
+        id: 'social-manager-chevron-icon',
+        name: 'Disclosure chevron',
+        kind: 'image',
+        contentType: 'image/svg+xml',
+        source: { kind: 'bundled', path: 'assets/images/svg/social-manager-chevron-icon.svg' },
+        metadata: { width: 24, height: 24 },
+      },
       'social-manager-sidebar-wave': {
         id: 'social-manager-sidebar-wave',
         name: 'Social Media Manager sidebar waves',
         kind: 'image',
         contentType: 'image/svg+xml',
         source: { kind: 'bundled', path: 'assets/images/svg/social-manager-sidebar-wave.svg' },
-        metadata: { width: 480, height: 480 },
+        metadata: { width: 280, height: 900 },
       },
     },
   },
