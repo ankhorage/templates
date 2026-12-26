@@ -289,12 +289,12 @@
     "@ankhorage/runtime": "^6.9.1",
     "@ankhorage/structure": "^0.5.1",
     "@ankhorage/utility": "^1.15.0",
-    "@ankhorage/zora": "^36.9.0"
+    "@ankhorage/zora": "^36.9.2"
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.54",
-    "@ankhorage/devtools": "^3.4.75",
-    "@ankhorage/doctor": "^0.16.60",
+    "@ankhorage/devtools": "^3.4.76",
+    "@ankhorage/doctor": "^0.16.61",
     "@ankhorage/paradox": "^0.7.8",
     "@techstark/opencv-js": "^5.0.0-release.1",
     "@types/bun": "^1.4.5",
