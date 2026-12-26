@@ -251,6 +251,23 @@ test('Urban Water Monitor filters events and campaigns from local state', () => 
   }
 });
 
+test('Urban Water Monitor marks the Results status incomplete when a site lacks a measurement', () => {
+  const badge = urbanWaterMonitor().dataBindings?.['results-status-badge']?.props;
+
+  expect(badge?.children?.value).toMatchObject({
+    cases: [
+      { key: 'riverside-park', value: { value: 'Good' } },
+      { key: 'canal-lock', value: { value: 'Incomplete' } },
+    ],
+  });
+  expect(badge?.color?.value).toMatchObject({
+    cases: [
+      { key: 'riverside-park', value: { value: 'success' } },
+      { key: 'canal-lock', value: { value: 'warning' } },
+    ],
+  });
+});
+
 test('Urban Water Monitor appends actually selected photos and repeats them as thumbnails', () => {
   const manifest = urbanWaterMonitor();
   const nodes = Object.values(manifest.screens)

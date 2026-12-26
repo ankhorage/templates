@@ -26,6 +26,8 @@ const SITES = [
     oxygen: '7.8 mg/L',
     nitrate: '1.2 mg/L',
     status: 'Within target range',
+    assessment: 'Good',
+    assessmentColor: 'success',
   },
   {
     value: 'canal-lock',
@@ -35,6 +37,8 @@ const SITES = [
     oxygen: '7.2 mg/L',
     nitrate: 'No measurement',
     status: 'Measured values within target range; nitrate not measured',
+    assessment: 'Incomplete',
+    assessmentColor: 'warning',
   },
 ] as const;
 
@@ -179,8 +183,8 @@ export function createResultsFeature(): {
                   { direction: 'row', align: 'center', gap: 's' },
                   [
                     createNode('Badge', 'results-status-badge', {
-                      children: 'Good',
-                      color: 'success',
+                      children: SITES[0].assessment,
+                      color: SITES[0].assessmentColor,
                       variant: 'solid',
                       size: 'l',
                     }),
@@ -258,6 +262,9 @@ export function createResultsFeature(): {
       createBinding('results-filter', 'View', {
         props: { when: readState('results.showFilter', false) },
       }),
+      createBinding('results-status-badge', 'Badge', {
+        props: { children: siteField('assessment'), color: siteField('assessmentColor') },
+      }),
       createBinding('results-status-copy', 'Text', { props: { text: siteField('status') } }),
       createBinding('results-quality', 'View', { props: { when: showsMode('quality') } }),
       createBinding('results-trends', 'View', { props: { when: showsMode('trends') } }),
@@ -299,8 +306,10 @@ function showsMode(mode: 'quality' | 'trends' | 'insights'): BindingExpression {
   );
 }
 
-/*** Resolve one measurement or status for the selected site. */
-function siteField(field: 'ph' | 'turbidity' | 'oxygen' | 'nitrate' | 'status'): BindingExpression {
+/*** Resolve one measurement, status or assessment for the selected site. */
+function siteField(
+  field: Exclude<keyof (typeof SITES)[number], 'value' | 'label'>,
+): BindingExpression {
   return createLookup(
     readState('results.site', 'riverside-park'),
     SITES.map((site) => [site.value, literal(site[field])] as const),
