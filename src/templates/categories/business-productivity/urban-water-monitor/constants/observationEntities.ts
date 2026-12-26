@@ -1,0 +1,153 @@
+import createUwmEntity from '../utils/createUwmEntity.js';
+import { QUALITY_STATUSES, VALUE_FIELDS, VALUE_STATES, VALUE_VARIANTS } from './values.js';
+
+/** Source datasets, measured and observed records, hydrological events and modelled estimates. */
+export const OBSERVATION_ENTITIES = [
+  createUwmEntity({
+    resource: 'source_dataset',
+    table: 'source_datasets',
+    required: { provider: 'text', source_id: 'text', name: 'text' },
+    optional: { license: 'text', url: 'text', retrieved_at: 'datetime' },
+    updatable: ['name', 'license', 'url', 'retrieved_at'],
+  }),
+  createUwmEntity({
+    resource: 'environmental_observation',
+    table: 'environmental_observations',
+    required: {
+      location_id: 'uuid',
+      parameter: 'text',
+      evidence_class: 'text',
+      value_state: 'text',
+      measured_at: 'datetime',
+      ingested_at: 'datetime',
+      quality_status: 'text',
+    },
+    optional: {
+      ...VALUE_FIELDS,
+      source_dataset_id: 'uuid',
+      interval_start: 'datetime',
+      interval_end: 'datetime',
+      method: 'text',
+      supersedes_id: 'uuid',
+    },
+    defaults: { quality_status: 'unreviewed' },
+    choices: {
+      evidence_class: ['measured', 'observed'],
+      value_state: VALUE_STATES,
+      quality_status: QUALITY_STATUSES,
+    },
+    references: {
+      location_id: 'uwm_locations',
+      source_dataset_id: 'uwm_source_datasets',
+      supersedes_id: 'uwm_environmental_observations',
+    },
+    variants: VALUE_VARIANTS,
+  }),
+  createUwmEntity({
+    resource: 'model_estimate',
+    table: 'model_estimates',
+    required: {
+      model_name: 'text',
+      model_version: 'text',
+      parameter: 'text',
+      value: 'number',
+      unit: 'text',
+      computed_at: 'datetime',
+      ingested_at: 'datetime',
+    },
+    optional: {
+      location_id: 'uuid',
+      catchment_id: 'uuid',
+      event_id: 'uuid',
+      pollutant_id: 'uuid',
+      interval_start: 'datetime',
+      interval_end: 'datetime',
+      uncertainty: 'number',
+      uncertainty_basis: 'text',
+      provenance: 'json',
+    },
+    references: {
+      location_id: 'uwm_locations',
+      catchment_id: 'uwm_catchments',
+      event_id: 'uwm_events',
+      pollutant_id: 'uwm_pollutants',
+    },
+  }),
+  createUwmEntity({
+    resource: 'event',
+    table: 'events',
+    required: {
+      kind: 'text',
+      evidence_class: 'text',
+      started_at: 'datetime',
+      ingested_at: 'datetime',
+    },
+    optional: {
+      ended_at: 'datetime',
+      catchment_id: 'uuid',
+      location_id: 'uuid',
+      infrastructure_id: 'uuid',
+      source_dataset_id: 'uuid',
+      source_record_id: 'text',
+      method: 'text',
+      provenance: 'json',
+    },
+    choices: {
+      kind: ['rainfall', 'runoff', 'overflow'],
+      evidence_class: ['measured', 'observed', 'modelled'],
+    },
+    references: {
+      catchment_id: 'uwm_catchments',
+      location_id: 'uwm_locations',
+      infrastructure_id: 'uwm_infrastructure',
+      source_dataset_id: 'uwm_source_datasets',
+    },
+    updatable: ['ended_at'],
+  }),
+  createUwmEntity({
+    resource: 'field_observation',
+    table: 'field_observations',
+    required: {
+      location_id: 'uuid',
+      observed_at: 'datetime',
+      ingested_at: 'datetime',
+      recorded_by: 'text',
+      description: 'text',
+    },
+    optional: {
+      event_id: 'uuid',
+      task_id: 'uuid',
+      latitude: 'number',
+      longitude: 'number',
+      supersedes_id: 'uuid',
+    },
+    references: {
+      location_id: 'uwm_locations',
+      event_id: 'uwm_events',
+      task_id: 'uwm_sampling_tasks',
+      supersedes_id: 'uwm_field_observations',
+    },
+  }),
+  createUwmEntity({
+    resource: 'media',
+    table: 'media',
+    required: {
+      subject_collection: 'text',
+      subject_id: 'uuid',
+      uri: 'text',
+      media_type: 'text',
+      captured_at: 'datetime',
+      ingested_at: 'datetime',
+    },
+    optional: { checksum: 'text', recorded_by: 'text' },
+    choices: {
+      subject_collection: [
+        'uwm_field_observations',
+        'uwm_samples',
+        'uwm_passive_sampler_deployments',
+        'uwm_passive_sampler_retrievals',
+        'uwm_custody_events',
+      ],
+    },
+  }),
+] as const;

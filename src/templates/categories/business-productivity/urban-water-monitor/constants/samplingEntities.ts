@@ -1,0 +1,144 @@
+import createUwmEntity from '../utils/createUwmEntity.js';
+
+const TASK_STATUSES_WITHOUT_REASON = ['planned', 'assigned', 'in_progress', 'completed'];
+const TASK_STATUSES_WITH_REASON = ['no_sample', 'cancelled'];
+
+/** Campaigns, sampling tasks, samples, passive samplers and chain of custody. */
+export const SAMPLING_ENTITIES = [
+  createUwmEntity({
+    resource: 'campaign',
+    table: 'campaigns',
+    required: { name: 'text', status: 'text' },
+    optional: { objective: 'text', starts_at: 'datetime', ends_at: 'datetime' },
+    defaults: { status: 'planned' },
+    choices: { status: ['planned', 'active', 'completed', 'cancelled'] },
+    updatable: ['name', 'status', 'objective', 'starts_at', 'ends_at'],
+  }),
+  createUwmEntity({
+    resource: 'sampling_task',
+    table: 'sampling_tasks',
+    required: { campaign_id: 'uuid', location_id: 'uuid', status: 'text' },
+    optional: {
+      status_reason: 'text',
+      event_id: 'uuid',
+      assignee: 'text',
+      scheduled_for: 'datetime',
+    },
+    defaults: { status: 'planned' },
+    choices: { status: [...TASK_STATUSES_WITHOUT_REASON, ...TASK_STATUSES_WITH_REASON] },
+    references: {
+      campaign_id: 'uwm_campaigns',
+      location_id: 'uwm_locations',
+      event_id: 'uwm_events',
+    },
+    updatable: ['status', 'status_reason', 'event_id', 'assignee', 'scheduled_for'],
+    variants: [
+      { properties: { status: { enum: TASK_STATUSES_WITHOUT_REASON } } },
+      {
+        required: ['status', 'status_reason'],
+        properties: {
+          status: { enum: TASK_STATUSES_WITH_REASON },
+          status_reason: { type: 'string' },
+        },
+      },
+    ],
+  }),
+  createUwmEntity({
+    resource: 'sample',
+    table: 'samples',
+    required: {
+      qr_code: 'text',
+      location_id: 'uuid',
+      sample_kind: 'text',
+      qc_type: 'text',
+      matrix: 'text',
+      method: 'text',
+      ingested_at: 'datetime',
+    },
+    optional: {
+      source_id: 'text',
+      task_id: 'uuid',
+      event_id: 'uuid',
+      deployment_id: 'uuid',
+      duplicate_of_sample_id: 'uuid',
+      collected_at: 'datetime',
+      interval_start: 'datetime',
+      interval_end: 'datetime',
+      collected_by: 'text',
+    },
+    unique: ['qr_code'],
+    defaults: { qc_type: 'routine' },
+    choices: {
+      sample_kind: ['grab', 'composite', 'passive'],
+      qc_type: ['routine', 'field_blank', 'trip_blank', 'duplicate'],
+    },
+    references: {
+      location_id: 'uwm_locations',
+      task_id: 'uwm_sampling_tasks',
+      event_id: 'uwm_events',
+      deployment_id: 'uwm_passive_sampler_deployments',
+      duplicate_of_sample_id: 'uwm_samples',
+    },
+    variants: [
+      {
+        required: ['sample_kind', 'collected_at'],
+        properties: { sample_kind: { const: 'grab' }, collected_at: { type: 'string' } },
+      },
+      {
+        required: ['sample_kind', 'interval_start', 'interval_end'],
+        properties: {
+          sample_kind: { const: 'composite' },
+          interval_start: { type: 'string' },
+          interval_end: { type: 'string' },
+        },
+      },
+      {
+        required: ['sample_kind', 'deployment_id'],
+        properties: { sample_kind: { const: 'passive' }, deployment_id: { type: 'string' } },
+      },
+    ],
+  }),
+  createUwmEntity({
+    resource: 'deployment',
+    table: 'passive_sampler_deployments',
+    required: {
+      sampler_code: 'text',
+      location_id: 'uuid',
+      deployed_at: 'datetime',
+      method: 'text',
+      ingested_at: 'datetime',
+    },
+    optional: { task_id: 'uuid', deployed_by: 'text' },
+    references: { location_id: 'uwm_locations', task_id: 'uwm_sampling_tasks' },
+  }),
+  createUwmEntity({
+    resource: 'retrieval',
+    table: 'passive_sampler_retrievals',
+    required: {
+      deployment_id: 'uuid',
+      retrieved_at: 'datetime',
+      condition: 'text',
+      ingested_at: 'datetime',
+    },
+    optional: { retrieved_by: 'text', notes: 'text' },
+    unique: ['deployment_id'],
+    choices: { condition: ['intact', 'damaged', 'lost'] },
+    references: { deployment_id: 'uwm_passive_sampler_deployments' },
+  }),
+  createUwmEntity({
+    resource: 'custody_event',
+    table: 'custody_events',
+    required: {
+      sample_id: 'uuid',
+      action: 'text',
+      occurred_at: 'datetime',
+      recorded_by: 'text',
+      ingested_at: 'datetime',
+    },
+    optional: { scanned_code: 'text', from_party: 'text', to_party: 'text', notes: 'text' },
+    choices: {
+      action: ['collected', 'handed_over', 'received', 'stored', 'analysis_started', 'disposed'],
+    },
+    references: { sample_id: 'uwm_samples' },
+  }),
+] as const;
