@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.39.2
+
+### Patch Changes
+
+- 73a2b97: Update dependencies: `@ankhorage/runtime`.
+- 4bbcddc: Update dependencies: `@ankhorage/zora`.
+
 ## 13.39.1
 
 ### Patch Changes
