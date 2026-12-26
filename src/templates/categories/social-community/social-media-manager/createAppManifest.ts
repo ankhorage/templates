@@ -2040,8 +2040,8 @@ function eventOperationValue(
 /*** Clear every editor value so only a deliberate new post starts from a blank composer. */
 function resetComposer(): readonly EventBinding[] {
   return [
-    deleteState('content.selectedRow'),
     deleteState('content.selectedRowId'),
+    deleteState('content.selection'),
     setState('content.editorMode', literal('new')),
     deleteState('draft.id'),
     deleteState('draft.revision'),
@@ -3051,7 +3051,7 @@ function libraryDeleteMedia(): readonly EventBinding[] {
 
 /*** Refresh the Content Hub after a host action can change its authoritative projection. */
 function refreshContent(when?: BindingCondition): readonly EventBinding[] {
-  return [
+  const refresh = [
     invoke(
       'projects.social.drafts.list',
       {},
@@ -3059,10 +3059,33 @@ function refreshContent(when?: BindingCondition): readonly EventBinding[] {
     ),
     { target: contentInvocation(), ...(when === undefined ? {} : { when }) },
   ];
+  return [...refresh, ...clearObsoletePublicationSelection()];
 }
 
-/*** Resolve one activated table identity against the authoritative Content Hub projection. */
-function selectedContentRow(): BindingExpression {
+/*** Clear a publication selection only after its authoritative record is no longer available. */
+function clearObsoletePublicationSelection(): readonly EventBinding[] {
+  const missing = whenAll(
+    {
+      mode: sessionValue('content.editorMode', 'new'),
+      selectionId: stateValue('content.selection.0.id'),
+      selectedCount: {
+        kind: 'transform' as const,
+        value: selectedContentPublicationRows(),
+        transforms: ['length'],
+      },
+    },
+    { mode: literal('publication'), selectedCount: literal(0) },
+  );
+  return [
+    deleteState('content.selection', missing),
+    deleteState('content.selectedRowId', missing),
+    setState('content.editorMode', literal('new'), missing),
+    setState('content.activePane', literal('master'), missing),
+  ];
+}
+
+/*** Resolve the Content Hub row activated in the current table event. */
+function activatedContentRow(): BindingExpression {
   return {
     kind: 'filter',
     source: slotValue('projects.social.content.list', SLOTS.content),
@@ -3075,21 +3098,39 @@ function selectedContentRow(): BindingExpression {
   };
 }
 
-/*** Determine whether the pending Content Hub row remains an editable current draft. */
-function pendingContentRowIsDraft(): BindingCondition & { readonly value: BindingExpression } {
+/*** Resolve the current authoritative Content Hub record for the selected stable identity. */
+function selectedContentRows(): BindingExpression {
   return {
-    source: stateValue('content.pendingRow.0.kind'),
+    kind: 'filter',
+    source: slotValue('projects.social.content.list', SLOTS.content),
+    rules: [{ path: 'id', value: sessionValue('content.selection.0.id', '') }],
+  };
+}
+
+/*** Keep only the selected publication as it currently exists in the host projection. */
+function selectedContentPublicationRows(): BindingExpression {
+  return {
+    kind: 'filter',
+    source: selectedContentRows(),
+    rules: [{ path: 'kind', value: literal('publication') }],
+  };
+}
+
+/*** Determine whether the selected Content Hub row remains an editable current draft. */
+function selectedContentRowIsDraft(): BindingCondition & { readonly value: BindingExpression } {
+  return {
+    source: stateValue('content.selection.0.kind'),
     operator: 'eq',
     value: literal('draft'),
   };
 }
 
-/*** Determine whether the pending activated Content Hub row is a read-only publication. */
-function pendingContentRowIsPublication(): BindingCondition & {
+/*** Determine whether the selected Content Hub row is a read-only publication. */
+function selectedContentRowIsPublication(): BindingCondition & {
   readonly value: BindingExpression;
 } {
   return {
-    source: stateValue('content.pendingRow.0.kind'),
+    source: stateValue('content.selection.0.kind'),
     operator: 'eq',
     value: literal('publication'),
   };
@@ -3155,9 +3196,9 @@ function composerVisibility(): BindingExpression {
 function publicationDetailsVisibility(): BindingExpression {
   return {
     kind: 'lookup',
-    source: sessionValue('content.editorMode', 'new'),
-    cases: [{ key: 'publication', value: literal(true) }],
-    fallback: literal(false),
+    source: { kind: 'transform', value: selectedContentPublicationRows(), transforms: ['length'] },
+    cases: [{ key: 0, value: literal(false) }],
+    fallback: literal(true),
   };
 }
 
@@ -3166,29 +3207,28 @@ function shownDraftId(): BindingExpression {
   return {
     kind: 'lookup',
     source: sessionValue('content.editorMode', 'new'),
-    cases: [{ key: 'publication', value: stateValue('content.selectedRow.0.draftId') }],
+    cases: [{ key: 'publication', value: stateValue('content.selection.0.draftId') }],
     fallback: stateValue('draft.id'),
   };
 }
 
 /*** Read one selected current draft into the shared composer without dereferencing publication rows. */
 function selectContentDraft(): readonly EventBinding[] {
-  const selectedDraftId = stateValue('content.pendingRow.0.draftId');
-  const selectedPublication = pendingContentRowIsPublication();
-  const selectedDraft = pendingContentRowIsDraft();
+  const selectedDraftId = stateValue('content.selection.0.draftId');
+  const selectedPublication = selectedContentRowIsPublication();
+  const selectedDraft = selectedContentRowIsDraft();
   const readDraft = successfulDraftOperation('projects.social.drafts.read', selectedDraft);
   return afterDraftSaved([
-    setState('content.pendingRow', selectedContentRow()),
-    setState('content.pendingRowId', {
+    setState('content.selectedRowId', {
       capability: 'dataTable.rowActivate' as Capability['id'],
       path: 'payload.rowId',
     }),
-    setState('content.selectedRow', selectedContentRow(), selectedPublication),
     setState(
-      'content.selectedRowId',
+      'content.selection',
       {
-        capability: 'dataTable.rowActivate' as Capability['id'],
-        path: 'payload.rowId',
+        kind: 'project',
+        source: activatedContentRow(),
+        fields: { draftId: 'draftId', id: 'id', kind: 'kind' },
       },
       selectedPublication,
     ),
@@ -3237,8 +3277,6 @@ function restoreDraft(readDraft: BindingCondition): readonly EventBinding[] {
   const mediaUrl = slotValue('projects.social.media.content', SLOTS.selectedMediaContent, 'url');
   return [
     ...clearDraftValues(readDraft),
-    setState('content.selectedRow', stateValue('content.pendingRow'), readDraft),
-    setState('content.selectedRowId', stateValue('content.pendingRowId'), readDraft),
     restore('draft.id', 'id'),
     setState('content.editorMode', literal('draft'), readDraft),
     restore('draft.revision', 'revision'),
@@ -3908,16 +3946,35 @@ function publicationDetailsColumn(): UiNode {
   return view('content-publication-details', { gap: 'm' }, [
     card('content-publication-details-card', [
       createHeadingNode('content-publication-title', 'Selected publication', 2),
-      ...publicationSummary('content-publication'),
-      field('content-publication-approval', 'Approval', [
-        copy('content-publication-approval-value', '—', 'bodySmall'),
-      ]),
-      field('content-publication-draft', 'Draft', [
-        copy('content-publication-draft-value', '—', 'bodySmall'),
-      ]),
-      field('content-publication-revision', 'Revision', [
-        copy('content-publication-revision-value', '—', 'bodySmall'),
-      ]),
+      {
+        id: 'content-publication-record',
+        type: 'View',
+        props: {},
+        repeat: {
+          source: selectedContentPublicationRows(),
+          itemAlias: 'item',
+          keyPath: 'id',
+          empty: [
+            copy(
+              'content-publication-unavailable',
+              'This publication is no longer available in the host projection.',
+              'bodySmall',
+            ),
+          ],
+        },
+        children: [
+          ...publicationSummary('content-publication'),
+          field('content-publication-approval', 'Approval', [
+            copy('content-publication-approval-value', '—', 'bodySmall'),
+          ]),
+          field('content-publication-draft', 'Draft', [
+            copy('content-publication-draft-value', '—', 'bodySmall'),
+          ]),
+          field('content-publication-revision', 'Revision', [
+            copy('content-publication-revision-value', '—', 'bodySmall'),
+          ]),
+        ],
+      },
     ]),
   ]);
 }
@@ -3983,6 +4040,10 @@ function calendarPublicationDetails(): UiNode {
           ]),
         ],
       },
+      action('calendar-publication-clear-selection', 'Clear selection', {
+        variant: 'ghost',
+        size: 's',
+      }),
     ]),
   ]);
 }
@@ -3995,6 +4056,17 @@ function selectedScheduledPublication(): BindingExpression {
     rules: [{ path: 'id', value: stateValue('queue.selectedPublicationId') }],
     existence: [{ operator: 'exists', path: 'provider' }],
   };
+}
+
+/*** Confirm that the cancellation response belongs to the selected publication. */
+function cancelledSelectedPublication(): BindingCondition {
+  return whenAll(
+    {
+      id: slotValue('projects.social.publications.cancel', SLOTS.cancellation, 'id'),
+      status: slotValue('projects.social.publications.cancel', SLOTS.cancellation, 'status'),
+    },
+    { id: stateValue('queue.selectedPublicationId'), status: literal('cancelled') },
+  );
 }
 
 /*** List every publication attempt of the shown post from the owner's draft listing. */
@@ -5148,7 +5220,7 @@ function approvalDecision(
         setState('approval.decision', response('status'), decided),
         trackApprovalDecision(),
         { target: calendarListInvocation(), when: decided },
-        { target: contentInvocation(), when: decided },
+        ...refreshContent(decided),
         setState('approval.activePane', literal('master'), decided),
         deleteState('approval.runId', decided),
       ],
@@ -5281,11 +5353,11 @@ const bindings: ComponentDataBindingRegistry = {
   },
   'content-publication-title-value': textBinding(
     'content-publication-title-value',
-    stateValue('content.selectedRow.0.title'),
+    itemValue('title'),
   ),
   'content-publication-channel-value': textBinding(
     'content-publication-channel-value',
-    valueLabel(stateValue('content.selectedRow.0.provider'), SOCIAL_PROVIDER_LABELS, '—'),
+    valueLabel(itemValue('provider'), SOCIAL_PROVIDER_LABELS, '—'),
   ),
   'content-publication-planned-at-value': {
     componentId: 'content-publication-planned-at-value',
@@ -5295,7 +5367,7 @@ const bindings: ComponentDataBindingRegistry = {
         value: withFallback(
           {
             kind: 'project',
-            source: stateValue('content.selectedRow'),
+            source: { kind: 'array', items: [itemValue()] },
             fields: { id: 'id', plannedAt: 'plannedAt' },
           },
           [],
@@ -5306,15 +5378,15 @@ const bindings: ComponentDataBindingRegistry = {
   },
   'content-publication-status-value': textBinding(
     'content-publication-status-value',
-    valueLabel(stateValue('content.selectedRow.0.status'), PUBLICATION_STATUS_LABELS, '—'),
+    valueLabel(itemValue('status'), PUBLICATION_STATUS_LABELS, '—'),
   ),
   'content-publication-draft-value': textBinding(
     'content-publication-draft-value',
-    stateValue('content.selectedRow.0.draftId'),
+    itemValue('draftId'),
   ),
   'content-publication-revision-value': textBinding(
     'content-publication-revision-value',
-    stateValue('content.selectedRow.0.revision'),
+    itemValue('revision'),
   ),
   'content-post-history': {
     componentId: 'content-post-history',
@@ -5603,7 +5675,14 @@ const bindings: ComponentDataBindingRegistry = {
       },
     ),
     ...refreshPublications(),
+    ...refreshContent(cancelledSelectedPublication()),
+    deleteState('queue.selectedPublicationId', cancelledSelectedPublication()),
   ]),
+  'calendar-publication-clear-selection': pressBinding(
+    'calendar-publication-clear-selection',
+    'Button',
+    [deleteState('queue.selectedPublicationId')],
+  ),
   'approvals-refresh': pressBinding('approvals-refresh', 'Button', [
     { target: calendarListInvocation() },
     { target: contentInvocation() },
@@ -5685,7 +5764,7 @@ const bindings: ComponentDataBindingRegistry = {
   'content-review-approvals': navigate('content-review-approvals', 'Button', '/approvals'),
   'content-publication-approval-value': textBinding(
     'content-publication-approval-value',
-    valueLabel(stateValue('content.selectedRow.0.approvalStatus'), APPROVAL_LABELS, '—'),
+    valueLabel(itemValue('approvalStatus'), APPROVAL_LABELS, '—'),
   ),
   'calendar-publication-approval-value': textBinding(
     'calendar-publication-approval-value',

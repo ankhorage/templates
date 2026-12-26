@@ -84,7 +84,7 @@ test('Social Media Manager projects authoritative Content Hub rows with actual s
   expect(resolveContentRows('', 'published')).toEqual([]);
 });
 
-test('Social Media Manager keeps table identity separate from selected draft identity', () => {
+test('Social Media Manager retains only a stable Content selection identity', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const activation = manifest.dataBindings?.['content-draft-table']?.events?.rowActivate;
 
@@ -92,13 +92,8 @@ test('Social Media Manager keeps table identity separate from selected draft ide
     value: { capability: 'state.social-media-manager', path: 'content.selectedRowId' },
   });
   expect(activation?.[0]?.target.input).toMatchObject({
-    path: { kind: 'literal', value: 'social-media-manager.content.pendingRow' },
-    value: {
-      kind: 'filter',
-      rules: [
-        { path: 'id', value: { capability: 'dataTable.rowActivate', path: 'payload.rowId' } },
-      ],
-    },
+    path: { kind: 'literal', value: 'social-media-manager.content.selectedRowId' },
+    value: { capability: 'dataTable.rowActivate', path: 'payload.rowId' },
   });
   expect(JSON.stringify(manifest.dataBindings?.['composer-title-input'])).toContain(
     'projects.social.drafts.update',
@@ -106,12 +101,11 @@ test('Social Media Manager keeps table identity separate from selected draft ide
   expect(JSON.stringify(manifest.dataBindings?.['composer-title-input'])).toContain(
     'projects.social.drafts.create',
   );
-  expect(JSON.stringify(manifest.dataBindings?.['content-new-post'])).toContain(
-    'content.selectedRow',
-  );
+  expect(JSON.stringify(activation)).toContain('social-media-manager.content.selection');
+  expect(JSON.stringify(activation)).not.toContain('"social-media-manager.content.selectedRow"');
 });
 
-test('Social Media Manager derives a publication selection from the activated pending row', () => {
+test('Social Media Manager derives a publication selection from its stable identity', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const activation = manifest.dataBindings?.['content-draft-table']?.events?.rowActivate;
 
@@ -125,13 +119,13 @@ test('Social Media Manager derives a publication selection from the activated pe
   ).toMatchObject({
     when: {
       operator: 'eq',
-      source: { capability: 'state.social-media-manager', path: 'content.pendingRow.0.kind' },
+      source: { capability: 'state.social-media-manager', path: 'content.selection.0.kind' },
       value: { kind: 'literal', value: 'publication' },
     },
   });
 });
 
-test('Social Media Manager derives a draft selection after publication from the activated pending row', () => {
+test('Social Media Manager reads a draft from its stable Content selection identity', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const activation = manifest.dataBindings?.['content-draft-table']?.events?.rowActivate;
 
@@ -142,7 +136,7 @@ test('Social Media Manager derives a draft selection after publication from the 
   ).toMatchObject({
     when: {
       operator: 'eq',
-      source: { capability: 'state.social-media-manager', path: 'content.pendingRow.0.kind' },
+      source: { capability: 'state.social-media-manager', path: 'content.selection.0.kind' },
       value: { kind: 'literal', value: 'draft' },
     },
   });
@@ -172,10 +166,9 @@ test('Social Media Manager keeps publication details read-only', () => {
       { key: 'new', value: { kind: 'literal', value: true } },
     ],
   });
-  expect(publicationDetails?.props?.when?.value).toMatchObject({
-    kind: 'lookup',
-    cases: [{ key: 'publication', value: { kind: 'literal', value: true } }],
-  });
+  expect(JSON.stringify(publicationDetails?.props?.when?.value)).toContain(
+    'content.selection.0.id',
+  );
   expect(publicationNode).not.toContain('composer-save-draft');
   expect(publicationNode).not.toContain('composer-publish-now');
   expect(publicationNode).toContain('content-publication-status-value');
