@@ -256,7 +256,7 @@ test('Social Media Manager selects released host accounts, destinations, and med
   });
 });
 
-test('Social Media Manager only starts provider authorization and never completes it', () => {
+test('Social Media Manager only starts authorization from a Connect action', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const providerNode = findNode(
     manifest.screens.channels?.root ?? { id: '', type: '' },
@@ -275,8 +275,11 @@ test('Social Media Manager only starts provider authorization and never complete
   ).toEqual(['facebook-login', 'instagram-login', 'linkedin', 'pinterest']);
   expect(operations('channels-connect')).toEqual(connect);
   expect(operations('onboarding-connect-provider')).toEqual(connect);
-  expect(JSON.stringify(manifest.dataBindings)).not.toContain('connections.complete');
-  expect(JSON.stringify(manifest)).not.toContain('local-fixture');
+  for (const prefix of ['channels', 'onboarding']) {
+    expect(operations(`${prefix}-add-test-account`)).toContain(
+      'api.social-manager.projects.social.connections.complete',
+    );
+  }
 });
 
 test('Social Media Manager resolves approvals and cancellations through released host operations', () => {

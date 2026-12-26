@@ -173,7 +173,7 @@ const SOCIAL_MANAGER_OPERATIONS = {
       schema: {
         type: 'object',
         required: ['connection'],
-        properties: { connection: completedConnectionSchema() },
+        properties: { connection: connectionSchema() },
       },
     },
   },
@@ -509,27 +509,26 @@ function calendarPublicationEvents(): BindingExpression {
 function connectionSchema() {
   return {
     type: 'object' as const,
-    required: ['connectionId', 'provider', 'accountId', 'status', 'scopes', 'revision'],
+    required: [
+      'authorizationProvenance',
+      'connectionId',
+      'provider',
+      'accountId',
+      'status',
+      'scopes',
+      'revision',
+    ],
     properties: {
+      authorizationProvenance: {
+        type: 'string' as const,
+        enum: ['local-fixture', 'provider', 'unknown'],
+      },
       connectionId: { type: 'string' as const },
       provider: { type: 'string' as const },
       accountId: { type: 'string' as const },
       status: { type: 'string' as const },
       scopes: { type: 'array' as const, items: { type: 'string' as const } },
       revision: { type: 'string' as const },
-    },
-  };
-}
-
-/*** Declare the completed authorization response, which carries the full trusted connection record. */
-function completedConnectionSchema() {
-  return {
-    type: 'object' as const,
-    required: ['connectionId', 'provider', 'status'],
-    properties: {
-      connectionId: { type: 'string' as const },
-      provider: { type: 'string' as const },
-      status: { type: 'string' as const },
     },
   };
 }
@@ -857,6 +856,20 @@ const CONNECTION_HEALTH_LABELS = {
   'reconnect-required': 'Reconnect needed',
   revoked: 'Access revoked',
 };
+/** Display names for how the host recorded the authorization of one connection. */
+const CONNECTION_PROVENANCE_LABELS = {
+  'local-fixture': 'Local test account',
+  provider: 'Provider account',
+  unknown: 'Unknown origin',
+};
+const CONNECTION_PROVENANCE_DESCRIPTIONS = {
+  'local-fixture': 'A test account on the local host. Nothing is sent to a real platform.',
+  provider: 'Authorized with the platform.',
+};
+const UNKNOWN_PROVENANCE_DESCRIPTION =
+  'The host has no record of how this account was authorized and will not use it. Select Reconnect to authorize it again.';
+/** The released trusted-host protocol of local development fixtures. */
+const LOCAL_FIXTURE_AUTHORIZATION_URL = 'local-fixture://social-manager/authorize/';
 const SIGNATURE_SEPARATOR = '\u001f';
 const EMPTY_SIGNATURE = SIGNATURE_SEPARATOR.repeat(4);
 const DRAFT_WRITES = ['projects.social.drafts.create', 'projects.social.drafts.update'] as const;
@@ -867,6 +880,7 @@ const SLOTS = {
   analyticsCapabilities: 'social-manager.projects.social.analytics.capabilities',
   calendar: 'social-manager.projects.social.publications.calendar.list',
   cancellation: 'social-manager.publication.cancellation',
+  complete: 'social-manager.projects.social.connections.complete',
   content: 'social-manager.projects.social.content.list',
   connect: 'social-manager.projects.social.connections.connect',
   connections: 'social-manager.projects.social.connections.list',
@@ -1295,6 +1309,143 @@ function startAuthorization(provider: BindingExpression): readonly EventBinding[
       { result: SLOTS.connect },
     ),
   ];
+}
+
+/*** Read one field of the latest authorization attempt returned by the host. */
+function authorizationAttempt(path: 'attemptId' | 'authorizationUrl'): BindingExpression {
+  return slotValue('projects.social.connections.connect', SLOTS.connect, path);
+}
+
+/*** Compose the only authorization URL the local fixture host issues for this attempt. */
+function localFixtureUrl(provider: string): BindingExpression {
+  return {
+    kind: 'string',
+    parts: [
+      literal(`${LOCAL_FIXTURE_AUTHORIZATION_URL}${provider}/`),
+      authorizationAttempt('attemptId'),
+    ],
+  };
+}
+
+/*** Report whether the host issued a local fixture attempt rather than a provider authorization. */
+function isLocalFixtureAttempt(): BindingExpression {
+  return hasRecords({
+    kind: 'filter',
+    source: {
+      kind: 'array',
+      items: CONNECTION_PROVIDER_OPTIONS.map(({ value }) => ({
+        kind: 'object',
+        fields: { url: localFixtureUrl(value) },
+      })),
+    },
+    rules: [
+      { path: 'url', value: withFallback(authorizationAttempt('authorizationUrl'), '') },
+    ],
+  });
+}
+
+/*** Report whether the latest local fixture attempt still waits for its in-app completion. */
+function isLocalFixtureAttemptPending(): BindingExpression {
+  const completed = hasRecords({
+    kind: 'filter',
+    source: {
+      kind: 'array',
+      items: [{ kind: 'object', fields: { attemptId: authorizationAttempt('attemptId') } }],
+    },
+    rules: [
+      { path: 'attemptId', value: withFallback(stateValue('channels.completedAttemptId'), '') },
+    ],
+  });
+  return {
+    kind: 'lookup',
+    source: completed,
+    cases: [{ key: true, value: literal(false) }],
+    fallback: isLocalFixtureAttempt(),
+  };
+}
+
+/***
+ * Complete a local fixture attempt through the trusted host. Each step runs only for the exact
+ * fixture URL of its platform, so a provider authorization is never completed here.
+ */
+function completeLocalFixtureAuthorization(): readonly EventBinding[] {
+  const completed: BindingCondition = {
+    source: slotValue(
+      'projects.social.connections.complete',
+      SLOTS.complete,
+      'connection.connectionId',
+    ),
+    operator: 'exists',
+  };
+  return [
+    deleteState('channels.notice'),
+    ...CONNECTION_PROVIDER_OPTIONS.map(({ value }) =>
+      invoke(
+        'projects.social.connections.complete',
+        {
+          attemptId: authorizationAttempt('attemptId'),
+          payload: `local-fixture:${value}:authorized`,
+        },
+        {
+          result: SLOTS.complete,
+          when: {
+            source: authorizationAttempt('authorizationUrl'),
+            operator: 'eq',
+            value: localFixtureUrl(value),
+          },
+        },
+      ),
+    ),
+    setState('channels.completedAttemptId', authorizationAttempt('attemptId'), completed),
+    setState('channels.notice', literal('Local test account connected.'), completed),
+    invoke(
+      'projects.social.connections.list',
+      {},
+      { result: SLOTS.connections, when: completed },
+    ),
+  ];
+}
+
+/*** Name a connection's platform, marking accounts that are not provider-authorized. */
+function connectionChoiceLabel(): BindingExpression {
+  const name = providerLabel(itemValue('provider'));
+  const marked = (mark: string): BindingExpression => ({
+    kind: 'string',
+    parts: [name, literal(` (${mark})`)],
+  });
+  return {
+    kind: 'lookup',
+    source: itemValue('authorizationProvenance'),
+    cases: [
+      { key: 'provider', value: name },
+      { key: 'local-fixture', value: marked('local test') },
+    ],
+    fallback: marked('unknown origin'),
+  };
+}
+
+/*** Count connected accounts separately by how the host recorded their authorization. */
+function connectedAccountSummary(): BindingExpression {
+  const count = (provenance: string): BindingExpression =>
+    countOf({
+      kind: 'filter',
+      source: hostConnections(),
+      rules: [
+        { path: 'status', value: literal('connected') },
+        { path: 'authorizationProvenance', value: literal(provenance) },
+      ],
+    });
+  return {
+    kind: 'string',
+    parts: [
+      literal('Connected provider accounts: '),
+      count('provider'),
+      literal(' · Local test accounts: '),
+      count('local-fixture'),
+      literal(' · Unknown origin: '),
+      count('unknown'),
+    ],
+  };
 }
 
 function draftContentInput(): BindingExpression {
@@ -1978,6 +2129,13 @@ function connectionControls(prefix: string, connectId: string): readonly UiNode[
         props: { children: 'Continue to provider authorization', href: '', target: '_blank' },
       },
     ]),
+    view(`${prefix}-test-account`, { gap: 'xs', when: false }, [
+      copy(
+        `${prefix}-test-account-copy`,
+        'This host is a local test setup. No platform is contacted and no real account is used.',
+      ),
+      action(`${prefix}-add-test-account`, 'Add local test account'),
+    ]),
     view(`${prefix}-feedback`, { when: false }, [
       copy(`${prefix}-feedback-text`, '', 'bodySmall', { accessibilityLiveRegion: 'polite' }),
     ]),
@@ -2038,7 +2196,6 @@ function connectionControlBindings(
     slotValue('projects.social.connections.connect', SLOTS.connect, 'authorizationUrl'),
     '',
   );
-  const connected = connectionsWhere('status', literal('connected'));
   const feedback = connectionFeedback();
   return {
     [`${prefix}-provider`]: sessionInput(
@@ -2056,7 +2213,21 @@ function connectionControlBindings(
       deleteState('channels.notice'),
       ...refreshConnections(),
     ]),
-    [`${prefix}-authorization`]: visibleWhen(`${prefix}-authorization`, hasText(authorizationUrl)),
+    [`${prefix}-authorization`]: visibleWhen(`${prefix}-authorization`, {
+      kind: 'lookup',
+      source: isLocalFixtureAttempt(),
+      cases: [{ key: true, value: literal(false) }],
+      fallback: hasText(authorizationUrl),
+    }),
+    [`${prefix}-test-account`]: visibleWhen(
+      `${prefix}-test-account`,
+      isLocalFixtureAttemptPending(),
+    ),
+    [`${prefix}-add-test-account`]: pressBinding(
+      `${prefix}-add-test-account`,
+      'Button',
+      completeLocalFixtureAuthorization(),
+    ),
     [`${prefix}-authorization-link`]: textBinding(
       `${prefix}-authorization-link`,
       authorizationUrl,
@@ -2070,7 +2241,7 @@ function connectionControlBindings(
       componentType: 'Text',
       props: {
         text: {
-          value: { kind: 'string', parts: [literal('Connected accounts: '), countOf(connected)] },
+          value: connectedAccountSummary(),
           loading: { state: 'loading', value: literal('Loading accounts…') },
           error: {
             state: 'error',
@@ -2241,6 +2412,24 @@ function channelDetailBindings(): ComponentDataBindingRegistry {
       'channels-account-provider',
       providerLabel(itemValue('provider')),
     ),
+    'channels-provenance': textBinding(
+      'channels-provenance',
+      valueLabel(
+        itemValue('authorizationProvenance'),
+        CONNECTION_PROVENANCE_LABELS,
+        CONNECTION_PROVENANCE_LABELS.unknown,
+      ),
+      'Badge',
+      'children',
+    ),
+    'channels-provenance-copy': textBinding(
+      'channels-provenance-copy',
+      valueLabel(
+        itemValue('authorizationProvenance'),
+        CONNECTION_PROVENANCE_DESCRIPTIONS,
+        UNKNOWN_PROVENANCE_DESCRIPTION,
+      ),
+    ),
     'channels-account-id': textBinding('channels-account-id', itemValue('accountId')),
     'channels-status': textBinding(
       'channels-status',
@@ -2258,11 +2447,17 @@ function channelDetailBindings(): ComponentDataBindingRegistry {
       'Badge',
       'children',
     ),
+    // The host refuses to refresh a connection whose origin it did not record.
     'channels-refresh-region': visibleWhen('channels-refresh-region', {
       kind: 'lookup',
-      source: itemValue('status'),
-      cases: [{ key: 'disconnected', value: literal(false) }],
-      fallback: literal(true),
+      source: itemValue('authorizationProvenance'),
+      cases: [{ key: 'unknown', value: literal(false) }],
+      fallback: {
+        kind: 'lookup',
+        source: itemValue('status'),
+        cases: [{ key: 'disconnected', value: literal(false) }],
+        fallback: literal(true),
+      },
     }),
     'channels-disconnect-region': visibleWhen(
       'channels-disconnect-region',
@@ -2339,6 +2534,17 @@ function channelListPane(): UiNode {
                 header: 'Account ID',
                 cell: { kind: 'text', value: 'accountId' },
                 minWidth: 120,
+              },
+              {
+                id: 'authorizationProvenance',
+                header: 'Type',
+                cell: {
+                  kind: 'badge',
+                  label: 'authorizationProvenance',
+                  labels: CONNECTION_PROVENANCE_LABELS,
+                  variant: 'outline',
+                },
+                minWidth: 140,
               },
               {
                 id: 'status',
@@ -2422,6 +2628,12 @@ function channelDetailPane(): UiNode {
 function channelDetail(): UiNode {
   return view('channels-account', { gap: 's' }, [
     createHeadingNode('channels-account-provider', 'Channel', 2),
+    {
+      id: 'channels-provenance',
+      type: 'Badge',
+      props: { children: 'Unknown origin', color: 'neutral', variant: 'outline' },
+    },
+    copy('channels-provenance-copy', '', 'bodySmall'),
     copy('channels-account-label', 'Account ID', 'label'),
     copy('channels-account-id', '', 'body'),
     copy('channels-status-label', 'Status', 'label'),
@@ -4294,7 +4506,7 @@ const bindings: ComponentDataBindingRegistry = {
     componentId: 'composer-connection-choice',
     componentType: 'Chip',
     props: {
-      children: { value: providerLabel(itemValue('provider')) },
+      children: { value: connectionChoiceLabel() },
       selected: { value: isSelected('connectionId', `draft.connectionId`) },
     },
     events: {

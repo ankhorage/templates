@@ -104,6 +104,7 @@ function resolveProp(
 }
 
 const instagram = {
+  authorizationProvenance: 'provider',
   accountId: 'account-1',
   connectionId: 'connection-1',
   provider: 'instagram-login',
@@ -131,9 +132,14 @@ test('Channels reports connected accounts and loading from the host list', () =>
   const status = (connections?: readonly Record<string, string>[]) =>
     resolveProp('channels-connections-status', 'text', connections);
 
-  expect(status([instagram, { ...instagram, status: 'reconnect-required' }])).toBe(
-    'Connected accounts: 1',
-  );
+  expect(
+    status([
+      instagram,
+      { ...instagram, authorizationProvenance: 'local-fixture' },
+      { ...instagram, authorizationProvenance: 'unknown' },
+      { ...instagram, status: 'reconnect-required' },
+    ]),
+  ).toBe('Connected provider accounts: 1 · Local test accounts: 1 · Unknown origin: 1');
   expect(status(undefined)).toBe('Loading accounts…');
 });
 
@@ -226,4 +232,115 @@ test('Disconnect keeps the selection until the host confirms revocation', async 
   await press({ disconnect: { status: 'revoked' }, list: [] });
   expect(channelState(stateAdapter, 'connectionId')).toBeUndefined();
   expect(channelState(stateAdapter, 'notice')).toBe('Account disconnected.');
+});
+
+const attemptSlot = 'social-manager.projects.social.connections.connect';
+
+/*** Build the authorization attempt a trusted host returns for one authorization boundary. */
+function attempt(authorizationUrl: string): Record<string, string> {
+  return { attemptId: 'attempt-1', authorizationUrl, expiresAt: '2026-12-26T00:00:00Z' };
+}
+
+/*** Resolve whether one authorization region is shown for a host-returned attempt. */
+function regionShown(
+  componentId: string,
+  authorizationUrl: string,
+  state: Record<string, string> = {},
+): unknown {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const binding = manifest.dataBindings?.[componentId]?.props?.when;
+  if (binding === undefined) throw new Error(`Missing ${componentId}.when binding.`);
+  const stateAdapter = createRuntimeMemoryStateAdapter();
+  for (const [path, value] of Object.entries(state)) {
+    stateAdapter.set(`social-media-manager.${path}`, value);
+  }
+  return resolveRuntimeBindingValueSync(binding, {
+    resultSlots: { [attemptSlot]: attempt(authorizationUrl) },
+    stateAdapter,
+  });
+}
+
+/*** Press the in-app test account action and record the callbacks sent to the trusted host. */
+async function addTestAccount(
+  authorizationUrl: string,
+  completion: BindingValue | undefined,
+  stateAdapter = createRuntimeMemoryStateAdapter(),
+): Promise<readonly unknown[]> {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const calls: unknown[] = [];
+  await dispatchRuntimeComponentEvent({
+    dataBindings: manifest.dataBindings ?? {},
+    event: { payload: {}, sourceNodeId: 'channels-add-test-account', type: 'button.press' },
+    eventName: 'press',
+    executeCapability: composeRuntimeCapabilityExecutor({
+      apiCapabilityExecutor: ({ capability, input }) => {
+        const operation = capability.replace('api.social-manager.projects.social.connections.', '');
+        calls.push(operation === 'complete' ? input : operation);
+        const data = operation === 'complete' ? completion : [];
+        return Promise.resolve(
+          data === undefined
+            ? { diagnostics: [], ok: false as const }
+            : { data, ok: true as const },
+        );
+      },
+      stateAdapter,
+    }),
+    node: { id: 'channels-add-test-account', type: 'View' },
+    resultSlots: { [attemptSlot]: attempt(authorizationUrl) },
+    stateAdapter,
+  });
+  return calls;
+}
+
+const fixtureUrl = 'local-fixture://social-manager/authorize/linkedin/attempt-1';
+const providerUrl = 'https://provider.example/authorize?attempt=attempt-1';
+
+test('A local fixture attempt is completed inside the app', async () => {
+  for (const prefix of ['channels', 'onboarding']) {
+    expect(regionShown(`${prefix}-test-account`, fixtureUrl)).toBe(true);
+    expect(regionShown(`${prefix}-authorization`, fixtureUrl)).toBe(false);
+  }
+
+  const stateAdapter = createRuntimeMemoryStateAdapter();
+  expect(
+    await addTestAccount(
+      fixtureUrl,
+      { connection: { connectionId: 'connection-1' } },
+      stateAdapter,
+    ),
+  ).toEqual([{ attemptId: 'attempt-1', payload: 'local-fixture:linkedin:authorized' }, 'list']);
+  expect(channelState(stateAdapter, 'notice')).toBe('Local test account connected.');
+  expect(
+    regionShown('channels-test-account', fixtureUrl, {
+      'channels.completedAttemptId': 'attempt-1',
+    }),
+  ).toBe(false);
+});
+
+test('A failed fixture completion reports nothing as connected', async () => {
+  const stateAdapter = createRuntimeMemoryStateAdapter();
+
+  expect(await addTestAccount(fixtureUrl, undefined, stateAdapter)).toHaveLength(1);
+  expect(channelState(stateAdapter, 'notice')).toBeUndefined();
+  expect(channelState(stateAdapter, 'completedAttemptId')).toBeUndefined();
+});
+
+test('A provider authorization is never completed by the app', async () => {
+  expect(regionShown('channels-test-account', providerUrl)).toBe(false);
+  expect(regionShown('channels-authorization', providerUrl)).toBe(true);
+  expect(await addTestAccount(providerUrl, { connection: {} })).toEqual([]);
+});
+
+test('Channels hides refresh for a connection of unknown origin', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const binding = manifest.dataBindings?.['channels-refresh-region']?.props?.when;
+  if (binding === undefined) throw new Error('Missing refresh visibility binding.');
+  const shown = (authorizationProvenance: string) =>
+    resolveRuntimeBindingValueSync(binding, {
+      capabilityValues: { 'context.item': { ...instagram, authorizationProvenance } },
+    });
+
+  expect(shown('unknown')).toBe(false);
+  expect(shown('local-fixture')).toBe(true);
+  expect(shown('provider')).toBe(true);
 });
