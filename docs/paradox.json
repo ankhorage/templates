@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.35.0",
+      "value": "v13.35.1",
       "color": "cb3837"
     },
     {
@@ -349,6 +349,14 @@
       ]
     },
     {
+      "path": "src/authoring/createAnkhAuthoringFeedback.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "createAnkhAuthoringFeedback"
+      ]
+    },
+    {
       "path": "src/authoring/createAnkhAuthoringInputs.ts",
       "isEntrypoint": false,
       "dependencies": [
@@ -474,6 +482,7 @@
         "src/authoring/collectMediaAssetUsages.ts",
         "src/authoring/combineAnkhAuthoringInputs.ts",
         "src/authoring/createAnkhAuthoringActionControl.ts",
+        "src/authoring/createAnkhAuthoringFeedback.ts",
         "src/authoring/listMediaAssets.ts",
         "src/authoring/toStructureValue.ts",
         "src/constants/ankhAuthoringDraft.ts",
@@ -516,6 +525,7 @@
       "isEntrypoint": false,
       "dependencies": [
         "src/authoring/createAnkhAuthoringActionControl.ts",
+        "src/authoring/createAnkhAuthoringFeedback.ts",
         "src/types/ankh-authoring.ts"
       ],
       "exports": [
@@ -7889,6 +7899,15 @@
       }
     },
     {
+      "name": "createAnkhAuthoringFeedback",
+      "description": "Show Runtime's own failure message when a host request is rejected.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringFeedback.ts",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
       "name": "createAnkhAuthoringInputs",
       "description": "Compose property and binding controls once the selected node and both owner surfaces exist.",
       "sourceLocation": {
@@ -8379,7 +8398,16 @@
       "description": "Compose URL registration, device import, stored-asset replacement and unused-entry removal\ncontrols. Without supplied authority and context no control is rendered, so the media pool stays\nread-only.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhMediaPoolInputs.ts",
-        "line": 34,
+        "line": 35,
+        "column": 1
+      }
+    },
+    {
+      "name": "withFeedback",
+      "description": "Lead the rendered controls with failure feedback; a read-only pool has nothing to report.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhMediaPoolInputs.ts",
+        "line": 52,
         "column": 1
       }
     },
@@ -8388,7 +8416,7 @@
       "description": "Edit the host draft through generic ZORA controls and submit it as one registration request.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhMediaPoolInputs.ts",
-        "line": 49,
+        "line": 63,
         "column": 1
       }
     },
@@ -8397,7 +8425,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhMediaPoolInputs.ts",
-        "line": 71,
+        "line": 85,
         "column": 9
       }
     },
@@ -8406,7 +8434,7 @@
       "description": "Request one device import. Picking, reading and storing the file stay with the host, which also\nderives the new asset's name and kind from the selection.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhMediaPoolInputs.ts",
-        "line": 92,
+        "line": 106,
         "column": 1
       }
     },
@@ -8415,7 +8443,7 @@
       "description": "Request new bytes for one stored asset. Its identity, kind and name travel with the request so\nthat the host keeps every existing reference valid.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhMediaPoolInputs.ts",
-        "line": 114,
+        "line": 128,
         "column": 1
       }
     },
@@ -8424,7 +8452,7 @@
       "description": "Request removal of one unreferenced entry by its canonical media identity.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhMediaPoolInputs.ts",
-        "line": 138,
+        "line": 152,
         "column": 1
       }
     },
@@ -8433,7 +8461,7 @@
       "description": "Report a control the host has not authorized or given request context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhMediaPoolInputs.ts",
-        "line": 161,
+        "line": 175,
         "column": 1
       }
     },
@@ -8442,7 +8470,7 @@
       "description": "Keep a control that lacks an owner input explicit rather than rendering it.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhMediaPoolInputs.ts",
-        "line": 171,
+        "line": 185,
         "column": 1
       }
     },
@@ -8658,7 +8686,7 @@
       "description": "Present the screen registry as one card per screen, in a ContentRail or an opted-in vertical list\nfrom the `md` breakpoint and a Carousel below it. Vertical list cards are compact and omit the screen\ndescription. Cards offer selection and removal only for the host capabilities supplied,\nand never reordering, because `ScreenRegistry` publishes no ordered semantics.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 47,
+        "line": 48,
         "column": 1
       }
     },
@@ -8667,16 +8695,7 @@
       "description": "Offer each card action only with its host capability; removal also needs its request context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 91,
-        "column": 1
-      }
-    },
-    {
-      "name": "createFeedback",
-      "description": "Show Runtime's own failure message when a screen request is rejected.",
-      "sourceLocation": {
-        "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 120,
+        "line": 92,
         "column": 1
       }
     },
@@ -8685,7 +8704,7 @@
       "description": "Keep the wide presentation from the `md` breakpoint upwards, as a rail unless a list is chosen.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 141,
+        "line": 121,
         "column": 1
       }
     },
@@ -8694,7 +8713,7 @@
       "description": "Scroll the cards horizontally with previous and next controls.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 154,
+        "line": 134,
         "column": 1
       }
     },
@@ -8703,7 +8722,7 @@
       "description": "Stack the cards at the panel width; the surrounding host owns vertical scrolling.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 170,
+        "line": 150,
         "column": 1
       }
     },
@@ -8712,7 +8731,7 @@
       "description": "Keep the narrow presentation in a swipeable, arrow-controlled Carousel below `md`.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 180,
+        "line": 160,
         "column": 1
       }
     },
@@ -8721,7 +8740,7 @@
       "description": "Render one canonical screen identity as a card with its available actions. Every generated node ID\nis a fixed role and surface followed by the screen ID, so no screen ID can collide with another.\nA compact card drops the description to stay short and wraps its actions inside a narrow panel.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 221,
+        "line": 201,
         "column": 1
       }
     },
@@ -8730,7 +8749,7 @@
       "description": "Submit one card action with its host context and the card's canonical screen ID.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 256,
+        "line": 236,
         "column": 1
       }
     },
@@ -14790,6 +14809,11 @@
       },
       {
         "fromPath": "src/authoring/createAnkhMediaPoolInputs.ts",
+        "toPath": "src/authoring/createAnkhAuthoringFeedback.ts",
+        "sourcePath": "src/authoring/createAnkhMediaPoolInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhMediaPoolInputs.ts",
         "toPath": "src/authoring/listMediaAssets.ts",
         "sourcePath": "src/authoring/createAnkhMediaPoolInputs.ts"
       },
@@ -14851,6 +14875,11 @@
       {
         "fromPath": "src/authoring/createAnkhScreenBrowser.ts",
         "toPath": "src/authoring/createAnkhAuthoringActionControl.ts",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhScreenBrowser.ts",
+        "toPath": "src/authoring/createAnkhAuthoringFeedback.ts",
         "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
       },
       {
@@ -17757,6 +17786,12 @@
       },
       {
         "fromSymbol": "createAnkhMediaPoolInputs",
+        "toSymbol": "withFeedback",
+        "callExpression": "withFeedback",
+        "sourcePath": "src/authoring/createAnkhMediaPoolInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhMediaPoolInputs",
         "toSymbol": "combineAnkhAuthoringInputs",
         "callExpression": "combineAnkhAuthoringInputs",
         "sourcePath": "src/authoring/createAnkhMediaPoolInputs.ts"
@@ -17783,6 +17818,18 @@
         "fromSymbol": "src/authoring/createAnkhMediaPoolInputs.ts",
         "toSymbol": "removeInput",
         "callExpression": "removeInput",
+        "sourcePath": "src/authoring/createAnkhMediaPoolInputs.ts"
+      },
+      {
+        "fromSymbol": "withFeedback",
+        "toSymbol": "createAnkhAuthoringFeedback",
+        "callExpression": "createAnkhAuthoringFeedback",
+        "sourcePath": "src/authoring/createAnkhMediaPoolInputs.ts"
+      },
+      {
+        "fromSymbol": "withFeedback",
+        "toSymbol": "withOwnProperty",
+        "callExpression": "withOwnProperty",
         "sourcePath": "src/authoring/createAnkhMediaPoolInputs.ts"
       },
       {
@@ -18159,8 +18206,8 @@
       },
       {
         "fromSymbol": "createAnkhScreenBrowser",
-        "toSymbol": "createFeedback",
-        "callExpression": "createFeedback",
+        "toSymbol": "createAnkhAuthoringFeedback",
+        "callExpression": "createAnkhAuthoringFeedback",
         "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
       },
       {

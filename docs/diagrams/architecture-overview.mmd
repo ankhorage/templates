@@ -123,6 +123,8 @@ graph TD
   module_src_authoring_createAnkhAuthoringEventInputs_ts --> module_src_authoring_createAnkhAuthoringDraftInput_ts
   module_src_authoring_createAnkhAuthoringEventInputs_ts --> module_src_authoring_createAnkhAuthoringRequestInput_ts
   module_src_authoring_createAnkhAuthoringEventInputs_ts --> module_src_types_ankh_authoring_inputs_ts
+  module_src_authoring_createAnkhAuthoringFeedback_ts["src/authoring/createAnkhAuthoringFeedback.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringFeedback_ts
   module_src_authoring_createAnkhAuthoringInputs_ts["src/authoring/createAnkhAuthoringInputs.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhAuthoringInputs_ts
   module_src_authoring_createAnkhAuthoringInputs_ts --> module_src_authoring_createAnkhAuthoringConfiguration_ts
@@ -178,6 +180,7 @@ graph TD
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_combineAnkhAuthoringInputs_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_createAnkhAuthoringActionControl_ts
+  module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_createAnkhAuthoringFeedback_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_listMediaAssets_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_toStructureValue_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_constants_ankhAuthoringDraft_ts
@@ -199,6 +202,7 @@ graph TD
   module_src_authoring_createAnkhScreenBrowser_ts["src/authoring/createAnkhScreenBrowser.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhScreenBrowser_ts
   module_src_authoring_createAnkhScreenBrowser_ts --> module_src_authoring_createAnkhAuthoringActionControl_ts
+  module_src_authoring_createAnkhScreenBrowser_ts --> module_src_authoring_createAnkhAuthoringFeedback_ts
   module_src_authoring_createAnkhScreenBrowser_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhScreenCreationInputs_ts["src/authoring/createAnkhScreenCreationInputs.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhScreenCreationInputs_ts

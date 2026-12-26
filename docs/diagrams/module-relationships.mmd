@@ -20,6 +20,7 @@ graph LR
   module_src_authoring_createAnkhAuthoringDraftDescriptor_ts["src/authoring/createAnkhAuthoringDraftDescriptor.ts"]
   module_src_authoring_createAnkhAuthoringDraftInput_ts["src/authoring/createAnkhAuthoringDraftInput.ts"]
   module_src_authoring_createAnkhAuthoringEventInputs_ts["src/authoring/createAnkhAuthoringEventInputs.ts"]
+  module_src_authoring_createAnkhAuthoringFeedback_ts["src/authoring/createAnkhAuthoringFeedback.ts"]
   module_src_authoring_createAnkhAuthoringInputs_ts["src/authoring/createAnkhAuthoringInputs.ts"]
   module_src_authoring_createAnkhAuthoringOperationActions_ts["src/authoring/createAnkhAuthoringOperationActions.ts"]
   module_src_authoring_createAnkhAuthoringPropBindingInputs_ts["src/authoring/createAnkhAuthoringPropBindingInputs.ts"]
@@ -251,6 +252,7 @@ graph LR
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_combineAnkhAuthoringInputs_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_createAnkhAuthoringActionControl_ts
+  module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_createAnkhAuthoringFeedback_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_listMediaAssets_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_authoring_toStructureValue_ts
   module_src_authoring_createAnkhMediaPoolInputs_ts --> module_src_constants_ankhAuthoringDraft_ts
@@ -266,6 +268,7 @@ graph LR
   module_src_authoring_createAnkhPropBindingDescriptor_ts --> module_src_types_ankh_authoring_inputs_ts
   module_src_authoring_createAnkhPropBindingDescriptor_ts --> module_src_types_ankh_binding_positions_ts
   module_src_authoring_createAnkhScreenBrowser_ts --> module_src_authoring_createAnkhAuthoringActionControl_ts
+  module_src_authoring_createAnkhScreenBrowser_ts --> module_src_authoring_createAnkhAuthoringFeedback_ts
   module_src_authoring_createAnkhScreenBrowser_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhScreenCreationInputs_ts --> module_src_authoring_createAnkhAuthoringActionControl_ts
   module_src_authoring_createAnkhScreenCreationInputs_ts --> module_src_authoring_toStructureValue_ts
