@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.37.2",
+      "value": "v13.38.0",
       "color": "cb3837"
     },
     {
@@ -9007,7 +9007,7 @@
     },
     {
       "name": "createAnkhScreenBrowser",
-      "description": "Present the screen registry as one card per screen, in a ContentRail or an opted-in vertical list\nfrom the `md` breakpoint and a Carousel below it. Vertical list cards are compact and omit the screen\ndescription. Cards offer selection and removal only for the host capabilities supplied,\nand never reordering, because `ScreenRegistry` publishes no ordered semantics.",
+      "description": "Present the screen registry as one card per screen, in a ContentRail, a host-selected ZORA card\npile, or an opted-in vertical list from the `md` breakpoint and a Carousel below it. Vertical list\ncards are compact and omit the screen description. Cards offer selection and removal only for the host capabilities supplied,\nand never reordering, because `ScreenRegistry` publishes no ordered semantics.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
         "line": 48,
@@ -9025,7 +9025,7 @@
     },
     {
       "name": "createDesktopFrame",
-      "description": "Keep the wide presentation from the `md` breakpoint upwards, as a rail unless a list is chosen.",
+      "description": "Keep the wide presentation from the `md` breakpoint upwards, as a rail unless the host chooses a list or card pile.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
         "line": 121,
@@ -9037,7 +9037,7 @@
       "description": "Scroll the cards horizontally with previous and next controls.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 134,
+        "line": 140,
         "column": 1
       }
     },
@@ -9046,7 +9046,16 @@
       "description": "Stack the cards at the panel width; the surrounding host owns vertical scrolling.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 150,
+        "line": 156,
+        "column": 1
+      }
+    },
+    {
+      "name": "createCardPile",
+      "description": "Arrange the active and following desktop cards through ZORA's released card-pile Carousel presentation.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenBrowser.ts",
+        "line": 166,
         "column": 1
       }
     },
@@ -9055,7 +9064,16 @@
       "description": "Keep the narrow presentation in a swipeable, arrow-controlled Carousel below `md`.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 160,
+        "line": 176,
+        "column": 1
+      }
+    },
+    {
+      "name": "createCarousel",
+      "description": "Reuse the canonical Carousel configuration while allowing the desktop card-pile presentation.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenBrowser.ts",
+        "line": 198,
         "column": 1
       }
     },
@@ -9064,7 +9082,7 @@
       "description": "Render one canonical screen identity as a card with its available actions. Every generated node ID\nis a fixed role and surface followed by the screen ID, so no screen ID can collide with another.\nA compact card drops the description to stay short and wraps its actions inside a narrow panel.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 201,
+        "line": 221,
         "column": 1
       }
     },
@@ -9073,7 +9091,7 @@
       "description": "Submit one card action with its host context and the card's canonical screen ID.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 236,
+        "line": 256,
         "column": 1
       }
     },
@@ -19995,8 +20013,26 @@
       },
       {
         "fromSymbol": "createDesktopFrame",
+        "toSymbol": "createCardPile",
+        "callExpression": "createCardPile",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromSymbol": "createDesktopFrame",
         "toSymbol": "createRail",
         "callExpression": "createRail",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromSymbol": "createCardPile",
+        "toSymbol": "createCarousel",
+        "callExpression": "createCarousel",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromSymbol": "createMobileCarousel",
+        "toSymbol": "createCarousel",
+        "callExpression": "createCarousel",
         "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
       },
       {

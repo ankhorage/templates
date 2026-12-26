@@ -1,5 +1,15 @@
 # @ankhorage/templates
 
+## 13.38.0
+
+### Minor Changes
+
+- b1ccb2d: Add the host-selectable ZORA card-pile screen browser presentation.
+
+### Patch Changes
+
+- b9a0b83: Update dependencies: `@ankhorage/data-sources`.
+
 ## 13.37.2
 
 ### Patch Changes

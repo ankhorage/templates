@@ -299,7 +299,7 @@
   </li><li>
     <button class="nav-button" type="button" data-target="src/authoring/createAnkhScreenBrowser.ts">
       src/authoring/createAnkhScreenBrowser.ts
-      <small>8 functions</small>
+      <small>10 functions</small>
     </button>
   </li><li>
     <button class="nav-button" type="button" data-target="src/authoring/createAnkhScreenCreationInputs.ts">
@@ -10741,42 +10741,50 @@ structure alone cannot build a value of a recursive contract.</p>
   </section><section id="view-src-authoring-createankhscreenbrowser-ts" class="view" data-view="src/authoring/createAnkhScreenBrowser.ts" hidden>
     <section class="panel">
       <h2>src/authoring/createAnkhScreenBrowser.ts</h2>
-      <article class="item" data-search="createAnkhScreenBrowser src/authoring/createAnkhScreenBrowser.ts Present the screen registry as one card per screen, in a ContentRail or an opted-in vertical list&#10;from the `md` breakpoint and a Carousel below it. Vertical list cards are compact and omit the screen&#10;description. Cards offer selection and removal only for the host capabilities supplied,&#10;and never reordering, because `ScreenRegistry` publishes no ordered semantics.">
+      <article class="item" data-search="createAnkhScreenBrowser src/authoring/createAnkhScreenBrowser.ts Present the screen registry as one card per screen, in a ContentRail, a host-selected ZORA card&#10;pile, or an opted-in vertical list from the `md` breakpoint and a Carousel below it. Vertical list&#10;cards are compact and omit the screen description. Cards offer selection and removal only for the host capabilities supplied,&#10;and never reordering, because `ScreenRegistry` publishes no ordered semantics.">
     <h3>createAnkhScreenBrowser</h3>
     <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:48:1</code></p>
-    <p>Present the screen registry as one card per screen, in a ContentRail or an opted-in vertical list
-from the `md` breakpoint and a Carousel below it. Vertical list cards are compact and omit the screen
-description. Cards offer selection and removal only for the host capabilities supplied,
+    <p>Present the screen registry as one card per screen, in a ContentRail, a host-selected ZORA card
+pile, or an opted-in vertical list from the `md` breakpoint and a Carousel below it. Vertical list
+cards are compact and omit the screen description. Cards offer selection and removal only for the host capabilities supplied,
 and never reordering, because `ScreenRegistry` publishes no ordered semantics.</p>
   </article><article class="item" data-search="screenActions src/authoring/createAnkhScreenBrowser.ts Offer each card action only with its host capability; removal also needs its request context.">
     <h3>screenActions</h3>
     <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:92:1</code></p>
     <p>Offer each card action only with its host capability; removal also needs its request context.</p>
-  </article><article class="item" data-search="createDesktopFrame src/authoring/createAnkhScreenBrowser.ts Keep the wide presentation from the `md` breakpoint upwards, as a rail unless a list is chosen.">
+  </article><article class="item" data-search="createDesktopFrame src/authoring/createAnkhScreenBrowser.ts Keep the wide presentation from the `md` breakpoint upwards, as a rail unless the host chooses a list or card pile.">
     <h3>createDesktopFrame</h3>
     <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:121:1</code></p>
-    <p>Keep the wide presentation from the `md` breakpoint upwards, as a rail unless a list is chosen.</p>
+    <p>Keep the wide presentation from the `md` breakpoint upwards, as a rail unless the host chooses a list or card pile.</p>
   </article><article class="item" data-search="createRail src/authoring/createAnkhScreenBrowser.ts Scroll the cards horizontally with previous and next controls.">
     <h3>createRail</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:134:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:140:1</code></p>
     <p>Scroll the cards horizontally with previous and next controls.</p>
   </article><article class="item" data-search="createList src/authoring/createAnkhScreenBrowser.ts Stack the cards at the panel width; the surrounding host owns vertical scrolling.">
     <h3>createList</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:150:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:156:1</code></p>
     <p>Stack the cards at the panel width; the surrounding host owns vertical scrolling.</p>
+  </article><article class="item" data-search="createCardPile src/authoring/createAnkhScreenBrowser.ts Arrange the active and following desktop cards through ZORA&#39;s released card-pile Carousel presentation.">
+    <h3>createCardPile</h3>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:166:1</code></p>
+    <p>Arrange the active and following desktop cards through ZORA&#39;s released card-pile Carousel presentation.</p>
   </article><article class="item" data-search="createMobileCarousel src/authoring/createAnkhScreenBrowser.ts Keep the narrow presentation in a swipeable, arrow-controlled Carousel below `md`.">
     <h3>createMobileCarousel</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:160:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:176:1</code></p>
     <p>Keep the narrow presentation in a swipeable, arrow-controlled Carousel below `md`.</p>
+  </article><article class="item" data-search="createCarousel src/authoring/createAnkhScreenBrowser.ts Reuse the canonical Carousel configuration while allowing the desktop card-pile presentation.">
+    <h3>createCarousel</h3>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:198:1</code></p>
+    <p>Reuse the canonical Carousel configuration while allowing the desktop card-pile presentation.</p>
   </article><article class="item" data-search="createCard src/authoring/createAnkhScreenBrowser.ts Render one canonical screen identity as a card with its available actions. Every generated node ID&#10;is a fixed role and surface followed by the screen ID, so no screen ID can collide with another.&#10;A compact card drops the description to stay short and wraps its actions inside a narrow panel.">
     <h3>createCard</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:201:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:221:1</code></p>
     <p>Render one canonical screen identity as a card with its available actions. Every generated node ID
 is a fixed role and surface followed by the screen ID, so no screen ID can collide with another.
 A compact card drops the description to stay short and wraps its actions inside a narrow panel.</p>
   </article><article class="item" data-search="createButton src/authoring/createAnkhScreenBrowser.ts Submit one card action with its host context and the card&#39;s canonical screen ID.">
     <h3>createButton</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:236:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:256:1</code></p>
     <p>Submit one card action with its host context and the card&#39;s canonical screen ID.</p>
   </article>
     </section>
