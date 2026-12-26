@@ -1,0 +1,168 @@
+import type {
+  BindingExpression,
+  ComponentDataBindingRegistry,
+  EventBinding,
+  ScreenDataLoaderDefinition,
+  UiNode,
+} from '@ankhorage/contracts';
+
+import { createHeadingNode } from '../../../../../../internal/createHeadingNode.js';
+import { createTextNode } from '../../../../../../internal/createTextNode.js';
+import { UWM_EVENT_OPERATIONS } from '../constants/eventMonitoring.js';
+import createRecordList from './createRecordList.js';
+import describeFields from './describeFields.js';
+import idOrNone from './idOrNone.js';
+import literal from './literal.js';
+import loadRecords from './loadRecords.js';
+import recordField from './recordField.js';
+
+/*** Create the stored interpretations of an event and the form that revises one of them. */
+export default function createInterpretationSection(): {
+  readonly loader: ScreenDataLoaderDefinition;
+  readonly nodes: readonly UiNode[];
+  readonly dataBindings: ComponentDataBindingRegistry;
+} {
+  const result = 'uwmEvents.hypotheses';
+  const loader = loadRecords(UWM_EVENT_OPERATIONS.hypotheses, result, {
+    // State, not the loader result, so the reload after saving resolves the same event.
+    'filter[event_id]': idOrNone({ capability: 'state.uwmEvents', path: 'eventId' }),
+  });
+  const list = createRecordList({
+    id: 'uwm-event-hypotheses',
+    capability: UWM_EVENT_OPERATIONS.hypotheses,
+    result,
+    empty: 'No interpretation is stored for this event.',
+    title: recordField('statement'),
+    eyebrow: recordField('status'),
+    description: describeFields([['Basis', 'basis']]),
+    actions: [
+      {
+        id: 'uwm-event-revise',
+        label: 'Revise',
+        events: [setDraft('revisionId', recordField('id'))],
+      },
+    ],
+  });
+  return {
+    loader,
+    nodes: [
+      createHeadingNode('uwm-event-interpretation-title', 'Interpretation'),
+      list.node,
+      createTextNode(
+        'uwm-event-revision-note',
+        'Choose Revise, then state the new status and its basis. The cards show what is stored; if a change is missing there, it was not saved.',
+        'bodySmall',
+      ),
+      {
+        id: 'uwm-event-revision-status',
+        type: 'Select',
+        props: {
+          label: 'Status',
+          options: [
+            { value: 'open', label: 'Open' },
+            { value: 'supported', label: 'Supported' },
+            { value: 'rejected', label: 'Rejected' },
+          ],
+          value: '',
+        },
+      },
+      {
+        id: 'uwm-event-revision-basis',
+        type: 'TextInput',
+        props: { placeholder: 'Evidence basis for this revision', value: '', multiline: true },
+      },
+      {
+        id: 'uwm-event-revision-save',
+        type: 'Button',
+        props: { children: 'Save revision', variant: 'solid', size: 'l', disabled: true },
+      },
+    ],
+    dataBindings: {
+      ...list.dataBindings,
+      'uwm-event-revision-status': {
+        componentId: 'uwm-event-revision-status',
+        componentType: 'Select',
+        props: { value: { value: draft('revisionStatus') } },
+        events: {
+          valueChange: [
+            setDraft('revisionStatus', {
+              capability: 'select.valueChange',
+              path: 'payload.value',
+            }),
+          ],
+        },
+      },
+      'uwm-event-revision-basis': {
+        componentId: 'uwm-event-revision-basis',
+        componentType: 'TextInput',
+        props: { value: { value: draft('revisionBasis') } },
+        events: {
+          changeText: [
+            setDraft('revisionBasis', {
+              capability: 'textInput.changeText',
+              path: 'payload.value',
+            }),
+          ],
+        },
+      },
+      'uwm-event-revision-save': {
+        componentId: 'uwm-event-revision-save',
+        componentType: 'Button',
+        props: {
+          disabled: {
+            value: unlessFilled(['revisionId', 'revisionStatus', 'revisionBasis']),
+          },
+        },
+        events: {
+          press: [
+            {
+              target: {
+                capability: UWM_EVENT_OPERATIONS.reviseHypothesis,
+                input: {
+                  params: { kind: 'object', fields: { id: draft('revisionId') } },
+                  body: {
+                    kind: 'object',
+                    fields: {
+                      status: draft('revisionStatus'),
+                      basis: draft('revisionBasis'),
+                    },
+                  },
+                },
+              },
+            },
+            { target: loader },
+          ],
+        },
+      },
+    },
+  };
+}
+
+/*** Read one revision draft value; an unset draft reads as empty. */
+function draft(name: string): BindingExpression {
+  return {
+    kind: 'fallback',
+    value: { capability: 'state.uwmEvents', path: name },
+    fallback: literal(''),
+  };
+}
+
+/*** Keep one revision draft value in session state. */
+function setDraft(name: string, value: BindingExpression): EventBinding {
+  return {
+    target: { capability: 'state.set', input: { path: literal(`uwmEvents.${name}`), value } },
+  };
+}
+
+/*** Disable saving until every named draft holds a non-blank value. */
+function unlessFilled(names: readonly string[]): BindingExpression {
+  return names.reduceRight<BindingExpression>(
+    (rest, name) => ({
+      kind: 'lookup',
+      source: { kind: 'transform', value: draft(name), transforms: ['trim', 'length'] },
+      cases: [{ key: 0, value: literal(true) }],
+      fallback: rest,
+    }),
+    literal(false),
+  );
+}
