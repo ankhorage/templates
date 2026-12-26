@@ -1,39 +1,4 @@
-import type { DataOperationIntent, DataOperationMethod } from '@ankhorage/contracts/data';
-
-/**
- * The host operations this template binds, as published by the trusted Urban Water Monitor host of
- * `@ankhorage/projects`. They are restated as declarative data because that package depends on this
- * one; each operation id equals its capability id.
- */
-export const DATA_EXCHANGE_HOST_OPERATIONS: readonly {
-  readonly id: `projects.uwm.${string}`;
-  readonly intent: DataOperationIntent;
-  readonly method: DataOperationMethod;
-  readonly path: string;
-  readonly query: readonly string[];
-}[] = [
-  {
-    id: 'projects.uwm.files.upload',
-    intent: 'create',
-    method: 'POST',
-    path: '/files',
-    query: [],
-  },
-  {
-    id: 'projects.uwm.files.download',
-    intent: 'read',
-    method: 'GET',
-    path: '/files',
-    query: ['uri'],
-  },
-  {
-    id: 'projects.uwm.science.export',
-    intent: 'read',
-    method: 'GET',
-    path: '/exports',
-    query: ['resource', 'format', 'representation'],
-  },
-];
+import { UWM_FILE_UPLOAD_POLICY } from '@ankhorage/projects';
 
 /** Upload limits of the host: accepted media types and the largest decoded file. */
 export const DATA_EXCHANGE_UPLOAD = {
@@ -49,7 +14,7 @@ export const DATA_EXCHANGE_UPLOAD = {
     'text/csv',
     'text/plain',
   ].join(','),
-  maxSizeBytes: 10 * 1024 * 1024,
+  maxSizeBytes: UWM_FILE_UPLOAD_POLICY.maximumDecodedByteLength,
 } as const;
 
 /** Collections the host exports, with their labels. */

@@ -9,9 +9,9 @@ import { literal } from './literal.js';
 export default function createPreparedLink(input: {
   readonly id: string;
   readonly href: BindingExpression;
-  readonly label: BindingExpression;
+  readonly fileName: BindingExpression;
 }): ScreenPart {
-  const { id, label } = input;
+  const { id } = input;
   const href: BindingExpression = { kind: 'fallback', value: input.href, fallback: literal('') };
   return {
     nodes: [
@@ -33,7 +33,8 @@ export default function createPreparedLink(input: {
       ...createBinding(id, 'Link', {
         props: {
           href,
-          children: { kind: 'string', parts: [literal('Download '), label] },
+          downloadFilename: input.fileName,
+          children: { kind: 'string', parts: [literal('Download '), input.fileName] },
         },
       }),
     },

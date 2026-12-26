@@ -6,9 +6,7 @@ import { createNode } from './createNode.js';
 import createOperationError from './createOperationError.js';
 import createPreparedLink from './createPreparedLink.js';
 import { createPressAction } from './createPressAction.js';
-import { createSetStateAction } from './createSetStateAction.js';
 import { literal } from './literal.js';
-import { readState } from './readState.js';
 
 const DOWNLOAD = 'api.urban-water-monitor.projects.uwm.files.download';
 
@@ -20,8 +18,8 @@ export default function createFileDownloads(sections: readonly RecordSection[]):
   const lists = sections.map(createFileList);
   const link = createPreparedLink({
     id: 'data-download-link',
-    href: { capability: DOWNLOAD, result: 'dataExchange.download', path: 'data.url' },
-    label: readState('dataExchange.downloadName', ''),
+    href: { capability: DOWNLOAD, result: 'dataExchange.download', path: 'url' },
+    fileName: { capability: DOWNLOAD, result: 'dataExchange.download', path: 'fileName' },
   });
   const failure = createOperationError('data-download-failure');
 
@@ -56,7 +54,6 @@ function createFileList(section: RecordSection, index: number): ScreenPart {
     id: `${id}-prepare`,
     props: { children: 'Prepare download', variant: 'outline', size: 's' },
     actions: [
-      createSetStateAction('dataExchange.downloadName', field('file_name')),
       {
         target: {
           capability: DOWNLOAD,

@@ -1,5 +1,3 @@
-import type { BindingExpression } from '@ankhorage/contracts';
-
 import {
   DATA_EXCHANGE_EXPORT_RESOURCES,
   DATASET_REPRESENTATIONS,
@@ -51,29 +49,16 @@ export default function createExportForm(): ScreenPart {
     representation: readState('dataExchange.representation', 'raw'),
     format: readState('dataExchange.format', 'csv'),
   };
-  const name: BindingExpression = {
-    kind: 'string',
-    parts: [
-      selection.resource,
-      { kind: 'literal', value: ' · ' },
-      selection.representation,
-      { kind: 'literal', value: ' · ' },
-      selection.format,
-    ],
-  };
   const prepare = createPressAction({
     type: 'Button',
     id: 'data-export-prepare',
     props: { children: 'Prepare export', variant: 'solid' },
-    actions: [
-      createSetStateAction('dataExchange.exportName', name),
-      { target: { capability: EXPORT, input: selection, result: 'dataExchange.export' } },
-    ],
+    actions: [{ target: { capability: EXPORT, input: selection, result: 'dataExchange.export' } }],
   });
   const link = createPreparedLink({
     id: 'data-export-link',
     href: { capability: EXPORT, result: 'dataExchange.export', path: 'url' },
-    label: readState('dataExchange.exportName', ''),
+    fileName: { capability: EXPORT, result: 'dataExchange.export', path: 'fileName' },
   });
   const failure = createOperationError('data-export-failure');
 

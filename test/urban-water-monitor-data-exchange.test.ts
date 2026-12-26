@@ -227,8 +227,11 @@ test('sharing and publishing copy the chosen version and leave server fields out
   });
 });
 
-test('exports and downloads ask the host and link only to what it returned', async () => {
-  const app = createHarness({ 'projects.uwm.science.export': { url: 'blob:export' } });
+test('exports and downloads bind the host operation result and returned filename to the ZORA link', async () => {
+  const app = createHarness({
+    'projects.uwm.files.download': { fileName: 'river.csv', url: 'blob:download' },
+    'projects.uwm.science.export': { fileName: 'uwm-export.csv', url: 'blob:export' },
+  });
 
   await app.fireAsync('data-export-prepare', 'button.press');
   await app.fireAsync(
@@ -248,8 +251,16 @@ test('exports and downloads ask the host and link only to what it returned', asy
     { operationId: 'projects.uwm.files.download', input: { uri: 'uwm-file://scope/abc.csv' } },
   ]);
   expect(feature.dataBindings['data-download-link']?.props?.href?.value).toMatchObject({
-    value: { path: 'data.url', result: 'dataExchange.download' },
+    value: { path: 'url', result: 'dataExchange.download' },
     fallback: { value: '' },
+  });
+  expect(feature.dataBindings['data-download-link']?.props?.downloadFilename?.value).toMatchObject({
+    path: 'fileName',
+    result: 'dataExchange.download',
+  });
+  expect(feature.dataBindings['data-export-link']?.props?.downloadFilename?.value).toMatchObject({
+    path: 'fileName',
+    result: 'dataExchange.export',
   });
 });
 
