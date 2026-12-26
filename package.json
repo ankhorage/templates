@@ -1,6 +1,6 @@
 {
   "name": "@ankhorage/templates",
-  "version": "13.33.0",
+  "version": "13.34.0",
   "description": "Portable Ankhorage app templates, presets, and manifest authoring helpers.",
   "keywords": [
     "ankhorage",
@@ -272,7 +272,7 @@
     "devtools:knip:check": "ankh devtools knip check",
     "devtools:lint:apply": "ankh devtools lint apply",
     "devtools:lint:check": "ankh devtools lint check",
-    "docs": "bunx @ankhorage/paradox@0.1.16 && ankhorage-prettier --write docs README.md",
+    "docs": "bunx @ankhorage/paradox@0.1.16 && bun run devtools:format:apply",
     "templates:catalog": "bun .agents/skills/zora-designer/scripts/generate-template-catalog.ts .",
     "test": "bun test --path-ignore-patterns 'test/grossmeister.chromium.test.ts' && bun run test:packed-consumer",
     "test:chromium": "bun test ./test/grossmeister.chromium.test.ts",
@@ -289,12 +289,12 @@
     "@ankhorage/runtime": "^6.8.16",
     "@ankhorage/structure": "^0.5.1",
     "@ankhorage/utility": "^1.14.0",
-    "@ankhorage/zora": "^36.2.2"
+    "@ankhorage/zora": "^36.2.3"
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.53",
     "@ankhorage/devtools": "^3.4.61",
-    "@ankhorage/doctor": "^0.16.58",
+    "@ankhorage/doctor": "^0.16.59",
     "@ankhorage/paradox": "^0.7.8",
     "@techstark/opencv-js": "^5.0.0-release.1",
     "@types/bun": "^1.4.5",

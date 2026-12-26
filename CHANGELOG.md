@@ -1,5 +1,28 @@
 # @ankhorage/templates
 
+## 13.34.0
+
+### Minor Changes
+
+- 8455729: Extend the canonical media pool with device import, stored-asset replacement and storage previews.
+  Hosts opt in with the `mediaImport` and `mediaReplace` capabilities and supply resolved preview URIs
+  through `mediaUris`; without them the controls stay explicitly unavailable.
+
+### Patch Changes
+
+- 3697173: Update dependencies: `@ankhorage/zora`.
+- a1065b7: Update dependencies: `@ankhorage/navigator`.
+- 3b2c715: Update dependencies: `@ankhorage/contracts`.
+- 0732d51: Update dependencies: `@ankhorage/runtime`.
+- 8c7a305: Update dependencies: `@ankhorage/navigator`.
+- ee990d3: Update dependencies: `@ankhorage/runtime`.
+- ae26d09: Update dependencies: `@ankhorage/data-sources`.
+- d706d87: Update dependencies: `@ankhorage/doctor`, `@ankhorage/runtime`, `@ankhorage/zora`.
+- 5d16605: Update dependencies: `@ankhorage/runtime`.
+- 9b48ab7: Update dependencies: `@ankhorage/zora`.
+- bb4b4a4: Update dependencies: `@ankhorage/runtime`.
+- 9232e62: Update dependencies: `@ankhorage/capability`.
+
 ## 13.33.0
 
 ### Minor Changes
