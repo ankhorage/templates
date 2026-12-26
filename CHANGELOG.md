@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.39.1
+
+### Patch Changes
+
+- e026a50: Update dependencies: `@ankhorage/contracts`, `@ankhorage/data-sources`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
 ## 13.39.0
 
 ### Minor Changes
