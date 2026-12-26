@@ -16,6 +16,7 @@ import type {
 import { collectMediaAssetUsages } from './collectMediaAssetUsages.js';
 import { combineAnkhAuthoringInputs } from './combineAnkhAuthoringInputs.js';
 import { createAnkhAuthoringActionControl } from './createAnkhAuthoringActionControl.js';
+import { createAnkhAuthoringFeedback } from './createAnkhAuthoringFeedback.js';
 import { listMediaAssets } from './listMediaAssets.js';
 import { toStructureValue } from './toStructureValue.js';
 
@@ -37,12 +38,25 @@ export function createAnkhMediaPoolInputs(input: MediaPoolInput): AnkhAuthoringI
   const assets = listMediaAssets(manifest);
   const stored = assets.filter((asset) => asset.source.kind === 'storage');
   const unused = assets.filter((asset) => collectMediaAssetUsages(manifest, asset.id).length === 0);
-  return combineAnkhAuthoringInputs([
-    registerInput(input),
-    importInput(input),
-    ...stored.map((asset) => replaceInput(input, asset)),
-    ...unused.map((asset) => removeInput(input, asset.id, asset.name)),
-  ]);
+  return withFeedback(
+    combineAnkhAuthoringInputs([
+      registerInput(input),
+      importInput(input),
+      ...stored.map((asset) => replaceInput(input, asset)),
+      ...unused.map((asset) => removeInput(input, asset.id, asset.name)),
+    ]),
+  );
+}
+
+/*** Lead the rendered controls with failure feedback; a read-only pool has nothing to report. */
+function withFeedback(fragment: AnkhAuthoringInputFragment): AnkhAuthoringInputFragment {
+  if (fragment.nodes.length === 0) return fragment;
+  const feedback = createAnkhAuthoringFeedback('ankh-media-feedback');
+  return {
+    ...fragment,
+    bindings: withOwnProperty(fragment.bindings, feedback.node.id, feedback.binding),
+    nodes: [feedback.node, ...fragment.nodes],
+  };
 }
 
 /*** Edit the host draft through generic ZORA controls and submit it as one registration request. */

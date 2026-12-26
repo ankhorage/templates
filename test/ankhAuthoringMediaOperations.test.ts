@@ -1,5 +1,13 @@
 import { expect, test } from 'bun:test';
 
+import {
+  createRuntimeEventOperationBindingContext,
+  createRuntimeEventOperationLifecycle,
+  IDLE_RUNTIME_EVENT_OPERATION_STATE,
+  resolveRuntimeBindingExpression,
+  type RuntimeEventOperationState,
+} from '@ankhorage/runtime';
+
 import { resolveTemplate } from '../src';
 import {
   applyAnkhMediaDraftMutation,
@@ -66,6 +74,36 @@ test('composes generic controls and exact operation requests under supplied auth
   ]);
 });
 
+test('shows only Runtime failure messages above the media pool controls', async () => {
+  const authored = configure({ ...authority, mediaDraft });
+  const nodes = authored.screens.media?.children ?? [];
+  const text = authored.dataBindings['ankh-media-feedback']?.props?.text?.value;
+  if (text === undefined) throw new Error('Media feedback is not bound.');
+
+  expect(nodes[3]).toEqual({ id: 'ankh-media-feedback', type: 'Text' });
+
+  let state: RuntimeEventOperationState = IDLE_RUNTIME_EVENT_OPERATION_STATE;
+  const lifecycle = createRuntimeEventOperationLifecycle((next) => {
+    state = next;
+  });
+  const shown = () =>
+    resolveRuntimeBindingExpression(text, {
+      context: createRuntimeEventOperationBindingContext(undefined, state),
+    });
+  const start = () => {
+    const invocation = lifecycle.start({ capability: 'storage.upload', nodeId: 'import' });
+    if (invocation === undefined) throw new Error('The operation did not start.');
+    return invocation;
+  };
+
+  expect(await shown()).toBe('');
+  lifecycle.fail(start(), 'The operation could not be completed. Please try again.');
+  expect(await shown()).toBe('The operation could not be completed. Please try again.');
+  // A cancelled picker is an `ok` host result, which Runtime settles as success.
+  lifecycle.succeed(start());
+  expect(await shown()).toBe('');
+});
+
 test('keeps the media pool read-only without authority or context', () => {
   for (const partial of [
     {},
@@ -77,6 +115,7 @@ test('keeps the media pool read-only without authority or context', () => {
 
     expect(types).not.toContain('Button');
     expect(types).not.toContain('TextInput');
+    expect(authored.dataBindings['ankh-media-feedback']).toBeUndefined();
     expect(
       authored.authoringInputs.map(({ operation, availability }) => [operation, availability]),
     ).toEqual([
