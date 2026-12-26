@@ -1020,20 +1020,21 @@ const CONNECTION_PROVIDER_LABELS = {
   pinterest: 'Pinterest',
 };
 /** Platform symbols of connection providers and publication providers. */
-const PROVIDER_ICON_NAMES = {
-  facebook: 'logo-facebook',
-  'facebook-login': 'logo-facebook',
-  instagram: 'logo-instagram',
-  'instagram-login': 'logo-instagram',
-  linkedin: 'logo-linkedin',
-  pinterest: 'logo-pinterest',
-};
+const PROVIDER_ICONS = {
+  facebook: { name: 'logo-facebook', provider: 'Ionicons' },
+  'facebook-login': { name: 'logo-facebook', provider: 'Ionicons' },
+  instagram: { name: 'logo-instagram', provider: 'Ionicons' },
+  'instagram-login': { name: 'logo-instagram', provider: 'Ionicons' },
+  linkedin: { name: 'logo-linkedin', provider: 'Ionicons' },
+  pinterest: { name: 'logo-pinterest', provider: 'Ionicons' },
+} as const;
 const ADD_ICON = { name: 'add', provider: 'Ionicons' };
 const CONNECTION_STATUS_COLORS = {
   connected: 'success',
   disconnected: 'neutral',
   'reconnect-required': 'warning',
 };
+const UNCONNECTED_STATUS_COLORS = { 'Not connected': 'neutral' };
 const CONNECTION_HEALTH_COLORS = {
   active: 'success',
   expired: 'danger',
@@ -1041,6 +1042,23 @@ const CONNECTION_HEALTH_COLORS = {
   'provider-unavailable': 'warning',
   'reconnect-required': 'warning',
   revoked: 'danger',
+};
+const PUBLICATION_STATUS_COLORS = {
+  cancelled: 'neutral',
+  draft: 'neutral',
+  failed: 'danger',
+  pending: 'warning',
+  running: 'info',
+  succeeded: 'success',
+  timed_out: 'danger',
+  waiting_for_approval: 'warning',
+};
+const APPROVAL_STATUS_COLORS = {
+  approved: 'success',
+  cancelled: 'neutral',
+  expired: 'warning',
+  pending: 'warning',
+  rejected: 'danger',
 };
 const COMPOSER_STATUS_COLORS = {
   Approved: 'success',
@@ -1226,7 +1244,11 @@ function providerLabel(source: BindingExpression, fallback = 'Channel'): Binding
 
 /*** Resolve the platform symbol name of a connection or publication provider. */
 function providerIconName(source: BindingExpression): BindingExpression {
-  return valueLabel(source, PROVIDER_ICON_NAMES, 'share-social-outline');
+  return valueLabel(
+    source,
+    Object.fromEntries(Object.entries(PROVIDER_ICONS).map(([key, icon]) => [key, icon.name])),
+    'share-social-outline',
+  );
 }
 
 /*** Resolve the Button icon of a connection provider. */
@@ -1234,9 +1256,9 @@ function providerButtonIcon(source: BindingExpression): BindingExpression {
   return {
     kind: 'lookup',
     source,
-    cases: Object.entries(PROVIDER_ICON_NAMES).map(([key, name]) => ({
+    cases: Object.entries(PROVIDER_ICONS).map(([key, value]) => ({
       key,
-      value: literal({ name, provider: 'Ionicons' }),
+      value: literal(value),
     })),
     fallback: literal({ name: 'share-social-outline', provider: 'Ionicons' }),
   };
@@ -1531,6 +1553,11 @@ function timeLine(value: string) {
 /*** Describe one stacked status badge of a narrow table row. */
 function badgeLine(label: string, labels: Readonly<Record<string, string>>) {
   return { kind: 'badge' as const, label, labels, variant: 'soft' as const };
+}
+
+/*** Describe a platform cell through ZORA's value-keyed icon presentation. */
+function providerIconCell(labels: Readonly<Record<string, string>>) {
+  return { kind: 'icon' as const, value: 'provider', icons: PROVIDER_ICONS, labels };
 }
 
 /*** Draw one platform symbol; the name follows the bound provider. */
@@ -3126,12 +3153,7 @@ function channelListPane(): UiNode {
                 {
                   id: 'provider',
                   header: 'Platform',
-                  cell: {
-                    kind: 'text',
-                    value: 'provider',
-                    labels: CONNECTION_PROVIDER_LABELS,
-                    weight: 'bold',
-                  },
+                  cell: providerIconCell(CONNECTION_PROVIDER_LABELS),
                   minWidth: 130,
                 },
                 {
@@ -3157,6 +3179,7 @@ function channelListPane(): UiNode {
                   cell: {
                     kind: 'badge',
                     label: 'status',
+                    colors: CONNECTION_STATUS_COLORS,
                     labels: CONNECTION_STATUS_LABELS,
                     variant: 'soft',
                   },
@@ -3187,13 +3210,18 @@ function channelListPane(): UiNode {
                 {
                   id: 'provider',
                   header: 'Platform',
-                  cell: { kind: 'text', value: 'provider', weight: 'bold' },
+                  cell: providerIconCell(CONNECTION_PROVIDER_LABELS),
                   minWidth: 130,
                 },
                 {
                   id: 'status',
                   header: 'Status',
-                  cell: { kind: 'badge', label: 'status', variant: 'soft' },
+                  cell: {
+                    kind: 'badge',
+                    label: 'status',
+                    colors: UNCONNECTED_STATUS_COLORS,
+                    variant: 'soft',
+                  },
                   minWidth: 120,
                 },
                 {
@@ -3960,6 +3988,7 @@ function calendarColumn(): UiNode {
           density: 'compact',
           eventPresentation: { thumbnail: 'metadata.url', title: 'title' },
           timeZone: 'Europe/Zurich',
+          weekLayout: 'fit',
           weekStartsOn: 1,
         },
       },
@@ -3979,7 +4008,7 @@ function calendarColumn(): UiNode {
                 id: 'channel',
                 header: 'Channel',
                 minWidth: 140,
-                cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
+                cell: providerIconCell(SOCIAL_PROVIDER_LABELS),
               },
               {
                 id: 'plannedAt',
@@ -3994,6 +4023,7 @@ function calendarColumn(): UiNode {
                 cell: {
                   kind: 'badge',
                   label: 'approval',
+                  colors: APPROVAL_STATUS_COLORS,
                   labels: APPROVAL_LABELS,
                   variant: 'soft',
                 },
@@ -4005,6 +4035,7 @@ function calendarColumn(): UiNode {
                 cell: {
                   kind: 'badge',
                   label: 'status',
+                  colors: PUBLICATION_STATUS_COLORS,
                   labels: RUN_PROGRESS_LABELS,
                   variant: 'soft',
                 },
@@ -4054,7 +4085,7 @@ function historyColumn(): UiNode {
                 id: 'channel',
                 header: 'Channel',
                 minWidth: 140,
-                cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
+                cell: providerIconCell(SOCIAL_PROVIDER_LABELS),
               },
               {
                 id: 'plannedAt',
@@ -4104,6 +4135,7 @@ function historyColumn(): UiNode {
                 cell: {
                   kind: 'badge',
                   label: 'approvalStatus',
+                  colors: APPROVAL_STATUS_COLORS,
                   labels: APPROVAL_LABELS,
                   variant: 'soft',
                 },
@@ -4115,6 +4147,7 @@ function historyColumn(): UiNode {
                 cell: {
                   kind: 'badge',
                   label: 'status',
+                  colors: PUBLICATION_STATUS_COLORS,
                   labels: PUBLICATION_STATUS_LABELS,
                   variant: 'soft',
                 },
@@ -4573,7 +4606,7 @@ function postPublicationHistory(): UiNode {
                     id: 'channel',
                     header: 'Channel',
                     minWidth: 120,
-                    cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
+                    cell: providerIconCell(SOCIAL_PROVIDER_LABELS),
                   },
                   {
                     id: 'plannedAt',
@@ -4588,6 +4621,7 @@ function postPublicationHistory(): UiNode {
                     cell: {
                       kind: 'badge',
                       label: 'approval',
+                      colors: APPROVAL_STATUS_COLORS,
                       labels: APPROVAL_LABELS,
                       variant: 'soft',
                     },
@@ -4599,6 +4633,7 @@ function postPublicationHistory(): UiNode {
                     cell: {
                       kind: 'badge',
                       label: 'status',
+                      colors: PUBLICATION_STATUS_COLORS,
                       labels: PUBLICATION_STATUS_LABELS,
                       variant: 'soft',
                     },
@@ -7047,7 +7082,7 @@ function contentScreen(): ScreenSpec {
                         id: 'channel',
                         header: 'Channel',
                         minWidth: 140,
-                        cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
+                        cell: providerIconCell(SOCIAL_PROVIDER_LABELS),
                       },
                       {
                         id: 'plannedAt',
@@ -7061,6 +7096,7 @@ function contentScreen(): ScreenSpec {
                         cell: {
                           kind: 'badge',
                           label: 'status',
+                          colors: PUBLICATION_STATUS_COLORS,
                           labels: PUBLICATION_STATUS_LABELS,
                           variant: 'soft',
                         },
@@ -7390,7 +7426,7 @@ function approvalInboxPane(): UiNode {
                 id: 'channel',
                 header: 'Channel',
                 minWidth: 120,
-                cell: { kind: 'text', value: 'provider', labels: SOCIAL_PROVIDER_LABELS },
+                cell: providerIconCell(SOCIAL_PROVIDER_LABELS),
               },
               {
                 id: 'scheduled',
@@ -7405,6 +7441,7 @@ function approvalInboxPane(): UiNode {
                 cell: {
                   kind: 'badge',
                   label: 'approval',
+                  colors: APPROVAL_STATUS_COLORS,
                   labels: APPROVAL_LABELS,
                   variant: 'soft',
                 },

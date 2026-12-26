@@ -20,7 +20,11 @@ test('Social Media Manager Calendar keeps publications at any hour visible', () 
   if (root === undefined) throw new Error('Missing Social Media Manager calendar screen.');
   const calendar = findNode(root, 'calendar-schedule');
 
-  expect(calendar?.props).toMatchObject({ view: 'week', timeZone: 'Europe/Zurich' });
+  expect(calendar?.props).toMatchObject({
+    view: 'week',
+    timeZone: 'Europe/Zurich',
+    weekLayout: 'fit',
+  });
   expect(calendar?.props).not.toHaveProperty('visibleTimeRange');
   expect(manifest.dataBindings?.['calendar-schedule']?.props?.events).toMatchObject({
     value: {
