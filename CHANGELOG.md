@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.39.0
+
+### Minor Changes
+
+- fc251c9: Expose official Urban Water Monitor environmental source descriptors and composition bindings.
+
 ## 13.38.0
 
 ### Minor Changes

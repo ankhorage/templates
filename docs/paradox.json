@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.38.0",
+      "value": "v13.39.0",
       "color": "cb3837"
     },
     {
@@ -1468,6 +1468,7 @@
         "createScreen",
         "CreateScreenResult",
         "createTemplateArtifact",
+        "createUrbanWaterMonitorOfficialEnvironmentalDataSources",
         "createUrlMediaAsset",
         "DESIGN_DENSITIES",
         "DESIGN_SHAPES",
@@ -1531,6 +1532,8 @@
         "upsertBindingProp",
         "upsertMediaAsset",
         "upsertScreen",
+        "UrbanWaterMonitorEnvironmentalBinding",
+        "UrbanWaterMonitorOfficialEnvironmentalDataSources",
         "UrlMediaAssetResult",
         "UrlMediaRegistrationResult",
         "validateTemplateManifest"
@@ -1826,6 +1829,16 @@
       ],
       "exports": [
         "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "createUrbanWaterMonitorOfficialEnvironmentalDataSources",
+        "UrbanWaterMonitorEnvironmentalBinding",
+        "UrbanWaterMonitorOfficialEnvironmentalDataSources"
       ]
     },
     {
@@ -5115,6 +5128,35 @@
       "structuredRows": []
     },
     {
+      "name": "createUrbanWaterMonitorOfficialEnvironmentalDataSources",
+      "description": "Compose the released official environmental-source descriptors and their explicit UWM targets.\n\nThe returned bindings are composition inputs, not live reads or a persistence pipeline. A host\nexecutes the declared capability, keeps the provider result and its attribution intact, resolves\nthe internal source-dataset association, and only then invokes the target create operation.",
+      "isReadme": false,
+      "examples": [],
+      "kind": "function",
+      "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts",
+        "line": 34,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "UrbanWaterMonitorOfficialEnvironmentalDataSources"
+      ],
+      "signatures": [
+        {
+          "label": "() => UrbanWaterMonitorOfficialEnvironmentalDataSources",
+          "parameters": [],
+          "returnType": "UrbanWaterMonitorOfficialEnvironmentalDataSources",
+          "returnDescription": null
+        }
+      ],
+      "members": [],
+      "structuredRows": []
+    },
+    {
       "name": "createUrlMediaAsset",
       "description": "Create a URL-backed media asset after validating and normalizing its credential-free HTTP URL.",
       "isReadme": false,
@@ -7486,6 +7528,92 @@
         }
       ],
       "members": [],
+      "structuredRows": []
+    },
+    {
+      "name": "UrbanWaterMonitorEnvironmentalBinding",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts",
+        "line": 14,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [],
+      "signatures": [],
+      "members": [
+        {
+          "name": "capability",
+          "kind": "property",
+          "type": "`api.${string}.${string}`",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "evidenceClass",
+          "kind": "property",
+          "type": "\"measured\" | \"modelled\" | \"source-metadata\"",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "freshness",
+          "kind": "property",
+          "type": "\"provider-reported\" | \"unavailable\"",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "targetOperation",
+          "kind": "property",
+          "type": "`api.urban-water-monitor.${string}.create`",
+          "required": true,
+          "description": null
+        }
+      ],
+      "structuredRows": []
+    },
+    {
+      "name": "UrbanWaterMonitorOfficialEnvironmentalDataSources",
+      "description": null,
+      "isReadme": false,
+      "examples": [],
+      "kind": "type",
+      "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts",
+        "line": 22,
+        "column": 1
+      },
+      "exportPaths": [
+        "src/index.ts"
+      ],
+      "relatedSymbols": [
+        "UrbanWaterMonitorEnvironmentalBinding"
+      ],
+      "signatures": [],
+      "members": [
+        {
+          "name": "apis",
+          "kind": "property",
+          "type": "ApiDefinitionRegistry",
+          "required": true,
+          "description": null
+        },
+        {
+          "name": "bindings",
+          "kind": "property",
+          "type": "Readonly<Record<string, UrbanWaterMonitorEnvironmentalBinding>>",
+          "required": true,
+          "description": null
+        }
+      ],
       "structuredRows": []
     },
     {
@@ -11670,6 +11798,24 @@
       }
     },
     {
+      "name": "createUrbanWaterMonitorOfficialEnvironmentalDataSources",
+      "description": "Compose the released official environmental-source descriptors and their explicit UWM targets.\n\nThe returned bindings are composition inputs, not live reads or a persistence pipeline. A host\nexecutes the declared capability, keeps the provider result and its attribution intact, resolves\nthe internal source-dataset association, and only then invokes the target create operation.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts",
+        "line": 34,
+        "column": 1
+      }
+    },
+    {
+      "name": "binding",
+      "description": "Name a released external operation and the only compatible internal UWM create capability.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts",
+        "line": 127,
+        "column": 1
+      }
+    },
+    {
       "name": "createUrbanWaterMonitorDatabase",
       "description": "Create the declarative Urban Water Monitor data source and internal REST database operations.",
       "sourceLocation": {
@@ -15198,6 +15344,14 @@
     },
     {
       "kind": "export",
+      "name": "createUrbanWaterMonitorOfficialEnvironmentalDataSources",
+      "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts",
+      "symbolName": "createUrbanWaterMonitorOfficialEnvironmentalDataSources",
+      "description": "Compose the released official environmental-source descriptors and their explicit UWM targets.\n\nThe returned bindings are composition inputs, not live reads or a persistence pipeline. A host\nexecutes the declared capability, keeps the provider result and its attribution intact, resolves\nthe internal source-dataset association, and only then invokes the target create operation.",
+      "isReadme": false
+    },
+    {
+      "kind": "export",
       "name": "createUrlMediaAsset",
       "sourcePath": "src/authoring/createUrlMediaAsset.ts",
       "symbolName": "createUrlMediaAsset",
@@ -15523,6 +15677,11 @@
       {
         "fromPath": "src/index.ts",
         "toPath": "src/templates/catalog.ts",
+        "sourcePath": "src/index.ts"
+      },
+      {
+        "fromPath": "src/index.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts",
         "sourcePath": "src/index.ts"
       },
       {
@@ -23004,6 +23163,60 @@
         "toSymbol": "mapImage",
         "callExpression": "mapImage",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "createUrbanWaterMonitorOfficialEnvironmentalDataSources",
+        "toSymbol": "createBafuHydrologyApi",
+        "callExpression": "createBafuHydrologyApi",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts"
+      },
+      {
+        "fromSymbol": "createUrbanWaterMonitorOfficialEnvironmentalDataSources",
+        "toSymbol": "createBafuNawaTrendApi",
+        "callExpression": "createBafuNawaTrendApi",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts"
+      },
+      {
+        "fromSymbol": "createUrbanWaterMonitorOfficialEnvironmentalDataSources",
+        "toSymbol": "createMeteoSwissStacApi",
+        "callExpression": "createMeteoSwissStacApi",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts"
+      },
+      {
+        "fromSymbol": "createUrbanWaterMonitorOfficialEnvironmentalDataSources",
+        "toSymbol": "createGeoAdminRestApi",
+        "callExpression": "createGeoAdminRestApi",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts"
+      },
+      {
+        "fromSymbol": "createUrbanWaterMonitorOfficialEnvironmentalDataSources",
+        "toSymbol": "createGeoAdminWmsApi",
+        "callExpression": "createGeoAdminWmsApi",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts"
+      },
+      {
+        "fromSymbol": "createUrbanWaterMonitorOfficialEnvironmentalDataSources",
+        "toSymbol": "createZurichHydrometricStationsApi",
+        "callExpression": "createZurichHydrometricStationsApi",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts"
+      },
+      {
+        "fromSymbol": "createUrbanWaterMonitorOfficialEnvironmentalDataSources",
+        "toSymbol": "createOpenDataSwissCkanApi",
+        "callExpression": "createOpenDataSwissCkanApi",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts"
+      },
+      {
+        "fromSymbol": "createUrbanWaterMonitorOfficialEnvironmentalDataSources",
+        "toSymbol": "createDatalakesApi",
+        "callExpression": "createDatalakesApi",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts"
+      },
+      {
+        "fromSymbol": "createUrbanWaterMonitorOfficialEnvironmentalDataSources",
+        "toSymbol": "binding",
+        "callExpression": "binding",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts"
       },
       {
         "fromSymbol": "createUrbanWaterMonitorDatabase",
@@ -31236,6 +31449,26 @@
         "fromSymbol": "TemplateDefinition",
         "toType": "AppManifest",
         "sourcePath": "src/templates/catalog.ts"
+      },
+      {
+        "fromSymbol": "createUrbanWaterMonitorOfficialEnvironmentalDataSources",
+        "toType": "UrbanWaterMonitorOfficialEnvironmentalDataSources",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts"
+      },
+      {
+        "fromSymbol": "UrbanWaterMonitorOfficialEnvironmentalDataSources",
+        "toType": "ApiDefinitionRegistry",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts"
+      },
+      {
+        "fromSymbol": "UrbanWaterMonitorOfficialEnvironmentalDataSources",
+        "toType": "Readonly",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts"
+      },
+      {
+        "fromSymbol": "UrbanWaterMonitorOfficialEnvironmentalDataSources",
+        "toType": "UrbanWaterMonitorEnvironmentalBinding",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts"
       },
       {
         "fromSymbol": "InsertManifestUiNodeInput",
