@@ -1,5 +1,13 @@
 # @ankhorage/templates
 
+## 13.35.3
+
+### Patch Changes
+
+- dd1a61d: Social Media Manager: give the workspace header a layered workspace symbol, lay out the compact More
+  header and destinations like the approved reference, and draw the sidebar artwork for the full-height
+  sidebar.
+
 ## 13.35.2
 
 ### Patch Changes
