@@ -1,26 +1,108 @@
 import { expect, test } from 'bun:test';
 
-import { channel, createHost, draft, type } from './socialMediaManagerComposerHost';
+import { channel, createHost, draft, tick, type } from './socialMediaManagerComposerHost';
 
-test('Using an asset autosaves and keeps the title, caption, and destination of a new post', async () => {
+const SELECTED_ASSET = {
+  previewUrl: 'https://media.example.test/9',
+  selectedMediaId: 'media-9',
+};
+
+test('Attaching an asset updates only the image of the named saved draft', async () => {
   const host = createHost(
     {},
     {
-      draft: { title: 'Launch', text: 'Caption', ...channel },
-      library: { previewUrl: 'https://media.example.test/9', selectedMediaId: 'media-9' },
+      draft: { id: 'draft-7', revision: 4, title: 'Launch', text: 'Caption', ...channel },
+      library: SELECTED_ASSET,
     },
   );
 
+  expect(host.prop('library-attach-region', 'when')).toBe(true);
+  expect(host.prop('library-use-in-post', 'children')).toBe('Attach to “Launch”');
+
   await host.dispatch('library-use-in-post');
 
-  expect(host.operations()).toEqual(['drafts.create']);
-  expect(host.read('draft')).toMatchObject({
-    title: 'Launch',
-    text: 'Caption',
-    mediaId: 'media-9',
-    ...channel,
-  });
+  expect(host.calls.filter(({ operation }) => operation.startsWith('drafts.'))).toEqual([
+    {
+      operation: 'drafts.update',
+      input: {
+        draftId: 'draft-7',
+        body: {
+          expectedRevision: 4,
+          content: {
+            title: 'Launch',
+            text: 'Caption',
+            mediaIds: ['media-9'],
+            destinations: [{ ...channel, text: 'Caption', mediaIds: ['media-9'] }],
+          },
+        },
+      },
+    },
+  ]);
   expect(host.read('content.selected-media')).toBe('https://media.example.test/9');
+});
+
+test('Without a saved draft an asset can only start a new post', async () => {
+  const host = createHost({}, { library: SELECTED_ASSET });
+
+  expect(host.prop('library-attach-region', 'when')).toBe(false);
+  expect(host.prop('library-compact-attach-region', 'when')).toBe(false);
+  await host.dispatch('library-use-in-post');
+
+  expect(host.calls).toEqual([]);
+  expect(host.read('draft.mediaId')).toBeUndefined();
+});
+
+test('A new post from an asset leaves the previously open draft unchanged', async () => {
+  const host = createHost(
+    {},
+    {
+      draft: { id: 'draft-7', revision: 4, title: 'Launch', text: 'Caption', ...channel },
+      library: SELECTED_ASSET,
+    },
+  );
+  host.seed('social-manager.draft.created', draft({ title: 'Launch' }, 4, 'draft-7'));
+
+  await host.dispatch('library-compact-new-post');
+
+  const writes = host.calls.filter(({ operation }) => operation.startsWith('drafts.'));
+  expect(writes.filter(({ input }) => JSON.stringify(input).includes('draft-7'))).toEqual([]);
+  expect(writes.at(-1)).toEqual({
+    operation: 'drafts.create',
+    input: { body: { title: '', text: '', mediaIds: ['media-9'], destinations: [] } },
+  });
+  expect(host.read('draft.id')).not.toBe('draft-7');
+  expect(host.read('draft.mediaId')).toBe('media-9');
+});
+
+test('A successful write re-reads the Content list; a failed one does not', async () => {
+  const rows = [{ draftId: 'draft-1', id: 'draft:draft-1', kind: 'draft', title: 'Idea' }];
+  const host = createHost({ 'content.list': rows }, { draft: { text: '' } });
+  host.failing.add('drafts.create');
+
+  await type(host, 'composer-title-input', 'Idea');
+  expect(host.operations()).toEqual(['drafts.create']);
+
+  host.failing.clear();
+  await type(host, 'composer-title-input', 'Idea!');
+
+  expect(host.operations().slice(1, 3)).toEqual(['drafts.create', 'content.list']);
+  expect(host.prop('content-draft-table', 'rows')).toMatchObject([{ title: 'Idea' }]);
+});
+
+test('A running list re-read does not reject the next edit', async () => {
+  const host = createHost();
+  const release = host.hold('content.list');
+
+  const first = type(host, 'composer-title-input', 'One');
+  await tick(850);
+  expect(host.operations()).toEqual(['drafts.create', 'content.list']);
+  const second = type(host, 'composer-title-input', 'Two');
+  await tick();
+  expect(host.read('draft.title')).toBe('Two');
+
+  release();
+  await Promise.all([first, second]);
+  expect(host.operations().filter((operation) => operation === 'drafts.update')).toHaveLength(1);
 });
 
 test('A draft without media or destination is saved with empty arrays', async () => {
@@ -28,12 +110,10 @@ test('A draft without media or destination is saved with empty arrays', async ()
 
   await type(host, 'composer-title-input', 'Idea');
 
-  expect(host.calls).toEqual([
-    {
-      operation: 'drafts.create',
-      input: { body: { destinations: [], mediaIds: [], text: '', title: 'Idea' } },
-    },
-  ]);
+  expect(host.calls[0]).toEqual({
+    operation: 'drafts.create',
+    input: { body: { destinations: [], mediaIds: [], text: '', title: 'Idea' } },
+  });
   expect(host.prop('composer-draft-status', 'children')).toBe('Draft · Saved');
 });
 

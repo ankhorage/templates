@@ -45,7 +45,7 @@ function findNode(node: UiNode, id: string): UiNode | undefined {
  */
 function createRecorder(responses: Readonly<Record<string, BindingValue>>) {
   const calls: { input: unknown; operation: string }[] = [];
-  const answers = new Map(Object.entries(responses));
+  const answers = new Map(Object.entries<BindingValue>({ 'content.list': [], ...responses }));
   const revisions = new Map<string, number>();
   const failing = new Set<string>();
   const held = new Map<string, Promise<void>>();
@@ -102,7 +102,7 @@ function eventNode(componentId: string): UiNode {
   const match = Object.values(manifest.screens)
     .map(({ root }) => findNode(root, componentId))
     .find((node) => node !== undefined);
-  return match ?? { id: componentId, type: 'Chip' };
+  return match ?? { id: componentId, type: 'Button' };
 }
 
 /*** Read one authored prop binding against the current host state. */
