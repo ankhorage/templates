@@ -272,7 +272,7 @@
     "devtools:knip:check": "ankh devtools knip check",
     "devtools:lint:apply": "ankh devtools lint apply",
     "devtools:lint:check": "ankh devtools lint check",
-    "docs": "bunx @ankhorage/paradox@0.1.16 && ankhorage-prettier --write docs README.md",
+    "docs": "bunx @ankhorage/paradox@0.1.16 && bun run devtools:format:apply",
     "templates:catalog": "bun .agents/skills/zora-designer/scripts/generate-template-catalog.ts .",
     "test": "bun test --path-ignore-patterns 'test/grossmeister.chromium.test.ts' && bun run test:packed-consumer",
     "test:chromium": "bun test ./test/grossmeister.chromium.test.ts",
