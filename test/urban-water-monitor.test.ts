@@ -240,8 +240,8 @@ test('Urban Water Monitor binds each primary journey to a route the Navigator ca
 
 test('Urban Water Monitor filters events and campaigns from local state', () => {
   const manifest = urbanWaterMonitor();
-  const visibility = (nodeId: string) =>
-    JSON.stringify(manifest.dataBindings?.[nodeId]?.props?.when?.value);
+  const bindings = new Map(Object.entries(manifest.dataBindings ?? {}));
+  const visibility = (nodeId: string) => JSON.stringify(bindings.get(nodeId)?.props?.when?.value);
 
   expect(visibility('events-riverside-clean-up')).toContain('events.segment');
   expect(visibility('events-sampling-induction')).toContain('events.segment');
