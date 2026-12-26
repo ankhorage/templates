@@ -33,7 +33,8 @@ Relationships are listed in the data source `metadata.relationships`.
 
 ## Scientific rules
 
-- `id` is a client-supplied UUID. `source_id` and `source_record_id` keep the identifiers of the
+- `id` is a server-generated UUID and `ingested_at` the server's UTC receipt time; a client sends
+  neither. `source_id` and `source_record_id` keep the identifiers of the
   originating system, and `qr_code` identifies a physical sample.
 - `value_state` is `quantified`, `below_loq`, `non_detect`, `not_measured` or `unknown`. Only
   `quantified` has a `value`, so a measured zero stays distinct from a non-detect. "No sample" is a
@@ -59,6 +60,23 @@ hypothesis, or a regulatory classification. In particular, entries labelled `PMT
 unverified candidates, not PMT determinations; the PMT/vPvM criteria remain the responsibility of
 the relevant regulatory assessment.
 
+## Trusted host operations
+
+`createLaboratoryApi(api)` extends the database API with the three host operations the laboratory
+screens call, as documented in `@ankhorage/projects` (`URBAN_WATER_MONITOR_HOST.md`). The result
+belongs to the client manifest; `createTrustedUwmHost` still receives the plain database API. The
+template neither depends on the host package nor parses, stores or serves a file itself.
+
+| Operation                     | Screen use                                                    |
+| ----------------------------- | ------------------------------------------------------------- |
+| `projects.uwm.lab.import`     | CSV or XLSX laboratory import                                 |
+| `projects.uwm.files.upload`   | Private source file, then a `media` record with its reference |
+| `projects.uwm.files.download` | Short-lived signed link for a file the caller may see         |
+
+A picked file is sent as the local upload asset; the generated app's Expo Runtime reads its bytes.
+Audit actors (`recorded_by`, `reviewed_by`, `shared_by`, `published_by`) are set by the host from
+the authenticated caller, so no form asks for them.
+
 ## Owner boundaries that are not satisfied
 
 The declaration uses only what the published owner contracts enforce. These gaps remain:
@@ -66,12 +84,8 @@ The declaration uses only what the published owner contracts enforce. These gaps
 | Gap                                                        | Owner                                             | Consequence                                                                                                                                                      |
 | ---------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | No per-operation role or row-level rule in the declaration | host `authorizeAsync` policy of `@ankhorage/api`  | Every collection except `published_reports` is private. Without a host policy the composed API denies all requests. `audience_role` is data, not access control. |
-| No server-stamped actor or time                            | `@ankhorage/api`                                  | `recorded_by`, `reviewed_by` and `ingested_at` are client claims.                                                                                                |
+| Only rejection codes of HTTP 400 and 409 reach a screen    | `@ankhorage/contracts` / `@ankhorage/runtime`     | `import_incomplete` (HTTP 500), its stored count and rejected row numbers are not shown; an unconfirmed import is reported as possibly incomplete.               |
 | No foreign keys, check constraints or composite uniqueness | `@ankhorage/contracts` / `@ankhorage/db-postgres` | References, interval order and duplicate `(source_dataset_id, source_record_id)` records are not rejected by storage.                                            |
-| Request rules see the request body only                    | `@ankhorage/api`                                  | A publication does not verify that the report is approved, and a partial update cannot check the stored row.                                                     |
-| One record per operation, no cross-operation transaction   | `@ankhorage/api`                                  | A sample and its first custody event are written separately.                                                                                                     |
-| Media is a reference only                                  | storage owner                                     | `media` stores `uri`, `media_type` and `checksum`; binary upload is not declared.                                                                                |
+| Request rules see the request body only                    | `@ankhorage/api`                                  | A partial update cannot check the stored row.                                                                                                                    |
+| One record per operation, no cross-operation transaction   | `@ankhorage/api`                                  | A sample and its first custody event, or an uploaded file and its `media` record, are written separately.                                                        |
 | JSON arrays are bound as SQL arrays                        | `@ankhorage/db-postgres`                          | JSON fields accept objects only.                                                                                                                                 |
-| No binding creates a record id or the current time         | `@ankhorage/runtime` / `@ankhorage/contracts`     | Laboratory forms ask for the UUID and the date of entry.                                                                                                         |
-| No tabular file (CSV/XLSX) parsing or bulk import          | no published owner                                | Results are entered one by one.                                                                                                                                  |
-| A picked file is a local URI and no binding stores bytes   | `@ankhorage/runtime` / storage owner              | Laboratory forms register an existing file address instead of uploading.                                                                                         |

@@ -4,10 +4,18 @@ import {
   SAMPLE_FIELD,
   SAMPLES,
 } from './constants/resultFields.js';
+import type { LabList } from './types/laboratory.js';
 import createAttachmentForm from './utils/createAttachmentForm.js';
+import createDownloadSection from './utils/createDownloadSection.js';
 import createLabScreen from './utils/createLabScreen.js';
 import createRecordForm from './utils/createRecordForm.js';
 import createRecordTable from './utils/createRecordTable.js';
+
+const FILES: LabList = {
+  resource: 'media',
+  slot: 'uwmLab.bioassayFiles',
+  filters: { subject_collection: 'uwm_bioassay_results' },
+};
 
 /*** Create the screen for effect-based bioassays, recorded independently of chemical results. */
 export default function createBioassayScreen(): ReturnType<typeof createLabScreen> {
@@ -16,7 +24,7 @@ export default function createBioassayScreen(): ReturnType<typeof createLabScree
     title: 'Effect-based bioassays',
     description:
       'A bioassay reports an effect of the whole sample. It does not identify or quantify a substance.',
-    lists: [SAMPLES, BIOASSAY_RESULTS],
+    lists: [SAMPLES, BIOASSAY_RESULTS, FILES],
     sections: [
       createRecordTable('lab-bioassays-table', BIOASSAY_RESULTS, [
         'sample_id',
@@ -44,7 +52,13 @@ export default function createBioassayScreen(): ReturnType<typeof createLabScree
         ],
         reload: [BIOASSAY_RESULTS],
       }),
-      createAttachmentForm('bioassay-attachment-form', 'uwm_bioassay_results', BIOASSAY_RESULTS),
+      createAttachmentForm(
+        'bioassay-attachment-form',
+        'uwm_bioassay_results',
+        BIOASSAY_RESULTS,
+        FILES,
+      ),
+      createDownloadSection('bioassay-files', FILES),
     ],
   });
 }

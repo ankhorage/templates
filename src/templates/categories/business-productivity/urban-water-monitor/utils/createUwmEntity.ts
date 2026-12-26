@@ -2,7 +2,7 @@ import type { DbFieldDefinition, DbFieldType } from '@ankhorage/contracts/db';
 
 import type { UwmEntity } from '../types/database.js';
 
-/** Declaration of one entity; every entity additionally receives a client-supplied `id`. */
+/** Declaration of one entity; every entity additionally receives a server-generated `id`. */
 interface UwmEntityInput extends Partial<Omit<UwmEntity, 'collection' | 'resource'>> {
   readonly resource: string;
   readonly table: string;
@@ -28,6 +28,8 @@ export default function createUwmEntity(input: UwmEntityInput): UwmEntity {
         name,
         type,
         ...(isRequired ? { required: true } : {}),
+        ...(name === 'id' ? { generatedOnInsert: 'uuid' } : {}),
+        ...(name === 'ingested_at' ? { generatedOnInsert: 'utc-receipt-time' } : {}),
         ...(unique.includes(name) ? { unique: true } : {}),
         ...(defaultValue === undefined ? {} : { defaultValue }),
       };

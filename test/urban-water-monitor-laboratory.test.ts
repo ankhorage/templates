@@ -6,10 +6,13 @@ import type { DataOperationConfig } from '@ankhorage/contracts/data';
 import { resolveTemplate, validateTemplateManifest } from '../src/index.js';
 import createUrbanWaterMonitorDatabase from '../src/templates/categories/business-productivity/urban-water-monitor/createUrbanWaterMonitorDatabase.js';
 import { SUBSTANCE_CATALOG } from '../src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/substanceCatalog.js';
+import createLaboratoryApi from '../src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryApi.js';
 import createLaboratoryFeature from '../src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.js';
 
 const { api, dataSources } = createUrbanWaterMonitorDatabase();
+const clientApi = createLaboratoryApi(api);
 const feature = createLaboratoryFeature();
+const actorFields = ['recorded_by', 'reviewed_by'];
 const operations: readonly DataOperationConfig[] = Object.values(api.endpoints).flatMap(
   (endpoint) => Object.values(endpoint.operations),
 );
@@ -39,7 +42,7 @@ test('the laboratory feature composes into a releasable manifest without changin
   const manifest = {
     ...base,
     dataSources,
-    apis: { [api.id]: api },
+    apis: { [clientApi.id]: clientApi },
     screens: { ...base.screens, ...feature.screens },
     dataBindings: { ...base.dataBindings, ...feature.dataBindings },
     navigator: { ...base.navigator, routes: [...base.navigator.routes, ...feature.routes] },
@@ -64,10 +67,25 @@ test('every submission targets a declared operation and supplies each required f
 
     expect(operation?.intent).toBe('create');
     for (const name of Object.keys(fields)) expect(declared).toContain(name);
-    for (const { name, required, defaultValue } of collection?.fields ?? []) {
-      if (required === true && defaultValue === undefined) expect(fields).toHaveProperty(name);
+    for (const { name, required, defaultValue, generatedOnInsert } of collection?.fields ?? []) {
+      if (generatedOnInsert !== undefined || actorFields.includes(name)) {
+        expect(fields).not.toHaveProperty(name);
+      } else if (required === true && defaultValue === undefined) {
+        expect(fields).toHaveProperty(name);
+      }
     }
   }
+});
+
+test('record ids and receipt times are declared as server-generated', () => {
+  for (const { fields } of collections) {
+    expect(fields.find(({ name }) => name === 'id')?.generatedOnInsert).toBe('uuid');
+    const receipt = fields.find(({ name }) => name === 'ingested_at');
+    if (receipt !== undefined) expect(receipt.generatedOnInsert).toBe('utc-receipt-time');
+  }
+  expect(allNodes.some(({ id }) => /-(?:id|ingested_at|recorded_by|reviewed_by)$/u.test(id))).toBe(
+    false,
+  );
 });
 
 test('blank inputs are omitted instead of becoming zero', () => {

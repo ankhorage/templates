@@ -7,7 +7,8 @@ import createQualityReviewScreen from './createQualityReviewScreen.js';
 
 /***
  * Export the laboratory screens, routes and bindings for the composing manifest, which also has to
- * add the data source and API of `createUrbanWaterMonitorDatabase`.
+ * add the data source of `createUrbanWaterMonitorDatabase` and its API extended by
+ * `createLaboratoryApi`.
  */
 export default function createLaboratoryFeature(): {
   readonly screens: Readonly<Record<string, ScreenSpec>>;

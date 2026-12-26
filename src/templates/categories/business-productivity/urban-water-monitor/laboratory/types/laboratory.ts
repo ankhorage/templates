@@ -10,6 +10,8 @@ interface LabOption {
 export interface LabList {
   readonly resource: string;
   readonly slot: string;
+  /** Fixed equality filters of the list request, by persisted field. */
+  readonly filters?: Readonly<Record<string, string>>;
 }
 
 /** One input of a record form; the name is the persisted field it submits. */
@@ -22,7 +24,7 @@ export interface LabField {
   /** Static choices of a select. */
   readonly options?: readonly LabOption[];
   /** Loaded records offered by a select, identified by `id`. */
-  readonly source?: LabList & { readonly labelField: string };
+  readonly source?: LabList & { readonly labelField: string; readonly valueField?: string };
 }
 
 /** Declaration of one form that creates a record through the declared API. */

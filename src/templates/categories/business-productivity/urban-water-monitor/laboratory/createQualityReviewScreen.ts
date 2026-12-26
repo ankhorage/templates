@@ -12,7 +12,7 @@ export default function createQualityReviewScreen(): ReturnType<typeof createLab
     id: 'lab-quality',
     title: 'Quality review',
     description:
-      'The latest review states the current quality status. Reviewer and time are recorded as entered.',
+      'The latest review states the current quality status. The reviewer is taken from your sign-in.',
     lists: [LAB_RESULTS, BIOASSAY_RESULTS, QA_REVIEWS],
     sections: [
       createRecordTable('lab-quality-table', QA_REVIEWS, [
@@ -62,7 +62,6 @@ function createReviewForm(
         options: QUALITY_STATUS_OPTIONS,
       },
       { name: 'reference_basis', label: 'Basis of the decision', required: true },
-      { name: 'reviewed_by', label: 'Reviewed by', required: true },
       { name: 'reviewed_at', label: 'Review date', kind: 'date', required: true },
       { name: 'notes', label: 'Notes' },
     ],

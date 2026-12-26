@@ -47,7 +47,6 @@ export const RESULT_FIELDS: readonly LabField[] = [
   { name: 'lab_name', label: 'Laboratory', required: true },
   { name: 'analysed_at', label: 'Analysis date', kind: 'date' },
   { name: 'reported_at', label: 'Report date', kind: 'date' },
-  { name: 'ingested_at', label: 'Date of entry', kind: 'date', required: true },
   { name: 'source_record_id', label: 'Laboratory record ID' },
   { name: 'provenance', label: 'Source file or document', kind: 'provenance' },
   { name: 'supersedes_id', label: 'ID of the result this corrects' },
