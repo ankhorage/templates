@@ -138,6 +138,11 @@ export {
   type TemplateDefinition,
   type TemplateImageAsset,
 } from './templates/catalog.js';
+export {
+  createUrbanWaterMonitorOfficialEnvironmentalDataSources,
+  type UrbanWaterMonitorEnvironmentalBinding,
+  type UrbanWaterMonitorOfficialEnvironmentalDataSources,
+} from './templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.js';
 export type {
   InsertManifestUiNodeInput,
   ManifestUiNodeAuthoringDiagnostic,
