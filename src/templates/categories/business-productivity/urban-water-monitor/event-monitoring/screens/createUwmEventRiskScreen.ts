@@ -68,6 +68,8 @@ export default function createUwmEventRiskScreen(): UwmFeatureScreen {
         loadSelectedEvent(),
         loadRecords(UWM_EVENT_OPERATIONS.events, 'uwmEvents.context', {
           'filter[catchment_id]': idOrNone(selectedEventField('catchment_id')),
+          'filter[started_at][gte]': selectedEventField('started_at'),
+          'filter[ended_at][lte]': selectedEventField('ended_at'),
           sort: literal('-started_at'),
         }),
         ...priorities.map(({ loader }) => loader),
@@ -80,7 +82,7 @@ export default function createUwmEventRiskScreen(): UwmFeatureScreen {
         children: [
           createHeadingNode('uwm-event-risk-title', 'Risk context', 1),
           event.node,
-          createHeadingNode('uwm-event-context-title', 'Events in this catchment'),
+          createHeadingNode('uwm-event-context-title', 'Events in this event window'),
           context.node,
           createHeadingNode('uwm-event-priority-title', 'Candidate sampling locations'),
           createTextNode(

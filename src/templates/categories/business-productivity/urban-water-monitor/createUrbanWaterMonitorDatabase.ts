@@ -168,6 +168,12 @@ function createListParameters(entity: UwmEntity): readonly DataOperationParamete
     ...entity.collection.fields
       .filter(({ type }) => type !== 'json')
       .map(({ name }) => createParameter('query', `filter[${name}]`)),
+    ...entity.collection.fields
+      .filter(({ type }) => type === 'datetime')
+      .flatMap(({ name }) => [
+        createParameter('query', `filter[${name}][gte]`),
+        createParameter('query', `filter[${name}][lte]`),
+      ]),
   ];
 }
 

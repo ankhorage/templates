@@ -22,7 +22,8 @@ does not include them yet, and nothing is deployed or provisioned.
 
 The screens read stored records and can revise a stored interpretation (`hypothesis.update`). The
 priority lists apply the location and infrastructure/catchment tiers; they do not reorder by sampling
-state. Lists for an asset or location are not narrowed to the event interval.
+state. Overflow, context and measurement lists use the stored event start and end as declared range
+filters. An event without an end has no inferred window.
 
 ## Owner boundaries that are not satisfied
 

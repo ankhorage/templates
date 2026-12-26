@@ -100,6 +100,8 @@ export default function createUwmEventResultsScreen(): UwmFeatureScreen {
         loadSelectedEvent(),
         loadRecords(UWM_EVENT_OPERATIONS.observations, 'uwmEvents.measurements', {
           'filter[location_id]': idOrNone(selectedEventField('location_id')),
+          'filter[measured_at][gte]': selectedEventField('started_at'),
+          'filter[measured_at][lte]': selectedEventField('ended_at'),
           sort: literal('-measured_at'),
         }),
         loadRecords(UWM_EVENT_OPERATIONS.samples, 'uwmEvents.samples', {
@@ -124,10 +126,10 @@ export default function createUwmEventResultsScreen(): UwmFeatureScreen {
             'Compare measured values with model results only for the same parameter, unit and interval. No compliance or safety status is derived.',
             'bodySmall',
           ),
-          createHeadingNode('uwm-event-measurements-title', 'Measurements at the event location'),
+          createHeadingNode('uwm-event-measurements-title', 'Measurements in the event window'),
           createTextNode(
             'uwm-event-measurements-note',
-            'All records of the location are listed; check each time against the event interval.',
+            'Only records at the event location from the recorded event start through end are listed. An event without an end has no inferred window.',
             'bodySmall',
           ),
           measurements.node,

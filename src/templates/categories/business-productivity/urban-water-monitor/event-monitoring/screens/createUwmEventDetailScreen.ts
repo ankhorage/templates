@@ -57,6 +57,8 @@ export default function createUwmEventDetailScreen(): UwmFeatureScreen {
         loadRecords(UWM_EVENT_OPERATIONS.events, 'uwmEvents.overflows', {
           'filter[kind]': literal('overflow'),
           'filter[infrastructure_id]': idOrNone(selectedEventField('infrastructure_id')),
+          'filter[started_at][gte]': selectedEventField('started_at'),
+          'filter[ended_at][lte]': selectedEventField('ended_at'),
           sort: literal('-started_at'),
         }),
         loadRecords(UWM_EVENT_OPERATIONS.samples, 'uwmEvents.samples', {
@@ -70,10 +72,10 @@ export default function createUwmEventDetailScreen(): UwmFeatureScreen {
         children: [
           createHeadingNode('uwm-event-detail-title', 'Event evidence', 1),
           event.node,
-          createHeadingNode('uwm-event-overflow-title', 'Overflow records at this infrastructure'),
+          createHeadingNode('uwm-event-overflow-title', 'Overflow records in this event window'),
           createTextNode(
             'uwm-event-overflow-note',
-            'All stored overflows of the asset are listed. Compare their time with the event above before relating them.',
+            'Only overflow records of this asset wholly within the recorded event start and end are listed. An event without an end has no inferred window.',
             'bodySmall',
           ),
           overflows.node,

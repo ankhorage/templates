@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import type { BindingExpression } from '@ankhorage/contracts';
+
 import { resolveTemplate, validateTemplateManifest } from '../src/index.js';
 import createUrbanWaterMonitorDatabase from '../src/templates/categories/business-productivity/urban-water-monitor/createUrbanWaterMonitorDatabase.js';
 import assessUwmEvent from '../src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/assessUwmEvent.js';
@@ -37,6 +39,33 @@ const event: UwmEventRecord = {
 };
 
 const window = { basis: 'study protocol', minutesAfter: 60, minutesBefore: 0 };
+
+/** Return the names of the declared list query parameters for one UWM endpoint. */
+function listParameterNames(
+  api: ReturnType<typeof createUrbanWaterMonitorDatabase>['api'],
+  resource: 'environmental_observation' | 'event',
+): readonly string[] {
+  const endpoint = Object.values(api.endpoints).find((candidate) => candidate.id === resource);
+  return (
+    Object.values(endpoint?.operations ?? {})
+      .find((operation) => operation.id === `${resource}.list`)
+      ?.request?.parameters?.map(({ name }) => name) ?? []
+  );
+}
+
+/** Return the object query fields for one named event-monitoring loader. */
+function loaderQueryFields(
+  feature: ReturnType<typeof createUwmEventMonitoring>,
+  screenId: string,
+  result: string,
+): Readonly<Record<string, BindingExpression>> | undefined {
+  const query = Object.values(feature.screens)
+    .find((screen) => screen.id === screenId)
+    ?.dataLoaders?.find((loader) => loader.result === result)?.input?.query;
+  return query !== undefined && 'kind' in query && query.kind === 'object'
+    ? query.fields
+    : undefined;
+}
 
 test('candidates follow stated thresholds and gaps and never infer an overflow from rainfall', () => {
   const candidates = createUwmEventCandidates(
@@ -187,4 +216,52 @@ test('event screens compose with the database into a release-valid manifest', ()
   for (const [, operationId] of serialized.matchAll(/api\.urban-water-monitor\.([a-z_.]+)/g)) {
     expect(operationIds).toContain(operationId ?? '');
   }
+});
+
+test('event screens declare only recorded event bounds for their time-window reads', () => {
+  const feature = createUwmEventMonitoring();
+  const { api } = createUrbanWaterMonitorDatabase();
+
+  expect(listParameterNames(api, 'event')).toContain('filter[started_at][gte]');
+  expect(listParameterNames(api, 'event')).toContain('filter[ended_at][lte]');
+  expect(listParameterNames(api, 'environmental_observation')).toContain(
+    'filter[measured_at][gte]',
+  );
+  expect(listParameterNames(api, 'environmental_observation')).toContain(
+    'filter[measured_at][lte]',
+  );
+  expect(
+    loaderQueryFields(feature, 'monitoring-event-detail', 'uwmEvents.overflows'),
+  ).toMatchObject({
+    'filter[started_at][gte]': {
+      capability: 'api.urban-water-monitor.event.get',
+      path: 'data.started_at',
+    },
+    'filter[ended_at][lte]': {
+      capability: 'api.urban-water-monitor.event.get',
+      path: 'data.ended_at',
+    },
+  });
+  expect(loaderQueryFields(feature, 'monitoring-event-risk', 'uwmEvents.context')).toMatchObject({
+    'filter[started_at][gte]': {
+      capability: 'api.urban-water-monitor.event.get',
+      path: 'data.started_at',
+    },
+    'filter[ended_at][lte]': {
+      capability: 'api.urban-water-monitor.event.get',
+      path: 'data.ended_at',
+    },
+  });
+  expect(
+    loaderQueryFields(feature, 'monitoring-event-results', 'uwmEvents.measurements'),
+  ).toMatchObject({
+    'filter[measured_at][gte]': {
+      capability: 'api.urban-water-monitor.event.get',
+      path: 'data.started_at',
+    },
+    'filter[measured_at][lte]': {
+      capability: 'api.urban-water-monitor.event.get',
+      path: 'data.ended_at',
+    },
+  });
 });
