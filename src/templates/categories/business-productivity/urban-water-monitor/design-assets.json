@@ -7,6 +7,275 @@
       "targetPath": "assets/images/urban-water-map.png",
       "contentType": "image/png",
       "usages": ["/screens/site-detail/root/children/1/props/source"]
+    },
+    {
+      "mediaId": "uwm-campaign-cleaner-rivers",
+      "role": "image",
+      "sourcePath": "assets/images/campaign-cleaner-rivers.jpg",
+      "targetPath": "assets/images/campaign-cleaner-rivers.jpg",
+      "contentType": "image/jpeg",
+      "usages": [
+        "/screens/campaigns/root/children/2/children/0/children/0/props/imageSource",
+        "/screens/campaign-detail/root/children/1/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-campaign-storm-drain",
+      "role": "image",
+      "sourcePath": "assets/images/campaign-storm-drain.jpg",
+      "targetPath": "assets/images/campaign-storm-drain.jpg",
+      "contentType": "image/jpeg",
+      "usages": [
+        "/screens/campaigns/root/children/2/children/1/children/0/props/imageSource",
+        "/screens/campaign-storm-drain/root/children/1/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-campaign-plastic-free",
+      "role": "image",
+      "sourcePath": "assets/images/campaign-plastic-free.jpg",
+      "targetPath": "assets/images/campaign-plastic-free.jpg",
+      "contentType": "image/jpeg",
+      "usages": [
+        "/screens/campaigns/root/children/2/children/2/children/0/props/imageSource",
+        "/screens/campaign-plastic-free/root/children/1/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-campaign-shoreline-survey",
+      "role": "image",
+      "sourcePath": "assets/images/campaign-shoreline-survey.jpg",
+      "targetPath": "assets/images/campaign-shoreline-survey.jpg",
+      "contentType": "image/jpeg",
+      "usages": [
+        "/screens/campaigns/root/children/2/children/3/children/0/props/imageSource",
+        "/screens/campaign-shoreline-survey/root/children/1/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-event-clean-up",
+      "role": "image",
+      "sourcePath": "assets/images/event-clean-up.jpg",
+      "targetPath": "assets/images/event-clean-up.jpg",
+      "contentType": "image/jpeg",
+      "usages": [
+        "/screens/events/root/children/3/children/0/children/0/children/0/children/0/props/source",
+        "/screens/event-detail/root/children/1/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-event-workshop",
+      "role": "image",
+      "sourcePath": "assets/images/event-workshop.jpg",
+      "targetPath": "assets/images/event-workshop.jpg",
+      "contentType": "image/jpeg",
+      "usages": [
+        "/screens/events/root/children/3/children/1/children/0/children/0/children/0/props/source",
+        "/screens/events/root/children/3/children/5/children/0/children/0/children/0/props/source",
+        "/screens/event-workshop/root/children/1/props/source",
+        "/screens/event-induction/root/children/1/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-event-stormwater",
+      "role": "image",
+      "sourcePath": "assets/images/event-stormwater.jpg",
+      "targetPath": "assets/images/event-stormwater.jpg",
+      "contentType": "image/jpeg",
+      "usages": [
+        "/screens/events/root/children/3/children/2/children/0/children/0/children/0/props/source",
+        "/screens/event-stormwater/root/children/1/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-event-walk",
+      "role": "image",
+      "sourcePath": "assets/images/event-walk.jpg",
+      "targetPath": "assets/images/event-walk.jpg",
+      "contentType": "image/jpeg",
+      "usages": [
+        "/screens/events/root/children/3/children/3/children/0/children/0/children/0/props/source",
+        "/screens/events/root/children/3/children/4/children/0/children/0/children/0/props/source",
+        "/screens/event-walk/root/children/1/props/source",
+        "/screens/event-autumn-clean-up/root/children/1/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-profile-taylor",
+      "role": "image",
+      "sourcePath": "assets/images/profile-taylor.png",
+      "targetPath": "assets/images/profile-taylor.png",
+      "contentType": "image/png",
+      "usages": [
+        "/screens/profile/root/children/1/children/0/children/0/children/0/children/0/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-icon-reports",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/reports.svg",
+      "targetPath": "assets/images/svg/reports.svg",
+      "contentType": "image/svg+xml",
+      "usages": [
+        "/screens/profile/root/children/1/children/1/children/0/children/0/children/0/children/0/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-icon-pin",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/pin.svg",
+      "targetPath": "assets/images/svg/pin.svg",
+      "contentType": "image/svg+xml",
+      "usages": [
+        "/screens/field-capture/root/children/3/children/0/children/0/props/leadingIcon",
+        "/screens/profile/root/children/1/children/1/children/1/children/0/children/0/children/0/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-icon-calendar",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/calendar.svg",
+      "targetPath": "assets/images/svg/calendar.svg",
+      "contentType": "image/svg+xml",
+      "usages": [
+        "/screens/profile/root/children/1/children/1/children/2/children/0/children/0/children/0/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-icon-campaigns",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/campaigns.svg",
+      "targetPath": "assets/images/svg/campaigns.svg",
+      "contentType": "image/svg+xml",
+      "usages": [
+        "/navigator/routes/0/navigator/routes/3/icon/source",
+        "/screens/profile/root/children/1/children/1/children/3/children/0/children/0/children/0/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-icon-bell",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/bell.svg",
+      "targetPath": "assets/images/svg/bell.svg",
+      "contentType": "image/svg+xml",
+      "usages": [
+        "/screens/profile/root/children/1/children/1/children/4/children/0/children/0/children/0/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-icon-preferences",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/preferences.svg",
+      "targetPath": "assets/images/svg/preferences.svg",
+      "contentType": "image/svg+xml",
+      "usages": [
+        "/screens/profile/root/children/1/children/1/children/5/children/0/children/0/children/0/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-icon-help",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/help.svg",
+      "targetPath": "assets/images/svg/help.svg",
+      "contentType": "image/svg+xml",
+      "usages": [
+        "/screens/profile/root/children/1/children/1/children/6/children/0/children/0/children/0/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-icon-about",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/about.svg",
+      "targetPath": "assets/images/svg/about.svg",
+      "contentType": "image/svg+xml",
+      "usages": [
+        "/screens/profile/root/children/1/children/1/children/7/children/0/children/0/children/0/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-icon-chevron",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/chevron.svg",
+      "targetPath": "assets/images/svg/chevron.svg",
+      "contentType": "image/svg+xml",
+      "usages": [
+        "/screens/campaigns/root/children/2/children/0/children/0/children/0/children/3/props/source",
+        "/screens/campaigns/root/children/2/children/1/children/0/children/0/children/3/props/source",
+        "/screens/campaigns/root/children/2/children/2/children/0/children/0/children/3/props/source",
+        "/screens/campaigns/root/children/2/children/3/children/0/children/0/children/3/props/source",
+        "/screens/profile/root/children/1/children/0/children/0/children/0/children/2/props/source",
+        "/screens/profile/root/children/1/children/1/children/0/children/0/children/0/children/2/props/source",
+        "/screens/profile/root/children/1/children/1/children/1/children/0/children/0/children/2/props/source",
+        "/screens/profile/root/children/1/children/1/children/2/children/0/children/0/children/2/props/source",
+        "/screens/profile/root/children/1/children/1/children/3/children/0/children/0/children/2/props/source",
+        "/screens/profile/root/children/1/children/1/children/4/children/0/children/0/children/2/props/source",
+        "/screens/profile/root/children/1/children/1/children/5/children/0/children/0/children/2/props/source",
+        "/screens/profile/root/children/1/children/1/children/6/children/0/children/0/children/2/props/source",
+        "/screens/profile/root/children/1/children/1/children/7/children/0/children/0/children/2/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-icon-participants",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/participants.svg",
+      "targetPath": "assets/images/svg/participants.svg",
+      "contentType": "image/svg+xml",
+      "usages": [
+        "/screens/campaigns/root/children/2/children/0/children/0/children/0/children/1/props/source",
+        "/screens/campaigns/root/children/2/children/1/children/0/children/0/children/1/props/source",
+        "/screens/campaigns/root/children/2/children/2/children/0/children/0/children/1/props/source",
+        "/screens/campaigns/root/children/2/children/3/children/0/children/0/children/1/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-icon-leaf",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/leaf.svg",
+      "targetPath": "assets/images/svg/leaf.svg",
+      "contentType": "image/svg+xml",
+      "usages": [
+        "/screens/profile/root/children/1/children/0/children/2/children/0/children/1/props/source"
+      ]
+    },
+    {
+      "mediaId": "uwm-icon-drop",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/drop.svg",
+      "targetPath": "assets/images/svg/drop.svg",
+      "contentType": "image/svg+xml",
+      "usages": ["/screens/results/root/children/3/children/0/children/0/props/leadingIcon"]
+    },
+    {
+      "mediaId": "uwm-nav-home",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/home.svg",
+      "targetPath": "assets/images/svg/home.svg",
+      "contentType": "image/svg+xml",
+      "usages": ["/navigator/routes/0/navigator/routes/0/icon/source"]
+    },
+    {
+      "mediaId": "uwm-nav-map",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/map.svg",
+      "targetPath": "assets/images/svg/map.svg",
+      "contentType": "image/svg+xml",
+      "usages": ["/navigator/routes/0/navigator/routes/1/icon/source"]
+    },
+    {
+      "mediaId": "uwm-nav-report",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/report.svg",
+      "targetPath": "assets/images/svg/report.svg",
+      "contentType": "image/svg+xml",
+      "usages": ["/navigator/routes/0/navigator/routes/2/icon/source"]
+    },
+    {
+      "mediaId": "uwm-nav-profile",
+      "role": "icon",
+      "sourcePath": "assets/images/svg/profile.svg",
+      "targetPath": "assets/images/svg/profile.svg",
+      "contentType": "image/svg+xml",
+      "usages": ["/navigator/routes/0/navigator/routes/4/icon/source"]
     }
   ],
   "screens": [
