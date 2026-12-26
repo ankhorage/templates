@@ -1,5 +1,81 @@
 # @ankhorage/templates
 
+## 13.40.2
+
+### Patch Changes
+
+- d0b7c41: Update dependencies: `@ankhorage/runtime`, `@ankhorage/utility`, `@ankhorage/zora`.
+
+## 13.40.1
+
+### Patch Changes
+
+- 27a9a2c: Complete Social Media Manager design evidence for the existing onboarding, approvals, composer,
+  Audit, Automation, and compact More states.
+- 4279543: Keep Social Media Manager publication selections and mutation refreshes aligned with authoritative host projections.
+- b2d6da4: Update dependencies: `@ankhorage/zora`.
+
+## 13.40.0
+
+### Minor Changes
+
+- 2a05628: Complete the Urban Water Monitor Dashboard and Map to the original design: a gradient health ring with derived demo figures, recent activity, a searchable and filterable Map with registered marker artwork, a selected-site card with recenter, and one evidence screen per site. Requires the released `@ankhorage/zora` 36.7.1 portable marker media; native hosts load the marker images through Expo Runtime 11.3.1 or newer.
+
+## 13.39.3
+
+### Patch Changes
+
+- 13302d6: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/navigator`, `@ankhorage/zora`.
+
+## 13.39.2
+
+### Patch Changes
+
+- 73a2b97: Update dependencies: `@ankhorage/runtime`.
+- 4bbcddc: Update dependencies: `@ankhorage/zora`.
+
+## 13.39.1
+
+### Patch Changes
+
+- e026a50: Update dependencies: `@ankhorage/contracts`, `@ankhorage/data-sources`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
+## 13.39.0
+
+### Minor Changes
+
+- fc251c9: Expose official Urban Water Monitor environmental source descriptors and composition bindings.
+
+## 13.38.0
+
+### Minor Changes
+
+- b1ccb2d: Add the host-selectable ZORA card-pile screen browser presentation.
+
+### Patch Changes
+
+- b9a0b83: Update dependencies: `@ankhorage/data-sources`.
+
+## 13.37.2
+
+### Patch Changes
+
+- 3a22df2: Update dependencies: `@ankhorage/zora`.
+
+## 13.37.1
+
+### Patch Changes
+
+- 874cd99: Repair the Social Media Manager approval and publication lifecycle. The approval inbox lists every request the host still reports as pending, including scheduled ones, and shows the pinned title, caption, media, destination and revision. Approve and Reject disappear once a decision is recorded. The publishing queue and history show the approval decision separately from publication progress, and only confirmed publications are listed as published.
+
+## 13.37.0
+
+### Minor Changes
+
+- 111c3cf: Complete the Urban Water Monitor Events, Campaigns, Field Capture, Results and Profile screens from
+  the approved design, with real local filtering, navigation, form state, photo collection, review and
+  local queueing, results controls and profile destinations. Adds separate photo and SVG assets.
+
 ## 13.36.0
 
 ### Minor Changes

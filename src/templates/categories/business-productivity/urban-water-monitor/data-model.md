@@ -5,6 +5,17 @@
 declaration only: nothing is deployed and no schema is provisioned. The screens in `laboratory/`
 consume it, but connecting both to the app manifest is a separate integration task.
 
+## Official environmental sources
+
+`createUrbanWaterMonitorOfficialEnvironmentalDataSources()` exports the published BAFU hydrology
+and NAWA Trend, MeteoSwiss, federal and Zurich geodata, opendata.swiss CKAN, and Eawag Datalakes
+descriptors with independently callable operation bindings. It does not add them to the shared
+manifest. A composing host must retain the provider response, attribution, units, qualifiers and
+provider freshness; resolve the `source_dataset` association; then use the listed internal create
+operation. Catalogue and spatial context remain source metadata, while Datalakes model output
+targets `model_estimate` separately from measurements. No binding invents an endpoint, credential,
+freshness value, or live result.
+
 ## Collections
 
 All names carry the `uwm_` prefix. "Append-only" means `list`, `get` and `create`.
