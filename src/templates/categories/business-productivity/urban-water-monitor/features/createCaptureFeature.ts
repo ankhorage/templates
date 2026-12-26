@@ -1,0 +1,549 @@
+import type {
+  BindingExpression,
+  ComponentDataBindingRegistry,
+  EventBinding,
+  ScreenRegistry,
+  UiNode,
+} from '@ankhorage/contracts';
+
+import { createBinding } from '../utils/createBinding.js';
+import { createControl } from '../utils/createControl.js';
+import { createDetailHeader } from '../utils/createDetailHeader.js';
+import { createHeader } from '../utils/createHeader.js';
+import { createLookup } from '../utils/createLookup.js';
+import { createNavigateAction } from '../utils/createNavigateAction.js';
+import { createNode } from '../utils/createNode.js';
+import { createPage } from '../utils/createPage.js';
+import { createPressAction } from '../utils/createPressAction.js';
+import { createSetStateAction } from '../utils/createSetStateAction.js';
+import { literal } from '../utils/literal.js';
+import { readState } from '../utils/readState.js';
+
+const LOCATIONS = [
+  { value: 'riverside-park', label: 'Riverside Park', address: '321 Riverfront Ave, Riverton' },
+  { value: 'canal-lock', label: 'Canal Lock', address: '8 Lockside Walk, Riverton' },
+  { value: 'central-district', label: 'Central District', address: '40 Market Street, Riverton' },
+] as const;
+
+const TYPES = {
+  observation: [
+    { value: 'litter', label: 'Litter / Debris' },
+    { value: 'colour', label: 'Water colour change' },
+    { value: 'wildlife', label: 'Wildlife' },
+  ],
+  issue: [
+    { value: 'overflow', label: 'Storm drain overflow' },
+    { value: 'discharge', label: 'Suspected discharge' },
+    { value: 'damage', label: 'Damaged infrastructure' },
+  ],
+  sample: [
+    { value: 'grab', label: 'Surface grab sample' },
+    { value: 'sediment', label: 'Sediment sample' },
+    { value: 'composite', label: 'Composite sample' },
+  ],
+} as const;
+
+const TRUST = {
+  observation: 'Field observation — not a sensor or laboratory measurement.',
+  issue: 'Field observation — a documented condition, not a confirmed pollution result.',
+  sample: 'Sample — it becomes a laboratory result only after documented analysis.',
+} as const;
+
+const MODES = ['observation', 'issue', 'sample'] as const;
+const MODE_LABELS = { observation: 'Observation', issue: 'Issue', sample: 'Sample' } as const;
+
+/*** Build field capture, review and local confirmation from app-owned form state. */
+export function createCaptureFeature(): {
+  readonly screens: ScreenRegistry;
+  readonly bindings: ComponentDataBindingRegistry;
+} {
+  const capture = createFormScreen();
+  const review = createReviewScreen();
+  const confirmed = createConfirmedScreen();
+  return {
+    screens: {
+      'field-capture': capture.screen,
+      'capture-review': review.screen,
+      'capture-confirmed': confirmed.screen,
+    },
+    bindings: { ...capture.bindings, ...review.bindings, ...confirmed.bindings },
+  };
+}
+
+/*** Read the selected capture mode. */
+function captureMode(): BindingExpression {
+  return readState('capture.mode', 'observation');
+}
+
+/*** Choose one literal per capture mode. */
+function byMode(values: Readonly<Record<(typeof MODES)[number], string>>): BindingExpression {
+  return createLookup(
+    captureMode(),
+    MODES.map((mode) => [mode, literal(values[mode])] as const),
+    values.observation,
+  );
+}
+
+/*** Resolve the selected type to its label; an empty selection resolves to an empty string. */
+function typeLabel(): BindingExpression {
+  return createLookup(
+    readState('capture.type', ''),
+    Object.values(TYPES)
+      .flat()
+      .map((type) => [type.value, literal(type.label)] as const),
+    '',
+  );
+}
+
+/*** Name the first missing requirement, or `ok`; samples also need identifying notes. */
+function validation(): BindingExpression {
+  const typeCheck = createLookup(typeLabel(), [['', literal('type')]], 'ok');
+  return {
+    kind: 'lookup',
+    source: captureMode(),
+    cases: [
+      {
+        key: 'sample',
+        value: {
+          kind: 'lookup',
+          source: {
+            kind: 'transform',
+            value: readState('capture.notes', ''),
+            transforms: ['trim'],
+          },
+          cases: [{ key: '', value: literal('sample-notes') }],
+          fallback: typeCheck,
+        },
+      },
+    ],
+    fallback: typeCheck,
+  };
+}
+
+/*** Resolve the selected location label or address. */
+function locationField(field: 'label' | 'address'): BindingExpression {
+  return createLookup(
+    readState('capture.location', 'riverside-park'),
+    LOCATIONS.map((location) => [location.value, literal(location[field])] as const),
+    LOCATIONS[0][field],
+  );
+}
+
+/*** Reset the draft after it was queued or when the user starts over. */
+function resetDraft(): readonly EventBinding[] {
+  return [
+    createSetStateAction('capture.type', literal('')),
+    createSetStateAction('capture.notes', literal('')),
+    createSetStateAction('capture.photos', literal([])),
+    createSetStateAction('capture.attempted', literal(false)),
+  ];
+}
+
+/*** Repeat the actually selected photos as thumbnails. */
+function photoThumbnails(id: string): UiNode {
+  return {
+    ...createNode('View', id, { direction: 'row', wrap: 'wrap', gap: 's' }, [
+      createNode('Image', `${id}-photo`, {
+        alt: 'Selected photo',
+        fit: 'cover',
+        width: 88,
+        height: 112,
+        radius: 's',
+      }),
+    ]),
+    repeat: {
+      source: readState('capture.photos', []),
+      itemAlias: 'photo',
+      keyPath: 'uri',
+    },
+  };
+}
+
+/*** Create the capture form. */
+function createFormScreen() {
+  const location = createControl({
+    type: 'Select',
+    id: 'capture-location',
+    path: 'capture.location',
+    initial: 'riverside-park',
+    props: {
+      label: 'Location (chosen, not GPS)',
+      leadingIcon: { mediaId: 'uwm-icon-pin' },
+      options: LOCATIONS.map(({ value, label }) => ({ value, label })),
+    },
+  });
+  const restart = createPressAction({
+    type: 'IconButton',
+    id: 'capture-new',
+    props: { iconName: 'add', label: 'Start a new report', variant: 'ghost' },
+    actions: resetDraft(),
+  });
+  const clear = createPressAction({
+    type: 'Button',
+    id: 'capture-clear-photos',
+    props: { children: 'Clear photos', variant: 'ghost', size: 's' },
+    actions: [createSetStateAction('capture.photos', literal([]))],
+  });
+  const hasPhotos = createLookup(
+    { kind: 'transform', value: readState('capture.photos', []), transforms: ['length'] },
+    [[0, literal(false)]],
+    true,
+  );
+  return {
+    screen: createPage(
+      {
+        id: 'field-capture',
+        title: 'Report / Capture',
+        description: 'A local-only report with explicit trust classes.',
+      },
+      [
+        createHeader('field-capture', 'Report / Capture', restart.node),
+        createNode('SegmentedControl', 'capture-modes', {
+          value: 'observation',
+          items: MODES.map((mode) => ({ value: mode, label: MODE_LABELS[mode] })),
+        }),
+        createNode('Text', 'capture-trust', { text: TRUST.observation, variant: 'caption' }),
+        createNode('Grid', 'capture-layout', { minItemWidth: 300, gap: 'm' }, [
+          createNode('View', 'capture-context', { gap: 's' }, [
+            location.node,
+            createNode('Text', 'capture-address', {
+              text: LOCATIONS[0].address,
+              variant: 'caption',
+              emphasis: 'muted',
+            }),
+            createNode('Text', 'capture-photos-label', {
+              text: 'Add Photos',
+              weight: 'semiBold',
+            }),
+            createNode('View', 'capture-photo-row', { direction: 'row', wrap: 'wrap', gap: 's' }, [
+              photoThumbnails('capture-photos'),
+              createNode(
+                'View',
+                'capture-add-tile',
+                {
+                  width: 88,
+                  height: 112,
+                  align: 'center',
+                  justify: 'center',
+                  borderWidth: 1,
+                  radius: 's',
+                },
+                [
+                  createNode('Uploader', 'capture-add-photo', {
+                    type: 'image',
+                    accept: 'image/*',
+                    presentation: 'button',
+                    actionLabel: '+ Add',
+                    maxSizeBytes: 10_000_000,
+                  }),
+                ],
+              ),
+            ]),
+            createNode('View', 'capture-clear-row', { when: false, align: 'flex-start' }, [
+              clear.node,
+            ]),
+          ]),
+          createNode('View', 'capture-fields', { gap: 's' }, [
+            createNode('Select', 'capture-type', {
+              label: 'Observation Type',
+              placeholder: 'Select a type',
+              value: '',
+              options: TYPES.observation,
+            }),
+            createNode('Text', 'capture-notes-label', {
+              text: 'Details (optional)',
+              weight: 'semiBold',
+            }),
+            createNode('TextInput', 'capture-notes', {
+              value: '',
+              multiline: true,
+              placeholder: 'Add additional details...',
+            }),
+            createNode('View', 'capture-error', { when: false }, [
+              createNode('Text', 'capture-error-text', { text: '', color: 'danger' }),
+            ]),
+          ]),
+        ]),
+        createNode('Button', 'capture-review', {
+          children: 'Submit Observation',
+          variant: 'solid',
+          size: 'l',
+        }),
+      ],
+    ),
+    bindings: {
+      ...createBinding('capture-modes', 'SegmentedControl', {
+        props: { value: captureMode() },
+        events: {
+          valueChange: [
+            createSetStateAction('capture.mode', {
+              capability: 'segmentedControl.valueChange',
+              path: 'payload.value',
+            }),
+            // A type chosen for another mode must not survive the switch.
+            createSetStateAction('capture.type', literal('')),
+          ],
+        },
+      }),
+      ...location.bindings,
+      ...createBinding('capture-type', 'Select', {
+        props: {
+          value: readState('capture.type', ''),
+          label: byMode({
+            observation: 'Observation Type',
+            issue: 'Issue Type',
+            sample: 'Sample Type',
+          }),
+          options: createLookup(
+            captureMode(),
+            MODES.map((mode) => [mode, literal(TYPES[mode])] as const),
+            TYPES.observation,
+          ),
+        },
+        events: {
+          valueChange: [
+            createSetStateAction('capture.type', {
+              capability: 'select.valueChange',
+              path: 'payload.value',
+            }),
+          ],
+        },
+      }),
+      ...restart.bindings,
+      ...clear.bindings,
+      ...createBinding('capture-review', 'Button', {
+        props: {
+          children: byMode({
+            observation: 'Submit Observation',
+            issue: 'Submit Issue',
+            sample: 'Submit Sample',
+          }),
+        },
+        events: {
+          press: [
+            createSetStateAction('capture.attempted', literal(true)),
+            {
+              ...createNavigateAction('/capture/review'),
+              when: { source: validation(), operator: 'eq', value: literal('ok') },
+            },
+          ],
+        },
+      }),
+      ...createBinding('capture-trust', 'Text', { props: { text: byMode(TRUST) } }),
+      ...createBinding('capture-address', 'Text', { props: { text: locationField('address') } }),
+      ...createBinding('capture-add-photo', 'Uploader', {
+        events: {
+          valueChange: [
+            {
+              target: {
+                capability: 'state.update',
+                input: {
+                  path: literal('urbanWater.capture.photos'),
+                  update: {
+                    kind: 'object',
+                    fields: {
+                      kind: literal('append'),
+                      value: { capability: 'uploader.valueChange', path: 'payload.value' },
+                    },
+                  },
+                },
+              },
+            },
+          ],
+        },
+      }),
+      ...createBinding('capture-photos-photo', 'Image', {
+        props: { source: { capability: 'context.photo' } },
+      }),
+      ...createBinding('capture-clear-row', 'View', { props: { when: hasPhotos } }),
+      ...createBinding('capture-notes', 'TextInput', {
+        props: { value: readState('capture.notes', '') },
+        events: {
+          changeText: [
+            createSetStateAction('capture.notes', {
+              capability: 'textInput.changeText',
+              path: 'payload.value',
+            }),
+          ],
+        },
+      }),
+      ...createBinding('capture-error', 'View', {
+        props: {
+          when: createLookup(
+            readState('capture.attempted', false),
+            [[true, createLookup(validation(), [['ok', literal(false)]], true)]],
+            false,
+          ),
+        },
+      }),
+      ...createBinding('capture-error-text', 'Text', {
+        props: {
+          text: createLookup(
+            validation(),
+            [
+              ['type', literal('Choose a type before submitting.')],
+              ['sample-notes', literal('Add details that identify the sample before submitting.')],
+            ],
+            '',
+          ),
+        },
+      }),
+    } satisfies ComponentDataBindingRegistry,
+  };
+}
+
+/*** Create the review step over the entered draft. */
+function createReviewScreen() {
+  const header = createDetailHeader('capture-review', 'Review report', '/capture');
+  const ready = createLookup(validation(), [['ok', literal(true)]], false);
+  const record: BindingExpression = {
+    kind: 'object',
+    fields: {
+      mode: captureMode(),
+      type: typeLabel(),
+      location: {
+        kind: 'lookup',
+        source: readState('privacy.shareLocation', true),
+        cases: [{ key: false, value: literal('Location withheld') }],
+        fallback: locationField('label'),
+      },
+      notes: readState('capture.notes', ''),
+      photos: readState('capture.photos', []),
+      trust: byMode(TRUST),
+      status: literal('Queued on this device — not submitted'),
+    },
+  };
+  const confirm = createPressAction({
+    type: 'Button',
+    id: 'capture-confirm',
+    props: { children: 'Queue report on this device', variant: 'solid', size: 'l' },
+    actions: [
+      {
+        when: { source: validation(), operator: 'eq', value: literal('ok') },
+        target: {
+          capability: 'state.update',
+          input: {
+            path: literal('urbanWater.capture.queue'),
+            update: {
+              kind: 'object',
+              fields: {
+                kind: literal('append'),
+                value: record,
+              },
+            },
+          },
+          result: 'queued-report',
+        },
+      },
+      // Leave the review before clearing the draft it is showing.
+      ...[createNavigateAction('/capture/confirmed'), ...resetDraft()].map(
+        (action): EventBinding => ({
+          ...action,
+          when: {
+            source: { capability: 'state.update', result: 'queued-report' },
+            operator: 'exists',
+          },
+        }),
+      ),
+    ],
+  });
+  return {
+    screen: createPage(
+      { id: 'capture-review', title: 'Review report', description: 'Check before queueing.' },
+      [
+        header.node,
+        createNode('View', 'capture-review-ready', { when: false, gap: 's' }, [
+          createNode('DescriptionList', 'capture-review-facts', { dividers: true, items: [] }),
+          photoThumbnails('capture-review-photos'),
+          createNode('Text', 'capture-review-copy', {
+            text: 'Queueing keeps the report in this app session only. Nothing is sent, and it is cleared when the app closes.',
+            variant: 'bodySmall',
+          }),
+          confirm.node,
+          createNode('Text', 'capture-review-failure', { text: '', color: 'danger' }),
+        ]),
+        createNode('View', 'capture-review-empty', { when: true }, [
+          createNode('EmptyState', 'capture-review-missing', {
+            title: 'Nothing to review',
+            description: 'Go back and complete the required fields.',
+          }),
+        ]),
+      ],
+    ),
+    bindings: {
+      ...header.bindings,
+      ...confirm.bindings,
+      ...createBinding('capture-review-ready', 'View', { props: { when: ready } }),
+      ...createBinding('capture-review-empty', 'View', {
+        props: { when: createLookup(validation(), [['ok', literal(false)]], true) },
+      }),
+      ...createBinding('capture-review-facts', 'DescriptionList', {
+        props: {
+          items: {
+            kind: 'array',
+            items: (
+              [
+                ['mode', 'Mode', byMode(MODE_LABELS)],
+                ['type', 'Type', typeLabel()],
+                ['location', 'Location', locationField('label')],
+                ['notes', 'Details', readState('capture.notes', '')],
+                ['trust', 'Trust class', byMode(TRUST)],
+              ] as const
+            ).map(([id, label, value]) => ({
+              kind: 'object',
+              fields: { id: literal(id), label: literal(label), value },
+            })),
+          },
+        },
+      }),
+      ...createBinding('capture-review-photos-photo', 'Image', {
+        props: { source: { capability: 'context.photo' } },
+      }),
+      ...createBinding('capture-review-failure', 'Text', {
+        props: {
+          text: {
+            kind: 'fallback',
+            value: { capability: 'runtime.eventOperation', path: 'errorMessage' },
+            fallback: literal(''),
+          },
+        },
+      }),
+    } satisfies ComponentDataBindingRegistry,
+  };
+}
+
+/*** Create the truthful local-queue confirmation. */
+function createConfirmedScreen() {
+  const home = createPressAction({
+    type: 'Button',
+    id: 'capture-confirmed-home',
+    props: { children: 'Return to dashboard', variant: 'solid', size: 'l' },
+    actions: [createNavigateAction('/')],
+  });
+  const reports = createPressAction({
+    type: 'Button',
+    id: 'capture-confirmed-reports',
+    props: { children: 'View queued reports', variant: 'soft', size: 'l' },
+    actions: [createNavigateAction('/profile/reports')],
+  });
+  return {
+    screen: createPage(
+      {
+        id: 'capture-confirmed',
+        title: 'Report queued',
+        description: 'Held locally; nothing is transmitted.',
+      },
+      [
+        createNode('Card', 'capture-confirmed-card', {
+          title: 'Report queued on this device',
+          description:
+            'It was not submitted or transmitted and no laboratory result was created. It is cleared when the app closes.',
+          tone: 'subtle',
+        }),
+        reports.node,
+        home.node,
+      ],
+    ),
+    bindings: { ...home.bindings, ...reports.bindings },
+  };
+}
