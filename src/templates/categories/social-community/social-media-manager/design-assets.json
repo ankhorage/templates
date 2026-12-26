@@ -115,6 +115,42 @@
     {
       "sourcePath": "assets/screens/social-media-manager-assets-tip-reference.png",
       "targetPath": "assets/screens/social-media-manager-assets-tip-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-onboarding-desktop-reference.png",
+      "targetPath": "assets/screens/social-media-manager-onboarding-desktop-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-onboarding-mobile-reference.png",
+      "targetPath": "assets/screens/social-media-manager-onboarding-mobile-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-approvals-desktop-reference.png",
+      "targetPath": "assets/screens/social-media-manager-approvals-desktop-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-composer-mobile-reference.png",
+      "targetPath": "assets/screens/social-media-manager-composer-mobile-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-audit-desktop-reference.png",
+      "targetPath": "assets/screens/social-media-manager-audit-desktop-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-more-mobile-return-reference.png",
+      "targetPath": "assets/screens/social-media-manager-more-mobile-return-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-audit-mobile-reference.png",
+      "targetPath": "assets/screens/social-media-manager-audit-mobile-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-automation-desktop-reference.png",
+      "targetPath": "assets/screens/social-media-manager-automation-desktop-reference.png"
+    },
+    {
+      "sourcePath": "assets/screens/social-media-manager-automation-mobile-reference.png",
+      "targetPath": "assets/screens/social-media-manager-automation-mobile-reference.png"
     }
   ]
 }

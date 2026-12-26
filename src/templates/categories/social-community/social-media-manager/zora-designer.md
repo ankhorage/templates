@@ -1919,6 +1919,14 @@ Light Ankhorage Studio shell: white and lavender surfaces with violet and plum e
 
 ## Resolved decisions and origins
 
+The existing manifest remains runtime authority. This design pass adds evidence only: no bindings,
+routes, approval modes, or Settings capability were designed or changed.
+
+The released owner inspection used `@ankhorage/zora` 36.6.0 and
+`@ankhorage/contracts` 31.3.0. The shared shell remains the approved deep-indigo navigation,
+pale-lilac working surface, dark navy typography, violet primary action, and soft status-chip
+direction. Calendar retains a seven-day desktop week; ordinary product views use labels and dates,
+not internal identifiers.
 
 
 ## Color system
@@ -1935,10 +1943,36 @@ Light Ankhorage Studio shell: white and lavender surfaces with violet and plum e
 
 ## Component and interaction states
 
+Onboarding records completed, current, disabled, saved, and skip states. The composer records
+draft-saved feedback and the Save draft/Schedule post action hierarchy. Desktop approvals records
+the selected request, pending feedback, and the existing Reject/Approve pair. Mobile More now has
+an explicit Back to Calendar return action above its existing destinations.
+
+Audit is an honest readiness record: it explains the existing host workflow, absent external
+provider connection, bounded analytics, and unavailable advanced automation. Automation remains a
+disabled future-flow boundary; neither screen proposes new product capability.
 
 
 ## Screen specifications
 
+New separate screen evidence:
+
+- `social-media-manager-onboarding-desktop-reference.png` — desktop setup progress and saved-state feedback.
+- `social-media-manager-onboarding-mobile-reference.png` — compact setup progress and touch-sized actions.
+- `social-media-manager-approvals-desktop-reference.png` — existing approval inbox and selected-detail workflow.
+- `social-media-manager-composer-mobile-reference.png` — compact post editor with draft feedback.
+- `social-media-manager-audit-desktop-reference.png` — existing integration-readiness purpose.
+- `social-media-manager-audit-mobile-reference.png` — compact integration-readiness purpose.
+- `social-media-manager-automation-desktop-reference.png` — desktop unavailable-state boundary.
+- `social-media-manager-automation-mobile-reference.png` — compact unavailable-state boundary.
+- `social-media-manager-more-mobile-return-reference.png` — More destinations with a clear Calendar return.
+
+Existing Calendar references already show the complete Monday-through-Sunday desktop week without
+horizontal scrolling. Existing Content Hub, desktop editor, Assets, Channels, and Analytics
+references remain part of the same shared shell. The desktop editor includes the Content Hub and
+Composer split view; the compact editor is separately represented. More is compact-only under the
+released responsive navigator, so its desktop sidebar destinations remain represented by the shared
+desktop shell rather than a duplicate More route.
 
 
 ## Accessibility and validation
@@ -1956,6 +1990,13 @@ All primary controls use labelled semantic owner components; actual screen-reade
 ## Risks needing verification
 
 Publishing and analytics must be verified against real host adapters; this template does not fabricate those results.
+
+Static evidence cannot prove focus order, reflow, owner rendering, loading behavior, or runtime
+navigation. The following owner capability gaps remain explicit: released `MasterDetail` does not
+support breakpoint-specific child visibility, so its compact return affordance cannot be hidden on
+desktop; released bindings cannot dynamically resolve authenticated thumbnails for each
+`MediaExplorer` item; and the released public ZORA FlowCanvas capability is not available for the
+existing Automation boundary.
 
 ## Not assessable
 
