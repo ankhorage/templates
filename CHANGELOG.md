@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.34.1
+
+### Patch Changes
+
+- 37234be: Update dependencies: `@ankhorage/doctor`, `@ankhorage/zora`.
+
 ## 13.34.0
 
 ### Minor Changes
