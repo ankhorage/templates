@@ -21,8 +21,9 @@ test('The queue states the approval decision apart from the execution status', (
   );
 
   expect(host.prop('scheduled-queue', 'rows')).toEqual(
-    decisions.map(([approval, status], index) =>
-      expect.objectContaining({ approval, id: `run-${String(index)}`, status }),
+    decisions.map(
+      ([approval, status], index) =>
+        expect.objectContaining({ approval, id: `run-${String(index)}`, status }) as unknown,
     ),
   );
   expect(host.prop('approvals-table', 'rows')).toEqual([expect.objectContaining({ id: 'run-0' })]);
@@ -31,9 +32,9 @@ test('The queue states the approval decision apart from the execution status', (
 test('Finished requests keep the host title, decision and execution status', () => {
   const host = createHost();
   const finished = [
-    { id: 'run-1', title: 'Rejected post', approvalStatus: 'rejected', status: 'failed' },
-    { id: 'run-2', title: 'Failed post', approvalStatus: 'approved', status: 'failed' },
-    { id: 'run-3', title: 'Cancelled post', approvalStatus: 'cancelled', status: 'cancelled' },
+    { approvalStatus: 'rejected', id: 'run-1', status: 'failed', title: 'Rejected post' },
+    { approvalStatus: 'approved', id: 'run-2', status: 'failed', title: 'Failed post' },
+    { approvalStatus: 'cancelled', id: 'run-3', status: 'cancelled', title: 'Cancelled post' },
   ];
   host.seed(HISTORY_SLOT, finished);
 
