@@ -7,7 +7,7 @@
   "source": {
     "mode": "template",
     "inputs": [
-      "Issue #1667 and PR #1669 owner design review: revise only the Social Media Manager visual references and design record.",
+      "Issue #1667 and PR #1669 owner design review: restore the earlier rich editorial visual direction without changing the Social Media Manager manifest or behavior.",
       "The complete AppManifest remains the runtime authority; this document does not add functionality, bindings, providers, or persistence."
     ],
     "evidence": ["createAppManifest.ts", "design-assets.json", "assets/screens/*.png"],
@@ -23,13 +23,13 @@
     "primaryColor": { "value": "#6D28D9", "origin": "user" },
     "harmony": { "value": "approved indigo and lavender direction", "origin": "user" },
     "typography": { "value": "one compact sans-serif hierarchy with consistent weights and 16px body copy", "origin": "derived" },
-    "navigator": { "value": "Calendar, Content, Approvals, and More are compact root tabs; desktop exposes supported workspace destinations in its sidebar", "origin": "derived" }
+    "navigator": { "value": "Calendar, Content, Approvals, and More are compact root tabs; desktop exposes the same existing destinations in its sidebar", "origin": "derived" }
   },
   "derivation": {
     "provenance": ["createAppManifest.ts route and binding inspection", "owner design review"],
     "diagnostics": [],
     "assumptions": ["Reference state labels mirror host-authoritative publication data and never create editable client state."],
-    "unsupported": ["Automation is unavailable; no FlowCanvas, disabled pseudo-action, or technical implementation copy is shown."],
+    "unsupported": ["Automation is unavailable; reference imagery presents availability without inventing a working automation action."],
     "ownerRuntimeDrift": []
   },
   "components": {
@@ -50,7 +50,7 @@
     { "route": "/channels", "desktop": "assets/screens/channels-desktop-reference.png", "mobile": "assets/screens/channels-mobile-reference.png", "purpose": "Supported account providers only." },
     { "route": "/library", "desktop": "assets/screens/social-media-manager-assets-tip-reference.png", "mobile": "assets/screens/social-media-manager-assets-reference.png", "purpose": "Media library." },
     { "route": "/analytics", "desktop": "assets/screens/social-media-manager-analytics-desktop-reference.png", "mobile": "assets/screens/social-media-manager-analytics-mobile-reference.png", "purpose": "Provider-native observations for one selected destination." },
-    { "route": "/more", "desktop": "assets/screens/social-media-manager-more-mobile-reference.png", "mobile": "assets/screens/social-media-manager-more-mobile-reference.png", "purpose": "Compact root tab for the remaining destinations." },
+    { "route": "/more", "desktop": "assets/screens/social-media-manager-more-desktop-reference.png", "mobile": "assets/screens/social-media-manager-more-mobile-reference.png", "purpose": "Compact root tab for the remaining destinations." },
     { "route": "/audit", "desktop": "assets/screens/social-media-manager-audit-desktop-reference.png", "mobile": "assets/screens/social-media-manager-audit-mobile-reference.png", "purpose": "Plain availability information with the AppBar back affordance to More." },
     { "route": "/automation", "desktop": "assets/screens/social-media-manager-automation-desktop-reference.png", "mobile": "assets/screens/social-media-manager-automation-mobile-reference.png", "purpose": "Unavailable state with the AppBar back affordance to More; no pseudo-action." },
     { "route": "/more return", "desktop": "assets/screens/social-media-manager-more-mobile-return-reference.png", "mobile": "assets/screens/social-media-manager-more-mobile-return-reference.png", "purpose": "Explicit More root return-path evidence." }
@@ -65,8 +65,8 @@
     "blockers": ["Owner design approval of these revised reference assets."]
   },
   "findings": [
-    "One Social Media Manager brand, icon treatment, typography scale, lavender surface system, and responsive shell is used throughout.",
-    "Ankhorage Flow branding and unsupported navigation are absent from every revised reference.",
+    "One Social Media Manager brand, icon treatment, typography scale, lavender surface system, imagery, and responsive shell is used throughout.",
+    "References preserve the previous high-density visual direction while removing Ankhorage Flow branding, unsupported navigation, and unsupported providers from the revised composition.",
     "More is a root compact tab; its Audit and Automation child references visibly return to More."
   ],
   "risks": ["Reference images do not validate runtime layout, responsive rendering, or publication delivery."],
@@ -77,8 +77,8 @@
 
 # Social Media Manager reference revision
 
-The reference set is intentionally design evidence, not a proposed product expansion. It presents the existing Social Media Manager only: connected supported providers, host-owned publication states, autosave, exact destination selection, and mandatory approval.
+The reference set is intentionally design evidence, not a proposed product expansion. It restores the earlier high-density editorial direction—imagery, provider icons, layered cards, rich tables and composed responsive surfaces—while presenting only existing Social Media Manager behavior: supported providers, host-owned publication states, autosave, exact destination selection, and mandatory approval.
 
-Every desktop and mobile reference uses the same indigo/lavender shell, Social Media Manager name, typography scale, and navigation vocabulary. Desktop uses its workspace sidebar; compact navigation has the root tabs Calendar, Content, Approvals, and More. More is never presented as a Calendar child. Audit and Automation are More children and use the AppBar back affordance to return there.
+Every desktop and mobile reference uses the same indigo/lavender shell, Social Media Manager name, typography scale, image treatment, icon vocabulary, and navigation. Desktop uses its existing sidebar; compact navigation has the root tabs Calendar, Content, Approvals, and More. More is never presented as a Calendar child. Audit and Automation are More children and use the AppBar back affordance to return there.
 
 The Content table and Approvals MasterDetail remain the approved compositions. The composer shows automatic saving and an approval request, never a manual save action or an editable publication status. Onboarding exposes only the existing local fields and optional provider connection. Audit is plain capability information; Automation plainly states that it is unavailable.
