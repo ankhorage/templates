@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.40.3",
+      "value": "v13.41.0",
       "color": "cb3837"
     },
     {
@@ -1917,6 +1917,25 @@
       ]
     },
     {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/types/catchmentGeometry.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createCatchmentOverlays.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createDetailHeader.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createLookup.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createPage.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createSetStateAction.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts"
+      ],
+      "exports": [
+        "createCatchmentInfrastructureFeature"
+      ]
+    },
+    {
       "path": "src/templates/categories/business-productivity/urban-water-monitor/features/createDashboardFeature.ts",
       "isEntrypoint": false,
       "dependencies": [
@@ -2049,6 +2068,14 @@
       ]
     },
     {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/types/catchmentGeometry.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "CatchmentGeometry"
+      ]
+    },
+    {
       "path": "src/templates/categories/business-productivity/urban-water-monitor/types/database.ts",
       "isEntrypoint": false,
       "dependencies": [],
@@ -2071,6 +2098,16 @@
       "dependencies": [],
       "exports": [
         "createBinding"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/utils/createCatchmentOverlays.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/types/catchmentGeometry.ts"
+      ],
+      "exports": [
+        "createCatchmentOverlays"
       ]
     },
     {
@@ -12114,6 +12151,69 @@
       }
     },
     {
+      "name": "createCatchmentInfrastructureFeature",
+      "description": "Build feature-local catchment, asset and BGI sampling screens for later manifest composition.\n\nThe composing host supplies the available geometries; without any, only point markers are drawn.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "line": 167,
+        "column": 1
+      }
+    },
+    {
+      "name": "createCatchmentScreen",
+      "description": "Compose the catchment overview with markers, supplied overlays and a caller-owned asset card.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "line": 208,
+        "column": 1
+      }
+    },
+    {
+      "name": "createGeometryLegend",
+      "description": "List every drawn geometry with its evidence class, or state that none is available.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "line": 270,
+        "column": 1
+      }
+    },
+    {
+      "name": "createDetailScreen",
+      "description": "Compose the BGI comparison detail without calculating a removal claim from incomplete evidence.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "line": 291,
+        "column": 1
+      }
+    },
+    {
+      "name": "createCatchmentBindings",
+      "description": "Bind selected marker state, its caller-owned detail card and the released reactive camera target.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "line": 346,
+        "column": 1
+      }
+    },
+    {
+      "name": "selectedAsset",
+      "description": "Resolve one selected asset field from feature-local state with a deterministic fallback.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "line": 375,
+        "column": 1
+      }
+    },
+    {
+      "name": "toMarker",
+      "description": "Convert a catchment asset into the published serializable Map marker contract.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "line": 387,
+        "column": 1
+      }
+    },
+    {
       "name": "createDashboardFeature",
       "description": "Build the dashboard overview and the full recent-activity list it links to.",
       "sourceLocation": {
@@ -12452,6 +12552,42 @@
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
         "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "name": "createCatchmentOverlays",
+      "description": "Project supplied geometries onto the published Map polygon and polyline contracts.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createCatchmentOverlays.ts",
+        "line": 12,
+        "column": 1
+      }
+    },
+    {
+      "name": "toPolygon",
+      "description": "Draw an area with a transparent fill so markers and the basemap stay readable.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createCatchmentOverlays.ts",
+        "line": 23,
+        "column": 1
+      }
+    },
+    {
+      "name": "toPolyline",
+      "description": "Draw a path without a fill; drainage routes are the widest lines.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createCatchmentOverlays.ts",
+        "line": 33,
+        "column": 1
+      }
+    },
+    {
+      "name": "toColor",
+      "description": "Keep modelled geometry visually distinct from recorded geometry of any role.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createCatchmentOverlays.ts",
+        "line": 45,
         "column": 1
       }
     },
@@ -18012,6 +18148,56 @@
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCaptureFeature.ts"
       },
       {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/types/catchmentGeometry.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createCatchmentOverlays.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createDetailHeader.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createLookup.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createPage.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createSetStateAction.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createDashboardFeature.ts",
         "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createDashboardFeature.ts"
@@ -18400,6 +18586,11 @@
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createSiteDetailFeature.ts",
         "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createSiteDetailFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createCatchmentOverlays.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/types/catchmentGeometry.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createCatchmentOverlays.ts"
       },
       {
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createControl.ts",
@@ -30617,6 +30808,108 @@
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCaptureFeature.ts"
       },
       {
+        "fromSymbol": "createCatchmentInfrastructureFeature",
+        "toSymbol": "createDetailHeader",
+        "callExpression": "createDetailHeader",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromSymbol": "createCatchmentInfrastructureFeature",
+        "toSymbol": "createCatchmentScreen",
+        "callExpression": "createCatchmentScreen",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromSymbol": "createCatchmentInfrastructureFeature",
+        "toSymbol": "createDetailScreen",
+        "callExpression": "createDetailScreen",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromSymbol": "createCatchmentInfrastructureFeature",
+        "toSymbol": "createCatchmentBindings",
+        "callExpression": "createCatchmentBindings",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromSymbol": "createCatchmentScreen",
+        "toSymbol": "createPage",
+        "callExpression": "createPage",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromSymbol": "createCatchmentScreen",
+        "toSymbol": "createNode",
+        "callExpression": "createNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromSymbol": "createCatchmentScreen",
+        "toSymbol": "createCatchmentOverlays",
+        "callExpression": "createCatchmentOverlays",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromSymbol": "createCatchmentScreen",
+        "toSymbol": "createGeometryLegend",
+        "callExpression": "createGeometryLegend",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromSymbol": "createGeometryLegend",
+        "toSymbol": "createNode",
+        "callExpression": "createNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromSymbol": "createDetailScreen",
+        "toSymbol": "createPage",
+        "callExpression": "createPage",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromSymbol": "createDetailScreen",
+        "toSymbol": "createNode",
+        "callExpression": "createNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromSymbol": "createCatchmentBindings",
+        "toSymbol": "selectedAsset",
+        "callExpression": "selectedAsset",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromSymbol": "createCatchmentBindings",
+        "toSymbol": "createSetStateAction",
+        "callExpression": "createSetStateAction",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromSymbol": "createCatchmentBindings",
+        "toSymbol": "createBinding",
+        "callExpression": "createBinding",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromSymbol": "selectedAsset",
+        "toSymbol": "createLookup",
+        "callExpression": "createLookup",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromSymbol": "selectedAsset",
+        "toSymbol": "readState",
+        "callExpression": "readState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createCatchmentInfrastructureFeature.ts"
+      },
+      {
         "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/features/createDashboardFeature.ts",
         "toSymbol": "summarizeDemoSites",
         "callExpression": "summarizeDemoSites",
@@ -31821,6 +32114,18 @@
         "toSymbol": "formatReading",
         "callExpression": "formatReading",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createSiteDetailFeature.ts"
+      },
+      {
+        "fromSymbol": "toPolygon",
+        "toSymbol": "toColor",
+        "callExpression": "toColor",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createCatchmentOverlays.ts"
+      },
+      {
+        "fromSymbol": "toPolyline",
+        "toSymbol": "toColor",
+        "callExpression": "toColor",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createCatchmentOverlays.ts"
       },
       {
         "fromSymbol": "createControl",
