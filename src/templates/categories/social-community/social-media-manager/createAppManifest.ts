@@ -1338,9 +1338,7 @@ function isLocalFixtureAttempt(): BindingExpression {
         fields: { url: localFixtureUrl(value) },
       })),
     },
-    rules: [
-      { path: 'url', value: withFallback(authorizationAttempt('authorizationUrl'), '') },
-    ],
+    rules: [{ path: 'url', value: withFallback(authorizationAttempt('authorizationUrl'), '') }],
   });
 }
 
@@ -1398,11 +1396,7 @@ function completeLocalFixtureAuthorization(): readonly EventBinding[] {
     ),
     setState('channels.completedAttemptId', authorizationAttempt('attemptId'), completed),
     setState('channels.notice', literal('Local test account connected.'), completed),
-    invoke(
-      'projects.social.connections.list',
-      {},
-      { result: SLOTS.connections, when: completed },
-    ),
+    invoke('projects.social.connections.list', {}, { result: SLOTS.connections, when: completed }),
   ];
 }
 
