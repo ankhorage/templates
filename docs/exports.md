@@ -940,6 +940,23 @@ Create an isolated manifest and the local image files referenced by that templat
   - args: `{ readonly category: AppCategory; readonly slug: string; readonly name?: string; readonly projectSlug?: string; }`
   - returns: `TemplateArtifact`
 
+## createUrbanWaterMonitorOfficialEnvironmentalDataSources
+
+Kind: `function`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts:34:1`
+
+Compose the released official environmental-source descriptors and their explicit UWM targets.
+
+The returned bindings are composition inputs, not live reads or a persistence pipeline. A host
+executes the declared capability, keeps the provider result and its attribution intact, resolves
+the internal source-dataset association, and only then invokes the target create operation.
+
+### Signatures
+
+- `() => UrbanWaterMonitorOfficialEnvironmentalDataSources`
+  - returns: `UrbanWaterMonitorOfficialEnvironmentalDataSources`
+
 ## createUrlMediaAsset
 
 Kind: `function`
@@ -1717,6 +1734,34 @@ Immutably add or replace one screen registry entry using its Contracts-owned ide
   - manifest: `TManifest`
   - screen: `ScreenSpec`
   - returns: `ScreenAuthoringResult<TManifest>`
+
+## UrbanWaterMonitorEnvironmentalBinding
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts:14:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| capability | property | ``api.${string}.${string}`` | yes |  |
+| evidenceClass | property | `"measured" \| "modelled" \| "source-metadata"` | yes |  |
+| freshness | property | `"provider-reported" \| "unavailable"` | yes |  |
+| targetOperation | property | ``api.urban-water-monitor.${string}.create`` | yes |  |
+
+## UrbanWaterMonitorOfficialEnvironmentalDataSources
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.ts:22:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| apis | property | `ApiDefinitionRegistry` | yes |  |
+| bindings | property | `Readonly<Record<string, UrbanWaterMonitorEnvironmentalBinding>>` | yes |  |
 
 ## UrlMediaAssetResult
 

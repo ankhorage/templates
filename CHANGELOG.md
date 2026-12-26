@@ -1,5 +1,46 @@
 # @ankhorage/templates
 
+## 13.39.3
+
+### Patch Changes
+
+- 13302d6: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/navigator`, `@ankhorage/zora`.
+
+## 13.39.2
+
+### Patch Changes
+
+- 73a2b97: Update dependencies: `@ankhorage/runtime`.
+- 4bbcddc: Update dependencies: `@ankhorage/zora`.
+
+## 13.39.1
+
+### Patch Changes
+
+- e026a50: Update dependencies: `@ankhorage/contracts`, `@ankhorage/data-sources`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
+## 13.39.0
+
+### Minor Changes
+
+- fc251c9: Expose official Urban Water Monitor environmental source descriptors and composition bindings.
+
+## 13.38.0
+
+### Minor Changes
+
+- b1ccb2d: Add the host-selectable ZORA card-pile screen browser presentation.
+
+### Patch Changes
+
+- b9a0b83: Update dependencies: `@ankhorage/data-sources`.
+
+## 13.37.2
+
+### Patch Changes
+
+- 3a22df2: Update dependencies: `@ankhorage/zora`.
+
 ## 13.37.1
 
 ### Patch Changes
