@@ -1,5 +1,14 @@
 # @ankhorage/templates
 
+## 13.40.1
+
+### Patch Changes
+
+- 27a9a2c: Complete Social Media Manager design evidence for the existing onboarding, approvals, composer,
+  Audit, Automation, and compact More states.
+- 4279543: Keep Social Media Manager publication selections and mutation refreshes aligned with authoritative host projections.
+- b2d6da4: Update dependencies: `@ankhorage/zora`.
+
 ## 13.40.0
 
 ### Minor Changes
