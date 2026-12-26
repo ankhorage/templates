@@ -77,11 +77,52 @@ test('keeps the media pool read-only without authority or context', () => {
 
     expect(types).not.toContain('Button');
     expect(types).not.toContain('TextInput');
-    expect(authored.authoringInputs.map(({ availability }) => availability)).toEqual([
-      'unavailable',
-      'unavailable',
+    expect(
+      authored.authoringInputs.map(({ operation, availability }) => [operation, availability]),
+    ).toEqual([
+      ['mediaUrlRegister', 'unavailable'],
+      ['mediaImport', 'unavailable'],
+      ['mediaReplace', 'unavailable'],
+      ['mediaRemove', 'unavailable'],
     ]);
   }
+});
+
+test('offers device import and stored-asset replacement through supplied host capabilities', () => {
+  const authored = configure({
+    ...authority,
+    mutationCapabilities: {
+      ...authority.mutationCapabilities,
+      mediaImport: 'host.media.import',
+      mediaReplace: 'host.media.replace',
+    },
+  });
+  const context = authority.mutationContext.input;
+
+  expect(authored.dataBindings['ankh-media-import']?.events?.press).toEqual([
+    { target: { capability: 'host.media.import', input: context } },
+  ]);
+  expect(authored.dataBindings['ankh-media-replace-brand']?.events?.press).toEqual([
+    {
+      target: {
+        capability: 'host.media.replace',
+        input: {
+          ...context,
+          kind: { kind: 'literal', value: 'image' },
+          mediaId: { kind: 'literal', value: 'brand' },
+          name: { kind: 'literal', value: 'Brand mark' },
+        },
+      },
+    },
+  ]);
+  expect(authored.dataBindings['ankh-media-replace-hero']).toBeUndefined();
+  expect(authored.manifestMutationCapabilities).toEqual([
+    'templates.manifest.media.url.register',
+    'templates.manifest.media.remove',
+    'host.media.import',
+    'host.media.replace',
+  ]);
+  expect(authored.ownerGaps.some(({ routeIds }) => routeIds.includes('media'))).toBe(false);
 });
 
 test('registers a normalized URL under a new identity without replacing existing media', () => {

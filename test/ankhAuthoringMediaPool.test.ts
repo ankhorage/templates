@@ -89,6 +89,30 @@ test('keeps every canonical asset in the inventory when MediaExplorer filters it
   });
 });
 
+test('previews stored media only through URIs the host resolved', () => {
+  const manifest = mediaManifest();
+  const preview = (mediaUris?: Record<string, string>) =>
+    mediaExplorerItems(
+      createAnkhAuthoringConfiguration({
+        mediaManifest: manifest,
+        ...(mediaUris === undefined ? {} : { mediaUris }),
+        statePaths: { theme: ['authoring', 'theme'] },
+        theme,
+      }),
+    );
+
+  expect(preview({ brand: 'blob:host/brand', hero: 'blob:host/ignored' })).toMatchObject([
+    { id: 'brand', thumbnailUri: 'blob:host/brand', uri: 'blob:host/brand' },
+    { id: 'hero', uri: 'https://example.com/hero.png' },
+  ]);
+  expect(preview().find(({ id }) => id === 'brand')).not.toHaveProperty('uri');
+  expect(manifest.media.assets.brand.source).toEqual({
+    bucket: 'brand-assets',
+    kind: 'storage',
+    path: 'brand.png',
+  });
+});
+
 test('does not project audio or video URLs as image thumbnails', () => {
   const base = resolveTemplate('games', 'grossmeister').createAppManifest();
   const authored = createAnkhAuthoringConfiguration({
