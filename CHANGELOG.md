@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.39.3
+
+### Patch Changes
+
+- 13302d6: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/navigator`, `@ankhorage/zora`.
+
 ## 13.39.2
 
 ### Patch Changes
