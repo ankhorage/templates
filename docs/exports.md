@@ -422,7 +422,7 @@ Source: `src/types/manifest-authoring.ts:34:1`
 
 Kind: `function`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:289:1`
+Source: `src/authoring/compose-category-manifest.ts:284:1`
 
 Fail catalog registration or release finalization while any blocker remains.
 
@@ -454,7 +454,7 @@ Source: `src/presets/category-presets.ts:113:14`
 
 Kind: `type`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:59:1`
+Source: `src/authoring/compose-category-manifest.ts:56:1`
 
 ### Members
 
@@ -663,7 +663,7 @@ One component recipe derived from the metadata its UI owner publishes.
 
 Kind: `function`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:250:1`
+Source: `src/authoring/compose-category-manifest.ts:245:1`
 
 Compose canonical manifest inputs with a category/theme shell and explicit diagnostics.
 
@@ -677,7 +677,7 @@ Compose canonical manifest inputs with a category/theme shell and explicit diagn
 
 Kind: `type`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:45:1`
+Source: `src/authoring/compose-category-manifest.ts:42:1`
 
 ### Members
 
@@ -1522,7 +1522,7 @@ Source: `src/templates/catalog.ts:24:1`
 
 Kind: `unknown`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:23:1`
+Source: `src/authoring/compose-category-manifest.ts:20:1`
 
 ## TemplateCatalogEntry
 
@@ -1545,7 +1545,7 @@ Source: `src/templates/catalog.ts:12:1`
 
 Kind: `type`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:36:1`
+Source: `src/authoring/compose-category-manifest.ts:33:1`
 
 ### Members
 
@@ -1562,13 +1562,13 @@ Source: `src/authoring/compose-category-manifest.ts:36:1`
 
 Kind: `unknown`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:25:1`
+Source: `src/authoring/compose-category-manifest.ts:22:1`
 
 ## TemplateCompositionStatus
 
 Kind: `unknown`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:24:1`
+Source: `src/authoring/compose-category-manifest.ts:21:1`
 
 ## TemplateDefinition
 
@@ -1734,7 +1734,7 @@ Source: `src/types/manifest-authoring.ts:204:1`
 
 Kind: `function`
 Module: `src/authoring/compose-category-manifest.ts`
-Source: `src/authoring/compose-category-manifest.ts:67:1`
+Source: `src/authoring/compose-category-manifest.ts:64:1`
 
 Validate one canonical manifest for catalog registration or release finalization.
 

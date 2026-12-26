@@ -1119,7 +1119,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 289,
+      "line": 284,
       "column": 1
     },
     "exportPaths": [
@@ -1215,7 +1215,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 59,
+      "line": 56,
       "column": 1
     },
     "exportPaths": [
@@ -1976,7 +1976,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 250,
+      "line": 245,
       "column": 1
     },
     "exportPaths": [
@@ -2013,7 +2013,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 45,
+      "line": 42,
       "column": 1
     },
     "exportPaths": [
@@ -4524,7 +4524,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 23,
+      "line": 20,
       "column": 1
     },
     "exportPaths": [
@@ -4607,7 +4607,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 36,
+      "line": 33,
       "column": 1
     },
     "exportPaths": [
@@ -4672,7 +4672,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 25,
+      "line": 22,
       "column": 1
     },
     "exportPaths": [
@@ -4692,7 +4692,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 24,
+      "line": 21,
       "column": 1
     },
     "exportPaths": [
@@ -5192,7 +5192,7 @@
     "modulePath": "src/authoring/compose-category-manifest.ts",
     "sourceLocation": {
       "filePath": "src/authoring/compose-category-manifest.ts",
-      "line": 67,
+      "line": 64,
       "column": 1
     },
     "exportPaths": [
