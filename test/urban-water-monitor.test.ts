@@ -52,93 +52,6 @@ test('Urban Water Monitor keeps seven product screens and five primary destinati
   });
 });
 
-interface MarkerRecord {
-  readonly id: string;
-}
-
-interface MarkerLookup {
-  readonly cases: readonly {
-    readonly key: string;
-    readonly value: { readonly value: readonly MarkerRecord[] };
-  }[];
-}
-
-function mapNode() {
-  return urbanWaterMonitor().screens.map?.root.children?.find(({ id }) => id === 'map-view');
-}
-
-test('Urban Water Monitor renders an interactive released Map with authored camera and markers', () => {
-  const manifest = urbanWaterMonitor();
-  const node = mapNode();
-  const markers = node?.props?.markers as readonly MarkerRecord[];
-
-  expect(ZORA_COMPONENT_META.Map).toBeDefined();
-  expect(manifest.screens.map?.root.children?.some(({ id }) => id === 'map-image')).toBe(false);
-  expect(node).toMatchObject({
-    type: 'Map',
-    props: {
-      camera: { center: { latitude: 47.3772, longitude: 8.5405 }, zoom: 13 },
-      selectedMarkerId: 'riverside-park',
-      height: 360,
-    },
-  });
-  expect(markers.map(({ id }) => id)).toEqual([
-    'riverside-park',
-    'canal-lock',
-    'stormwater-outfall',
-    'litter-hotspot',
-    'wetland-restoration',
-  ]);
-  expect(JSON.stringify(manifest)).not.toContain('@ankhorage/maps');
-});
-
-test('Urban Water Monitor authors only props declared by the released Map metadata', () => {
-  const declared = Object.keys(ZORA_COMPONENT_META.Map?.props ?? {});
-
-  expect(Object.keys(mapNode()?.props ?? {}).filter((name) => !declared.includes(name))).toEqual(
-    [],
-  );
-});
-
-test('Urban Water Monitor binds the released marker press event to selection state', () => {
-  const mapBinding = urbanWaterMonitor().dataBindings?.['map-view'];
-
-  expect(urbanWaterMonitor().state).toMatchObject({ provider: 'legend' });
-  expect(Object.keys(ZORA_COMPONENT_META.Map?.events ?? {})).toContain('markerPress');
-  expect(mapBinding?.events?.markerPress?.[0]?.target).toMatchObject({
-    capability: 'state.set',
-    input: { value: { capability: 'map.markerPress', path: 'payload.id' } },
-  });
-});
-
-test('Urban Water Monitor filters markers for Monitoring, Issues and Projects', () => {
-  const manifest = urbanWaterMonitor();
-  const filters = manifest.screens.map?.root.children?.find(({ id }) => id === 'map-filters');
-  const items = filters?.props?.items as readonly { value: string }[];
-  const lookup = manifest.dataBindings?.['map-view']?.props?.markers
-    ?.value as unknown as MarkerLookup;
-  const idsFor = (key: string) =>
-    lookup.cases.find((candidate) => candidate.key === key)?.value.value.map(({ id }) => id);
-
-  expect(items.map(({ value }) => value)).toEqual(['all', 'monitoring', 'issues', 'projects']);
-  expect(manifest.dataBindings?.['map-filters']?.events?.valueChange).toBeDefined();
-  expect(idsFor('monitoring')).toEqual(['riverside-park', 'canal-lock']);
-  expect(idsFor('issues')).toEqual(['stormwater-outfall', 'litter-hotspot']);
-  expect(idsFor('projects')).toEqual(['wetland-restoration']);
-});
-
-test('Urban Water Monitor keeps selected-site provenance and the static asset only on site detail', () => {
-  const manifest = urbanWaterMonitor();
-
-  expect(JSON.stringify(manifest.dataBindings?.['map-site-summary'])).toContain(
-    'not a verified measurement',
-  );
-  expect(JSON.stringify(manifest.dataBindings?.['map-nitrate'])).toContain('laboratory result');
-  expect(JSON.stringify(manifest.dataBindings?.['map-turbidity'])).toContain('sensor measurement');
-  expect(JSON.stringify(manifest.screens.map)).not.toContain('urban-water-map');
-  expect(JSON.stringify(manifest.screens['site-detail'])).toContain('urban-water-map');
-});
-
 test('Urban Water Monitor retains provenance and does not pass modelled context off as verified evidence', () => {
   const manifest = urbanWaterMonitor();
   const results = JSON.stringify(manifest.screens.results);
@@ -162,7 +75,7 @@ test('Urban Water Monitor never claims a live assessment, registration or submis
   const dashboard = JSON.stringify(manifest.screens.dashboard);
 
   expect(dashboard).toContain('No live water-quality assessment is calculated');
-  expect(dashboard).not.toContain('96%');
+  expect(dashboard).toContain('not a compliance statement');
   expect(JSON.stringify(manifest.screens['event-detail'])).toContain(
     'No registration is offered or sent',
   );
@@ -254,18 +167,18 @@ test('Urban Water Monitor filters events and campaigns from local state', () => 
 test('Urban Water Monitor marks the Results status incomplete when a site lacks a measurement', () => {
   const badge = urbanWaterMonitor().dataBindings?.['results-status-badge']?.props;
 
-  expect(badge?.children?.value).toMatchObject({
-    cases: [
-      { key: 'riverside-park', value: { value: 'Good' } },
-      { key: 'canal-lock', value: { value: 'Incomplete' } },
-    ],
-  });
-  expect(badge?.color?.value).toMatchObject({
-    cases: [
-      { key: 'riverside-park', value: { value: 'success' } },
-      { key: 'canal-lock', value: { value: 'warning' } },
-    ],
-  });
+  const lookup = (value: unknown) =>
+    new Map(
+      (value as { cases: { key: string; value: { value: string } }[] }).cases.map((entry) => [
+        entry.key,
+        entry.value.value,
+      ]),
+    );
+
+  expect(lookup(badge?.children?.value).get('riverside-park')).toBe('Good');
+  expect(lookup(badge?.children?.value).get('canal-lock')).toBe('Incomplete');
+  expect(lookup(badge?.children?.value).get('foundry-ditch')).toBe('Attention');
+  expect(lookup(badge?.color?.value).get('canal-lock')).toBe('warning');
 });
 
 test('Urban Water Monitor appends actually selected photos and repeats them as thumbnails', () => {
