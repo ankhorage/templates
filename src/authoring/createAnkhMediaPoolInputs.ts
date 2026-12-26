@@ -1,4 +1,4 @@
-import type { AppManifest, BindingExpression } from '@ankhorage/contracts';
+import type { AppManifest, BindingExpression, MediaAsset } from '@ankhorage/contracts';
 import { withOwnProperty } from '@ankhorage/utility/object';
 import { projectStructure } from '@ankhorage/zora/structure-projection';
 
@@ -27,17 +27,20 @@ interface MediaPoolInput {
 }
 
 /***
- * Compose URL registration and unused-entry removal controls. Without supplied authority and context
- * no control is rendered, so the media pool stays read-only.
+ * Compose URL registration, device import, stored-asset replacement and unused-entry removal
+ * controls. Without supplied authority and context no control is rendered, so the media pool stays
+ * read-only.
  */
 export function createAnkhMediaPoolInputs(input: MediaPoolInput): AnkhAuthoringInputFragment {
   const { mediaManifest: manifest } = input;
   if (manifest === undefined) return { bindings: {}, inputs: [], nodes: [] };
-  const unused = listMediaAssets(manifest).filter(
-    (asset) => collectMediaAssetUsages(manifest, asset.id).length === 0,
-  );
+  const assets = listMediaAssets(manifest);
+  const stored = assets.filter((asset) => asset.source.kind === 'storage');
+  const unused = assets.filter((asset) => collectMediaAssetUsages(manifest, asset.id).length === 0);
   return combineAnkhAuthoringInputs([
     registerInput(input),
+    importInput(input),
+    ...stored.map((asset) => replaceInput(input, asset)),
     ...unused.map((asset) => removeInput(input, asset.id, asset.name)),
   ]);
 }
@@ -79,6 +82,55 @@ function registerInput(input: MediaPoolInput): AnkhAuthoringInputFragment {
     bindings: withOwnProperty(projection.bindings, submit.node.id, submit.binding),
     inputs: [{ ...identity, availability: 'available' }],
     nodes: [projection.node, submit.node],
+  };
+}
+
+/***
+ * Request one device import. Picking, reading and storing the file stay with the host, which also
+ * derives the new asset's name and kind from the selection.
+ */
+function importInput(input: MediaPoolInput): AnkhAuthoringInputFragment {
+  const identity = { operation: 'mediaImport' } as const;
+  const capability = input.mutationCapabilities?.mediaImport;
+  const context = input.mutationContext;
+  if (capability === undefined || context === undefined) return missingAuthority(identity);
+  const control = createAnkhAuthoringActionControl({
+    capability,
+    id: 'ankh-media-import',
+    input: context.input,
+    label: 'Import from device',
+  });
+  return {
+    bindings: withOwnProperty({}, control.node.id, control.binding),
+    inputs: [{ ...identity, availability: 'available' }],
+    nodes: [control.node],
+  };
+}
+
+/***
+ * Request new bytes for one stored asset. Its identity, kind and name travel with the request so
+ * that the host keeps every existing reference valid.
+ */
+function replaceInput(input: MediaPoolInput, asset: MediaAsset): AnkhAuthoringInputFragment {
+  const identity = { name: asset.id, operation: 'mediaReplace' } as const;
+  const capability = input.mutationCapabilities?.mediaReplace;
+  const context = input.mutationContext;
+  if (capability === undefined || context === undefined) return missingAuthority(identity);
+  const control = createAnkhAuthoringActionControl({
+    capability,
+    id: `ankh-media-replace-${encodeURIComponent(asset.id)}`,
+    input: {
+      ...context.input,
+      kind: { kind: 'literal', value: asset.kind },
+      mediaId: { kind: 'literal', value: asset.id },
+      name: { kind: 'literal', value: asset.name },
+    },
+    label: `Replace ${asset.name} (${asset.id})`,
+  });
+  return {
+    bindings: withOwnProperty({}, control.node.id, control.binding),
+    inputs: [{ ...identity, availability: 'available' }],
+    nodes: [control.node],
   };
 }
 

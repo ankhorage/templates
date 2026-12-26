@@ -1,4 +1,5 @@
 import type { AppManifest, MediaAsset, UiNode } from '@ankhorage/contracts';
+import { readOwnProperty } from '@ankhorage/utility/object';
 
 import { collectMediaAssetUsages } from './collectMediaAssetUsages.js';
 import { createMediaAssetReference } from './createMediaAssetReference.js';
@@ -27,7 +28,10 @@ interface MediaPoolExplorerItem {
 }
 
 /*** Project a supplied manifest's canonical media registry into the supported ZORA media-pool surfaces. */
-export function createAnkhMediaPoolProjection(manifest: AppManifest): UiNode {
+export function createAnkhMediaPoolProjection(
+  manifest: AppManifest,
+  mediaUris: Readonly<Record<string, string>> = {},
+): UiNode {
   const assets = listMediaAssets(manifest);
   const explorerAssets = assets.filter(isMediaExplorerAsset);
   return {
@@ -40,7 +44,7 @@ export function createAnkhMediaPoolProjection(manifest: AppManifest): UiNode {
         type: 'MediaExplorer',
         props: {
           emptyText: mediaExplorerEmptyText(assets, explorerAssets),
-          items: explorerAssets.map(toExplorerItem),
+          items: explorerAssets.map((asset) => toExplorerItem(asset, mediaUris)),
           readOnly: true,
           selectionMode: 'single',
           showMetadata: true,
@@ -69,8 +73,11 @@ export function createAnkhMediaPoolProjection(manifest: AppManifest): UiNode {
 }
 
 /*** Map one canonical media asset to ZORA's portable explorer shape without resolving a storage source. */
-function toExplorerItem(asset: MediaAsset): MediaPoolExplorerItem {
-  const url = asset.source.kind === 'url' ? asset.source.url : undefined;
+function toExplorerItem(
+  asset: MediaAsset,
+  mediaUris: Readonly<Record<string, string>>,
+): MediaPoolExplorerItem {
+  const url = previewUri(asset, mediaUris);
   return {
     id: asset.id,
     kind: explorerKind(asset),
@@ -85,6 +92,21 @@ function toExplorerItem(asset: MediaAsset): MediaPoolExplorerItem {
     ...(asset.kind === 'image' && url !== undefined ? { thumbnailUri: url } : {}),
     ...(asset.metadata?.width === undefined ? {} : { width: asset.metadata.width }),
   };
+}
+
+/*** Use the declared URL or the host-resolved URI of a stored asset; never derive one. */
+function previewUri(
+  asset: MediaAsset,
+  mediaUris: Readonly<Record<string, string>>,
+): string | undefined {
+  switch (asset.source.kind) {
+    case 'bundled':
+      return undefined;
+    case 'storage':
+      return readOwnProperty(mediaUris, asset.id);
+    case 'url':
+      return asset.source.url;
+  }
 }
 
 /*** Keep the ZORA media-only explorer contract explicit while retaining all canonical assets in the inventory. */
