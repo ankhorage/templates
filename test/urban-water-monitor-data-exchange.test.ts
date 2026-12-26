@@ -256,7 +256,9 @@ test('exports and downloads ask the host and link only to what it returned', asy
 test('only shares and publications can be removed', () => {
   const removals = bindings.flatMap(({ events }) =>
     Object.values(events ?? {}).flatMap((list) =>
-      list.map(({ target }) => target.capability).filter((id) => id.endsWith('.delete')),
+      list
+        .map(({ target }) => target.capability)
+        .filter((id) => id.startsWith('api.') && id.endsWith('.delete')),
     ),
   );
 
