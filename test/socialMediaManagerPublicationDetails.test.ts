@@ -175,6 +175,10 @@ test('Content publication details follow the latest host row for their stable se
 });
 
 test('Calendar publications can be explicitly deselected', async () => {
+  expect(node('calendar-publication-clear-selection')).toMatchObject({
+    type: 'IconButton',
+    props: { iconName: 'close', label: 'Close selected publication' },
+  });
   const host = await activate('calendar-schedule', 'run-2');
   await host.dispatch('calendar-publication-clear-selection');
   expect(host.read('queue.selectedPublicationId')).toBeUndefined();

@@ -4029,9 +4029,7 @@ function calendarColumn(): UiNode {
       },
     ]),
     card('calendar-dashboard-queue', [
-      sectionHeader('calendar-dashboard-queue', 'Publishing queue', [
-        action('calendar-refresh', 'Refresh', { variant: 'ghost', size: 's' }),
-      ]),
+      sectionHeader('calendar-dashboard-queue', 'Publishing queue'),
       responsiveTable(
         {
           id: 'scheduled-queue',
@@ -4542,7 +4540,18 @@ function publicationSummary(prefix: string): UiNode[] {
 function calendarPublicationDetails(): UiNode {
   return view('calendar-publication-details', { gap: 'm' }, [
     card('calendar-publication-details-card', [
-      createHeadingNode('calendar-publication-title', 'Selected publication', 2),
+      view(
+        'calendar-publication-detail-header',
+        { direction: 'row', align: 'center', justify: 'space-between', gap: 's' },
+        [
+          createHeadingNode('calendar-publication-title', 'Selected publication', 2),
+          {
+            id: 'calendar-publication-clear-selection',
+            type: 'IconButton',
+            props: { iconName: 'close', label: 'Close selected publication', variant: 'ghost' },
+          },
+        ],
+      ),
       {
         id: 'calendar-publication-record',
         type: 'View',
@@ -4571,10 +4580,6 @@ function calendarPublicationDetails(): UiNode {
           ]),
         ],
       },
-      action('calendar-publication-clear-selection', 'Clear selection', {
-        variant: 'ghost',
-        size: 's',
-      }),
     ]),
   ]);
 }
@@ -6256,13 +6261,9 @@ const bindings: ComponentDataBindingRegistry = {
   ]),
   'calendar-publication-clear-selection': pressBinding(
     'calendar-publication-clear-selection',
-    'Button',
+    'IconButton',
     [deleteState('queue.selectedPublicationId')],
   ),
-  'approvals-refresh': pressBinding('approvals-refresh', 'Button', [
-    { target: calendarListInvocation() },
-    { target: contentInvocation() },
-  ]),
   'approvals-master-detail': {
     componentId: 'approvals-master-detail',
     componentType: 'MasterDetail',
@@ -6319,7 +6320,6 @@ const bindings: ComponentDataBindingRegistry = {
     'approvals-destination-value',
     withFallback(itemValue('destination'), '—'),
   ),
-  'approvals-revision-value': textBinding('approvals-revision-value', itemValue('revision')),
   'approvals-actions': visibleWhen('approvals-actions', hasText(selectedApprovalRows())),
   'approvals-approve': approvalDecision('approvals-approve', true),
   'approvals-reject': approvalDecision('approvals-reject', false),
@@ -6331,14 +6331,6 @@ const bindings: ComponentDataBindingRegistry = {
       timeZone: { value: workspaceTimeZone() },
     },
   },
-  'calendar-refresh': pressBinding('calendar-refresh', 'Button', [
-    ...refreshPublications(),
-    ...refreshContent(),
-  ]),
-  'content-refresh': pressBinding('content-refresh', 'Button', [
-    { target: calendarListInvocation() },
-    ...refreshContent(),
-  ]),
   'content-awaiting-approval': visibleWhen(
     'content-awaiting-approval',
     hasText(pendingApprovalRows()),
@@ -7036,7 +7028,6 @@ function contentScreen(): ScreenSpec {
                     ),
                   ]),
                   view('content-heading-actions', { direction: 'row', gap: 's', wrap: 'wrap' }, [
-                    action('content-refresh', 'Refresh', { variant: 'ghost' }),
                     action('content-new-post', 'New post', { leadingIcon: ADD_ICON }),
                   ]),
                 ],
@@ -7444,7 +7435,6 @@ function approvalInboxPane(): UiNode {
           createHeadingNode('approvals-title', 'Approvals', 1),
           copy('approvals-subtitle', 'Nothing is published until you approve it.'),
         ]),
-        action('approvals-refresh', 'Refresh', { variant: 'ghost', size: 's' }),
       ],
     ),
     copy('approvals-feedback', '', 'bodySmall'),
@@ -7584,9 +7574,6 @@ function approvalContent(): UiNode {
           field('approvals-caption', 'Caption', [copy('approvals-caption-value', '—')]),
           field('approvals-destination', 'Destination', [
             copy('approvals-destination-value', '—', 'bodySmall'),
-          ]),
-          field('approvals-revision', 'Revision', [
-            copy('approvals-revision-value', '—', 'bodySmall'),
           ]),
         ]),
       ],
