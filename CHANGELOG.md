@@ -1,5 +1,15 @@
 # @ankhorage/templates
 
+## 13.46.0
+
+### Minor Changes
+
+- e46c97f: Assign, change and remove media references on instance media properties such as `Image.source`:
+  `updateManifestUiNodeProperty` accepts a compatible `{ mediaId }` or `null`, and the authoring
+  configuration offers one direct `instancePropertyUpdate` action per compatible asset.
+  `collectMediaAssetUsages` reports references inside data bindings as `kind: 'binding'`, so
+  `removeMediaAsset` no longer deletes an asset a binding references.
+
 ## 13.45.0
 
 ### Minor Changes

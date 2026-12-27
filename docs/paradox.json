@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.45.0",
+      "value": "v13.46.0",
       "color": "cb3837"
     },
     {
@@ -364,10 +364,25 @@
         "src/authoring/createAnkhAuthoringEventInputs.ts",
         "src/authoring/createAnkhAuthoringPropBindingInputs.ts",
         "src/authoring/createAnkhAuthoringPropertyInputs.ts",
+        "src/authoring/listMediaAssets.ts",
         "src/types/ankh-authoring-inputs.ts"
       ],
       "exports": [
         "createAnkhAuthoringInputs"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhAuthoringMediaInputs.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/combineAnkhAuthoringInputs.ts",
+        "src/authoring/createAnkhAuthoringRequestInput.ts",
+        "src/authoring/createMediaAssetReference.ts",
+        "src/authoring/createPropertyContract.ts",
+        "src/types/ankh-authoring-inputs.ts"
+      ],
+      "exports": [
+        "createAnkhAuthoringMediaInputs"
       ]
     },
     {
@@ -400,6 +415,7 @@
       "dependencies": [
         "src/authoring/combineAnkhAuthoringInputs.ts",
         "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "src/authoring/createAnkhAuthoringMediaInputs.ts",
         "src/types/ankh-authoring-inputs.ts"
       ],
       "exports": [
@@ -1093,6 +1109,7 @@
       "dependencies": [
         "src/authoring/createPropertyContract.ts",
         "src/authoring/findRejectedColorReference.ts",
+        "src/authoring/listMediaAssets.ts",
         "src/authoring/listThemeSwatchIds.ts",
         "src/authoring/resolve-manifest-ui-node.ts",
         "src/authoring/ui-node-lists.ts",
@@ -3677,7 +3694,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 27,
+        "line": 28,
         "column": 1
       },
       "exportPaths": [
@@ -3733,7 +3750,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 63,
+        "line": 64,
         "column": 1
       },
       "exportPaths": [
@@ -3753,7 +3770,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 37,
+        "line": 38,
         "column": 1
       },
       "exportPaths": [
@@ -3805,7 +3822,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 99,
+        "line": 100,
         "column": 1
       },
       "exportPaths": [
@@ -3847,7 +3864,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 91,
+        "line": 92,
         "column": 1
       },
       "exportPaths": [
@@ -3891,7 +3908,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 120,
+        "line": 121,
         "column": 1
       },
       "exportPaths": [
@@ -3955,7 +3972,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 50,
+        "line": 51,
         "column": 1
       },
       "exportPaths": [
@@ -4325,7 +4342,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 73,
+        "line": 74,
         "column": 1
       },
       "exportPaths": [
@@ -4384,7 +4401,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 83,
+        "line": 84,
         "column": 1
       },
       "exportPaths": [
@@ -4441,7 +4458,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 106,
+        "line": 107,
         "column": 1
       },
       "exportPaths": [
@@ -4478,7 +4495,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 112,
+        "line": 113,
         "column": 1
       },
       "exportPaths": [
@@ -4535,7 +4552,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 128,
+        "line": 129,
         "column": 1
       },
       "exportPaths": [
@@ -4572,7 +4589,7 @@
       "modulePath": "src/types/ankh-authoring-inputs.ts",
       "sourceLocation": {
         "filePath": "src/types/ankh-authoring-inputs.ts",
-        "line": 134,
+        "line": 135,
         "column": 1
       },
       "exportPaths": [
@@ -5340,7 +5357,7 @@
     },
     {
       "name": "collectMediaAssetUsages",
-      "description": "Collect every media reference to one asset: node properties (including repeat empty states), the splash screen, and the navigator tree (branding logos and route icons).",
+      "description": "Collect every media reference to one asset: node properties (including repeat empty states), data bindings (prop and event), the splash screen, and the navigator tree (branding logos and route icons).",
       "isReadme": false,
       "examples": [],
       "kind": "function",
@@ -7125,7 +7142,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 196,
+        "line": 197,
         "column": 1
       },
       "exportPaths": [
@@ -7642,7 +7659,7 @@
     },
     {
       "name": "removeMediaAsset",
-      "description": "Remove an unused media asset; reject when it is missing or still referenced by a node property, splash screen, or navigator branding or icon.",
+      "description": "Remove an unused media asset; reject when it is missing or still referenced by a node property, data binding, splash screen, or navigator branding or icon.",
       "isReadme": false,
       "examples": [],
       "kind": "function",
@@ -8501,14 +8518,14 @@
     },
     {
       "name": "updateManifestUiNodeProperty",
-      "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata. Color\nreferences are checked in the theme and modes Contracts applies to the node, including a\nregistered `themeId` scope. ZORA does not yet fully resolve such a scope, so an accepted\nreference there does not imply that it renders from the scoped theme.",
+      "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata. Color\nreferences are checked in the theme and modes Contracts applies to the node, including a\nregistered `themeId` scope. ZORA does not yet fully resolve such a scope, so an accepted\nreference there does not imply that it renders from the scoped theme. A media property takes a\nreference to a compatible registered asset, or `null` to remove the reference it holds.",
       "isReadme": false,
       "examples": [],
       "kind": "function",
       "modulePath": "src/authoring/update-manifest-ui-node-property.ts",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 23,
+        "line": 26,
         "column": 1
       },
       "exportPaths": [
@@ -8936,7 +8953,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 208,
+        "line": 209,
         "column": 1
       },
       "exportPaths": [
@@ -8956,7 +8973,7 @@
       "modulePath": "src/types/manifest-authoring.ts",
       "sourceLocation": {
         "filePath": "src/types/manifest-authoring.ts",
-        "line": 204,
+        "line": 205,
         "column": 1
       },
       "exportPaths": [
@@ -9323,7 +9340,7 @@
     },
     {
       "name": "collectMediaAssetUsages",
-      "description": "Collect every media reference to one asset: node properties (including repeat empty states), the splash screen, and the navigator tree (branding logos and route icons).",
+      "description": "Collect every media reference to one asset: node properties (including repeat empty states), data bindings (prop and event), the splash screen, and the navigator tree (branding logos and route icons).",
       "sourceLocation": {
         "filePath": "src/authoring/collectMediaAssetUsages.ts",
         "line": 9,
@@ -9335,7 +9352,7 @@
       "description": "Return the paths of all references to one media asset within an arbitrary serializable value.",
       "sourceLocation": {
         "filePath": "src/authoring/collectMediaAssetUsages.ts",
-        "line": 33,
+        "line": 38,
         "column": 1
       }
     },
@@ -9596,7 +9613,7 @@
       "description": "Describe a PropBinding draft only for a published bindable prop.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 91,
+        "line": 94,
         "column": 1
       }
     },
@@ -9605,7 +9622,7 @@
       "description": "Describe an EventBinding draft only for a published event with a Runtime-offered target.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 99,
+        "line": 102,
         "column": 1
       }
     },
@@ -9614,7 +9631,7 @@
       "description": "Explain why no draft of this identity can be edited.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringDraftDescriptor.ts",
-        "line": 115,
+        "line": 118,
         "column": 1
       }
     },
@@ -9695,7 +9712,7 @@
       "description": "Compose property and binding controls once the selected node and both owner surfaces exist.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringInputs.ts",
-        "line": 22,
+        "line": 23,
         "column": 1
       }
     },
@@ -9704,7 +9721,34 @@
       "description": "Render no controls while retaining any explicit unavailable states.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringInputs.ts",
-        "line": 66,
+        "line": 68,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhAuthoringMediaInputs",
+      "description": "Compose one immediate instance-property update per compatible media asset, and one removal while\nthe node holds a media reference. No draft is involved, so a property without a value is\nassignable.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringMediaInputs.ts",
+        "line": 20,
+        "column": 1
+      }
+    },
+    {
+      "name": "literal",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringMediaInputs.ts",
+        "line": 46,
+        "column": 9
+      }
+    },
+    {
+      "name": "unavailable",
+      "description": "Report one media property that must not offer an action.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhAuthoringMediaInputs.ts",
+        "line": 70,
         "column": 1
       }
     },
@@ -9791,10 +9835,10 @@
     },
     {
       "name": "createAnkhAuthoringPropertyInputs",
-      "description": "Compose one instance-property input for every property the selected component publishes.",
+      "description": "Compose the instance-property inputs of every property the selected component publishes. Media\nproperties are assigned by direct actions; every other property is edited through a host draft.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
-        "line": 13,
+        "line": 17,
         "column": 1
       }
     },
@@ -9803,7 +9847,7 @@
       "description": "Compose one property control; the draft descriptor decides whether it is editable.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
-        "line": 26,
+        "line": 34,
         "column": 1
       }
     },
@@ -9812,7 +9856,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
-        "line": 31,
+        "line": 39,
         "column": 9
       }
     },
@@ -9821,7 +9865,7 @@
       "description": "Report one property control that must not be rendered.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
-        "line": 51,
+        "line": 59,
         "column": 1
       }
     },
@@ -10736,10 +10780,19 @@
     },
     {
       "name": "createPropertyContract",
-      "description": "Derive the one contract that projects an instance property, validates its drafts and authorizes the\nmanifest update: scalar literals, colors held to their `colorDomain`, and keyed item lists that\ndeclare a color. Returns `undefined` for every other value shape.",
+      "description": "Derive the one contract that projects an instance property, validates its drafts and authorizes the\nmanifest update: scalar literals, colors held to their `colorDomain`, keyed item lists that\ndeclare a color, and references to one of the `mediaAssets` of a published media kind. Returns\n`undefined` for every other value shape.",
       "sourceLocation": {
         "filePath": "src/authoring/createPropertyContract.ts",
-        "line": 24,
+        "line": 26,
+        "column": 1
+      }
+    },
+    {
+      "name": "mediaContract",
+      "description": "Accept a reference to a registered asset of a published kind. `null` removes the reference the node\nholds; any other current value, such as a URL source, cannot be removed this way.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createPropertyContract.ts",
+        "line": 44,
         "column": 1
       }
     },
@@ -10748,7 +10801,7 @@
       "description": "Describe the boolean, number, string and enum literals published metadata declares.",
       "sourceLocation": {
         "filePath": "src/authoring/createPropertyContract.ts",
-        "line": 37,
+        "line": 68,
         "column": 1
       }
     },
@@ -10757,7 +10810,7 @@
       "description": "Edit a color through the forms and controls its published domain allows.",
       "sourceLocation": {
         "filePath": "src/authoring/createPropertyContract.ts",
-        "line": 50,
+        "line": 81,
         "column": 1
       }
     },
@@ -10766,7 +10819,7 @@
       "description": "Describe an item list that declares at least one color; its other fields keep their own values.",
       "sourceLocation": {
         "filePath": "src/authoring/createPropertyContract.ts",
-        "line": 66,
+        "line": 97,
         "column": 1
       }
     },
@@ -10775,7 +10828,7 @@
       "description": "Describe one item field. A field this editor cannot author, such as a media marker, is opaque and\naccepts only a value the list already holds under the same key.",
       "sourceLocation": {
         "filePath": "src/authoring/createPropertyContract.ts",
-        "line": 115,
+        "line": 146,
         "column": 1
       }
     },
@@ -10784,7 +10837,7 @@
       "description": "Validate a literal against a structure, treating a non-serializable value as invalid.",
       "sourceLocation": {
         "filePath": "src/authoring/createPropertyContract.ts",
-        "line": 136,
+        "line": 170,
         "column": 1
       }
     },
@@ -11177,7 +11230,7 @@
     },
     {
       "name": "removeMediaAsset",
-      "description": "Remove an unused media asset; reject when it is missing or still referenced by a node property, splash screen, or navigator branding or icon.",
+      "description": "Remove an unused media asset; reject when it is missing or still referenced by a node property, data binding, splash screen, or navigator branding or icon.",
       "sourceLocation": {
         "filePath": "src/authoring/removeMediaAsset.ts",
         "line": 9,
@@ -11447,10 +11500,10 @@
     },
     {
       "name": "updateManifestUiNodeProperty",
-      "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata. Color\nreferences are checked in the theme and modes Contracts applies to the node, including a\nregistered `themeId` scope. ZORA does not yet fully resolve such a scope, so an accepted\nreference there does not imply that it renders from the scoped theme.",
+      "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata. Color\nreferences are checked in the theme and modes Contracts applies to the node, including a\nregistered `themeId` scope. ZORA does not yet fully resolve such a scope, so an accepted\nreference there does not imply that it renders from the scoped theme. A media property takes a\nreference to a compatible registered asset, or `null` to remove the reference it holds.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 23,
+        "line": 26,
         "column": 1
       }
     },
@@ -11459,7 +11512,7 @@
       "description": "Reject a mutation that is not authorized by the selected component's published metadata.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 54,
+        "line": 57,
         "column": 1
       }
     },
@@ -11468,7 +11521,7 @@
       "description": "List every swatch name some registered theme mode defines. This only bounds the value's shape:\nwhich theme and modes apply to the node is decided by the reference check of the result.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 103,
+        "line": 110,
         "column": 1
       }
     },
@@ -11477,7 +11530,7 @@
       "description": "Recognize a reference issue inside the property value being written.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 115,
+        "line": 122,
         "column": 1
       }
     },
@@ -11486,7 +11539,7 @@
       "description": "Copy the selected screen root after the unique node has been resolved.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 129,
+        "line": 136,
         "column": 1
       }
     },
@@ -11495,7 +11548,7 @@
       "description": "Identify a literal property that has a retained manifest binding.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 152,
+        "line": 164,
         "column": 1
       }
     },
@@ -11504,7 +11557,7 @@
       "description": "Build a consistent diagnostic for one rejected authoring request.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 159,
+        "line": 171,
         "column": 1
       }
     },
@@ -11513,7 +11566,7 @@
       "description": "Create the explicit rejected result returned by manifest-node authoring operations.",
       "sourceLocation": {
         "filePath": "src/authoring/update-manifest-ui-node-property.ts",
-        "line": 169,
+        "line": 181,
         "column": 1
       }
     },
@@ -18176,7 +18229,7 @@
       "name": "collectMediaAssetUsages",
       "sourcePath": "src/authoring/collectMediaAssetUsages.ts",
       "symbolName": "collectMediaAssetUsages",
-      "description": "Collect every media reference to one asset: node properties (including repeat empty states), the splash screen, and the navigator tree (branding logos and route icons).",
+      "description": "Collect every media reference to one asset: node properties (including repeat empty states), data bindings (prop and event), the splash screen, and the navigator tree (branding logos and route icons).",
       "isReadme": false
     },
     {
@@ -18392,7 +18445,7 @@
       "name": "removeMediaAsset",
       "sourcePath": "src/authoring/removeMediaAsset.ts",
       "symbolName": "removeMediaAsset",
-      "description": "Remove an unused media asset; reject when it is missing or still referenced by a node property, splash screen, or navigator branding or icon.",
+      "description": "Remove an unused media asset; reject when it is missing or still referenced by a node property, data binding, splash screen, or navigator branding or icon.",
       "isReadme": false
     },
     {
@@ -18448,7 +18501,7 @@
       "name": "updateManifestUiNodeProperty",
       "sourcePath": "src/authoring/update-manifest-ui-node-property.ts",
       "symbolName": "updateManifestUiNodeProperty",
-      "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata. Color\nreferences are checked in the theme and modes Contracts applies to the node, including a\nregistered `themeId` scope. ZORA does not yet fully resolve such a scope, so an accepted\nreference there does not imply that it renders from the scoped theme.",
+      "description": "Immutably update one literal instance-authorable manifest property through ZORA metadata. Color\nreferences are checked in the theme and modes Contracts applies to the node, including a\nregistered `themeId` scope. ZORA does not yet fully resolve such a scope, so an accepted\nreference there does not imply that it renders from the scoped theme. A media property takes a\nreference to a compatible registered asset, or `null` to remove the reference it holds.",
       "isReadme": false
     },
     {
@@ -19073,6 +19126,36 @@
         "sourcePath": "src/authoring/createAnkhAuthoringInputs.ts"
       },
       {
+        "fromPath": "src/authoring/createAnkhAuthoringInputs.ts",
+        "toPath": "src/authoring/listMediaAssets.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringMediaInputs.ts",
+        "toPath": "src/types/ankh-authoring-inputs.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringMediaInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringMediaInputs.ts",
+        "toPath": "src/authoring/combineAnkhAuthoringInputs.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringMediaInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringMediaInputs.ts",
+        "toPath": "src/authoring/createAnkhAuthoringRequestInput.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringMediaInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringMediaInputs.ts",
+        "toPath": "src/authoring/createMediaAssetReference.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringMediaInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringMediaInputs.ts",
+        "toPath": "src/authoring/createPropertyContract.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringMediaInputs.ts"
+      },
+      {
         "fromPath": "src/authoring/createAnkhAuthoringOperationActions.ts",
         "toPath": "src/types/ankh-authoring.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringOperationActions.ts"
@@ -19115,6 +19198,11 @@
       {
         "fromPath": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
         "toPath": "src/authoring/createAnkhAuthoringDraftInput.ts",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
+        "toPath": "src/authoring/createAnkhAuthoringMediaInputs.ts",
         "sourcePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts"
       },
       {
@@ -19885,6 +19973,11 @@
       {
         "fromPath": "src/authoring/update-manifest-ui-node-property.ts",
         "toPath": "src/authoring/findRejectedColorReference.ts",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromPath": "src/authoring/update-manifest-ui-node-property.ts",
+        "toPath": "src/authoring/listMediaAssets.ts",
         "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
       },
       {
@@ -24350,6 +24443,12 @@
       },
       {
         "fromSymbol": "createAnkhAuthoringInputs",
+        "toSymbol": "listMediaAssets",
+        "callExpression": "listMediaAssets",
+        "sourcePath": "src/authoring/createAnkhAuthoringInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringInputs",
         "toSymbol": "createAnkhAuthoringPropertyInputs",
         "callExpression": "createAnkhAuthoringPropertyInputs",
         "sourcePath": "src/authoring/createAnkhAuthoringInputs.ts"
@@ -24365,6 +24464,60 @@
         "toSymbol": "createAnkhAuthoringEventInputs",
         "callExpression": "createAnkhAuthoringEventInputs",
         "sourcePath": "src/authoring/createAnkhAuthoringInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringMediaInputs",
+        "toSymbol": "readOwnProperty",
+        "callExpression": "readOwnProperty",
+        "sourcePath": "src/authoring/createAnkhAuthoringMediaInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringMediaInputs",
+        "toSymbol": "unavailable",
+        "callExpression": "unavailable",
+        "sourcePath": "src/authoring/createAnkhAuthoringMediaInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringMediaInputs",
+        "toSymbol": "createPropertyContract",
+        "callExpression": "createPropertyContract",
+        "sourcePath": "src/authoring/createAnkhAuthoringMediaInputs.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringMediaInputs.ts",
+        "toSymbol": "createMediaAssetReference",
+        "callExpression": "createMediaAssetReference",
+        "sourcePath": "src/authoring/createAnkhAuthoringMediaInputs.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringMediaInputs.ts",
+        "toSymbol": "accepts",
+        "callExpression": "contract?.accepts",
+        "sourcePath": "src/authoring/createAnkhAuthoringMediaInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringMediaInputs",
+        "toSymbol": "isMediaAssetReference",
+        "callExpression": "isMediaAssetReference",
+        "sourcePath": "src/authoring/createAnkhAuthoringMediaInputs.ts"
+      },
+      {
+        "fromSymbol": "createAnkhAuthoringMediaInputs",
+        "toSymbol": "combineAnkhAuthoringInputs",
+        "callExpression": "combineAnkhAuthoringInputs",
+        "sourcePath": "src/authoring/createAnkhAuthoringMediaInputs.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringMediaInputs.ts",
+        "toSymbol": "createAnkhAuthoringRequestInput",
+        "callExpression": "createAnkhAuthoringRequestInput",
+        "sourcePath": "src/authoring/createAnkhAuthoringMediaInputs.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringMediaInputs.ts",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/authoring/createAnkhAuthoringMediaInputs.ts"
       },
       {
         "fromSymbol": "src/authoring/createAnkhAuthoringOperationActions.ts",
@@ -24466,6 +24619,12 @@
         "fromSymbol": "createAnkhAuthoringPropertyInputs",
         "toSymbol": "combineAnkhAuthoringInputs",
         "callExpression": "combineAnkhAuthoringInputs",
+        "sourcePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/createAnkhAuthoringPropertyInputs.ts",
+        "toSymbol": "createAnkhAuthoringMediaInputs",
+        "callExpression": "createAnkhAuthoringMediaInputs",
         "sourcePath": "src/authoring/createAnkhAuthoringPropertyInputs.ts"
       },
       {
@@ -25544,6 +25703,12 @@
       },
       {
         "fromSymbol": "createPropertyContract",
+        "toSymbol": "mediaContract",
+        "callExpression": "mediaContract",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "createPropertyContract",
         "toSymbol": "colorContract",
         "callExpression": "colorContract",
         "sourcePath": "src/authoring/createPropertyContract.ts"
@@ -25564,6 +25729,12 @@
         "fromSymbol": "accepts",
         "toSymbol": "isStructureValue",
         "callExpression": "isStructureValue",
+        "sourcePath": "src/authoring/createPropertyContract.ts"
+      },
+      {
+        "fromSymbol": "accepts",
+        "toSymbol": "isMediaAssetReference",
+        "callExpression": "isMediaAssetReference",
         "sourcePath": "src/authoring/createPropertyContract.ts"
       },
       {
@@ -26600,6 +26771,12 @@
       },
       {
         "fromSymbol": "getUpdateDiagnostic",
+        "toSymbol": "listMediaAssets",
+        "callExpression": "listMediaAssets",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromSymbol": "getUpdateDiagnostic",
         "toSymbol": "accepts",
         "callExpression": "contract?.accepts",
         "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
@@ -26614,6 +26791,12 @@
         "fromSymbol": "createUpdatedManifest",
         "toSymbol": "updateUiNode",
         "callExpression": "updateUiNode",
+        "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
+      },
+      {
+        "fromSymbol": "src/authoring/update-manifest-ui-node-property.ts",
+        "toSymbol": "withoutOwnProperty",
+        "callExpression": "withoutOwnProperty",
         "sourcePath": "src/authoring/update-manifest-ui-node-property.ts"
       },
       {

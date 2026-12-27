@@ -4,7 +4,7 @@
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:27:1`
+Source: `src/types/ankh-authoring-inputs.ts:28:1`
 
 Host-owned draft state edited before an operation request is submitted.
 
@@ -26,7 +26,7 @@ the returned value at `draftPath`, and supplies the drafts again. Templates neve
 
 Kind: `unknown`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:63:1`
+Source: `src/types/ankh-authoring-inputs.ts:64:1`
 
 Resolved input of one draft event: the flat Structure mutation whose `path` is relative to the
 drafted value, and the canonical identity of that value. Exactly the name matching the draft
@@ -36,7 +36,7 @@ section is read; host-supplied context fields arrive beside these and stay host-
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:37:1`
+Source: `src/types/ankh-authoring-inputs.ts:38:1`
 
 Canonical target and host inputs required to compose property and binding controls for `uiNode`.
 
@@ -53,7 +53,7 @@ Canonical target and host inputs required to compose property and binding contro
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:99:1`
+Source: `src/types/ankh-authoring-inputs.ts:100:1`
 
 Values of one URL media registration before it is submitted.
 
@@ -69,7 +69,7 @@ Values of one URL media registration before it is submitted.
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:91:1`
+Source: `src/types/ankh-authoring-inputs.ts:92:1`
 
 Host-owned URL registration draft. The host capability receives ZORA's Structure mutations with
 `draftPath`, applies them with `applyAnkhMediaDraftMutation`, and supplies the value again.
@@ -86,7 +86,7 @@ Host-owned URL registration draft. The host capability receives ZORA's Structure
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:120:1`
+Source: `src/types/ankh-authoring-inputs.ts:121:1`
 
 Host-owned blank screen draft. The host capability receives ZORA's Structure mutations with
 `draftPath`, applies them with `applyAnkhScreenDraftMutation`, and supplies the value again.
@@ -113,7 +113,7 @@ descriptor. Host-supplied context fields arrive beside these and stay host-owned
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:50:1`
+Source: `src/types/ankh-authoring-inputs.ts:51:1`
 
 One readable host state path and the label it is chosen by.
 
@@ -248,7 +248,7 @@ keeps the draft: nothing is stored here, and manifest submission stays with the 
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:73:1`
+Source: `src/types/ankh-authoring-inputs.ts:74:1`
 
 One emitted draft mutation with the same owner values the controls were composed from.
 
@@ -266,7 +266,7 @@ One emitted draft mutation with the same owner values the controls were composed
 
 Kind: `unknown`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:83:1`
+Source: `src/types/ankh-authoring-inputs.ts:84:1`
 
 The next value for the host to store at the request's `draftPath`, or why nothing changed.
 
@@ -289,7 +289,7 @@ stored here and the manifest does not change.
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:106:1`
+Source: `src/types/ankh-authoring-inputs.ts:107:1`
 
 One emitted media draft mutation with the draft its controls were composed from.
 
@@ -304,7 +304,7 @@ One emitted media draft mutation with the draft its controls were composed from.
 
 Kind: `unknown`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:112:1`
+Source: `src/types/ankh-authoring-inputs.ts:113:1`
 
 The next media draft for the host to store, or why nothing changed.
 
@@ -327,7 +327,7 @@ stored here and the manifest does not change until the host applies `createScree
 
 Kind: `type`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:128:1`
+Source: `src/types/ankh-authoring-inputs.ts:129:1`
 
 One emitted screen draft mutation with the draft its controls were composed from.
 
@@ -342,7 +342,7 @@ One emitted screen draft mutation with the draft its controls were composed from
 
 Kind: `unknown`
 Module: `src/types/ankh-authoring-inputs.ts`
-Source: `src/types/ankh-authoring-inputs.ts:134:1`
+Source: `src/types/ankh-authoring-inputs.ts:135:1`
 
 The next screen draft for the host to store, or why nothing changed.
 
@@ -575,7 +575,7 @@ Kind: `function`
 Module: `src/authoring/collectMediaAssetUsages.ts`
 Source: `src/authoring/collectMediaAssetUsages.ts:9:1`
 
-Collect every media reference to one asset: node properties (including repeat empty states), the splash screen, and the navigator tree (branding logos and route icons).
+Collect every media reference to one asset: node properties (including repeat empty states), data bindings (prop and event), the splash screen, and the navigator tree (branding logos and route icons).
 
 ### Signatures
 
@@ -1183,7 +1183,7 @@ Source: `src/projectSeed.ts:46:1`
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:196:1`
+Source: `src/types/manifest-authoring.ts:197:1`
 
 ## MediaAssetUsage
 
@@ -1358,7 +1358,7 @@ Kind: `function`
 Module: `src/authoring/removeMediaAsset.ts`
 Source: `src/authoring/removeMediaAsset.ts:9:1`
 
-Remove an unused media asset; reject when it is missing or still referenced by a node property, splash screen, or navigator branding or icon.
+Remove an unused media asset; reject when it is missing or still referenced by a node property, data binding, splash screen, or navigator branding or icon.
 
 ### Signatures
 
@@ -1621,12 +1621,13 @@ Source: `src/templates/catalog.ts:17:1`
 
 Kind: `function`
 Module: `src/authoring/update-manifest-ui-node-property.ts`
-Source: `src/authoring/update-manifest-ui-node-property.ts:23:1`
+Source: `src/authoring/update-manifest-ui-node-property.ts:26:1`
 
 Immutably update one literal instance-authorable manifest property through ZORA metadata. Color
 references are checked in the theme and modes Contracts applies to the node, including a
 registered `themeId` scope. ZORA does not yet fully resolve such a scope, so an accepted
-reference there does not imply that it renders from the scoped theme.
+reference there does not imply that it renders from the scoped theme. A media property takes a
+reference to a compatible registered asset, or `null` to remove the reference it holds.
 
 ### Signatures
 
@@ -1767,13 +1768,13 @@ Source: `src/templates/categories/business-productivity/urban-water-monitor/crea
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:208:1`
+Source: `src/types/manifest-authoring.ts:209:1`
 
 ## UrlMediaRegistrationResult
 
 Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
-Source: `src/types/manifest-authoring.ts:204:1`
+Source: `src/types/manifest-authoring.ts:205:1`
 
 ## uwmEventRules
 
