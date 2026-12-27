@@ -15,6 +15,16 @@ export const VALUE_STATES = [
 
 export const QUALITY_STATUSES = ['unreviewed', 'accepted', 'flagged', 'rejected'] as const;
 
+/** Roles a report or dataset share is addressed to. Data for a host policy, not access control. */
+export const AUDIENCE_ROLES = [
+  'research_team',
+  'municipality',
+  'operator',
+  'regulator',
+  'ngo',
+  'citizen_scientist',
+] as const;
+
 /** Fields every reported analytical or sensor value carries beside its `value_state`. */
 export const VALUE_FIELDS: Readonly<Record<string, DbFieldType>> = {
   value: 'number',

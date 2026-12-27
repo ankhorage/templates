@@ -10,12 +10,24 @@ interface UwmEntityInput extends Partial<Omit<UwmEntity, 'collection' | 'resourc
   readonly optional?: Readonly<Record<string, DbFieldType>>;
   readonly unique?: readonly string[];
   readonly defaults?: Readonly<Record<string, string>>;
+  /** Fields the server fills on insert; a client cannot supply them. */
+  readonly generated?: Readonly<Record<string, DbFieldGeneration>>;
 }
 
 /*** Declare one Urban Water Monitor entity and its `uwm_` collection. */
 export default function createUwmEntity(input: UwmEntityInput): UwmEntity {
-  const { resource, table, required, optional = {}, unique = [], defaults = {}, ...rest } = input;
+  const {
+    resource,
+    table,
+    required,
+    optional = {},
+    unique = [],
+    defaults = {},
+    generated = {},
+    ...rest
+  } = input;
   const defaultValues = new Map(Object.entries(defaults));
+  const generations = new Map(Object.entries(generated));
 
   /*** Declare the fields of one requiredness group. */
   const toFields = (
@@ -24,6 +36,7 @@ export default function createUwmEntity(input: UwmEntityInput): UwmEntity {
   ): readonly DbFieldDefinition[] =>
     Object.entries(group).map(([name, type]) => {
       const defaultValue = defaultValues.get(name);
+      const generatedOnInsert = generations.get(name);
       return {
         name,
         type,
@@ -31,6 +44,7 @@ export default function createUwmEntity(input: UwmEntityInput): UwmEntity {
         ...generationOf(name, type),
         ...(unique.includes(name) ? { unique: true } : {}),
         ...(defaultValue === undefined ? {} : { defaultValue }),
+        ...(generatedOnInsert === undefined ? {} : { generatedOnInsert }),
       };
     });
 

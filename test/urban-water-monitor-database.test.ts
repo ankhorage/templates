@@ -38,7 +38,9 @@ test('every operation and relationship targets a declared collection and field',
     expect([...collections.keys()]).toContain(database?.collection ?? '');
   }
   expect(new Set(operations.map(({ id }) => id)).size).toBe(operations.length);
-  expect(dataSource?.metadata).toMatchObject({ publishedCollections: ['uwm_published_reports'] });
+  expect(dataSource?.metadata).toMatchObject({
+    publishedCollections: ['uwm_published_reports', 'uwm_published_datasets'],
+  });
 
   const { relationships } = dataSource?.metadata as {
     relationships: readonly { collection: string; field: string; references: string }[];
@@ -49,9 +51,11 @@ test('every operation and relationship targets a declared collection and field',
   }
 });
 
-test('scientific records are append-only and only publications can be removed', () => {
+test('scientific records are append-only and only publications and shares can be removed', () => {
   expect(operations.filter(({ intent }) => intent === 'delete').map(({ id }) => id)).toEqual([
     'published_report.delete',
+    'dataset_share.delete',
+    'published_dataset.delete',
   ]);
   for (const resource of [
     'environmental_observation',
@@ -61,6 +65,7 @@ test('scientific records are append-only and only publications can be removed', 
     'lab_result',
     'bioassay_result',
     'qa_review',
+    'dataset_version',
   ]) {
     expect(operation(`${resource}.create`)).toBeDefined();
     expect(operation(`${resource}.update`)).toBeUndefined();

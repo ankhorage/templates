@@ -9,6 +9,7 @@ import type {
 import type { DbCrudOperation, DbFieldDefinition } from '@ankhorage/contracts/db';
 
 import { ANALYSIS_ENTITIES } from './constants/analysisEntities.js';
+import { EXCHANGE_ENTITIES } from './constants/exchangeEntities.js';
 import { OBSERVATION_ENTITIES } from './constants/observationEntities.js';
 import { REPORT_ENTITIES } from './constants/reportEntities.js';
 import { SAMPLING_ENTITIES } from './constants/samplingEntities.js';
@@ -26,6 +27,7 @@ export default function createUrbanWaterMonitorDatabase(): {
     ...SAMPLING_ENTITIES,
     ...ANALYSIS_ENTITIES,
     ...REPORT_ENTITIES,
+    ...EXCHANGE_ENTITIES,
   ];
   const dataSource = createDataSource(entities);
   return { api: createApi(entities), dataSources: { [dataSource.id]: dataSource } };
@@ -168,6 +170,12 @@ function createListParameters(entity: UwmEntity): readonly DataOperationParamete
     ...entity.collection.fields
       .filter(({ type }) => type !== 'json')
       .map(({ name }) => createParameter('query', `filter[${name}]`)),
+    ...entity.collection.fields
+      .filter(({ type }) => type === 'datetime')
+      .flatMap(({ name }) => [
+        createParameter('query', `filter[${name}][gte]`),
+        createParameter('query', `filter[${name}][lte]`),
+      ]),
   ];
 }
 
