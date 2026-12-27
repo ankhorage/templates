@@ -8,7 +8,7 @@
       "contentType": "image/svg+xml",
       "usages": [
         "/navigator/routes/1/navigator/appearance/branding/logo",
-        "/screens/more/root/children/0/slots/branding/0"
+        "/screens/more/root/children/0/slots/branding/0/props/source"
       ]
     },
     {
@@ -18,64 +18,82 @@
       "targetPath": "assets/images/svg/social-manager-workspace-icon.svg",
       "contentType": "image/svg+xml",
       "usages": [
-        "/screens/channels/root/children/0/children/1/children/0/slots/branding/0",
-        "/screens/calendar/root/children/0/slots/branding/0",
-        "/screens/content/root/children/0/slots/branding/0",
-        "/screens/library/root/children/0/children/1/children/0/slots/branding/0",
-        "/screens/approvals/root/children/0/slots/branding/0",
-        "/screens/analytics/root/children/0/children/1/children/0/slots/branding/0"
+        "/screens/channels/root/children/0/children/1/children/0/slots/branding/0/props/source",
+        "/screens/calendar/root/children/0/slots/branding/0/props/source",
+        "/screens/content/root/children/0/slots/branding/0/props/source",
+        "/screens/library/root/children/0/children/1/children/0/slots/branding/0/props/source",
+        "/screens/approvals/root/children/0/slots/branding/0/props/source",
+        "/screens/analytics/root/children/0/children/1/children/0/slots/branding/0/props/source"
       ]
     },
     {
+      "mediaId": "social-manager-sidebar-wave",
+      "role": "image",
+      "sourcePath": "assets/images/svg/social-manager-sidebar-wave.svg",
+      "targetPath": "assets/images/svg/social-manager-sidebar-wave.svg",
+      "contentType": "image/svg+xml",
+      "usages": ["/navigator/routes/1/navigator/appearance/sidebarBackground"]
+    },
+    {
       "mediaId": "social-manager-hero",
-      "role": "illustration",
+      "role": "image",
       "sourcePath": "assets/images/svg/social-manager-hero.svg",
       "targetPath": "assets/images/svg/social-manager-hero.svg",
       "contentType": "image/svg+xml",
       "usages": [
-        "/screens/onboarding/root/children/0",
-        "/screens/more/root/children/1/children/1/children/0"
+        "/screens/onboarding/root/children/0/props/source",
+        "/screens/more/root/children/1/children/1/children/0/props/source"
       ]
     },
     {
       "mediaId": "social-manager-more-channels-art",
-      "role": "illustration",
+      "role": "image",
       "sourcePath": "assets/images/svg/social-manager-more-channels-art.svg",
       "targetPath": "assets/images/svg/social-manager-more-channels-art.svg",
       "contentType": "image/svg+xml",
-      "usages": ["/screens/more/root/children/1/children/0/children/0/children/0/children/0"]
+      "usages": [
+        "/screens/more/root/children/1/children/0/children/0/children/0/children/0/props/source"
+      ]
     },
     {
       "mediaId": "social-manager-more-assets-art",
-      "role": "illustration",
+      "role": "image",
       "sourcePath": "assets/images/svg/social-manager-more-assets-art.svg",
       "targetPath": "assets/images/svg/social-manager-more-assets-art.svg",
       "contentType": "image/svg+xml",
-      "usages": ["/screens/more/root/children/1/children/0/children/1/children/0/children/0"]
+      "usages": [
+        "/screens/more/root/children/1/children/0/children/1/children/0/children/0/props/source"
+      ]
     },
     {
       "mediaId": "social-manager-more-analytics-art",
-      "role": "illustration",
+      "role": "image",
       "sourcePath": "assets/images/svg/social-manager-more-analytics-art.svg",
       "targetPath": "assets/images/svg/social-manager-more-analytics-art.svg",
       "contentType": "image/svg+xml",
-      "usages": ["/screens/more/root/children/1/children/0/children/2/children/0/children/0"]
+      "usages": [
+        "/screens/more/root/children/1/children/0/children/2/children/0/children/0/props/source"
+      ]
     },
     {
       "mediaId": "social-manager-more-audit-art",
-      "role": "illustration",
+      "role": "image",
       "sourcePath": "assets/images/svg/social-manager-more-audit-art.svg",
       "targetPath": "assets/images/svg/social-manager-more-audit-art.svg",
       "contentType": "image/svg+xml",
-      "usages": ["/screens/more/root/children/1/children/0/children/3/children/0/children/0"]
+      "usages": [
+        "/screens/more/root/children/1/children/0/children/3/children/0/children/0/props/source"
+      ]
     },
     {
       "mediaId": "social-manager-more-automation-art",
-      "role": "illustration",
+      "role": "image",
       "sourcePath": "assets/images/svg/social-manager-more-automation-art.svg",
       "targetPath": "assets/images/svg/social-manager-more-automation-art.svg",
       "contentType": "image/svg+xml",
-      "usages": ["/screens/more/root/children/1/children/0/children/4/children/0/children/0"]
+      "usages": [
+        "/screens/more/root/children/1/children/0/children/4/children/0/children/0/props/source"
+      ]
     },
     {
       "mediaId": "social-manager-chevron-icon",
@@ -84,11 +102,11 @@
       "targetPath": "assets/images/svg/social-manager-chevron-icon.svg",
       "contentType": "image/svg+xml",
       "usages": [
-        "/screens/more/root/children/1/children/0/children/0/children/0/children/2",
-        "/screens/more/root/children/1/children/0/children/1/children/0/children/2",
-        "/screens/more/root/children/1/children/0/children/2/children/0/children/2",
-        "/screens/more/root/children/1/children/0/children/3/children/0/children/2",
-        "/screens/more/root/children/1/children/0/children/4/children/0/children/2"
+        "/screens/more/root/children/1/children/0/children/0/children/0/children/2/props/source",
+        "/screens/more/root/children/1/children/0/children/1/children/0/children/2/props/source",
+        "/screens/more/root/children/1/children/0/children/2/children/0/children/2/props/source",
+        "/screens/more/root/children/1/children/0/children/3/children/0/children/2/props/source",
+        "/screens/more/root/children/1/children/0/children/4/children/0/children/2/props/source"
       ]
     }
   ],
