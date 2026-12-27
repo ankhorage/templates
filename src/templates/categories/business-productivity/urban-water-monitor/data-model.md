@@ -2,8 +2,9 @@
 
 `createUrbanWaterMonitorDatabase.ts` declares one PostgreSQL data source and one internal REST API
 (`/api/urban-water-monitor`, capabilities `api.urban-water-monitor.<resource>.<verb>`). It is a
-declaration only: no screen consumes it yet, nothing is deployed and no schema is provisioned.
-Connecting it to the app manifest is a separate integration task.
+declaration only: nothing is deployed and no schema is provisioned. The screens of
+`features/scientific-sampling` bind to it; connecting both to the app manifest is a separate
+integration task.
 
 ## Official environmental sources
 
@@ -35,10 +36,9 @@ Relationships are listed in the data source `metadata.relationships`.
 
 ## Scientific rules
 
-- `id` is a client-supplied UUID, except for `dataset_versions`, `dataset_shares` and
-  `published_datasets`, whose `id` and time (`ingested_at`, `shared_at`, `published_at`) are
-  declared as server-generated. The trusted host also generates the other ids and `ingested_at`.
-  `source_id` and `source_record_id` keep the identifiers of the
+- `id` and `ingested_at` are declared `generatedOnInsert`, as are `shared_at` of `dataset_shares` and
+  `published_at` of `published_datasets`; the service rejects client values. `source_id` and
+  `source_record_id` keep the identifiers of the
   originating system, and `qr_code` identifies a physical sample.
 - `value_state` is `quantified`, `below_loq`, `non_detect`, `not_measured` or `unknown`. Only
   `quantified` has a `value`, so a measured zero stays distinct from a non-detect. "No sample" is a
@@ -53,6 +53,24 @@ Relationships are listed in the data source `metadata.relationships`.
   quality status is the latest `qa_reviews` record, otherwise the value stored at ingestion.
 - Custody is the ordered list of `custody_events`; a BGI pair links inflow and outflow samples or
   observations of one infrastructure asset.
+
+## Scientific sampling screens
+
+`createScientificSamplingFeature()` exports six screens (planner, samples, passive samplers,
+continuous sensors, field notes, chain of custody), their bindings and their routes. Community
+events and campaigns are not reused. List results are read from the `data` member of the response.
+
+- Planned methods are `sampling_task.method`; passive sampler calibration is the `calibration` object
+  of a deployment or retrieval.
+- A continuous sensor yields `environmental_observations` with `method: continuous_sensor`, entered
+  by a person. No readings are generated.
+- Sample, sampler and container codes are scanned through the ZORA `barcodeScanned` event or typed.
+- Photos and files are uploaded with `projects.uwm.files.upload` (10 MiB, private). The `media`
+  record stores the returned `uri`, `media_type` and `checksum`, and is written by a second step.
+- The bindings only reference the upload operation. The composing owner, `@ankhorage/projects`,
+  declares the host API operations; templates neither declares them nor depends on that package.
+- The trusted host validates and stores uploads. `recorded_by` is not entered; the host derives it
+  from the authenticated caller.
 
 ## Owner boundaries that are not satisfied
 

@@ -292,8 +292,8 @@
     "@ankhorage/zora": "^36.10.1"
   },
   "devDependencies": {
-    "@ankhorage/ankh": "^0.13.54",
-    "@ankhorage/devtools": "^3.4.76",
+    "@ankhorage/ankh": "^0.13.55",
+    "@ankhorage/devtools": "^3.4.77",
     "@ankhorage/doctor": "^0.16.62",
     "@ankhorage/paradox": "^0.7.8",
     "@techstark/opencv-js": "^5.0.0-release.1",
