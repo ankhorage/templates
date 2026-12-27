@@ -185,6 +185,7 @@ export type ScreenAuthoringResult<TManifest extends Pick<AppManifest, 'screens'>
   | { readonly manifest: TManifest; readonly ok: true };
 
 export type MediaAssetUsage =
+  | { readonly componentId: string; readonly kind: 'binding'; readonly path: string }
   | { readonly kind: 'navigator' | 'splash-screen'; readonly path: string }
   | {
       readonly kind: 'node';

@@ -68,6 +68,9 @@ function propertyDescriptor(target: DraftTarget, name: string): DraftDescriptor 
   if (bound && readOwnProperty(bound, name)) {
     return rejected('The property is bound and cannot be replaced with a literal.');
   }
+  if (schema.type === 'media') {
+    return rejected('Media references are assigned through direct actions, not drafts.');
+  }
   const contract = createPropertyContract(
     schema,
     target.theme ? listThemeSwatchIds(target.theme) : [],

@@ -5,7 +5,7 @@ import type { MediaAssetUsage } from '../types/manifest-authoring.js';
 
 import { visitUiNode } from './visitUiNode.js';
 
-/*** Collect every media reference to one asset: node properties (including repeat empty states), the splash screen, and the navigator tree (branding logos and route icons). */
+/*** Collect every media reference to one asset: node properties (including repeat empty states), data bindings (prop and event), the splash screen, and the navigator tree (branding logos and route icons). */
 export function collectMediaAssetUsages(
   manifest: AppManifest,
   mediaId: string,
@@ -19,6 +19,11 @@ export function collectMediaAssetUsages(
         }
       }
     });
+  }
+  for (const [componentId, binding] of Object.entries(manifest.dataBindings ?? {})) {
+    for (const path of collectReferencePaths(binding, `dataBindings.${componentId}`, mediaId)) {
+      usages.push({ kind: 'binding', componentId, path });
+    }
   }
   for (const path of collectReferencePaths(manifest.splashScreen, 'splashScreen', mediaId)) {
     usages.push({ kind: 'splash-screen', path });
