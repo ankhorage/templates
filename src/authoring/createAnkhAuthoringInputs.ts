@@ -8,6 +8,7 @@ import type { CreateAnkhAuthoringConfigurationInput } from './createAnkhAuthorin
 import { createAnkhAuthoringEventInputs } from './createAnkhAuthoringEventInputs.js';
 import { createAnkhAuthoringPropBindingInputs } from './createAnkhAuthoringPropBindingInputs.js';
 import { createAnkhAuthoringPropertyInputs } from './createAnkhAuthoringPropertyInputs.js';
+import { listMediaAssets } from './listMediaAssets.js';
 
 const INPUT_OPERATIONS = [
   'instancePropertyUpdate',
@@ -46,6 +47,7 @@ export function createAnkhAuthoringInputs(
     draft: authoringInputs.draft,
     mutationCapabilities: input.mutationCapabilities,
     mutationContext: input.mutationContext,
+    mediaAssets: input.mediaManifest && listMediaAssets(input.mediaManifest),
     node,
     registry,
     screenId: authoringInputs.screenId,

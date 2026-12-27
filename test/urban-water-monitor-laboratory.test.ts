@@ -6,11 +6,9 @@ import type { DataOperationConfig } from '@ankhorage/contracts/data';
 import { resolveTemplate, validateTemplateManifest } from '../src/index.js';
 import createUrbanWaterMonitorDatabase from '../src/templates/categories/business-productivity/urban-water-monitor/createUrbanWaterMonitorDatabase.js';
 import { SUBSTANCE_CATALOG } from '../src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/substanceCatalog.js';
-import createLaboratoryApi from '../src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryApi.js';
 import createLaboratoryFeature from '../src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.js';
 
 const { api, dataSources } = createUrbanWaterMonitorDatabase();
-const clientApi = createLaboratoryApi(api);
 const feature = createLaboratoryFeature();
 const actorFields = ['recorded_by', 'reviewed_by'];
 const operations: readonly DataOperationConfig[] = Object.values(api.endpoints).flatMap(
@@ -42,7 +40,7 @@ test('the laboratory feature composes into a releasable manifest without changin
   const manifest = {
     ...base,
     dataSources,
-    apis: { [clientApi.id]: clientApi },
+    apis: { [api.id]: api },
     screens: { ...base.screens, ...feature.screens },
     dataBindings: { ...base.dataBindings, ...feature.dataBindings },
     navigator: { ...base.navigator, routes: [...base.navigator.routes, ...feature.routes] },
@@ -58,9 +56,10 @@ test('the laboratory feature composes into a releasable manifest without changin
   for (const id of Object.keys(feature.dataBindings)) expect(nodeIds.has(id)).toBe(true);
 });
 
-test('every submission targets a declared operation and supplies each required field', () => {
+test('every database submission targets a declared operation and supplies each required field', () => {
   expect(submissions.length).toBeGreaterThan(0);
   for (const { capability, fields } of submissions) {
+    if (!capability.endsWith('.create')) continue;
     const operation = operations.find(({ id }) => `api.urban-water-monitor.${id}` === capability);
     const collection = collections.find(({ name }) => name === operation?.database?.collection);
     const declared = collection?.fields.map(({ name }) => name) ?? [];
@@ -75,6 +74,21 @@ test('every submission targets a declared operation and supplies each required f
       }
     }
   }
+});
+
+test('laboratory host calls use the published Projects operation contracts', () => {
+  const capabilities = Object.values(feature.dataBindings).flatMap((binding) =>
+    Object.values(binding.events ?? {})
+      .flat()
+      .map(({ target }) => target.capability),
+  );
+  expect([
+    ...new Set(capabilities.filter((capability) => capability.includes('projects.uwm'))),
+  ]).toEqual([
+    'api.urban-water-monitor.projects.uwm.lab.import',
+    'api.urban-water-monitor.projects.uwm.files.upload',
+    'api.urban-water-monitor.projects.uwm.files.download',
+  ]);
 });
 
 test('record ids and receipt times are declared as server-generated', () => {

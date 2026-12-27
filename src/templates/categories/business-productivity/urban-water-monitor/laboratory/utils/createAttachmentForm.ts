@@ -2,8 +2,8 @@ import type { BindingCondition, BindingExpression, EventBinding } from '@ankhora
 
 import { createTextNode } from '../../../../../../internal/createTextNode.js';
 import { literal } from '../../utils/literal.js';
-import { HOST_OPERATIONS, SOURCE_FILE_MEDIA_TYPES } from '../constants/hostOperations.js';
-import { LAB_API, LAB_STATE } from '../constants/laboratory.js';
+import { SOURCE_FILE_MEDIA_TYPES } from '../constants/hostOperations.js';
+import { LAB_API, LAB_HOST_OPERATIONS, LAB_STATE } from '../constants/laboratory.js';
 import type { LabField, LabList, LabSection } from '../types/laboratory.js';
 import createDisabledUnlessFilled from './createDisabledUnlessFilled.js';
 import createFieldInput from './createFieldInput.js';
@@ -12,7 +12,7 @@ import createLabList from './createLabList.js';
 import readLabState from './readLabState.js';
 import writeLabState from './writeLabState.js';
 
-const UPLOAD = `${LAB_API}.${HOST_OPERATIONS.upload}` as const;
+const UPLOAD = LAB_HOST_OPERATIONS.upload;
 const CREATE = `${LAB_API}.media.create` as const;
 
 /***

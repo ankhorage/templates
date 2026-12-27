@@ -8,8 +8,12 @@ import type {
 
 import { combineAnkhAuthoringInputs } from './combineAnkhAuthoringInputs.js';
 import { createAnkhAuthoringDraftInput } from './createAnkhAuthoringDraftInput.js';
+import { createAnkhAuthoringMediaInputs } from './createAnkhAuthoringMediaInputs.js';
 
-/*** Compose one instance-property input for every property the selected component publishes. */
+/***
+ * Compose the instance-property inputs of every property the selected component publishes. Media
+ * properties are assigned by direct actions; every other property is edited through a host draft.
+ */
 export function createAnkhAuthoringPropertyInputs(
   target: AnkhAuthoringInputTarget,
 ): AnkhAuthoringInputFragment {
@@ -18,7 +22,11 @@ export function createAnkhAuthoringPropertyInputs(
     return unavailable(`ZORA publishes no component "${target.node.type}".`);
   }
   return combineAnkhAuthoringInputs(
-    Object.entries(component.props).map(([name, schema]) => propertyInput(target, name, schema)),
+    Object.entries(component.props).map(([name, schema]) =>
+      schema.type === 'media' && schema.authoring?.authority === 'instance'
+        ? createAnkhAuthoringMediaInputs(target, name, schema)
+        : propertyInput(target, name, schema),
+    ),
   );
 }
 

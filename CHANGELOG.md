@@ -1,5 +1,66 @@
 # @ankhorage/templates
 
+## 13.46.0
+
+### Minor Changes
+
+- e46c97f: Assign, change and remove media references on instance media properties such as `Image.source`:
+  `updateManifestUiNodeProperty` accepts a compatible `{ mediaId }` or `null`, and the authoring
+  configuration offers one direct `instancePropertyUpdate` action per compatible asset.
+  `collectMediaAssetUsages` reports references inside data bindings as `kind: 'binding'`, so
+  `removeMediaAsset` no longer deletes an asset a binding references.
+
+## 13.45.0
+
+### Minor Changes
+
+- d6002d2: Social Media Manager: compose the approved indigo/lavender workspace (narrow single-column tables, Calendar side panel, composer and approval surfaces, channel and More summaries, More children that return through navigation history, or to More without one) and let users delete a draft through `projects.social.drafts.delete` after confirmation.
+
+## 13.44.0
+
+### Minor Changes
+
+- b216969: Add Urban Water Monitor scientific sampling screens, bindings and routes for later composition:
+  campaign planning, samples, passive samplers, continuous sensor readings, field notes and chain of
+  custody. Codes can be scanned or typed, and photos and files are uploaded privately through
+  the published
+  `projects.uwm.files.upload` host operation, which the composing application declares. Record `id` and `ingested_at` are now server-generated, so the database
+  operations reject client values. Sampling tasks gain an optional `method`; sampler deployments and
+  retrievals gain an optional `calibration` object. `@ankhorage/contracts`, `@ankhorage/navigator`, `@ankhorage/runtime` and `@ankhorage/zora` are
+  updated to their current releases.
+
+## 13.43.0
+
+### Minor Changes
+
+- 9fe7d9a: Add Urban Water Monitor data exchange: dataset version, share and publication collections, and
+  composable screens that upload and download files through the trusted host, create dataset versions,
+  shares and publications, and export visible records as CSV or XLSX in raw or normalized form.
+
+## 13.42.0
+
+### Minor Changes
+
+- 7622832: Add Urban Water Monitor event monitoring as feature-local rules, screens, bindings and routes for later
+  composition. Export the rules as `uwmEventRules` for the authorized host of `@ankhorage/projects`, and
+  bind its candidate, evidence and measurement comparison operations, including saving event candidates
+  and interpretations.
+
+## 13.41.1
+
+### Patch Changes
+
+- d0582e7: Update dependencies: `@ankhorage/runtime`.
+
+## 13.41.0
+
+### Minor Changes
+
+- 4e51825: Add feature-local Urban Water Monitor catchment, infrastructure and paired BGI sampling screens
+  with published ZORA Map and chart bindings, explicit comparison preconditions and groundwater
+  displacement caution. Supplied catchment, drainage and infrastructure geometries are drawn as
+  transparent Map polygons and polylines, with modelled geometry kept distinct from recorded geometry.
+
 ## 13.40.3
 
 ### Patch Changes

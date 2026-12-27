@@ -1,4 +1,5 @@
 import { type AppManifest } from '@ankhorage/contracts';
+import { withoutOwnProperty } from '@ankhorage/utility/object';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
 import type {
@@ -10,6 +11,7 @@ import type {
 
 import { createPropertyContract } from './createPropertyContract.js';
 import { findRejectedColorReference } from './findRejectedColorReference.js';
+import { listMediaAssets } from './listMediaAssets.js';
 import { listThemeSwatchIds } from './listThemeSwatchIds.js';
 import { resolveManifestUiNode } from './resolve-manifest-ui-node.js';
 import { updateUiNode } from './ui-node-lists.js';
@@ -18,7 +20,8 @@ import { updateUiNode } from './ui-node-lists.js';
  * Immutably update one literal instance-authorable manifest property through ZORA metadata. Color
  * references are checked in the theme and modes Contracts applies to the node, including a
  * registered `themeId` scope. ZORA does not yet fully resolve such a scope, so an accepted
- * reference there does not imply that it renders from the scoped theme.
+ * reference there does not imply that it renders from the scoped theme. A media property takes a
+ * reference to a compatible registered asset, or `null` to remove the reference it holds.
  */
 export function updateManifestUiNodeProperty(
   manifest: AppManifest,
@@ -86,7 +89,11 @@ function getUpdateDiagnostic(
       input.nodeId,
       resolved.path,
     );
-  const contract = createPropertyContract(property, listRegisteredSwatchIds(manifest));
+  const contract = createPropertyContract(
+    property,
+    listRegisteredSwatchIds(manifest),
+    listMediaAssets(manifest),
+  );
   if (contract?.accepts(input.value, resolved.node.props?.[input.property])) return undefined;
   return diagnostic(
     'invalid-property-value',
@@ -133,6 +140,9 @@ function createUpdatedManifest(
 ): AppManifest {
   const screen = manifest.screens[resolved.screenId];
   if (!screen) throw new Error(`Resolved screen "${resolved.screenId}" is missing.`);
+  const removesMedia =
+    input.value === null &&
+    ZORA_COMPONENT_META[resolved.node.type]?.props[input.property]?.type === 'media';
   return {
     ...manifest,
     screens: {
@@ -141,7 +151,9 @@ function createUpdatedManifest(
         ...screen,
         root: updateUiNode(screen.root, input.nodeId, (node) => ({
           ...node,
-          props: { ...node.props, [input.property]: input.value },
+          props: removesMedia
+            ? withoutOwnProperty(node.props ?? {}, input.property)
+            : { ...node.props, [input.property]: input.value },
         })),
       },
     },

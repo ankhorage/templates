@@ -1,13 +1,3 @@
-/**
- * Operation ids and limits of the trusted Urban Water Monitor host, as documented by
- * `@ankhorage/projects`. The template declares what a client calls; the host implements it.
- */
-export const HOST_OPERATIONS = {
-  upload: 'projects.uwm.files.upload',
-  download: 'projects.uwm.files.download',
-  labImport: 'projects.uwm.lab.import',
-} as const;
-
 /** Largest file the host accepts, before base64 encoding. */
 export const MAXIMUM_FILE_BYTES = 10 * 1024 * 1024;
 

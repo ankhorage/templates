@@ -75,6 +75,19 @@ test('Social Media Manager exposes the host-owned responsive Channels workspace'
   expect(JSON.stringify(manifest)).not.toContain('clientSecret');
 });
 
+test('Channels use ZORA value-keyed provider icons and semantic status colours', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const { channels } = manifest.screens;
+  if (channels === undefined) throw new Error('Missing Social Media Manager channels screen.');
+  const table = findNode(channels.root, 'channels-table');
+
+  const serialized = JSON.stringify(table?.props);
+  expect(serialized).toContain('"kind":"icon","value":"provider","icons"');
+  expect(serialized).toContain(
+    '"colors":{"connected":"success","disconnected":"neutral","reconnect-required":"warning"}',
+  );
+});
+
 /*** Resolve one bound property against a host connection list and session state. */
 function resolveProp(
   componentId: string,

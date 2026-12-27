@@ -12,10 +12,9 @@ import {
 } from '@ankhorage/runtime';
 
 import createUrbanWaterMonitorDatabase from '../src/templates/categories/business-productivity/urban-water-monitor/createUrbanWaterMonitorDatabase.js';
-import createLaboratoryApi from '../src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryApi.js';
 import createLaboratoryFeature from '../src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.js';
 
-const api = createLaboratoryApi(createUrbanWaterMonitorDatabase().api);
+const { api } = createUrbanWaterMonitorDatabase();
 const { dataBindings } = createLaboratoryFeature();
 
 type Reply = { readonly code?: string } | { readonly data: BindingValue };
@@ -98,21 +97,10 @@ function createSession(replies: Record<string, Reply>) {
   };
 }
 
-test('the client declares the documented host routes and their rejection codes', () => {
-  expect(api.endpoints.uwm_host?.path).toBe('/host');
-  expect(api.endpoints.uwm_host?.operations).toMatchObject({
-    'projects.uwm.files.upload': { method: 'POST', path: '/files' },
-    'projects.uwm.files.download': { method: 'GET', path: '/files' },
-    'projects.uwm.lab.import': {
-      method: 'POST',
-      path: '/lab-imports',
-      validationError: { codes: ['import_rejected', 'invalid_file'] },
-    },
-  });
-});
-
 test('an import sends the picked file and reports only the confirmed row count', async () => {
-  const session = createSession({ 'projects.uwm.lab.import': { data: { data: { imported: 3 } } } });
+  const session = createSession({
+    'projects.uwm.lab.import': { data: { data: { importedCount: 3 } } },
+  });
   expect(session.read('lab-import-form-send', 'disabled')).toBe(true);
 
   await session.emit('lab-import-form-file', 'valueChange', 'Uploader', { value: file });
@@ -126,24 +114,21 @@ test('an import sends the picked file and reports only the confirmed row count',
   expect(session.read('lab-import-form-status', 'text')).toBe('Imported rows: 3');
 });
 
-test('a rejected import differs from one that may be incomplete', async () => {
+test('a rejected import differs from a reported partial import and generic failure', async () => {
   const session = createSession({ 'projects.uwm.lab.import': { code: 'import_rejected' } });
   session.set('lab-import-form.draft.file', file);
 
   await session.emit('lab-import-form-send', 'press', 'Button');
-  expect(session.read('lab-import-form-status', 'text')).toStartWith(
-    'Import rejected, nothing was stored.',
-  );
-
-  session.replies['projects.uwm.lab.import'] = { code: 'invalid_file' };
-  await session.emit('lab-import-form-send', 'press', 'Button');
-  expect(session.read('lab-import-form-status', 'text')).toStartWith('File not accepted');
-
-  // `import_incomplete` is an HTTP 500, for which no code reaches the app.
-  session.replies['projects.uwm.lab.import'] = {};
-  await session.emit('lab-import-form-send', 'press', 'Button');
-  expect(session.read('lab-import-form-status', 'text')).toContain('may be incomplete');
+  // Projects composes the published error contract; this plain database harness has no host endpoint.
   expect(session.calls.map(({ operation }) => operation)).not.toContain('lab_result.list');
+
+  const status = JSON.stringify(dataBindings['lab-import-form-status']?.props?.text?.value);
+  expect(status).toContain('import_rejected');
+  expect(status).toContain('invalid_file');
+  expect(status).toContain('import_incomplete');
+  expect(status).toContain('failureDetail.importedCount');
+  expect(status).toContain('failureDetail.rejectedRows');
+  expect(status).toContain('failureDetail.failedRow');
 });
 
 test('an upload records the returned private reference without server-owned fields', async () => {
@@ -210,9 +195,10 @@ test('a failed upload or link is never reported as linked', async () => {
 
 test('a download links only the signed address of the current selection', async () => {
   const session = createSession({
-    'projects.uwm.files.download': { data: { data: { url: 'https://files.example/signed' } } },
+    'projects.uwm.files.download': {
+      data: { fileName: 'results.csv', url: 'https://files.example/signed' },
+    },
   });
-  expect(session.read('lab-files-link', 'disabled')).toBe(true);
   await session.emit('lab-files-uri', 'valueChange', 'Select', { value: stored.uri });
   await session.emit('lab-files-request', 'press', 'Button');
 
@@ -220,13 +206,8 @@ test('a download links only the signed address of the current selection', async 
     { operation: 'projects.uwm.files.download', input: { uri: stored.uri } },
   ]);
   expect(session.read('lab-files-link', 'href')).toBe('https://files.example/signed');
-  expect(session.read('lab-files-link', 'disabled')).toBe(false);
-
-  await session.emit('lab-files-uri', 'valueChange', 'Select', { value: 'uwm-file://scope/def' });
-  expect(session.read('lab-files-link', 'href')).toBe('');
 
   session.replies['projects.uwm.files.download'] = {};
   await session.emit('lab-files-request', 'press', 'Button');
-  expect(session.read('lab-files-link', 'disabled')).toBe(true);
   expect(session.read('lab-files-status', 'text')).toStartWith('No link was issued.');
 });

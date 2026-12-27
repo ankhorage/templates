@@ -2,8 +2,8 @@ import type { BindingCondition, BindingExpression } from '@ankhorage/contracts';
 
 import { createTextNode } from '../../../../../../internal/createTextNode.js';
 import { literal } from '../../utils/literal.js';
-import { HOST_OPERATIONS, IMPORT_MEDIA_TYPES } from '../constants/hostOperations.js';
-import { LAB_API, LAB_STATE } from '../constants/laboratory.js';
+import { IMPORT_MEDIA_TYPES } from '../constants/hostOperations.js';
+import { LAB_HOST_OPERATIONS, LAB_STATE } from '../constants/laboratory.js';
 import type { LabList, LabSection } from '../types/laboratory.js';
 import createDisabledUnlessFilled from './createDisabledUnlessFilled.js';
 import createFilePicker from './createFilePicker.js';
@@ -11,7 +11,7 @@ import createLabList from './createLabList.js';
 import readLabState from './readLabState.js';
 import writeLabState from './writeLabState.js';
 
-const CAPABILITY = `${LAB_API}.${HOST_OPERATIONS.labImport}` as const;
+const CAPABILITY = LAB_HOST_OPERATIONS.labImport;
 
 /***
  * Create the CSV or XLSX laboratory import. The host parses, validates and stores; the screen only
@@ -81,7 +81,7 @@ export default function createImportForm(results: LabList): LabSection {
   };
 }
 
-/*** Show the confirmed row count, otherwise the state of the latest import request. */
+/*** Show confirmed imports and explicit partial-import failures without turning zero into absence. */
 function createImportStatus(result: string): BindingExpression {
   const operation = (path: string): BindingExpression => ({
     kind: 'fallback',
@@ -101,6 +101,21 @@ function createImportStatus(result: string): BindingExpression {
       {
         key: 'invalid_file',
         value: literal('File not accepted, nothing was stored. Choose a CSV or XLSX file.'),
+      },
+      {
+        key: 'import_incomplete',
+        value: {
+          kind: 'string',
+          parts: [
+            literal('Import failed after partially storing '),
+            operation('failureDetail.importedCount'),
+            literal(' records. Rejected rows: '),
+            operation('failureDetail.rejectedRows'),
+            literal('. Failed row: '),
+            operation('failureDetail.failedRow'),
+            literal('.'),
+          ],
+        },
       },
     ],
     fallback: literal(
@@ -132,7 +147,7 @@ function createImportStatus(result: string): BindingExpression {
       kind: 'string',
       parts: [
         literal('Imported rows: '),
-        { capability: CAPABILITY, result, path: 'data.imported' },
+        { capability: CAPABILITY, result, path: 'data.importedCount' },
       ],
     },
     fallback: request,
