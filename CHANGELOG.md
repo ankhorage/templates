@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.47.3
+
+### Patch Changes
+
+- 8ea074e: Align Social Media Manager publication controls with the approved workspace presentation and
+  complete its bundled visual asset inventory.
+
 ## 13.47.2
 
 ### Patch Changes
