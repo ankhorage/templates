@@ -55,7 +55,7 @@ const TRUST = {
 const MODES = ['observation', 'issue', 'sample'] as const;
 const MODE_LABELS = { observation: 'Observation', issue: 'Issue', sample: 'Sample' } as const;
 
-/*** Build field capture, review and local confirmation from app-owned form state. */
+/*** Build field capture, review and persisted report submission from app-owned form state. */
 export function createCaptureFeature(): {
   readonly screens: ScreenRegistry;
   readonly bindings: ComponentDataBindingRegistry;
@@ -132,7 +132,17 @@ function locationField(field: 'label' | 'address'): BindingExpression {
   );
 }
 
-/*** Reset the draft after it was queued or when the user starts over. */
+/*** Include the chosen location in a report only when the local privacy choice permits it. */
+function reportLocation(): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: readState('privacy.shareLocation', true),
+    cases: [{ key: false, value: literal('Location withheld') }],
+    fallback: locationField('label'),
+  };
+}
+
+/*** Reset the draft after the service persisted it or when the user starts over. */
 function resetDraft(): readonly EventBinding[] {
   return [
     createSetStateAction('capture.type', literal('')),
@@ -197,7 +207,8 @@ function createFormScreen() {
       {
         id: 'field-capture',
         title: 'Report / Capture',
-        description: 'A local-only report with explicit trust classes.',
+        description:
+          'A report saved through the configured internal data operation with explicit trust classes.',
       },
       [
         createHeader('field-capture', 'Report / Capture', restart.node),
@@ -289,6 +300,21 @@ function createFormScreen() {
         },
       }),
       ...location.bindings,
+      ...createBinding('capture-location', 'Select', {
+        props: { value: readState('capture.location', 'riverside-park') },
+        events: {
+          valueChange: [
+            createSetStateAction('capture.location', {
+              capability: 'select.valueChange',
+              path: 'payload.value',
+            }),
+            createSetStateAction('uwmContext.locationId', {
+              capability: 'select.valueChange',
+              path: 'payload.value',
+            }),
+          ],
+        },
+      }),
       ...createBinding('capture-type', 'Select', {
         props: {
           value: readState('capture.type', ''),
@@ -399,51 +425,53 @@ function createFormScreen() {
 function createReviewScreen() {
   const header = createDetailHeader('capture-review', 'Review report', '/capture');
   const ready = createLookup(validation(), [['ok', literal(true)]], false);
-  const record: BindingExpression = {
-    kind: 'object',
-    fields: {
-      mode: captureMode(),
-      type: typeLabel(),
-      location: {
-        kind: 'lookup',
-        source: readState('privacy.shareLocation', true),
-        cases: [{ key: false, value: literal('Location withheld') }],
-        fallback: locationField('label'),
-      },
-      notes: readState('capture.notes', ''),
-      photos: readState('capture.photos', []),
-      trust: byMode(TRUST),
-      status: literal('Queued on this device — not submitted'),
-    },
-  };
   const confirm = createPressAction({
     type: 'Button',
     id: 'capture-confirm',
-    props: { children: 'Queue report on this device', variant: 'solid', size: 'l' },
+    props: { children: 'Save report', variant: 'solid', size: 'l' },
     actions: [
       {
         when: { source: validation(), operator: 'eq', value: literal('ok') },
         target: {
-          capability: 'state.update',
+          capability: 'api.urban-water-monitor.report.create',
           input: {
-            path: literal('urbanWater.capture.queue'),
-            update: {
+            body: {
               kind: 'object',
               fields: {
-                kind: literal('append'),
-                value: record,
+                title: {
+                  kind: 'string',
+                  parts: [literal('Field capture: '), typeLabel()],
+                },
+                body: {
+                  kind: 'string',
+                  parts: [
+                    literal('Location: '),
+                    reportLocation(),
+                    literal('\nMode: '),
+                    byMode(MODE_LABELS),
+                    literal('\nDetails: '),
+                    readState('capture.notes', ''),
+                    literal('\nTrust class: '),
+                    byMode(TRUST),
+                  ],
+                },
+                status: literal('draft'),
+                audience_role: literal('citizen_scientist'),
               },
             },
           },
-          result: 'queued-report',
+          result: 'capture-report',
         },
       },
-      // Leave the review before clearing the draft it is showing.
+      // Leave the review before clearing the draft it is showing, after the service accepted it.
       ...[createNavigateAction('/capture/confirmed'), ...resetDraft()].map(
         (action): EventBinding => ({
           ...action,
           when: {
-            source: { capability: 'state.update', result: 'queued-report' },
+            source: {
+              capability: 'api.urban-water-monitor.report.create',
+              result: 'capture-report',
+            },
             operator: 'exists',
           },
         }),
@@ -452,14 +480,14 @@ function createReviewScreen() {
   });
   return {
     screen: createPage(
-      { id: 'capture-review', title: 'Review report', description: 'Check before queueing.' },
+      { id: 'capture-review', title: 'Review report', description: 'Check before saving.' },
       [
         header.node,
         createNode('View', 'capture-review-ready', { when: false, gap: 's' }, [
           createNode('DescriptionList', 'capture-review-facts', { dividers: true, items: [] }),
           photoThumbnails('capture-review-photos'),
           createNode('Text', 'capture-review-copy', {
-            text: 'Queueing keeps the report in this app session only. Nothing is sent, and it is cleared when the app closes.',
+            text: 'Saving creates a draft through the configured report operation. Selected photos are not uploaded by this screen.',
             variant: 'bodySmall',
           }),
           confirm.node,
@@ -515,7 +543,7 @@ function createReviewScreen() {
   };
 }
 
-/*** Create the truthful local-queue confirmation. */
+/*** Create the truthful persistence confirmation. */
 function createConfirmedScreen() {
   const home = createPressAction({
     type: 'Button',
@@ -526,21 +554,22 @@ function createConfirmedScreen() {
   const reports = createPressAction({
     type: 'Button',
     id: 'capture-confirmed-reports',
-    props: { children: 'View queued reports', variant: 'soft', size: 'l' },
+    props: { children: 'View my reports', variant: 'soft', size: 'l' },
     actions: [createNavigateAction('/profile/reports')],
   });
   return {
     screen: createPage(
       {
         id: 'capture-confirmed',
-        title: 'Report queued',
-        description: 'Held locally; nothing is transmitted.',
+        title: 'Report saved',
+        description:
+          'The configured report service accepted a draft. No laboratory result was created.',
       },
       [
         createNode('Card', 'capture-confirmed-card', {
-          title: 'Report queued on this device',
+          title: 'Draft report saved',
           description:
-            'It was not submitted or transmitted and no laboratory result was created. It is cleared when the app closes.',
+            'The service accepted this draft report. Selected photos were not uploaded, and no laboratory result was created.',
           tone: 'subtle',
         }),
         reports.node,

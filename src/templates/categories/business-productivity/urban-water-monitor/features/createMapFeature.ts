@@ -64,8 +64,8 @@ export function createMapFeature(): {
   });
   return {
     screens: {
-      map: withWideLayout(
-        createPage(
+      map: withWideLayout({
+        ...createPage(
           {
             id: 'map',
             title: 'Water Map',
@@ -128,7 +128,14 @@ export function createMapFeature(): {
             ]),
           ],
         ),
-      ),
+        dataLoaders: [
+          {
+            capability: 'api.urban-water-monitor.location.list',
+            result: 'uwmMap.locations',
+            input: { query: { kind: 'object', fields: { sort: literal('name') } } },
+          },
+        ],
+      }),
     },
     bindings: {
       ...list.bindings,
@@ -240,6 +247,10 @@ function createMapViewBindings(): ComponentDataBindingRegistry {
     events: {
       markerPress: [
         createSetStateAction('map.selectedSiteId', {
+          capability: 'map.markerPress',
+          path: 'payload.id',
+        }),
+        createSetStateAction('uwmContext.locationId', {
           capability: 'map.markerPress',
           path: 'payload.id',
         }),

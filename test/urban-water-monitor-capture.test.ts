@@ -16,6 +16,7 @@ function createCaptureHarness() {
   ).createAppManifest();
   const stateAdapter = createRuntimeMemoryStateAdapter();
   const routes: unknown[] = [];
+  const requests: unknown[] = [];
   const fire = (id: string, type: string, payload: Record<string, unknown> = {}) =>
     dispatchRuntimeComponentEvent({
       dataBindings,
@@ -26,6 +27,10 @@ function createCaptureHarness() {
       executeCapability: composeRuntimeCapabilityExecutor({
         stateAdapter,
         capabilityExecutor: (request) => {
+          if (request.capability === 'api.urban-water-monitor.report.create') {
+            requests.push(request);
+            return Promise.resolve({ ok: true, data: { id: 'saved-report' } });
+          }
           if (request.capability !== 'navigator.navigate') {
             return Promise.resolve({ ok: false, diagnostics: [] });
           }
@@ -38,11 +43,11 @@ function createCaptureHarness() {
     const result = stateAdapter.get(`urbanWater.${path}`);
     return result.ok ? result.data : undefined;
   };
-  return { fire, read, routes };
+  return { fire, read, requests, routes };
 }
 
-test('Urban Water Monitor collects photos, gates review and queues the entered draft', async () => {
-  const { fire, read, routes } = createCaptureHarness();
+test('Urban Water Monitor collects photos, gates review and saves the entered draft through the report operation', async () => {
+  const { fire, read, requests, routes } = createCaptureHarness();
   const photo = (uri: string) => ({ value: { kind: 'local', uri } });
 
   await fire('capture-add-photo', 'uploader.valueChange', photo('file:///one.jpg'));
@@ -55,7 +60,7 @@ test('Urban Water Monitor collects photos, gates review and queues the entered d
   await fire('capture-review', 'button.press');
   await fire('capture-confirm', 'button.press');
   expect(routes).toEqual([]);
-  expect(read('capture.queue')).toBeUndefined();
+  expect(requests).toEqual([]);
 
   await fire('capture-type', 'select.valueChange', { value: 'litter' });
   await fire('capture-notes', 'textInput.changeText', { value: 'Bottles by the drain' });
@@ -63,15 +68,20 @@ test('Urban Water Monitor collects photos, gates review and queues the entered d
   await fire('capture-confirm', 'button.press');
 
   expect(routes).toEqual(['/capture/review', '/capture/confirmed']);
-  expect(read('capture.queue')).toMatchObject([
+  expect(requests).toMatchObject([
     {
-      type: 'Litter / Debris',
-      location: 'Riverside Park',
-      notes: 'Bottles by the drain',
-      photos: [{ uri: 'file:///one.jpg' }, { uri: 'file:///two.jpg' }],
-      status: 'Queued on this device — not submitted',
+      capability: 'api.urban-water-monitor.report.create',
+      input: {
+        body: {
+          audience_role: 'citizen_scientist',
+          body: 'Location: Riverside Park\nMode: Observation\nDetails: Bottles by the drain\nTrust class: Field observation — not a sensor or laboratory measurement.',
+          status: 'draft',
+          title: 'Field capture: Litter / Debris',
+        },
+      },
     },
   ]);
+  expect(read('capture.queue')).toBeUndefined();
   expect(read('capture.photos')).toEqual([]);
   expect(read('capture.type')).toBe('');
 });

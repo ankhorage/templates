@@ -112,104 +112,156 @@ export function createResultsFeature(): {
   const rows = MEASUREMENTS.map(createMeasurementRow);
   return {
     screens: {
-      results: createPage(
-        {
-          id: 'results',
-          title: 'Results',
-          description: 'Measured evidence is kept distinct from modelled decision support.',
-        },
-        [
-          createHeader('results', 'Results', filterToggle.node),
-          mode.node,
-          createNode('View', 'results-filter', { when: false }, [source.node]),
-          createNode('View', 'results-layout', { direction: 'row', wrap: 'wrap', gap: 'm' }, [
-            createNode('View', 'results-summary', { gap: 's', flexBasis: 300, flexGrow: 1 }, [
-              site.node,
-              period.node,
-              createNode('Card', 'results-status', { tone: 'subtle', compact: true }, [
-                createNode('Text', 'results-status-label', {
-                  text: 'Overall Status',
-                  variant: 'bodySmall',
-                }),
-                createNode(
-                  'View',
-                  'results-status-row',
-                  { direction: 'row', align: 'center', gap: 's' },
-                  [
-                    createNode('Badge', 'results-status-badge', {
-                      children: SITES[0]?.assessment,
-                      color: SITES[0]?.assessmentColor,
-                      variant: 'solid',
-                      size: 'l',
-                    }),
-                    createNode('View', 'results-status-copy-box', { flex: 1 }, [
-                      createNode('Text', 'results-status-copy', {
-                        text: SITES[0]?.status,
-                        variant: 'caption',
+      results: {
+        ...createPage(
+          {
+            id: 'results',
+            title: 'Results',
+            description: 'Measured evidence is kept distinct from modelled decision support.',
+          },
+          [
+            createHeader('results', 'Results', filterToggle.node),
+            mode.node,
+            createNode('View', 'results-filter', { when: false }, [source.node]),
+            createNode('View', 'results-layout', { direction: 'row', wrap: 'wrap', gap: 'm' }, [
+              createNode('View', 'results-summary', { gap: 's', flexBasis: 300, flexGrow: 1 }, [
+                site.node,
+                period.node,
+                createNode('Card', 'results-status', { tone: 'subtle', compact: true }, [
+                  createNode('Text', 'results-status-label', {
+                    text: 'Overall Status',
+                    variant: 'bodySmall',
+                  }),
+                  createNode(
+                    'View',
+                    'results-status-row',
+                    { direction: 'row', align: 'center', gap: 's' },
+                    [
+                      createNode('Badge', 'results-status-badge', {
+                        children: SITES[0]?.assessment,
+                        color: SITES[0]?.assessmentColor,
+                        variant: 'solid',
+                        size: 'l',
                       }),
-                    ]),
-                  ],
-                ),
+                      createNode('View', 'results-status-copy-box', { flex: 1 }, [
+                        createNode('Text', 'results-status-copy', {
+                          text: SITES[0]?.status,
+                          variant: 'caption',
+                        }),
+                      ]),
+                    ],
+                  ),
+                ]),
+                evidence.node,
               ]),
-              evidence.node,
-            ]),
-            createNode('View', 'results-quality', { gap: 's', flexBasis: 300, flexGrow: 1 }, [
-              createNode('Heading', 'results-measurements-title', {
-                text: 'Key Measurements',
-                level: 2,
-                size: 'h5',
-              }),
-              ...rows.map((row) => row.node),
-            ]),
-            createNode(
-              'View',
-              'results-trends',
-              { when: false, gap: 's', flexBasis: 300, flexGrow: 1 },
-              [
-                createNode('Heading', 'results-trends-title', {
-                  text: 'pH trend',
+              createNode('View', 'results-quality', { gap: 's', flexBasis: 300, flexGrow: 1 }, [
+                createNode('Heading', 'results-measurements-title', {
+                  text: 'Key Measurements',
                   level: 2,
                   size: 'h5',
                 }),
-                createNode('LineChart', 'results-chart', {
-                  data: chartData(DEFAULT_SITE, PERIODS[1]),
-                  height: 200,
-                  yAxisLabel: 'pH',
-                }),
-                createNode('Text', 'results-trends-note', {
-                  text: 'Demo field observations of pH for the selected site and period.',
-                  variant: 'caption',
-                  emphasis: 'muted',
-                }),
-              ],
-            ),
-            createNode(
-              'View',
-              'results-insights',
-              { when: false, gap: 's', flexBasis: 300, flexGrow: 1 },
-              [
-                createNode('Card', 'results-modelled', {
-                  title: 'Modelled runoff risk: low',
-                  description:
-                    'Modelled estimate · decision support only · not a verified pollution measurement.',
-                  tone: 'outline',
-                }),
-              ],
-            ),
-          ]),
-          createNode('Text', 'results-updated', {
-            text: 'Last updated Apr 24, 2026 · 10:30 AM · static demo data, not a live feed',
-            variant: 'caption',
-            emphasis: 'muted',
-          }),
+                ...rows.map((row) => row.node),
+              ]),
+              createNode(
+                'View',
+                'results-trends',
+                { when: false, gap: 's', flexBasis: 300, flexGrow: 1 },
+                [
+                  createNode('Heading', 'results-trends-title', {
+                    text: 'pH trend',
+                    level: 2,
+                    size: 'h5',
+                  }),
+                  createNode('LineChart', 'results-chart', {
+                    data: chartData(DEFAULT_SITE, PERIODS[1]),
+                    height: 200,
+                    yAxisLabel: 'pH',
+                  }),
+                  createNode('Text', 'results-trends-note', {
+                    text: 'Demo field observations of pH for the selected site and period.',
+                    variant: 'caption',
+                    emphasis: 'muted',
+                  }),
+                ],
+              ),
+              createNode(
+                'View',
+                'results-insights',
+                { when: false, gap: 's', flexBasis: 300, flexGrow: 1 },
+                [
+                  createNode('Card', 'results-modelled', {
+                    title: 'Modelled runoff risk: low',
+                    description:
+                      'Modelled estimate · decision support only · not a verified pollution measurement.',
+                    tone: 'outline',
+                  }),
+                ],
+              ),
+            ]),
+            createNode('Text', 'results-updated', {
+              text: 'Last updated Apr 24, 2026 · 10:30 AM · static demo data, not a live feed',
+              variant: 'caption',
+              emphasis: 'muted',
+            }),
+          ],
+        ),
+        dataLoaders: [
+          {
+            capability: 'api.urban-water-monitor.location.list',
+            result: 'uwmResults.locations',
+            input: { query: { kind: 'object', fields: { sort: literal('name') } } },
+          },
+          {
+            capability: 'api.urban-water-monitor.environmental_observation.list',
+            result: 'uwmResults.observations',
+            input: {
+              query: {
+                kind: 'object',
+                fields: {
+                  'filter[location_id]': readState('uwmContext.locationId', 'riverside-park'),
+                  sort: literal('-measured_at'),
+                },
+              },
+            },
+          },
         ],
-      ),
+      },
     },
     bindings: Object.assign(
       {},
       mode.bindings,
       period.bindings,
       site.bindings,
+      createBinding('results-site-select', 'Select', {
+        props: {
+          value: readState('results.site', 'riverside-park'),
+          options: {
+            kind: 'fallback',
+            value: {
+              kind: 'project',
+              source: {
+                capability: 'api.urban-water-monitor.location.list',
+                result: 'uwmResults.locations',
+                path: 'data',
+              },
+              fields: { value: 'id', label: 'name' },
+            },
+            fallback: literal(SITES.map(({ value, label }) => ({ value, label }))),
+          },
+        },
+        events: {
+          valueChange: [
+            createSetStateAction('results.site', {
+              capability: 'select.valueChange',
+              path: 'payload.value',
+            }),
+            createSetStateAction('uwmContext.locationId', {
+              capability: 'select.valueChange',
+              path: 'payload.value',
+            }),
+          ],
+        },
+      }),
       source.bindings,
       filterToggle.bindings,
       evidence.bindings,

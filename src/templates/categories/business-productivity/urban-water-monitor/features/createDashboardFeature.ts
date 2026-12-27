@@ -74,65 +74,89 @@ export function createDashboardFeature(): {
   const header = createDetailHeader('activity', 'Recent Activity', '/');
   return {
     screens: {
-      dashboard: createPage(
-        {
-          id: 'dashboard',
-          title: 'Good morning, Taylor',
-          description: 'Operational summary of the local demo dataset.',
-        },
-        [
-          createNode('View', 'dashboard-greeting', { gap: 'xs' }, [
+      dashboard: {
+        ...createPage(
+          {
+            id: 'dashboard',
+            title: 'Good morning, Taylor',
+            description: 'Operational summary of the local demo dataset.',
+          },
+          [
+            createNode('View', 'dashboard-greeting', { gap: 'xs' }, [
+              createNode(
+                'View',
+                'dashboard-greeting-row',
+                { direction: 'row', align: 'center', gap: 's' },
+                [
+                  createNode('Heading', 'dashboard-title', {
+                    text: 'Good morning, Taylor',
+                    level: 1,
+                    size: 'h3',
+                  }),
+                  createNode('Icon', 'dashboard-sun', {
+                    source: { mediaId: 'uwm-icon-sun' },
+                    size: 22,
+                    color: 'warning',
+                  }),
+                ],
+              ),
+              createNode('Text', 'dashboard-lead', {
+                text: 'Clean water. Stronger cities.',
+                variant: 'bodySmall',
+                emphasis: 'muted',
+              }),
+            ]),
+            health.node,
             createNode(
               'View',
-              'dashboard-greeting-row',
-              { direction: 'row', align: 'center', gap: 's' },
+              'dashboard-kpis',
+              { direction: 'row', gap: 's', align: 'stretch' },
+              kpis.map((kpi) => kpi.node),
+            ),
+            createNode(
+              'View',
+              'dashboard-activity-header',
+              { direction: 'row', align: 'center', justify: 'space-between', gap: 's' },
               [
-                createNode('Heading', 'dashboard-title', {
-                  text: 'Good morning, Taylor',
-                  level: 1,
-                  size: 'h3',
+                createNode('Heading', 'dashboard-activity', {
+                  text: 'Recent Activity',
+                  level: 2,
+                  size: 'h5',
                 }),
-                createNode('Icon', 'dashboard-sun', {
-                  source: { mediaId: 'uwm-icon-sun' },
-                  size: 22,
-                  color: 'warning',
-                }),
+                viewAll.node,
               ],
             ),
-            createNode('Text', 'dashboard-lead', {
-              text: 'Clean water. Stronger cities.',
-              variant: 'bodySmall',
-              emphasis: 'muted',
-            }),
-          ]),
-          health.node,
-          createNode(
-            'View',
-            'dashboard-kpis',
-            { direction: 'row', gap: 's', align: 'stretch' },
-            kpis.map((kpi) => kpi.node),
-          ),
-          createNode(
-            'View',
-            'dashboard-activity-header',
-            { direction: 'row', align: 'center', justify: 'space-between', gap: 's' },
-            [
-              createNode('Heading', 'dashboard-activity', {
-                text: 'Recent Activity',
-                level: 2,
-                size: 'h5',
-              }),
-              viewAll.node,
-            ],
-          ),
-          createNode(
-            'View',
-            'dashboard-activity-list',
-            {},
-            recent.map((row) => row.node),
-          ),
+            createNode(
+              'View',
+              'dashboard-activity-list',
+              {},
+              recent.map((row) => row.node),
+            ),
+          ],
+        ),
+        dataLoaders: [
+          {
+            capability: 'api.urban-water-monitor.location.list',
+            result: 'uwmDashboard.locations',
+            input: { query: { kind: 'object', fields: { sort: literal('name') } } },
+          },
+          {
+            capability: 'api.urban-water-monitor.environmental_observation.list',
+            result: 'uwmDashboard.observations',
+            input: { query: { kind: 'object', fields: { sort: literal('-measured_at') } } },
+          },
+          {
+            capability: 'api.urban-water-monitor.event.list',
+            result: 'uwmDashboard.events',
+            input: { query: { kind: 'object', fields: { sort: literal('-started_at') } } },
+          },
+          {
+            capability: 'api.urban-water-monitor.campaign.list',
+            result: 'uwmDashboard.campaigns',
+            input: { query: { kind: 'object', fields: { sort: literal('name') } } },
+          },
         ],
-      ),
+      },
       activity: createPage(
         { id: 'activity', title: 'Recent Activity', description: 'All demo activity records.' },
         [header.node, ...history.map((row) => row.node)],
