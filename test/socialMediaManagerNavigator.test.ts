@@ -1,8 +1,23 @@
 import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 
 import type { AppManifest, ScreenSpec } from '@ankhorage/contracts';
 
 import { resolveTemplate } from '../src/index';
+
+const designAssetBundle = JSON.parse(
+  readFileSync(
+    'src/templates/categories/social-community/social-media-manager/design-assets.json',
+    'utf8',
+  ),
+) as {
+  readonly assets: readonly {
+    readonly contentType: string;
+    readonly mediaId: string;
+    readonly role: string;
+    readonly targetPath: string;
+  }[];
+};
 
 function workspaceScreens(manifest: AppManifest): readonly (ScreenSpec | undefined)[] {
   return [
@@ -86,7 +101,8 @@ function expectMoreHeader(manifest: AppManifest): void {
 /*** Assert each More row is one pressable card bound to its canonical route. */
 function expectMoreDestinations(manifest: AppManifest): void {
   const content = manifest.screens.more?.root.children?.[1];
-  const destinations = content?.children?.[0];
+  expect(content?.children?.[0]).toMatchObject({ id: 'more-overview', type: 'View' });
+  const destinations = content?.children?.[1];
   expect(destinations?.children?.map(({ id, type }) => [id, type])).toEqual([
     ['more-channels', 'Card'],
     ['more-assets', 'Card'],
@@ -166,6 +182,27 @@ test('Social Media Manager uses Navigator’s approved responsive plum sidebar a
   expect(sidebarWave).toMatchObject({
     contentType: 'image/svg+xml',
     source: { kind: 'bundled', path: 'assets/images/svg/social-manager-sidebar-wave.svg' },
+  });
+});
+
+test('Social Media Manager inventories every bundled runtime image with a supported asset role', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const assets = manifest.media?.assets;
+  if (assets === undefined) throw new Error('Missing Social Media Manager media assets.');
+
+  for (const asset of designAssetBundle.assets) {
+    expect(asset.role === 'icon' || asset.role === 'image').toBe(true);
+    expect(assets[asset.mediaId]).toMatchObject({
+      id: asset.mediaId,
+      kind: 'image',
+      contentType: asset.contentType,
+      source: { kind: 'bundled', path: asset.targetPath },
+    });
+  }
+  expect(
+    designAssetBundle.assets.find(({ mediaId }) => mediaId === 'social-manager-hero'),
+  ).toMatchObject({
+    role: 'image',
   });
 });
 

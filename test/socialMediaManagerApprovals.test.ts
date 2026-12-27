@@ -34,6 +34,7 @@ test('Social Media Manager binds the approval inbox to the exact selected host p
     props: { rowKey: 'id' },
   });
   expect(findNode(approvals.root, 'approvals-content')?.type).toBe('View');
+  expect(findNode(approvals.root, 'approvals-revision')).toBeUndefined();
   const selectApproval = manifest.dataBindings?.['approvals-table']?.events?.rowActivate;
   expect(selectApproval?.[1]).toMatchObject({ target: { capability: 'state.set' } });
   expect(selectApproval?.at(-1)).toMatchObject({

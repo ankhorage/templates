@@ -289,3 +289,49 @@ test('Social Media Manager uses released primary-navigation visibility and More 
     input: { route: { value: '/channels' } },
   });
 });
+
+/*** Resolve one required Social Media Manager screen without indexing a user-controlled object key. */
+function requiredScreen(manifest: AppManifest, screenId: string) {
+  const screen = new Map(Object.entries(manifest.screens)).get(screenId);
+  if (screen === undefined) throw new Error(`Missing ${screenId} screen.`);
+  return screen;
+}
+
+/*** Assert root workspace routes expose only their supported AppBar actions. */
+function expectWorkspaceHeaders(manifest: AppManifest): void {
+  for (const screenId of ['calendar', 'content', 'approvals']) {
+    const header = findNode(
+      requiredScreen(manifest, screenId).root,
+      `${screenId}-workspace-header`,
+    );
+    expect((header?.slots?.actions ?? []).map(({ id }) => id)).toEqual(
+      screenId === 'calendar' ? ['calendar-new-post'] : [],
+    );
+    expect(JSON.stringify(header)).not.toMatch(/notifications-outline|person-circle-outline/);
+  }
+}
+
+/*** Assert More children retain an explicit compact back affordance. */
+function expectMoreChildHeaders(manifest: AppManifest): void {
+  for (const screenId of ['channels', 'library', 'analytics', 'audit', 'automation']) {
+    const header = findNode(requiredScreen(manifest, screenId).root, `${screenId}-compact-header`);
+    expect(header?.type).toBe('AppBar');
+    expect(header?.slots?.leading).toMatchObject([{ id: `${screenId}-back`, type: 'IconButton' }]);
+  }
+}
+
+test('Social Media Manager materializes the approved indigo workspace shell across desktop and compact routes', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const theme = new Map(Object.entries(manifest.themes)).get('studio-social');
+
+  expect(manifest.activeThemeMode).toBe('light');
+  expect(theme?.tokens?.typography?.headings?.['1']).toEqual({
+    size: 28,
+    lineHeight: 34,
+    weight: 'bold',
+  });
+  expectWorkspaceHeaders(manifest);
+  expectMoreChildHeaders(manifest);
+  expect(findNode(requiredScreen(manifest, 'onboarding').root, 'onboarding-hero')).toBeUndefined();
+  expect(findNode(requiredScreen(manifest, 'more').root, 'more-overview')).toBeDefined();
+});
