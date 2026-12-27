@@ -133,14 +133,9 @@ function createImportStatus(result: string): BindingExpression {
     cases: [
       {
         key: 'import_rejected',
-        value: {
-          kind: 'string',
-          parts: [
-            literal(
-              'Import rejected, nothing was stored. Check the rejected row numbers, column names, required values and referenced IDs.',
-            ),
-          ],
-        },
+        value: literal(
+          'Import rejected, nothing was stored. Check the rejected row numbers, column names, required values and referenced IDs.',
+        ),
       },
       {
         key: 'invalid_file',
