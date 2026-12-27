@@ -1775,6 +1775,15 @@ Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
 Source: `src/types/manifest-authoring.ts:204:1`
 
+## uwmEventRules
+
+Kind: `value`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/uwmEventRules.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/uwmEventRules.ts:10:14`
+
+The Urban Water Monitor event rules, for a host to inject as its `UwmEventRules`. They are pure:
+the host loads the records its caller may see and passes them through.
+
 ## validateTemplateManifest
 
 Kind: `function`
