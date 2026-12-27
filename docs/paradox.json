@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.46.2",
+      "value": "v13.47.2",
       "color": "cb3837"
     },
     {
@@ -3012,6 +3012,309 @@
       "isEntrypoint": false,
       "dependencies": [
         "src/templates/categories/business-productivity/urban-water-monitor/features/scientific-sampling/constants/sampling.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/hostOperations.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "IMPORT_MEDIA_TYPES",
+        "MAXIMUM_FILE_BYTES",
+        "SOURCE_FILE_MEDIA_TYPES"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/laboratory.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "LAB_API",
+        "LAB_HOST_OPERATIONS",
+        "LAB_STATE"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/resultFields.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/constants/values.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts"
+      ],
+      "exports": [
+        "BIOASSAY_RESULTS",
+        "LAB_RESULTS",
+        "POLLUTANT_FIELD",
+        "POLLUTANTS",
+        "QUALITY_STATUS_OPTIONS",
+        "RESULT_FIELDS",
+        "SAMPLE_FIELD",
+        "SAMPLES"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/substanceCatalog.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "SUBSTANCE_CATALOG",
+        "SubstanceSuggestion"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/resultFields.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/resultFields.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/resultFields.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/substanceCatalog.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/resultFields.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "LabField",
+        "LabForm",
+        "LabList",
+        "LabSection"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/internal/createTextNode.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/hostOperations.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/internal/createTextNode.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createPreparedLink.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/hostOperations.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/internal/createTextNode.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/hostOperations.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/internal/createHeadingNode.ts",
+        "src/internal/createTextNode.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/internal/createTextNode.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/laboratory.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/laboratory.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts"
       ],
       "exports": [
         "default"
@@ -14550,6 +14853,285 @@
       }
     },
     {
+      "name": "createBioassayScreen",
+      "description": "Create the screen for effect-based bioassays, recorded independently of chemical results.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts",
+        "line": 21,
+        "column": 1
+      }
+    },
+    {
+      "name": "createLaboratoryFeature",
+      "description": "Export the laboratory screens, routes and bindings for the composing manifest, which also has to\nadd the data source of `createUrbanWaterMonitorDatabase`; Projects composes the published host\noperations into that API.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.ts",
+        "line": 13,
+        "column": 1
+      }
+    },
+    {
+      "name": "createLabResultsScreen",
+      "description": "Create the screen for chemical laboratory results, their import and their source files.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts",
+        "line": 24,
+        "column": 1
+      }
+    },
+    {
+      "name": "createPollutantLibraryScreen",
+      "description": "Create the substance registry with documented reference values and source hypotheses.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts",
+        "line": 12,
+        "column": 1
+      }
+    },
+    {
+      "name": "createCatalogTable",
+      "description": "Show the starter suggestions; they are not registry records until someone registers them.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts",
+        "line": 98,
+        "column": 1
+      }
+    },
+    {
+      "name": "createQualityReviewScreen",
+      "description": "Create the screen that records QA/QC reviews without changing the reviewed results.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts",
+        "line": 10,
+        "column": 1
+      }
+    },
+    {
+      "name": "createReviewForm",
+      "description": "Create the review form for the results of one collection.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts",
+        "line": 39,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAttachmentForm",
+      "description": "Create the private upload of a source file for a result: the host stores the bytes, then the\nreturned reference is recorded. Success is reported only when both steps are confirmed.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "line": 22,
+        "column": 1
+      }
+    },
+    {
+      "name": "createUploadActions",
+      "description": "Upload the file, record its reference and report which of the two steps failed.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "line": 102,
+        "column": 1
+      }
+    },
+    {
+      "name": "uploaded",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "line": 109,
+        "column": 9
+      }
+    },
+    {
+      "name": "status",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "line": 115,
+        "column": 9
+      }
+    },
+    {
+      "name": "createDisabledUnlessFilled",
+      "description": "Disable an action until every listed session value holds non-blank text.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts",
+        "line": 7,
+        "column": 1
+      }
+    },
+    {
+      "name": "createDownloadSection",
+      "description": "List the source files of one result collection and request a short-lived signed link for one of\nthem. The host decides access; no permanent address is stored or shown.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts",
+        "line": 16,
+        "column": 1
+      }
+    },
+    {
+      "name": "createFieldInput",
+      "description": "Create the input of one field, bound to its draft value and any loaded choices.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts",
+        "line": 10,
+        "column": 1
+      }
+    },
+    {
+      "name": "inputType",
+      "description": "Identify the select, date picker or text input that captures one field.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts",
+        "line": 16,
+        "column": 1
+      }
+    },
+    {
+      "name": "createInput",
+      "description": "Create the input node of one field; optional fields say so.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts",
+        "line": 22,
+        "column": 1
+      }
+    },
+    {
+      "name": "createInputBinding",
+      "description": "Bind one input to its draft value and, for loaded choices, to the loaded records.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts",
+        "line": 36,
+        "column": 1
+      }
+    },
+    {
+      "name": "createFilePicker",
+      "description": "Create a picker that keeps the selected local file as the form draft. The bytes are read by the\napp runtime when the file is sent; nothing is parsed or stored by the screen.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts",
+        "line": 11,
+        "column": 1
+      }
+    },
+    {
+      "name": "createImportForm",
+      "description": "Create the CSV or XLSX laboratory import. The host parses, validates and stores; the screen only\nreports what the host confirmed. A partial import has no public error code, but its typed failure\ndetail confirms that some rows may have been stored, including when the count is zero.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts",
+        "line": 21,
+        "column": 1
+      }
+    },
+    {
+      "name": "createImportStatus",
+      "description": "Show confirmed imports and declared failure details without turning zero into absence.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts",
+        "line": 109,
+        "column": 1
+      }
+    },
+    {
+      "name": "operation",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts",
+        "line": 110,
+        "column": 9
+      }
+    },
+    {
+      "name": "createLabList",
+      "description": "Invoke the list operation of one collection into its screen result slot.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts",
+        "line": 8,
+        "column": 1
+      }
+    },
+    {
+      "name": "createLabScreen",
+      "description": "Assemble one scrollable laboratory screen from its sections and loaded collections.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts",
+        "line": 9,
+        "column": 1
+      }
+    },
+    {
+      "name": "createRecordForm",
+      "description": "Create a form that submits one record. Blank inputs are left out of the request, numeric text\nthat is not a number is sent unchanged so the API rejects it, and success is reported only from\na confirmed operation result. Record ids, receipt times and audit actors are set by the server.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "line": 23,
+        "column": 1
+      }
+    },
+    {
+      "name": "requestValue",
+      "description": "Resolve the request value of one field; a blank draft resolves to nothing and is omitted.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "line": 49,
+        "column": 1
+      }
+    },
+    {
+      "name": "createSubmitBinding",
+      "description": "Submit the record, report the confirmed outcome and reload the affected lists.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "line": 69,
+        "column": 1
+      }
+    },
+    {
+      "name": "setStatus",
+      "description": "Write one submit state of this form.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "line": 92,
+        "column": 9
+      }
+    },
+    {
+      "name": "createStatusBinding",
+      "description": "Show the submit state of one form.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "line": 121,
+        "column": 1
+      }
+    },
+    {
+      "name": "createRecordTable",
+      "description": "Create a table of the loaded records of one collection, showing each field as stored.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts",
+        "line": 5,
+        "column": 1
+      }
+    },
+    {
+      "name": "readLabState",
+      "description": "Read one session value of the laboratory namespace.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+        "line": 6,
+        "column": 1
+      }
+    },
+    {
+      "name": "writeLabState",
+      "description": "Write one session value of the laboratory namespace; without a value the entry is removed.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts",
+        "line": 7,
+        "column": 1
+      }
+    },
+    {
       "name": "createBinding",
       "description": "Describe the bound props and events of one node, keyed for the binding registry.",
       "sourceLocation": {
@@ -21226,6 +21808,156 @@
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createSiteDetailFeature.ts"
       },
       {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/resultFields.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/resultFields.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/resultFields.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/substanceCatalog.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/resultFields.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts"
+      },
+      {
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createCatchmentOverlays.ts",
         "toPath": "src/templates/categories/business-productivity/urban-water-monitor/types/catchmentGeometry.ts",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createCatchmentOverlays.ts"
@@ -22479,6 +23211,326 @@
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/scientific-sampling/createScientificSamplingFeature.ts",
         "toPath": "src/templates/categories/business-productivity/urban-water-monitor/features/scientific-sampling/types/sampling.ts",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/scientific-sampling/createScientificSamplingFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/resultFields.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/constants/values.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/resultFields.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/resultFields.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/resultFields.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "toPath": "src/internal/createTextNode.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/hostOperations.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts",
+        "toPath": "src/internal/createTextNode.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createPreparedLink.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/hostOperations.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts",
+        "toPath": "src/internal/createTextNode.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/hostOperations.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts",
+        "toPath": "src/internal/createHeadingNode.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts",
+        "toPath": "src/internal/createTextNode.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "toPath": "src/internal/createTextNode.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/types/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/readLabState.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/laboratory.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts"
       },
       {
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/scientific-sampling/constants/sampling.ts",
@@ -37462,6 +38514,144 @@
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createSiteDetailFeature.ts"
       },
       {
+        "fromSymbol": "createBioassayScreen",
+        "toSymbol": "createLabScreen",
+        "callExpression": "createLabScreen",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts"
+      },
+      {
+        "fromSymbol": "createBioassayScreen",
+        "toSymbol": "createRecordTable",
+        "callExpression": "createRecordTable",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts"
+      },
+      {
+        "fromSymbol": "createBioassayScreen",
+        "toSymbol": "createRecordForm",
+        "callExpression": "createRecordForm",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts"
+      },
+      {
+        "fromSymbol": "createBioassayScreen",
+        "toSymbol": "createAttachmentForm",
+        "callExpression": "createAttachmentForm",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts"
+      },
+      {
+        "fromSymbol": "createBioassayScreen",
+        "toSymbol": "createDownloadSection",
+        "callExpression": "createDownloadSection",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createBioassayScreen.ts"
+      },
+      {
+        "fromSymbol": "createLaboratoryFeature",
+        "toSymbol": "createPollutantLibraryScreen",
+        "callExpression": "createPollutantLibraryScreen",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.ts"
+      },
+      {
+        "fromSymbol": "createLaboratoryFeature",
+        "toSymbol": "createLabResultsScreen",
+        "callExpression": "createLabResultsScreen",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.ts"
+      },
+      {
+        "fromSymbol": "createLaboratoryFeature",
+        "toSymbol": "createBioassayScreen",
+        "callExpression": "createBioassayScreen",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.ts"
+      },
+      {
+        "fromSymbol": "createLaboratoryFeature",
+        "toSymbol": "createQualityReviewScreen",
+        "callExpression": "createQualityReviewScreen",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.ts"
+      },
+      {
+        "fromSymbol": "createLabResultsScreen",
+        "toSymbol": "createLabScreen",
+        "callExpression": "createLabScreen",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts"
+      },
+      {
+        "fromSymbol": "createLabResultsScreen",
+        "toSymbol": "createRecordTable",
+        "callExpression": "createRecordTable",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts"
+      },
+      {
+        "fromSymbol": "createLabResultsScreen",
+        "toSymbol": "createImportForm",
+        "callExpression": "createImportForm",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts"
+      },
+      {
+        "fromSymbol": "createLabResultsScreen",
+        "toSymbol": "createRecordForm",
+        "callExpression": "createRecordForm",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts"
+      },
+      {
+        "fromSymbol": "createLabResultsScreen",
+        "toSymbol": "createAttachmentForm",
+        "callExpression": "createAttachmentForm",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts"
+      },
+      {
+        "fromSymbol": "createLabResultsScreen",
+        "toSymbol": "createDownloadSection",
+        "callExpression": "createDownloadSection",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLabResultsScreen.ts"
+      },
+      {
+        "fromSymbol": "createPollutantLibraryScreen",
+        "toSymbol": "createLabScreen",
+        "callExpression": "createLabScreen",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts"
+      },
+      {
+        "fromSymbol": "createPollutantLibraryScreen",
+        "toSymbol": "createRecordTable",
+        "callExpression": "createRecordTable",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts"
+      },
+      {
+        "fromSymbol": "createPollutantLibraryScreen",
+        "toSymbol": "createRecordForm",
+        "callExpression": "createRecordForm",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts"
+      },
+      {
+        "fromSymbol": "createPollutantLibraryScreen",
+        "toSymbol": "createCatalogTable",
+        "callExpression": "createCatalogTable",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createPollutantLibraryScreen.ts"
+      },
+      {
+        "fromSymbol": "createQualityReviewScreen",
+        "toSymbol": "createLabScreen",
+        "callExpression": "createLabScreen",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts"
+      },
+      {
+        "fromSymbol": "createQualityReviewScreen",
+        "toSymbol": "createRecordTable",
+        "callExpression": "createRecordTable",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts"
+      },
+      {
+        "fromSymbol": "createQualityReviewScreen",
+        "toSymbol": "createReviewForm",
+        "callExpression": "createReviewForm",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts"
+      },
+      {
+        "fromSymbol": "createReviewForm",
+        "toSymbol": "createRecordForm",
+        "callExpression": "createRecordForm",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/createQualityReviewScreen.ts"
+      },
+      {
         "fromSymbol": "toPolygon",
         "toSymbol": "toColor",
         "callExpression": "toColor",
@@ -38912,6 +40102,396 @@
         "toSymbol": "createCustodyScreen",
         "callExpression": "createCustodyScreen",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/scientific-sampling/createScientificSamplingFeature.ts"
+      },
+      {
+        "fromSymbol": "createAttachmentForm",
+        "toSymbol": "createFilePicker",
+        "callExpression": "createFilePicker",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts",
+        "toSymbol": "createFieldInput",
+        "callExpression": "createFieldInput",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromSymbol": "createAttachmentForm",
+        "toSymbol": "createTextNode",
+        "callExpression": "createTextNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromSymbol": "createAttachmentForm",
+        "toSymbol": "createDisabledUnlessFilled",
+        "callExpression": "createDisabledUnlessFilled",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromSymbol": "createAttachmentForm",
+        "toSymbol": "createUploadActions",
+        "callExpression": "createUploadActions",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromSymbol": "createAttachmentForm",
+        "toSymbol": "readLabState",
+        "callExpression": "readLabState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromSymbol": "createAttachmentForm",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromSymbol": "createUploadActions",
+        "toSymbol": "uploaded",
+        "callExpression": "uploaded",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromSymbol": "status",
+        "toSymbol": "writeLabState",
+        "callExpression": "writeLabState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromSymbol": "status",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromSymbol": "createUploadActions",
+        "toSymbol": "readLabState",
+        "callExpression": "readLabState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromSymbol": "createUploadActions",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromSymbol": "createUploadActions",
+        "toSymbol": "status",
+        "callExpression": "status",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromSymbol": "createUploadActions",
+        "toSymbol": "createLabList",
+        "callExpression": "createLabList",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromSymbol": "createUploadActions",
+        "toSymbol": "writeLabState",
+        "callExpression": "writeLabState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createAttachmentForm.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts",
+        "toSymbol": "readLabState",
+        "callExpression": "readLabState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts"
+      },
+      {
+        "fromSymbol": "createDisabledUnlessFilled",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDisabledUnlessFilled.ts"
+      },
+      {
+        "fromSymbol": "createDownloadSection",
+        "toSymbol": "createRecordTable",
+        "callExpression": "createRecordTable",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts"
+      },
+      {
+        "fromSymbol": "createDownloadSection",
+        "toSymbol": "createFieldInput",
+        "callExpression": "createFieldInput",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts"
+      },
+      {
+        "fromSymbol": "createDownloadSection",
+        "toSymbol": "createPreparedLink",
+        "callExpression": "createPreparedLink",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts"
+      },
+      {
+        "fromSymbol": "createDownloadSection",
+        "toSymbol": "createTextNode",
+        "callExpression": "createTextNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts"
+      },
+      {
+        "fromSymbol": "createDownloadSection",
+        "toSymbol": "readLabState",
+        "callExpression": "readLabState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts"
+      },
+      {
+        "fromSymbol": "createDownloadSection",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createDownloadSection.ts"
+      },
+      {
+        "fromSymbol": "createFieldInput",
+        "toSymbol": "createInput",
+        "callExpression": "createInput",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts"
+      },
+      {
+        "fromSymbol": "createFieldInput",
+        "toSymbol": "createInputBinding",
+        "callExpression": "createInputBinding",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts"
+      },
+      {
+        "fromSymbol": "createInput",
+        "toSymbol": "inputType",
+        "callExpression": "inputType",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts"
+      },
+      {
+        "fromSymbol": "createInputBinding",
+        "toSymbol": "inputType",
+        "callExpression": "inputType",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts"
+      },
+      {
+        "fromSymbol": "createInputBinding",
+        "toSymbol": "readLabState",
+        "callExpression": "readLabState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts"
+      },
+      {
+        "fromSymbol": "createInputBinding",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts"
+      },
+      {
+        "fromSymbol": "createInputBinding",
+        "toSymbol": "createLabList",
+        "callExpression": "createLabList",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts"
+      },
+      {
+        "fromSymbol": "createInputBinding",
+        "toSymbol": "writeLabState",
+        "callExpression": "writeLabState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFieldInput.ts"
+      },
+      {
+        "fromSymbol": "createFilePicker",
+        "toSymbol": "readLabState",
+        "callExpression": "readLabState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts"
+      },
+      {
+        "fromSymbol": "createFilePicker",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts"
+      },
+      {
+        "fromSymbol": "createFilePicker",
+        "toSymbol": "writeLabState",
+        "callExpression": "writeLabState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createFilePicker.ts"
+      },
+      {
+        "fromSymbol": "createImportForm",
+        "toSymbol": "createFilePicker",
+        "callExpression": "createFilePicker",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromSymbol": "createImportForm",
+        "toSymbol": "createTextNode",
+        "callExpression": "createTextNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromSymbol": "createImportForm",
+        "toSymbol": "createDisabledUnlessFilled",
+        "callExpression": "createDisabledUnlessFilled",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromSymbol": "createImportForm",
+        "toSymbol": "readLabState",
+        "callExpression": "readLabState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromSymbol": "createImportForm",
+        "toSymbol": "createLabList",
+        "callExpression": "createLabList",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromSymbol": "createImportForm",
+        "toSymbol": "writeLabState",
+        "callExpression": "writeLabState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromSymbol": "createImportForm",
+        "toSymbol": "createImportStatus",
+        "callExpression": "createImportStatus",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromSymbol": "createImportForm",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromSymbol": "createImportStatus",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromSymbol": "createImportStatus",
+        "toSymbol": "operation",
+        "callExpression": "operation",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createImportForm.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabList.ts"
+      },
+      {
+        "fromSymbol": "createLabScreen",
+        "toSymbol": "createHeadingNode",
+        "callExpression": "createHeadingNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts"
+      },
+      {
+        "fromSymbol": "createLabScreen",
+        "toSymbol": "createTextNode",
+        "callExpression": "createTextNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createLabScreen.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "toSymbol": "createFieldInput",
+        "callExpression": "createFieldInput",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromSymbol": "createRecordForm",
+        "toSymbol": "createTextNode",
+        "callExpression": "createTextNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromSymbol": "createRecordForm",
+        "toSymbol": "createSubmitBinding",
+        "callExpression": "createSubmitBinding",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromSymbol": "createRecordForm",
+        "toSymbol": "createStatusBinding",
+        "callExpression": "createStatusBinding",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromSymbol": "requestValue",
+        "toSymbol": "readLabState",
+        "callExpression": "readLabState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "toSymbol": "requestValue",
+        "callExpression": "requestValue",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromSymbol": "setStatus",
+        "toSymbol": "writeLabState",
+        "callExpression": "writeLabState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromSymbol": "setStatus",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromSymbol": "createSubmitBinding",
+        "toSymbol": "createDisabledUnlessFilled",
+        "callExpression": "createDisabledUnlessFilled",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromSymbol": "createSubmitBinding",
+        "toSymbol": "setStatus",
+        "callExpression": "setStatus",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts",
+        "toSymbol": "createLabList",
+        "callExpression": "createLabList",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromSymbol": "createSubmitBinding",
+        "toSymbol": "writeLabState",
+        "callExpression": "writeLabState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromSymbol": "createStatusBinding",
+        "toSymbol": "readLabState",
+        "callExpression": "readLabState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromSymbol": "createStatusBinding",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordForm.ts"
+      },
+      {
+        "fromSymbol": "createRecordTable",
+        "toSymbol": "createLabList",
+        "callExpression": "createLabList",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/createRecordTable.ts"
+      },
+      {
+        "fromSymbol": "writeLabState",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/laboratory/utils/writeLabState.ts"
       },
       {
         "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/features/scientific-sampling/screens/createCustodyScreen.ts",

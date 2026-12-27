@@ -3,7 +3,7 @@
 `createUrbanWaterMonitorDatabase.ts` declares one PostgreSQL data source and one internal REST API
 (`/api/urban-water-monitor`, capabilities `api.urban-water-monitor.<resource>.<verb>`). It is a
 declaration only: nothing is deployed and no schema is provisioned. The screens of
-`features/scientific-sampling` bind to it; connecting both to the app manifest is a separate
+`features/scientific-sampling` and `laboratory/` bind to it; connecting both to the app manifest is a separate
 integration task.
 
 ## Official environmental sources
@@ -26,7 +26,7 @@ All names carry the `uwm_` prefix. "Append-only" means `list`, `get` and `create
 | Sites        |                                                                                  | receiving_waters, catchments, infrastructure, locations, bgi_pairs |
 | Observations | environmental_observations, model_estimates, field_observations, media           | source_datasets, events                                            |
 | Sampling     | samples, passive_sampler_deployments, passive_sampler_retrievals, custody_events | campaigns, sampling_tasks                                          |
-| Analysis     | lab_results, bioassay_results, qa_reviews                                        | pollutants, hypotheses                                             |
+| Analysis     | lab_results, bioassay_results, qa_reviews, reference_values                      | pollutants, hypotheses                                             |
 | Reports      |                                                                                  | reports                                                            |
 | Exchange     | dataset_versions                                                                 |                                                                    |
 
@@ -51,8 +51,18 @@ Relationships are listed in the data source `metadata.relationships`.
   own `evidence_class`.
 - Corrections of results and observations are new records naming `supersedes_id`. The current
   quality status is the latest `qa_reviews` record, otherwise the value stored at ingestion.
+- A `reference_value` is a documented statement for one substance, matrix, jurisdiction and document
+  version. Nothing evaluates a result against it, and no default threshold exists.
 - Custody is the ordered list of `custody_events`; a BGI pair links inflow and outflow samples or
   observations of one infrastructure asset.
+
+## Starter substance evidence
+
+Each starter substance preserves its reviewed name/CAS identity record in `identity_source`. This
+source establishes only the identity mapping. It does not verify the starter taxonomy, source
+hypothesis, or a regulatory classification. In particular, entries labelled `PMT candidate` are
+unverified candidates, not PMT determinations; the PMT/vPvM criteria remain the responsibility of
+the relevant regulatory assessment.
 
 ## Scientific sampling screens
 
@@ -71,6 +81,18 @@ events and campaigns are not reused. List results are read from the `data` membe
   declares the host API operations; templates neither declares them nor depends on that package.
 - The trusted host validates and stores uploads. `recorded_by` is not entered; the host derives it
   from the authenticated caller.
+
+## Laboratory host operations
+
+Laboratory screens call the published `projects.uwm.lab.import`, `projects.uwm.files.upload` and
+`projects.uwm.files.download` operations that Projects composes into the Urban Water Monitor API.
+Templates declares neither a host endpoint nor a Projects dependency. A picked file is sent as the
+local upload asset; Expo Runtime reads its bytes. The host derives audit actors from the authenticated
+caller. A named download uses the returned `fileName` with ZORA's `downloadFilename` binding.
+
+An `import_incomplete` failure reports `failureDetail.importedCount` and `failedRow`, including an
+imported count of zero. `import_rejected` reports `rejectedRows`; `invalid_file` retains its
+code-specific message. Undeclared errors stay generic and do not claim that nothing was stored.
 
 ## Owner boundaries that are not satisfied
 

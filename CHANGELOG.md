@@ -1,5 +1,31 @@
 # @ankhorage/templates
 
+## 13.47.2
+
+### Patch Changes
+
+- 95eb749: Update dependencies: `@ankhorage/navigator`.
+
+## 13.47.1
+
+### Patch Changes
+
+- e39c471: Update dependencies: `@ankhorage/contracts`.
+
+## 13.47.0
+
+### Minor Changes
+
+- 0b2fe37: Add the Urban Water Monitor substance library and laboratory screens, bindings and routes for later
+  composition: manual results, CSV/XLSX import, bioassays, QA/QC reviews, documented reference values
+  and private source file upload and download through the trusted host operations. Record ids and
+  receipt times are now server-generated and audit actors come from the host. The shipped template
+  manifest is unchanged.
+
+### Patch Changes
+
+- d5a3bea: Update dependencies: `@ankhorage/runtime`.
+
 ## 13.46.2
 
 ### Patch Changes
