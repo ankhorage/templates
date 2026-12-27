@@ -5299,6 +5299,26 @@
     "structuredRows": []
   },
   {
+    "name": "uwmEventRules",
+    "description": "The Urban Water Monitor event rules, for a host to inject as its `UwmEventRules`. They are pure:\nthe host loads the records its caller may see and passes them through.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "value",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/uwmEventRules.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/uwmEventRules.ts",
+      "line": 10,
+      "column": 14
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "validateTemplateManifest",
     "description": "Validate one canonical manifest for catalog registration or release finalization.",
     "isReadme": false,

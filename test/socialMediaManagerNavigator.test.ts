@@ -52,12 +52,17 @@ function expectMoreChildBackNavigation(manifest: AppManifest): void {
     expect(compact?.children?.[0]?.slots?.leading?.[0]).toMatchObject({
       id: `${id}-back`,
       type: 'IconButton',
-      props: { iconName: 'chevron-back', label: 'Back to More' },
+      props: { iconName: 'chevron-back', label: 'Back' },
     });
     expect(manifest.dataBindings?.[`${id}-back`]).toMatchObject({
       events: {
         press: [
-          { target: { capability: 'navigator.navigate', input: { route: { value: '/more' } } } },
+          {
+            target: {
+              capability: 'navigator.back',
+              input: { fallback: { value: { route: '/more' } } },
+            },
+          },
         ],
       },
     });

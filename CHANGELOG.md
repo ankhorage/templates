@@ -1,5 +1,28 @@
 # @ankhorage/templates
 
+## 13.43.0
+
+### Minor Changes
+
+- 9fe7d9a: Add Urban Water Monitor data exchange: dataset version, share and publication collections, and
+  composable screens that upload and download files through the trusted host, create dataset versions,
+  shares and publications, and export visible records as CSV or XLSX in raw or normalized form.
+
+## 13.42.0
+
+### Minor Changes
+
+- 7622832: Add Urban Water Monitor event monitoring as feature-local rules, screens, bindings and routes for later
+  composition. Export the rules as `uwmEventRules` for the authorized host of `@ankhorage/projects`, and
+  bind its candidate, evidence and measurement comparison operations, including saving event candidates
+  and interpretations.
+
+## 13.41.1
+
+### Patch Changes
+
+- d0582e7: Update dependencies: `@ankhorage/runtime`.
+
 ## 13.41.0
 
 ### Minor Changes

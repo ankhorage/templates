@@ -1480,7 +1480,7 @@ function moreChildRoot(
         {
           id: `${id}-back`,
           type: 'IconButton',
-          props: { iconName: 'chevron-back', label: 'Back to More', variant: 'ghost' },
+          props: { iconName: 'chevron-back', label: 'Back', variant: 'ghost' },
         },
       ],
     },
@@ -1591,6 +1591,27 @@ function navigateTo(route: string): EventBinding {
     target: {
       capability: 'navigator.navigate',
       input: { route: { kind: 'literal', value: route } },
+    },
+  };
+}
+
+/*** Return through host history, falling back to the authored route when there is none. */
+function navigateBack(
+  componentId: string,
+  fallbackRoute: string,
+): ComponentDataBindingRegistry[string] {
+  return {
+    componentId,
+    componentType: 'IconButton',
+    events: {
+      press: [
+        {
+          target: {
+            capability: 'navigator.back',
+            input: { fallback: { kind: 'literal', value: { route: fallbackRoute } } },
+          },
+        },
+      ],
     },
   };
 }
@@ -5848,9 +5869,9 @@ const bindings: ComponentDataBindingRegistry = {
     libraryMedia(),
     slotValue('projects.social.media.list', SLOTS.media),
   ),
-  'channels-back': navigate('channels-back', 'IconButton', '/more'),
-  'library-back': navigate('library-back', 'IconButton', '/more'),
-  'analytics-back': navigate('analytics-back', 'IconButton', '/more'),
+  'channels-back': navigateBack('channels-back', '/more'),
+  'library-back': navigateBack('library-back', '/more'),
+  'analytics-back': navigateBack('analytics-back', '/more'),
   'content-master-detail': {
     componentId: 'content-master-detail',
     componentType: 'MasterDetail',
