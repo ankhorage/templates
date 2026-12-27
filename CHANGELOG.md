@@ -1,5 +1,13 @@
 # @ankhorage/templates
 
+## 13.43.0
+
+### Minor Changes
+
+- 9fe7d9a: Add Urban Water Monitor data exchange: dataset version, share and publication collections, and
+  composable screens that upload and download files through the trusted host, create dataset versions,
+  shares and publications, and export visible records as CSV or XLSX in raw or normalized form.
+
 ## 13.42.0
 
 ### Minor Changes
