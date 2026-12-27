@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import type { BindingValue, UiNode } from '@ankhorage/contracts';
 import {
   composeRuntimeCapabilityExecutor,
+  createRuntimeEventOperationBindingContext,
   createRuntimeEventOperationLifecycle,
   createRuntimeMemoryStateAdapter,
   dispatchRuntimeComponentEvent,
@@ -11,10 +12,8 @@ import {
   type RuntimeEventOperationState,
 } from '@ankhorage/runtime';
 
-import createUrbanWaterMonitorDatabase from '../src/templates/categories/business-productivity/urban-water-monitor/createUrbanWaterMonitorDatabase.js';
 import createLaboratoryFeature from '../src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.js';
 
-const { api } = createUrbanWaterMonitorDatabase();
 const { dataBindings } = createLaboratoryFeature();
 
 type Reply = { readonly code?: string } | { readonly data: BindingValue };
@@ -50,6 +49,20 @@ function createHost(replies: Record<string, Reply>, calls: Call[]) {
   };
 }
 
+/** Fail one import operation with the declared Runtime-visible failure data. */
+function failImportOperation(
+  lifecycle: ReturnType<typeof createRuntimeEventOperationLifecycle>,
+  errorCode?: string,
+  failureDetail?: RuntimeEventOperationState['failureDetail'],
+) {
+  const invocation = lifecycle.start({
+    capability: 'api.urban-water-monitor.projects.uwm.lab.import',
+    nodeId: 'lab-import-form-send',
+  });
+  if (invocation === undefined) throw new Error('The import operation did not start.');
+  lifecycle.fail(invocation, 'The operation could not be completed.', errorCode, failureDetail);
+}
+
 /** Run laboratory events against a scripted host and read the bound values of its nodes. */
 function createSession(replies: Record<string, Reply>) {
   const stateAdapter = createRuntimeMemoryStateAdapter();
@@ -70,7 +83,6 @@ function createSession(replies: Record<string, Reply>) {
     set: (path: string, value: BindingValue) => stateAdapter.set(`uwmLab.${path}`, value),
     async emit(node: string, eventName: string, type: UiNode['type'], payload: object = {}) {
       await dispatchRuntimeComponentEvent({
-        apis: { [api.id]: api },
         dataBindings,
         event: { payload, sourceNodeId: node, type: `${type.toLowerCase()}.${eventName}` },
         eventName,
@@ -89,17 +101,19 @@ function createSession(replies: Record<string, Reply>) {
       const binding = new Map(Object.entries(props)).get(prop);
       if (binding === undefined) throw new Error(`Missing ${node}.${prop} binding.`);
       return resolveRuntimeBindingValueSync(binding, {
-        context: { runtime: { eventOperation: operation } },
+        context: createRuntimeEventOperationBindingContext(undefined, operation),
         resultSlots: Object.fromEntries(resultSlots),
         stateAdapter,
       });
     },
+    fail: (errorCode?: string, failureDetail?: RuntimeEventOperationState['failureDetail']) =>
+      failImportOperation(eventOperationLifecycle, errorCode, failureDetail),
   };
 }
 
 test('an import sends the picked file and reports only the confirmed row count', async () => {
   const session = createSession({
-    'projects.uwm.lab.import': { data: { data: { importedCount: 3 } } },
+    'projects.uwm.lab.import': { data: { data: { imported: 3 } } },
   });
   expect(session.read('lab-import-form-send', 'disabled')).toBe(true);
 
@@ -114,21 +128,40 @@ test('an import sends the picked file and reports only the confirmed row count',
   expect(session.read('lab-import-form-status', 'text')).toBe('Imported rows: 3');
 });
 
-test('a rejected import differs from a reported partial import and generic failure', async () => {
-  const session = createSession({ 'projects.uwm.lab.import': { code: 'import_rejected' } });
+test('resolves rejected, partial and generic import outcomes from Runtime bindings', () => {
+  const rejected = createSession({});
+  rejected.fail('import_rejected', { rejectedRows: [4, 7] });
+  expect(rejected.read('lab-import-form-status', 'text')).toBe(
+    'Import rejected, nothing was stored. Rejected rows: 2. Check the column names, required values and referenced IDs.',
+  );
+
+  const partial = createSession({});
+  partial.fail(undefined, { failedRow: 9, importedCount: 0 });
+  expect(partial.read('lab-import-form-status', 'text')).toBe(
+    'Import failed after partially storing 0 records. Failed row: 9.',
+  );
+
+  const generic = createSession({});
+  generic.fail();
+  expect(generic.read('lab-import-form-status', 'text')).toBe(
+    'Import not confirmed. It may be incomplete and some rows may already be stored. Reload the results and compare them with the file before importing again.',
+  );
+});
+
+test('a failed follow-up import replaces an earlier success in the resolved Runtime binding', async () => {
+  const session = createSession({
+    'projects.uwm.lab.import': { data: { data: { imported: 3 } } },
+  });
   session.set('lab-import-form.draft.file', file);
 
   await session.emit('lab-import-form-send', 'press', 'Button');
-  // Projects composes the published error contract; this plain database harness has no host endpoint.
-  expect(session.calls.map(({ operation }) => operation)).not.toContain('lab_result.list');
+  expect(session.read('lab-import-form-status', 'text')).toBe('Imported rows: 3');
 
-  const status = JSON.stringify(dataBindings['lab-import-form-status']?.props?.text?.value);
-  expect(status).toContain('import_rejected');
-  expect(status).toContain('invalid_file');
-  expect(status).toContain('import_incomplete');
-  expect(status).toContain('failureDetail.importedCount');
-  expect(status).toContain('failureDetail.rejectedRows');
-  expect(status).toContain('failureDetail.failedRow');
+  session.replies['projects.uwm.lab.import'] = {};
+  await session.emit('lab-import-form-send', 'press', 'Button');
+  expect(session.read('lab-import-form-status', 'text')).toBe(
+    'Import not confirmed. It may be incomplete and some rows may already be stored. Reload the results and compare them with the file before importing again.',
+  );
 });
 
 test('an upload records the returned private reference without server-owned fields', async () => {

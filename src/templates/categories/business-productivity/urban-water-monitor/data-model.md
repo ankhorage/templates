@@ -90,10 +90,9 @@ Templates declares neither a host endpoint nor a Projects dependency. A picked f
 local upload asset; Expo Runtime reads its bytes. The host derives audit actors from the authenticated
 caller. A named download uses the returned `fileName` with ZORA's `downloadFilename` binding.
 
-An `import_incomplete` failure reports `failureDetail.importedCount`, `rejectedRows` and `failedRow`.
-It is always shown as a partial failure, including an imported count of zero. `invalid_file` and
-`import_rejected` retain their code-specific messages; undeclared errors stay generic and do not
-claim that nothing was stored.
+An `import_incomplete` failure reports `failureDetail.importedCount` and `failedRow`, including an
+imported count of zero. `import_rejected` reports `rejectedRows`; `invalid_file` retains its
+code-specific message. Undeclared errors stay generic and do not claim that nothing was stored.
 
 ## Owner boundaries that are not satisfied
 

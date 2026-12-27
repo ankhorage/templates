@@ -15,8 +15,8 @@ const CAPABILITY = LAB_HOST_OPERATIONS.labImport;
 
 /***
  * Create the CSV or XLSX laboratory import. The host parses, validates and stores; the screen only
- * reports what the host confirmed. A failure without a rejection code may have stored some rows,
- * which is what the host calls `import_incomplete`, so it is never reported as nothing stored.
+ * reports what the host confirmed. A partial import has no public error code, but its typed failure
+ * detail confirms that some rows may have been stored, including when the count is zero.
  */
 export default function createImportForm(results: LabList): LabSection {
   const id = 'lab-import-form';
@@ -81,46 +81,53 @@ export default function createImportForm(results: LabList): LabSection {
   };
 }
 
-/*** Show confirmed imports and explicit partial-import failures without turning zero into absence. */
+/*** Show confirmed imports and declared failure details without turning zero into absence. */
 function createImportStatus(result: string): BindingExpression {
   const operation = (path: string): BindingExpression => ({
-    kind: 'fallback',
-    value: { capability: 'runtime.eventOperation', path },
-    fallback: literal(''),
+    capability: 'runtime.eventOperation',
+    path,
   });
+  const incomplete: BindingExpression = {
+    kind: 'fallback',
+    value: {
+      kind: 'string',
+      parts: [
+        literal('Import failed after partially storing '),
+        operation('failureDetail.importedCount'),
+        literal(' records. Failed row: '),
+        operation('failureDetail.failedRow'),
+        literal('.'),
+      ],
+    },
+    fallback: literal(
+      'Import not confirmed. It may be incomplete and some rows may already be stored. Reload the results and compare them with the file before importing again.',
+    ),
+  };
   const failure: BindingExpression = {
     kind: 'lookup',
     source: operation('errorCode'),
     cases: [
       {
         key: 'import_rejected',
-        value: literal(
-          'Import rejected, nothing was stored. Check the column names, required values and referenced IDs.',
-        ),
+        value: {
+          kind: 'string',
+          parts: [
+            literal('Import rejected, nothing was stored. Rejected rows: '),
+            {
+              kind: 'transform',
+              transforms: ['length'],
+              value: operation('failureDetail.rejectedRows'),
+            },
+            literal('. Check the column names, required values and referenced IDs.'),
+          ],
+        },
       },
       {
         key: 'invalid_file',
         value: literal('File not accepted, nothing was stored. Choose a CSV or XLSX file.'),
       },
-      {
-        key: 'import_incomplete',
-        value: {
-          kind: 'string',
-          parts: [
-            literal('Import failed after partially storing '),
-            operation('failureDetail.importedCount'),
-            literal(' records. Rejected rows: '),
-            operation('failureDetail.rejectedRows'),
-            literal('. Failed row: '),
-            operation('failureDetail.failedRow'),
-            literal('.'),
-          ],
-        },
-      },
     ],
-    fallback: literal(
-      'Import not confirmed. It may be incomplete and some rows may already be stored. Reload the results and compare them with the file before importing again.',
-    ),
+    fallback: incomplete,
   };
   const request: BindingExpression = {
     kind: 'lookup',
@@ -147,7 +154,7 @@ function createImportStatus(result: string): BindingExpression {
       kind: 'string',
       parts: [
         literal('Imported rows: '),
-        { capability: CAPABILITY, result, path: 'data.importedCount' },
+        { capability: CAPABILITY, result, path: 'data.imported' },
       ],
     },
     fallback: request,
