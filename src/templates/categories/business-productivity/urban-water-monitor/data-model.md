@@ -63,9 +63,10 @@ events and campaigns are not reused. List results are read from the `data` membe
 - Sample, sampler and container codes are scanned through the ZORA `barcodeScanned` event or typed.
 - Photos and files are uploaded with `projects.uwm.files.upload` (10 MiB, private). The `media`
   record stores the returned `uri`, `media_type` and `checksum`, and is written by a second step.
-- The composed client API declares the returned `apiEndpoints` beside the database operations. The
-  trusted host of `@ankhorage/projects` receives the database declaration without them.
-- `recorded_by` is not entered; that host derives it from the authenticated caller.
+- The bindings only reference the upload operation. The composing owner, `@ankhorage/projects`,
+  declares the host API operations; templates neither declares them nor depends on that package.
+- The trusted host validates and stores uploads. `recorded_by` is not entered; the host derives it
+  from the authenticated caller.
 
 ## Owner boundaries that are not satisfied
 

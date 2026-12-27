@@ -16,10 +16,10 @@ import { dispatchScienceEventAsync, resolveScienceText } from './fixtures/scienc
 const feature = createScientificSamplingFeature();
 const { api, dataSources } = createUrbanWaterMonitorDatabase();
 const operations = new Map(
-  Object.values({ ...api.endpoints, ...feature.apiEndpoints }).flatMap(({ operations: own }) =>
-    Object.entries(own),
-  ),
+  Object.values(api.endpoints).flatMap(({ operations: own }) => Object.entries(own)),
 );
+/** Published by `@ankhorage/projects`, whose composition declares it; templates does not. */
+const HOST_OPERATIONS = ['projects.uwm.files.upload'];
 const collections = Object.values(dataSources).flatMap((source) =>
   Object.values(source.collections ?? {}),
 );
@@ -51,7 +51,7 @@ test('scientific screens compose into the manifest without changing community ro
   ).createAppManifest();
   const composed = {
     ...manifest,
-    apis: { [api.id]: { ...api, endpoints: { ...api.endpoints, ...feature.apiEndpoints } } },
+    apis: { [api.id]: api },
     dataSources,
     screens: { ...manifest.screens, ...feature.screens },
     dataBindings: { ...manifest.dataBindings, ...feature.dataBindings },
@@ -72,16 +72,19 @@ test('scientific screens compose into the manifest without changing community ro
   expect(Object.keys(feature.dataBindings).filter((id) => !ids.includes(id))).toEqual([]);
 });
 
-test('every API invocation targets a declared operation', () => {
+test('every API invocation targets a database or published host operation', () => {
   const prefix = `api.${api.id}.`;
   const invoked = collectInvocations()
     .map(({ capability }) => capability)
     .filter((capability) => capability.startsWith('api.'));
 
   expect(invoked.every((capability) => capability.startsWith(prefix))).toBe(true);
-  expect(invoked.filter((capability) => !operations.has(capability.slice(prefix.length)))).toEqual(
+  const referenced = invoked.map((capability) => capability.slice(prefix.length));
+
+  expect(referenced.filter((id) => !operations.has(id) && !HOST_OPERATIONS.includes(id))).toEqual(
     [],
   );
+  expect(HOST_OPERATIONS.filter((id) => !referenced.includes(id))).toEqual([]);
 });
 
 test('the nine create requests satisfy the declaration without server-generated fields', () => {
