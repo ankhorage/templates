@@ -1315,7 +1315,7 @@ function action(
   };
 }
 
-/*** Create one consistent card for the light lavender Studio shell. */
+/*** Create one compact elevated surface for the light lavender workspace shell. */
 function card(
   id: string,
   children: readonly UiNode[],
@@ -1326,7 +1326,7 @@ function card(
     type: 'Card',
     props,
     children: [...children],
-    style: { borderRadius: 20, padding: 20, gap: 12 },
+    style: { borderRadius: 12, padding: 16, gap: 12 },
   };
 }
 
@@ -1379,9 +1379,37 @@ function workspaceAppBar(
     },
     slots: {
       branding: [inverted ? brandMark(`${id}-brand-mark`) : workspaceIcon(`${id}-icon`)],
-      ...(actions.length > 0 ? { actions: [...actions] } : {}),
+      actions: [...workspaceHeaderTools(id), ...actions],
     },
   };
+}
+
+/*** Render the non-destructive workspace chrome shared by every route in the approved shell. */
+function workspaceHeaderTools(id: string): readonly UiNode[] {
+  return [
+    view(`${id}-tools`, { direction: 'row', align: 'center', gap: 'xs' }, [
+      {
+        id: `${id}-search`,
+        type: 'SearchInput',
+        props: {
+          placeholder: 'Search content, captions, or tags…',
+          readOnly: true,
+          size: 's',
+        },
+        style: { width: 280 },
+      },
+      {
+        id: `${id}-notifications`,
+        type: 'Icon',
+        props: { name: 'notifications-outline', provider: 'Ionicons', size: 20, color: 'primary' },
+      },
+      {
+        id: `${id}-account`,
+        type: 'Icon',
+        props: { name: 'person-circle-outline', provider: 'Ionicons', size: 22, color: 'primary' },
+      },
+    ]),
+  ];
 }
 
 /*** Create the product mark shown beside the inverted compact More header. */
@@ -5877,6 +5905,8 @@ const bindings: ComponentDataBindingRegistry = {
   'channels-back': navigateBack('channels-back', '/more'),
   'library-back': navigateBack('library-back', '/more'),
   'analytics-back': navigateBack('analytics-back', '/more'),
+  'audit-back': navigateBack('audit-back', '/more'),
+  'automation-back': navigateBack('automation-back', '/more'),
   'content-master-detail': {
     componentId: 'content-master-detail',
     componentType: 'MasterDetail',
@@ -7176,6 +7206,7 @@ function moreScreen(): ScreenSpec {
       workspaceAppBar('more-workspace-header', 'More', true),
       { scroll: true, width: 'wide' },
       [
+        moreOverview(),
         view(
           'more-destinations',
           {
@@ -7191,7 +7222,6 @@ function moreScreen(): ScreenSpec {
             destinationCard('more-automation', 'Advanced automation', 'Unavailable'),
           ],
         ),
-        moreOverview(),
       ],
     ),
   };
@@ -7216,7 +7246,7 @@ function heroImage(id: string): UiNode {
     type: 'Image',
     props: {
       alt: '',
-      aspectRatio: 4,
+      aspectRatio: 4.8,
       fit: 'cover',
       radius: 'l',
       width: '100%',
@@ -7611,10 +7641,18 @@ const manifest = {
       tokens: {
         spacing: { none: 0, xs: 4, s: 8, m: 16, l: 24, xl: 32, xxl: 48 },
         radii: { none: 0, s: 8, m: 14, l: 20, full: 9999 },
+        typography: {
+          headings: {
+            '1': { size: 28, lineHeight: 34, weight: 'bold' },
+            '2': { size: 22, lineHeight: 28, weight: 'bold' },
+            '3': { size: 16, lineHeight: 22, weight: 'semiBold' },
+          },
+        },
       },
     },
   },
   activeThemeId: 'studio-social',
+  activeThemeMode: 'light',
   media: {
     assets: {
       'social-manager-flow-mark': {
@@ -7780,13 +7818,13 @@ const manifest = {
         name: 'audit',
         path: '/audit',
         screenId: 'audit',
-        stackOptions: { headerShown: true, title: 'Audit status' },
+        stackOptions: { headerShown: false, title: 'Audit' },
       },
       {
         name: 'automation',
         path: '/automation',
         screenId: 'automation',
-        stackOptions: { headerShown: true, title: 'Advanced automation' },
+        stackOptions: { headerShown: false, title: 'Automation' },
       },
     ],
   },
@@ -7808,12 +7846,11 @@ const manifest = {
         type: 'Screen',
         props: { scroll: true, width: 'narrow' },
         children: [
-          heroImage('onboarding-hero'),
-          createHeadingNode('onboarding-title', 'Make every post feel on-brand', 1),
+          createHeadingNode('onboarding-title', 'Welcome to Social Media Manager', 1),
           copy(
             'onboarding-copy',
-            'Name your workspace and optionally connect a channel, then open your content calendar. You can do both later.',
-            'lead',
+            'Set your local details and optionally connect an account. You can do both later.',
+            'body',
           ),
           card('onboarding-workspace', [
             field('workspace-name-field', 'Workspace name', [
@@ -7874,12 +7911,12 @@ const manifest = {
       name: 'Audit status',
       title: 'Audit status',
       description: 'Honest portability and integration readiness record.',
-      root: {
-        id: 'audit-root',
-        type: 'Screen',
-        props: { scroll: true, width: 'default' },
-        children: [
-          createHeadingNode('audit-title', 'Audit status', 1),
+      root: moreChildRoot('audit', { scroll: true, width: 'default' }, [
+        view('audit-workspace', { gap: 'm', p: 'm' }, [
+          view('audit-heading', { gap: 'xs' }, [
+            createHeadingNode('audit-title', 'Audit', 1),
+            copy('audit-subtitle', 'A clear view of available account capabilities.', 'body'),
+          ]),
           card('audit-local-flow', [
             statusLine(
               'audit-local-flow',
@@ -7922,20 +7959,20 @@ const manifest = {
               'The FlowCanvas view awaits the published @ankhorage/zora/flow owner API; no node graph is embedded in this template.',
             ),
           ]),
-        ],
-      },
+        ]),
+      ]),
     },
     automation: {
       id: 'automation',
       name: 'Automation',
       title: 'Advanced automation',
       description: 'Explicit future Flow integration boundary.',
-      root: {
-        id: 'automation-root',
-        type: 'Screen',
-        props: { scroll: true, width: 'default' },
-        children: [
-          createHeadingNode('automation-title', 'Advanced automation', 1),
+      root: moreChildRoot('automation', { scroll: true, width: 'default' }, [
+        view('automation-workspace', { gap: 'm', p: 'm' }, [
+          view('automation-heading', { gap: 'xs' }, [
+            createHeadingNode('automation-title', 'Automation', 1),
+            copy('automation-subtitle', 'Manual publishing remains available.', 'body'),
+          ]),
           card('automation-availability', [
             statusLine('automation-availability', 'git-network-outline', 'Unavailable', 'neutral'),
             copy(
@@ -7944,8 +7981,8 @@ const manifest = {
             ),
             action('automation-unavailable', 'FlowCanvas unavailable', { disabled: true }),
           ]),
-        ],
-      },
+        ]),
+      ]),
     },
   },
   dataBindings: { ...bindings, ...compactTableBindings(bindings) },

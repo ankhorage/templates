@@ -86,7 +86,8 @@ function expectMoreHeader(manifest: AppManifest): void {
 /*** Assert each More row is one pressable card bound to its canonical route. */
 function expectMoreDestinations(manifest: AppManifest): void {
   const content = manifest.screens.more?.root.children?.[1];
-  const destinations = content?.children?.[0];
+  expect(content?.children?.[0]).toMatchObject({ id: 'more-overview', type: 'View' });
+  const destinations = content?.children?.[1];
   expect(destinations?.children?.map(({ id, type }) => [id, type])).toEqual([
     ['more-channels', 'Card'],
     ['more-assets', 'Card'],
