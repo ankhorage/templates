@@ -39,17 +39,8 @@ function findNode(node: UiNode, id: string): UiNode | undefined {
   return undefined;
 }
 
-/***
- * Answer host calls like the revision-checking Projects draft store. Other operations answer from
- * the authored responses; operations without a response fail.
- */
-function createRecorder(responses: Readonly<Record<string, BindingValue>>) {
-  const calls: { input: unknown; operation: string }[] = [];
-  const answers = new Map(Object.entries<BindingValue>({ 'content.list': [], ...responses }));
-  const revisions = new Map<string, number>();
-  const failing = new Set<string>();
-  const held = new Map<string, Promise<void>>();
-
+/*** Answer from authored responses, where null is an empty success, else write the draft. */
+function createAnswers(answers: ReadonlyMap<string, BindingValue>, revisions: Map<string, number>) {
   /*** Persist one draft write, rejecting a stale expected revision. */
   const write = (operation: string, input: unknown): BindingValue | undefined => {
     const { body, draftId } = input as {
@@ -69,9 +60,35 @@ function createRecorder(responses: Readonly<Record<string, BindingValue>>) {
     return draft(body.content as Record<string, BindingValue>, current + 1, id);
   };
 
+  return (operation: string, input: unknown): BindingValue | undefined => {
+    if (answers.has(operation)) return answers.get(operation);
+    const isWrite = operation === 'drafts.create' || operation === 'drafts.update';
+    return isWrite ? write(operation, input) : undefined;
+  };
+}
+
+/***
+ * Answer host calls like the revision-checking Projects draft store. Other operations answer from
+ * the authored responses; operations without a response fail.
+ */
+function createRecorder(responses: Readonly<Record<string, BindingValue>>) {
+  const calls: { input: unknown; operation: string }[] = [];
+  const answers = new Map(Object.entries<BindingValue>({ 'content.list': [], ...responses }));
+  const revisions = new Map<string, number>();
+  const failing = new Set<string>();
+  const refusals = new Map<string, string>();
+  const held = new Map<string, Promise<void>>();
+
+  const answer = createAnswers(answers, revisions);
+
   return {
     calls,
     failing,
+    /*** Fail the next calls of one operation with the diagnostic code a host transport reports. */
+    refuse: (operation: string, code: string) => {
+      failing.add(operation);
+      refusals.set(operation, code);
+    },
     respond: (operation: string, value: BindingValue) => answers.set(operation, value),
     /*** Keep the next calls of one operation in flight until released. */
     hold: (operation: string): (() => void) => {
@@ -86,12 +103,12 @@ function createRecorder(responses: Readonly<Record<string, BindingValue>>) {
       const operation = args.capability.replace('api.social-manager.projects.social.', '');
       calls.push({ input: args.input, operation });
       await held.get(operation);
-      const isWrite = operation === 'drafts.create' || operation === 'drafts.update';
-      const data = failing.has(operation)
-        ? undefined
-        : (answers.get(operation) ?? (isWrite ? write(operation, args.input) : undefined));
+      const data = failing.has(operation) ? undefined : answer(operation, args.input);
+      const code = refusals.get(operation);
+      const diagnostics =
+        code === undefined ? [] : [{ code, message: 'Refused.', severity: 'error' as const }];
       return data === undefined
-        ? { diagnostics: [], ok: false as const }
+        ? { diagnostics, ok: false as const }
         : { data, diagnostics: [], ok: true as const };
     },
   };
@@ -127,10 +144,11 @@ function createExecutor(
 
 /*** Own the write sequences of one application and retain the latest reported event operation. */
 function createRuntimeInstance() {
-  const lifecycle = { capability: '', errorMessage: '', status: 'idle' };
+  const lifecycle = { capability: '', errorCode: '', errorMessage: '', status: 'idle' };
   const eventOperationLifecycle = runtime.createRuntimeEventOperationLifecycle((next) => {
     lifecycle.status = next.status;
     lifecycle.errorMessage = next.errorMessage;
+    lifecycle.errorCode = next.errorCode ?? '';
     lifecycle.capability = next.capability ?? '';
   });
   const registry = runtime.createRuntimeActionRegistry();
@@ -156,6 +174,7 @@ export function createHost(
     lifecycle,
     operations: () => recorder.calls.map(({ operation }) => operation),
     seed: (slot: string, value: BindingValue) => slots.set(slot, value),
+    write: (path: string, value: BindingValue) => stateAdapter.set(`${PREFIX}.${path}`, value),
     read(path: string): unknown {
       const result = stateAdapter.get(`${PREFIX}.${path}`);
       return result.ok ? result.data : undefined;
@@ -174,6 +193,7 @@ export function createHost(
       context?: Readonly<Record<string, unknown>>,
     ) =>
       registry.dispatchComponentEvent({
+        apis: manifest.infra.apis ?? {},
         ...(context === undefined ? {} : { context }),
         dataBindings: manifest.dataBindings ?? {},
         event: { payload, sourceNodeId: componentId, type: eventType },

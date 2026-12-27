@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="72" viewBox="0 0 96 72" role="img" aria-label="Automation">
+  <rect width="96" height="72" rx="14" fill="#EDE9FE"/>
+  <path d="M30 22h24v16h14M30 22v28h24" stroke="#A78BFA" stroke-width="3" fill="none"/>
+  <rect x="18" y="14" width="24" height="16" rx="5" fill="#6D28D9"/>
+  <rect x="54" y="30" width="24" height="16" rx="5" fill="#C4B5FD"/>
+  <rect x="44" y="42" width="24" height="16" rx="5" fill="#8B5CF6"/>
+</svg>
