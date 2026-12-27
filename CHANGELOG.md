@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.46.2
+
+### Patch Changes
+
+- f03792c: Keep template catalog generation owned by Templates after the managed ZORA designer skill is removed.
+
 ## 13.46.1
 
 ### Patch Changes
