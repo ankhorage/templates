@@ -1,6 +1,6 @@
 {
   "name": "@ankhorage/templates",
-  "version": "13.41.0",
+  "version": "13.41.1",
   "description": "Portable Ankhorage app templates, presets, and manifest authoring helpers.",
   "keywords": [
     "ankhorage",
@@ -294,7 +294,7 @@
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.54",
     "@ankhorage/devtools": "^3.4.76",
-    "@ankhorage/doctor": "^0.16.61",
+    "@ankhorage/doctor": "^0.16.62",
     "@ankhorage/paradox": "^0.7.8",
     "@techstark/opencv-js": "^5.0.0-release.1",
     "@types/bun": "^1.4.5",
