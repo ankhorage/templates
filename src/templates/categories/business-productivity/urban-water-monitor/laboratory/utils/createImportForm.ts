@@ -23,6 +23,8 @@ export default function createImportForm(results: LabList): LabSection {
   const result = `${LAB_STATE}.${id}.write`;
   const submitId = `${id}-send`;
   const statusId = `${id}-status`;
+  const rejectedRowsId = `${id}-rejected-rows`;
+  const rejectedRowId = `${rejectedRowsId}-row`;
   const reloadId = `${id}-reload`;
   const picker = createFilePicker(id, 'CSV or XLSX file', IMPORT_MEDIA_TYPES);
   const confirmed: BindingCondition = {
@@ -43,6 +45,16 @@ export default function createImportForm(results: LabList): LabSection {
         picker.node,
         { id: submitId, type: 'Button', props: { children: 'Import file' } },
         createTextNode(statusId, '', 'bodySmall'),
+        {
+          id: rejectedRowsId,
+          type: 'View',
+          props: { gap: 'xs' },
+          repeat: {
+            source: { capability: 'runtime.eventOperation', path: 'failureDetail.rejectedRows' },
+            itemAlias: 'rejectedRow',
+          },
+          children: [createTextNode(rejectedRowId, '', 'bodySmall')],
+        },
         { id: reloadId, type: 'Button', props: { children: 'Reload results' } },
       ],
     },
@@ -76,6 +88,18 @@ export default function createImportForm(results: LabList): LabSection {
         componentId: statusId,
         componentType: 'Text',
         props: { text: { value: createImportStatus(result) } },
+      },
+      [rejectedRowId]: {
+        componentId: rejectedRowId,
+        componentType: 'Text',
+        props: {
+          text: {
+            value: {
+              kind: 'string',
+              parts: [literal('Rejected row: '), { capability: 'context.item' }],
+            },
+          },
+        },
       },
     },
   };
@@ -112,13 +136,9 @@ function createImportStatus(result: string): BindingExpression {
         value: {
           kind: 'string',
           parts: [
-            literal('Import rejected, nothing was stored. Rejected rows: '),
-            {
-              kind: 'transform',
-              transforms: ['length'],
-              value: operation('failureDetail.rejectedRows'),
-            },
-            literal('. Check the column names, required values and referenced IDs.'),
+            literal(
+              'Import rejected, nothing was stored. Check the rejected row numbers, column names, required values and referenced IDs.',
+            ),
           ],
         },
       },

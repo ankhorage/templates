@@ -8,6 +8,7 @@ import {
   createRuntimeMemoryStateAdapter,
   dispatchRuntimeComponentEvent,
   IDLE_RUNTIME_EVENT_OPERATION_STATE,
+  resolveRuntimeBindingExpressionSync,
   resolveRuntimeBindingValueSync,
   type RuntimeEventOperationState,
 } from '@ankhorage/runtime';
@@ -29,6 +30,35 @@ const file = {
   uri: 'blob:app/results',
 };
 const stored = { checksum: 'sha256:abc', media_type: 'text/csv', uri: 'uwm-file://scope/abc.csv' };
+
+/** Find one laboratory node by its stable manifest identity. */
+function node(id: string): UiNode {
+  const find = (candidate: UiNode): UiNode | undefined =>
+    candidate.id === id ? candidate : candidate.children?.map(find).find(Boolean);
+  const matched = Object.values(createLaboratoryFeature().screens)
+    .map(({ root }) => find(root))
+    .find(Boolean);
+  if (matched === undefined) throw new Error(`Missing ${id} node.`);
+  return matched;
+}
+
+/** Read the rejected row values published by the current import operation. */
+function rejectedRows(operation: RuntimeEventOperationState): unknown {
+  const { repeat } = node('lab-import-form-rejected-rows');
+  if (repeat === undefined) throw new Error('Missing rejected rows repeat.');
+  return resolveRuntimeBindingExpressionSync(repeat.source, {
+    context: createRuntimeEventOperationBindingContext(undefined, operation),
+  });
+}
+
+/** Render one primitive rejected row value through the published repeated-item binding. */
+function rejectedRow(row: number): unknown {
+  const { props = {} } =
+    new Map(Object.entries(dataBindings)).get('lab-import-form-rejected-rows-row') ?? {};
+  const binding = new Map(Object.entries(props)).get('text');
+  if (binding === undefined) throw new Error('Missing rejected row text binding.');
+  return resolveRuntimeBindingValueSync(binding, { context: { item: row } });
+}
 
 /** Answer capability calls with the scripted replies and record them. */
 function createHost(replies: Record<string, Reply>, calls: Call[]) {
@@ -106,6 +136,7 @@ function createSession(replies: Record<string, Reply>) {
         stateAdapter,
       });
     },
+    operation: () => operation,
     fail: (errorCode?: string, failureDetail?: RuntimeEventOperationState['failureDetail']) =>
       failImportOperation(eventOperationLifecycle, errorCode, failureDetail),
   };
@@ -132,8 +163,13 @@ test('resolves rejected, partial and generic import outcomes from Runtime bindin
   const rejected = createSession({});
   rejected.fail('import_rejected', { rejectedRows: [4, 7] });
   expect(rejected.read('lab-import-form-status', 'text')).toBe(
-    'Import rejected, nothing was stored. Rejected rows: 2. Check the column names, required values and referenced IDs.',
+    'Import rejected, nothing was stored. Check the rejected row numbers, column names, required values and referenced IDs.',
   );
+  expect(rejectedRows(rejected.operation())).toEqual([4, 7]);
+  expect(rejectedRow(4)).toBe('Rejected row: 4');
+  expect(rejectedRow(7)).toBe('Rejected row: 7');
+  rejected.fail();
+  expect(rejectedRows(rejected.operation())).toBeUndefined();
 
   const partial = createSession({});
   partial.fail(undefined, { failedRow: 9, importedCount: 0 });
