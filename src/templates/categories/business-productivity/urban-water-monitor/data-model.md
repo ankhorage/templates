@@ -70,10 +70,14 @@ server-derived actors and record ids. These gaps remain:
 
 ## Data exchange
 
-`createDataExchangeFeature.ts` returns the screens, routes and bindings under `/data` and the API
-they call: the database API plus `projects.uwm.files.upload`, `projects.uwm.files.download` and
-`projects.uwm.science.export`. A host composes `createTrustedUwmHost` with the database API
-_without_ these operations. Nothing is part of the app manifest until composed.
+`createDataExchangeFeature.ts` returns the screens, routes and bindings under `/data`. Nothing is
+part of the app manifest until composed. The package does not depend on `@ankhorage/projects`.
+
+Besides the database API, the screens call `projects.uwm.files.upload`,
+`projects.uwm.files.download` and `projects.uwm.science.export` of the trusted host. These are not
+part of `createUrbanWaterMonitorDatabase`; the composing Projects host declares them on the same
+API with `composeUwmHostApiDefinition` and passes the database API _without_ them to
+`createTrustedUwmHost`.
 
 - A `dataset_version` is one preserved file, `raw` or `normalized`, of a source dataset version. It
   is created from an authorized upload (at most 10 MiB) and is never updated. Provider, license and

@@ -4,9 +4,7 @@ import { createHeadingNode } from '../../../../internal/createHeadingNode.js';
 import { createNavigateBinding } from '../../../../internal/createNavigateBinding.js';
 import { createTextNode } from '../../../../internal/createTextNode.js';
 import { INTEROPERABILITY_MAPPING } from './constants/interoperability.js';
-import createUrbanWaterMonitorDatabase from './createUrbanWaterMonitorDatabase.js';
 import type { DataExchangeFeature, RecordSection, ScreenPart } from './types/dataExchange.js';
-import composeDataExchangeApi from './utils/composeDataExchangeApi.js';
 import createExportForm from './utils/createExportForm.js';
 import createFileDownloads from './utils/createFileDownloads.js';
 import createRecordSection from './utils/createRecordSection.js';
@@ -14,9 +12,9 @@ import createSharingForm from './utils/createSharingForm.js';
 import createVersionForm from './utils/createVersionForm.js';
 
 /***
- * Create the screens, routes, bindings and API for datasets, recorded values, file transfer,
- * CSV/XLSX export and sharing. The app composes them next to the database data source from
- * `createUrbanWaterMonitorDatabase`; the trusted host decides who may read and write.
+ * Create the screens, routes and bindings for datasets, recorded values, file transfer, CSV/XLSX
+ * export and sharing. They call the database API of `createUrbanWaterMonitorDatabase` and the
+ * published trusted host operations, which the downstream Projects host composes into that API.
  */
 export default function createDataExchangeFeature(): DataExchangeFeature {
   const screens = [
@@ -27,7 +25,6 @@ export default function createDataExchangeFeature(): DataExchangeFeature {
   ];
 
   return {
-    api: composeDataExchangeApi(createUrbanWaterMonitorDatabase().api),
     screens: Object.fromEntries(screens.map(({ screen }) => [screen.id, screen])),
     routes: PAGES.map(({ screenId, path }) => ({ name: screenId, path, screenId })),
     dataBindings: Object.assign({}, ...screens.map(({ dataBindings }) => dataBindings)),

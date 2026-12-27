@@ -1,10 +1,7 @@
 import type { AppManifest, ComponentDataBindingRegistry, UiNode } from '@ankhorage/contracts';
-import type { InternalRestApiDefinition } from '@ankhorage/contracts/data';
 
-/** The screens, routes, bindings and API of the data exchange feature, ready to compose. */
+/** The screens, routes and bindings of the data exchange feature, ready to compose. */
 export interface DataExchangeFeature {
-  /** The template's database API together with the host operations the screens call. */
-  readonly api: InternalRestApiDefinition;
   readonly screens: AppManifest['screens'];
   readonly routes: AppManifest['navigator']['routes'];
   readonly dataBindings: ComponentDataBindingRegistry;

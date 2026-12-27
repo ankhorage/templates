@@ -4,10 +4,8 @@ import { isAppManifest } from '@ankhorage/contracts';
 import type { BindingValue, StateValue, UiNode } from '@ankhorage/contracts';
 import {
   composeRuntimeCapabilityExecutor,
-  createRuntimeApiCapabilityExecutor,
   createRuntimeMemoryStateAdapter,
   dispatchRuntimeComponentEvent,
-  type RuntimeApiOperationTransportInput,
 } from '@ankhorage/runtime';
 
 import { resolveTemplate } from '../src/index.js';
@@ -15,8 +13,7 @@ import createDataExchangeFeature from '../src/templates/categories/business-prod
 import createUrbanWaterMonitorDatabase from '../src/templates/categories/business-productivity/urban-water-monitor/createUrbanWaterMonitorDatabase.js';
 
 const feature = createDataExchangeFeature();
-const { api } = feature;
-const { api: databaseApi, dataSources } = createUrbanWaterMonitorDatabase();
+const { api, dataSources } = createUrbanWaterMonitorDatabase();
 const [dataSource] = Object.values(dataSources);
 const bindings = Object.values(feature.dataBindings);
 
@@ -59,7 +56,7 @@ test('data exchange composes into a valid manifest without id or route collision
   }
 });
 
-test('every data capability targets a declared operation of the one API', () => {
+test('every data capability targets the one database API or a published host operation', () => {
   const used = [
     ...Object.values(feature.screens).flatMap(({ dataLoaders }) => dataLoaders ?? []),
     ...bindings.flatMap(({ events }) =>
@@ -69,21 +66,17 @@ test('every data capability targets a declared operation of the one API', () => 
     .map(({ capability }) => capability)
     .filter((capability) => capability.startsWith('api.'));
 
-  for (const capability of used) {
-    expect(resolveApiCapabilityTargetId(capability)).toBeDefined();
-  }
-  expect(api.id).toBe(databaseApi.id);
-  expect(Object.keys(api.endpoints)).toEqual([...Object.keys(databaseApi.endpoints), 'uwm_host']);
-  expect(used).toContain('api.urban-water-monitor.projects.uwm.files.upload');
+  const declared = Object.values(api.endpoints).flatMap(({ operations }) =>
+    Object.keys(operations).map((operationId) => `api.${api.id}.${operationId}`),
+  );
+
+  expect([...new Set(used.filter((capability) => !declared.includes(capability)))].sort()).toEqual([
+    'api.urban-water-monitor.projects.uwm.files.download',
+    'api.urban-water-monitor.projects.uwm.files.upload',
+    'api.urban-water-monitor.projects.uwm.science.export',
+  ]);
 });
 
-/** Resolve a capability the way Runtime does: the API id ends at the first dot. */
-function resolveApiCapabilityTargetId(capability: string): string | undefined {
-  const operationId = capability.slice(`api.${api.id}.`.length);
-  return Object.values(api.endpoints).find((endpoint) =>
-    Object.hasOwn(endpoint.operations, operationId),
-  )?.id;
-}
 test('value and file tables keep every reported field, including uncertainty and license', () => {
   const tables = {
     'data-bioassays-table': 'uwm_bioassay_results',
@@ -282,21 +275,23 @@ test('only shares and publications can be removed', () => {
 /** Drive the authored bindings through the released Runtime with a recording transport. */
 function createHarness(responses: Readonly<Record<string, BindingValue>>) {
   const stateAdapter = createRuntimeMemoryStateAdapter();
-  const calls: RuntimeApiOperationTransportInput[] = [];
+  const calls: { readonly input: unknown; readonly operationId: string }[] = [];
   const executeCapability = composeRuntimeCapabilityExecutor({
     stateAdapter,
-    apiCapabilityExecutor: createRuntimeApiCapabilityExecutor({
-      apis: { [api.id]: api },
-      operationTransport: (request) => {
-        calls.push(request);
-        const data = new Map(Object.entries(responses)).get(request.operationId);
-        return Promise.resolve(
-          data === undefined && !request.operationId.endsWith('.list')
-            ? { ok: false, diagnostics: [] }
-            : { ok: true, data: data ?? { data: [] }, diagnostics: [] },
-        );
-      },
-    }),
+    apiCapabilityExecutor: ({ capability, input }) => {
+      // The runtime also asks here for an unset draft or an absent record field.
+      if (!capability.startsWith('api.')) {
+        return Promise.resolve({ ok: false, diagnostics: [] });
+      }
+      const operationId = capability.slice(`api.${api.id}.`.length);
+      calls.push({ operationId, input });
+      const data = new Map(Object.entries(responses)).get(operationId);
+      return Promise.resolve(
+        data === undefined && !operationId.endsWith('.list')
+          ? { ok: false, diagnostics: [] }
+          : { ok: true, data: data ?? { data: [] }, diagnostics: [] },
+      );
+    },
   });
 
   return {

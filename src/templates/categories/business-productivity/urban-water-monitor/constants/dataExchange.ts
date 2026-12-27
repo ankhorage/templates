@@ -1,5 +1,3 @@
-import { UWM_FILE_UPLOAD_POLICY } from '@ankhorage/projects';
-
 /** Upload limits of the host: accepted media types and the largest decoded file. */
 export const DATA_EXCHANGE_UPLOAD = {
   accept: [
@@ -14,7 +12,7 @@ export const DATA_EXCHANGE_UPLOAD = {
     'text/csv',
     'text/plain',
   ].join(','),
-  maxSizeBytes: UWM_FILE_UPLOAD_POLICY.maximumDecodedByteLength,
+  maxSizeBytes: 10 * 1024 * 1024,
 } as const;
 
 /** Collections the host exports, with their labels. */
