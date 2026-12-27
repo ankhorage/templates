@@ -297,15 +297,17 @@ function requiredScreen(manifest: AppManifest, screenId: string) {
   return screen;
 }
 
-/*** Assert root workspace routes include the common search-led AppBar composition. */
+/*** Assert root workspace routes expose only their supported AppBar actions. */
 function expectWorkspaceHeaders(manifest: AppManifest): void {
   for (const screenId of ['calendar', 'content', 'approvals']) {
     const header = findNode(
       requiredScreen(manifest, screenId).root,
       `${screenId}-workspace-header`,
     );
-    expect(header?.type).toBe('AppBar');
-    expect(JSON.stringify(header?.slots?.actions)).toContain(`${screenId}-workspace-header-search`);
+    expect((header?.slots?.actions ?? []).map(({ id }) => id)).toEqual(
+      screenId === 'calendar' ? ['calendar-new-post'] : [],
+    );
+    expect(JSON.stringify(header)).not.toMatch(/notifications-outline|person-circle-outline/);
   }
 }
 

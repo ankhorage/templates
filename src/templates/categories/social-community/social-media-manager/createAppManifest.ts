@@ -1379,37 +1379,9 @@ function workspaceAppBar(
     },
     slots: {
       branding: [inverted ? brandMark(`${id}-brand-mark`) : workspaceIcon(`${id}-icon`)],
-      actions: [...workspaceHeaderTools(id), ...actions],
+      ...(actions.length === 0 ? {} : { actions: [...actions] }),
     },
   };
-}
-
-/*** Render the non-destructive workspace chrome shared by every route in the approved shell. */
-function workspaceHeaderTools(id: string): readonly UiNode[] {
-  return [
-    view(`${id}-tools`, { direction: 'row', align: 'center', gap: 'xs' }, [
-      {
-        id: `${id}-search`,
-        type: 'SearchInput',
-        props: {
-          placeholder: 'Search content, captions, or tags…',
-          readOnly: true,
-          size: 's',
-        },
-        style: { width: 280 },
-      },
-      {
-        id: `${id}-notifications`,
-        type: 'Icon',
-        props: { name: 'notifications-outline', provider: 'Ionicons', size: 20, color: 'primary' },
-      },
-      {
-        id: `${id}-account`,
-        type: 'Icon',
-        props: { name: 'person-circle-outline', provider: 'Ionicons', size: 22, color: 'primary' },
-      },
-    ]),
-  ];
 }
 
 /*** Create the product mark shown beside the inverted compact More header. */
