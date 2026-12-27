@@ -147,6 +147,8 @@ export const OBSERVATION_ENTITIES = [
         'uwm_passive_sampler_deployments',
         'uwm_passive_sampler_retrievals',
         'uwm_custody_events',
+        'uwm_lab_results',
+        'uwm_bioassay_results',
       ],
     },
   }),
