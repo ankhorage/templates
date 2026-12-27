@@ -44,24 +44,16 @@ function collectInvocations() {
   ];
 }
 
-test('scientific screens compose into the manifest without changing community routes', () => {
+test('scientific screens are composed into the manifest without changing community routes', () => {
   const manifest = resolveTemplate(
     'business_productivity',
     'urban-water-monitor',
   ).createAppManifest();
-  const composed = {
-    ...manifest,
-    apis: { [api.id]: api },
-    dataSources,
-    screens: { ...manifest.screens, ...feature.screens },
-    dataBindings: { ...manifest.dataBindings, ...feature.dataBindings },
-  };
-
-  expect(isAppManifest(composed)).toBe(true);
+  expect(isAppManifest(manifest)).toBe(true);
   expect(JSON.parse(JSON.stringify(feature))).toEqual(feature);
-  expect(Object.keys(feature.screens).filter((id) => id in manifest.screens)).toEqual([]);
+  expect(Object.keys(feature.screens).filter((id) => !(id in manifest.screens))).toEqual([]);
   expect(
-    Object.keys(feature.dataBindings).filter((id) => id in (manifest.dataBindings ?? {})),
+    Object.keys(feature.dataBindings).filter((id) => !(id in (manifest.dataBindings ?? {}))),
   ).toEqual([]);
   expect(feature.routes.map(({ screenId }) => screenId)).toEqual(Object.keys(feature.screens));
 

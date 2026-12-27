@@ -22,7 +22,7 @@ test('Urban Water Monitor is discovered through the filesystem catalog', () => {
   });
 });
 
-test('Urban Water Monitor keeps seven product screens and five primary destinations', () => {
+test('Urban Water Monitor composes community and scientific screens with five primary destinations', () => {
   const manifest = urbanWaterMonitor();
   const primaryRoutes = manifest.navigator.routes[0]?.navigator?.routes ?? [];
 
@@ -50,6 +50,21 @@ test('Urban Water Monitor keeps seven product screens and five primary destinati
     status: 'ready',
     diagnostics: [],
   });
+  for (const screenId of [
+    'data-sources',
+    'monitoring-events',
+    'catchment-infrastructure',
+    'uwm-science-planner',
+    'lab-results',
+  ]) {
+    expect(Object.hasOwn(manifest.screens, screenId)).toBe(true);
+  }
+  expect(manifest.infra.apis).toMatchObject({
+    'urban-water-monitor': { basePath: '/api/urban-water-monitor' },
+    'bafu-hydrology': {},
+    datalakes: {},
+  });
+  expect(manifest.dataSources).toHaveProperty('urban-water-monitor-db');
 });
 
 test('Urban Water Monitor retains provenance and does not pass modelled context off as verified evidence', () => {

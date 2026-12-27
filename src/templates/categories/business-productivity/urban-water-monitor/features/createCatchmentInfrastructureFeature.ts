@@ -240,7 +240,6 @@ function createCatchmentScreen(geometries: readonly CatchmentGeometry[]) {
         tone: 'subtle',
       }),
       createNode('DescriptionList', 'catchment-pathways', {
-        title: 'Source–pathway–receptor context',
         dividers: true,
         items: [
           { id: 'sources', label: 'Potential sources', value: 'Road runoff; roof drainage' },
@@ -277,7 +276,6 @@ function createGeometryLegend(geometries: readonly CatchmentGeometry[]) {
     });
   }
   return createNode('DescriptionList', 'catchment-geometry-status', {
-    title: 'Mapped geometry',
     dividers: true,
     items: geometries.map(({ id, name, role, evidence }) => ({
       id,
@@ -304,7 +302,6 @@ function createDetailScreen(header: ReturnType<typeof createDetailHeader>['node'
           'A blue-green infrastructure asset receiving road and roof runoff. The context does not prove treatment performance.',
       }),
       createNode('DescriptionList', 'catchment-paired-plan', {
-        title: 'Paired BGI sampling plan',
         dividers: true,
         items: [
           { id: 'inflow', label: 'Influent', value: 'Meadow BGI inflow location' },

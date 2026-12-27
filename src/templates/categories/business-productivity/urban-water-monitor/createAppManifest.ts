@@ -2,14 +2,21 @@ import type { AppManifest, ComponentDataBindingRegistry } from '@ankhorage/contr
 
 import { BASE_INFRA } from '../../../../internal/defaults.js';
 import { createValidatedManifest } from '../../../../internal/createValidatedManifest.js';
+import createDataExchangeFeature from './createDataExchangeFeature.js';
+import { createUrbanWaterMonitorOfficialEnvironmentalDataSources } from './createOfficialEnvironmentalDataSources.js';
+import createUrbanWaterMonitorDatabase from './createUrbanWaterMonitorDatabase.js';
+import createUwmEventMonitoring from './event-monitoring/createUwmEventMonitoring.js';
 import { createCampaignsFeature } from './features/createCampaignsFeature.js';
 import { createCaptureFeature } from './features/createCaptureFeature.js';
+import { createCatchmentInfrastructureFeature } from './features/createCatchmentInfrastructureFeature.js';
 import { createDashboardFeature } from './features/createDashboardFeature.js';
 import { createEventsFeature } from './features/createEventsFeature.js';
 import { createMapFeature } from './features/createMapFeature.js';
 import { createProfileFeature } from './features/createProfileFeature.js';
 import { createResultsFeature } from './features/createResultsFeature.js';
 import { createSiteDetailFeature } from './features/createSiteDetailFeature.js';
+import createScientificSamplingFeature from './features/scientific-sampling/createScientificSamplingFeature.js';
+import createLaboratoryFeature from './laboratory/createLaboratoryFeature.js';
 
 /*** Return the complete portable Urban Water Monitor demonstration manifest. */
 export default function createAppManifest(): AppManifest {
@@ -24,6 +31,13 @@ const campaigns = createCampaignsFeature();
 const capture = createCaptureFeature();
 const results = createResultsFeature();
 const profile = createProfileFeature();
+const database = createUrbanWaterMonitorDatabase();
+const officialEnvironmentalDataSources = createUrbanWaterMonitorOfficialEnvironmentalDataSources();
+const dataExchange = createDataExchangeFeature();
+const eventMonitoring = createUwmEventMonitoring();
+const catchmentInfrastructure = createCatchmentInfrastructureFeature();
+const scientificSampling = createScientificSamplingFeature();
+const laboratory = createLaboratoryFeature();
 
 const bindings: ComponentDataBindingRegistry = {
   ...dashboard.bindings,
@@ -34,6 +48,11 @@ const bindings: ComponentDataBindingRegistry = {
   ...capture.bindings,
   ...results.bindings,
   ...profile.bindings,
+  ...dataExchange.dataBindings,
+  ...eventMonitoring.dataBindings,
+  ...catchmentInfrastructure.bindings,
+  ...scientificSampling.dataBindings,
+  ...laboratory.dataBindings,
 };
 
 /*** Register one bundled template image or SVG icon. */
@@ -125,7 +144,14 @@ const manifest = {
   activeThemeMode: 'light',
   settings: { localization: { defaultLocale: 'en', locales: ['en'] } },
   state: { provider: 'legend', persistence: false },
-  infra: structuredClone(BASE_INFRA),
+  infra: {
+    ...structuredClone(BASE_INFRA),
+    apis: {
+      [database.api.id]: database.api,
+      ...officialEnvironmentalDataSources.apis,
+    },
+  },
+  dataSources: database.dataSources,
   media: {
     assets: {
       ...media,
@@ -205,6 +231,11 @@ const manifest = {
       ...events.routes,
       ...campaigns.routes,
       ...profile.routes,
+      ...dataExchange.routes,
+      ...eventMonitoring.routes,
+      ...catchmentInfrastructure.routes,
+      ...scientificSampling.routes,
+      ...laboratory.routes,
       { name: 'capture-review', path: '/capture/review', screenId: 'capture-review' },
       { name: 'capture-confirmed', path: '/capture/confirmed', screenId: 'capture-confirmed' },
     ],
@@ -218,6 +249,11 @@ const manifest = {
     ...results.screens,
     ...profile.screens,
     ...siteDetails.screens,
+    ...dataExchange.screens,
+    ...eventMonitoring.screens,
+    ...catchmentInfrastructure.screens,
+    ...scientificSampling.screens,
+    ...laboratory.screens,
   },
   dataBindings: bindings,
 } satisfies AppManifest;

@@ -197,28 +197,20 @@ test('model results are compared only with measurements of the same interval and
   ]);
 });
 
-test('event screens compose with the database into a release-valid manifest', () => {
+test('event screens are composed with the database into a release-valid manifest', () => {
   const base = resolveTemplate('business_productivity', 'urban-water-monitor').createAppManifest();
   const feature = createUwmEventMonitoring();
-  const { api, dataSources } = createUrbanWaterMonitorDatabase();
-  const manifest = {
-    ...base,
-    screens: { ...base.screens, ...feature.screens },
-    dataBindings: { ...base.dataBindings, ...feature.dataBindings },
-    navigator: { ...base.navigator, routes: [...base.navigator.routes, ...feature.routes] },
-    infra: { ...base.infra, apis: { [api.id]: api } },
-    dataSources,
-  };
+  const { api } = createUrbanWaterMonitorDatabase();
   const operationIds = Object.values(api.endpoints).flatMap(({ operations }) =>
     Object.keys(operations),
   );
   const serialized = JSON.stringify(feature);
 
-  expect(validateTemplateManifest(manifest, 'release')).toMatchObject({
+  expect(validateTemplateManifest(base, 'release')).toMatchObject({
     status: 'ready',
     diagnostics: [],
   });
-  expect(Object.keys(feature.screens).filter((id) => id in base.screens)).toEqual([]);
+  expect(Object.keys(feature.screens).filter((id) => !(id in base.screens))).toEqual([]);
   expect(JSON.parse(serialized)).toEqual(feature);
   for (const [, operationId] of serialized.matchAll(/api\.urban-water-monitor\.([a-z_.]+)/g)) {
     expect([...operationIds, ...HOST_OPERATION_IDS]).toContain(operationId ?? '');
