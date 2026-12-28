@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 
-import type { AppManifest, ScreenSpec } from '@ankhorage/contracts';
+import type { AppManifest, ScreenSpec, UiNode } from '@ankhorage/contracts';
 
 import { resolveTemplate } from '../src/index';
 
@@ -30,10 +30,19 @@ function workspaceScreens(manifest: AppManifest): readonly (ScreenSpec | undefin
   ];
 }
 
+/*** Assert that Social Media Manager composition uses declared owner props, not generic node styles. */
+function expectOwnerLayoutProps(node: UiNode): void {
+  expect(node.style).toBeUndefined();
+  for (const child of node.children ?? []) expectOwnerLayoutProps(child);
+  for (const children of Object.values(node.slots ?? {})) {
+    for (const child of children) expectOwnerLayoutProps(child);
+  }
+}
+
 function expectWorkspaceHeaders(manifest: AppManifest): void {
   for (const screen of workspaceScreens(manifest)) {
     if (screen === undefined) throw new Error('Missing Social Media Manager workspace screen.');
-    expect(screen.root).toMatchObject({ type: 'View', style: { flex: 1, minHeight: 0 } });
+    expect(screen.root).toMatchObject({ type: 'View', props: { flex: 1, minHeight: 0 } });
     expect(screen.root.children?.[1]).toMatchObject({
       type: 'Screen',
       props: { width: 'wide', safeArea: ['left', 'right', 'bottom'] },
@@ -220,6 +229,10 @@ test('Social Media Manager uses one owner-backed workspace shell with valid Navi
     { icon: { name: 'ellipsis-horizontal', provider: 'Ionicons' }, name: 'more' },
   ]);
   expectWorkspaceHeaders(manifest);
+  for (const screen of workspaceScreens(manifest)) {
+    if (screen === undefined) throw new Error('Missing Social Media Manager workspace screen.');
+    expectOwnerLayoutProps(screen.root);
+  }
   expectMoreChildBackNavigation(manifest);
   expectMoreHeader(manifest);
   expectMoreDestinations(manifest);
