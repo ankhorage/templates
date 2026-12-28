@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.51.1
+
+### Patch Changes
+
+- 1997d31: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/doctor`.
+
 ## 13.51.0
 
 ### Minor Changes
