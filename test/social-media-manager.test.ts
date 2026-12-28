@@ -10,6 +10,7 @@ import type {
 import { createNavigatorPlan } from '@ankhorage/navigator';
 
 import { resolveTemplate, validateTemplateManifest } from '../src/index';
+import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
 
 await mock.module('react-native', () => ({
   StyleSheet: { create: <T>(styles: T) => styles },
@@ -32,7 +33,7 @@ function findNode(node: UiNode, id: string): UiNode | undefined {
 /*** Read the ordered invocation targets authored for one component press event. */
 function pressTargets(manifest: AppManifest, componentId: string): readonly BindingInvocation[] {
   const binding = new Map(Object.entries(manifest.dataBindings ?? {})).get(componentId);
-  return (binding?.events?.press ?? []).map(({ target }) => target);
+  return (binding?.events?.press ?? []).map(({ target }) => target).filter(isBindingInvocation);
 }
 
 /*** Dispatch one supported workflow action through the released Runtime state boundary. */

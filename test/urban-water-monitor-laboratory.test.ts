@@ -7,6 +7,7 @@ import { resolveTemplate, validateTemplateManifest } from '../src/index.js';
 import createUrbanWaterMonitorDatabase from '../src/templates/categories/business-productivity/urban-water-monitor/createUrbanWaterMonitorDatabase.js';
 import { SUBSTANCE_CATALOG } from '../src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/substanceCatalog.js';
 import createLaboratoryFeature from '../src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.js';
+import { isBindingInvocationEvent } from './fixtures/isBindingInvocation.js';
 
 const { api, dataSources } = createUrbanWaterMonitorDatabase();
 const feature = createLaboratoryFeature();
@@ -27,7 +28,7 @@ const allNodes = Object.values(feature.screens).flatMap(({ root }) => nodes(root
 
 /** Read the body fields and capability of every submit button. */
 const submissions = Object.values(feature.dataBindings).flatMap((binding) =>
-  (binding.events?.press ?? []).flatMap(({ target }) => {
+  (binding.events?.press ?? []).filter(isBindingInvocationEvent).flatMap(({ target }) => {
     const body = target.input?.body;
     return body !== undefined && 'kind' in body && body.kind === 'object'
       ? [{ id: binding.componentId, capability: target.capability, fields: body.fields }]
@@ -80,6 +81,7 @@ test('laboratory host calls use the published Projects operation contracts', () 
   const capabilities = Object.values(feature.dataBindings).flatMap((binding) =>
     Object.values(binding.events ?? {})
       .flat()
+      .filter(isBindingInvocationEvent)
       .map(({ target }) => target.capability),
   );
   expect([

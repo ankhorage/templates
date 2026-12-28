@@ -8,6 +8,7 @@ import type {
   AnkhAuthoringDraftMutationRequest,
   ApplyAnkhAuthoringDraftMutationInput,
 } from '../src/authoring';
+import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
 import {
   applyAnkhAuthoringDraftMutation,
   createAnkhAuthoringConfiguration,
@@ -99,7 +100,9 @@ function emitted(section: string, name: string, text = '') {
     .flatMap(({ componentId, events }) =>
       Object.entries(events ?? {}).flatMap(([eventName, bindings]) =>
         bindings
-          .filter(({ target }) => target.capability === 'host.draft.apply')
+          .filter(
+            ({ target }) => isBindingInvocation(target) && target.capability === 'host.draft.apply',
+          )
           .flatMap(({ target }) => {
             const control = findControl(AUTHORED, componentId);
             if (!control) throw new Error(`No control was composed for ${componentId}.`);

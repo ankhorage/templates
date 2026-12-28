@@ -8,6 +8,7 @@ import type {
   AnkhAuthoringDraftMutationRequest,
   ApplyAnkhAuthoringDraftMutationInput,
 } from '../src/authoring';
+import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
 import {
   applyAnkhAuthoringDraftMutation,
   createAnkhAuthoringConfiguration,
@@ -56,7 +57,7 @@ function emitted(configuration: ReturnType<typeof compose>['configuration'], opt
   const event = { payload: { value: option } };
   return Object.values(configuration.dataBindings)
     .flatMap(({ events }) => Object.values(events ?? {}).flat())
-    .filter(({ target }) => target.capability === 'host.draft.apply')
+    .filter(({ target }) => isBindingInvocation(target) && target.capability === 'host.draft.apply')
     .map(({ target }) =>
       resolveBindingInputMapSync(target.input, {
         capabilityValues: { 'radioGroup.valueChange': event, 'select.valueChange': event },

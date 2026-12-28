@@ -8,6 +8,7 @@ import { createNavigatorPlan, generateNavigator, getNavigatorCatalog } from '@an
 
 import { validateTemplateManifest } from '../src/index';
 import createAppManifest from '../src/templates/categories/lifestyle/stillpath/createAppManifest';
+import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
 
 const expoRouterRange = getNavigatorCatalog()
   .capabilities.flatMap((capability) => capability.dependencies)
@@ -52,7 +53,8 @@ test('Stillpath keeps every bound navigation action within its four reviewed rou
   for (const binding of Object.values(manifest.dataBindings ?? {})) {
     for (const events of Object.values(binding.events ?? {})) {
       for (const event of events) {
-        if (event.target.capability !== 'navigator.navigate') continue;
+        if (!isBindingInvocation(event.target) || event.target.capability !== 'navigator.navigate')
+          continue;
         const route = event.target.input?.route;
         expect(route && 'kind' in route ? route.kind : undefined).toBe('literal');
         if (route && 'kind' in route && route.kind === 'literal') {

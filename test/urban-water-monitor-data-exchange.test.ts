@@ -11,6 +11,7 @@ import {
 import { resolveTemplate } from '../src/index.js';
 import createDataExchangeFeature from '../src/templates/categories/business-productivity/urban-water-monitor/createDataExchangeFeature.js';
 import createUrbanWaterMonitorDatabase from '../src/templates/categories/business-productivity/urban-water-monitor/createUrbanWaterMonitorDatabase.js';
+import { isBindingInvocationEvent } from './fixtures/isBindingInvocation.js';
 
 const feature = createDataExchangeFeature();
 const { api, dataSources } = createUrbanWaterMonitorDatabase();
@@ -60,7 +61,7 @@ test('every data capability targets the one database API or a published host ope
   const used = [
     ...Object.values(feature.screens).flatMap(({ dataLoaders }) => dataLoaders ?? []),
     ...bindings.flatMap(({ events }) =>
-      Object.values(events ?? {}).flatMap((list) => list.map(({ target }) => target)),
+      Object.values(events ?? {}).flatMap((list) => list.filter(isBindingInvocationEvent).map(({ target }) => target)),
     ),
   ]
     .map(({ capability }) => capability)
@@ -261,6 +262,7 @@ test('only shares and publications can be removed', () => {
   const removals = bindings.flatMap(({ events }) =>
     Object.values(events ?? {}).flatMap((list) =>
       list
+        .filter(isBindingInvocationEvent)
         .map(({ target }) => target.capability)
         .filter((id) => id.startsWith('api.') && id.endsWith('.delete')),
     ),

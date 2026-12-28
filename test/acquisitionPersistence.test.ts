@@ -15,6 +15,7 @@ import {
 } from '@ankhorage/runtime';
 
 import { resolveTemplate } from '../src/index.js';
+import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
 
 const API_PREFIX = 'api.acquisition.';
 
@@ -30,7 +31,10 @@ function collectInvokedCapabilities(): readonly string[] {
     Object.values(binding.events ?? {}).flat(),
   );
   const loaders = Object.values(manifest.screens).flatMap(({ dataLoaders }) => dataLoaders ?? []);
-  return [...events.map(({ target }) => target.capability), ...loaders.map((l) => l.capability)];
+  return [
+    ...events.filter(({ target }) => isBindingInvocation(target)).map(({ target }) => target.capability),
+    ...loaders.map((loader) => loader.capability),
+  ];
 }
 
 /** Dispatch one authored event against a fake host that answers Acquisition API operations. */

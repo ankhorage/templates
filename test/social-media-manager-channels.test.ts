@@ -9,6 +9,7 @@ import {
 } from '@ankhorage/runtime';
 
 import { resolveTemplate } from '../src/index';
+import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
 
 /*** Find the Channels node with its stable authoring identity. */
 function findNode(node: UiNode, id: string): UiNode | undefined {
@@ -23,7 +24,7 @@ function findNode(node: UiNode, id: string): UiNode | undefined {
 /*** Read a button's declared host operations. */
 function pressTargets(manifest: AppManifest, componentId: string): readonly BindingInvocation[] {
   const binding = new Map(Object.entries(manifest.dataBindings ?? {})).get(componentId);
-  return binding?.events?.press?.map(({ target }) => target) ?? [];
+  return binding?.events?.press?.map(({ target }) => target).filter(isBindingInvocation) ?? [];
 }
 
 /*** Read the first host operation of a button, skipping local state steps. */

@@ -9,6 +9,7 @@ import {
 import { isRecord } from '@ankhorage/utility/object';
 
 import { resolveTemplate } from '../src/index.js';
+import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
 
 const selectedCompany = {
   uid: 'CHE-123.456.789',
@@ -112,7 +113,8 @@ function resolveLindasRows(rows: readonly Record<string, Readonly<{ value: strin
 function resolveLindasDiscoveryInput(lindas: Record<string, string> = {}) {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
   const discovery = manifest.dataBindings?.['lindas-discover']?.events?.press?.find(
-    ({ target }) => target.capability === 'api.lindas-zefix.company.discover',
+    ({ target }) =>
+      isBindingInvocation(target) && target.capability === 'api.lindas-zefix.company.discover',
   );
   if (discovery === undefined) throw new Error('Acquisition must declare LINDAS discovery.');
   return resolveBindingInputMapSync(discovery.target.input, {
@@ -229,7 +231,7 @@ test('Acquisition resolves detail projections from the selected company object',
 function resolveNameSearchBodyFrom(stateAdapter: StateAdapter): unknown {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
   const search = manifest.dataBindings?.['company-search']?.events?.submit?.find(
-    ({ target }) => target.capability === 'api.zefix.company.search',
+    ({ target }) => isBindingInvocation(target) && target.capability === 'api.zefix.company.search',
   );
   if (search === undefined) throw new Error('Acquisition must declare the name search.');
   const input = resolveBindingInputMapSync(search.target.input, { stateAdapter });

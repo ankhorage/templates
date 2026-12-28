@@ -10,6 +10,7 @@ import {
   removeMediaAsset,
   updateManifestUiNodeProperty,
 } from '../src/authoring';
+import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
 
 const literal = <TValue>(value: TValue) => ({ kind: 'literal', value }) as const;
 
@@ -62,9 +63,13 @@ function configure(source: AppManifest, bound?: ComponentDataBinding) {
   });
 }
 
-const submitted = (authored: ReturnType<typeof configure>, id: string) =>
-  readOwnProperty<ComponentDataBinding>(authored.dataBindings, `ankh-input-property-photo-${id}`)
-    ?.events?.press?.[0]?.target.input;
+const submitted = (authored: ReturnType<typeof configure>, id: string) => {
+  const target = readOwnProperty<ComponentDataBinding>(
+    authored.dataBindings,
+    `ankh-input-property-photo-${id}`,
+  )?.events?.press?.[0]?.target;
+  return target !== undefined && isBindingInvocation(target) ? target.input : undefined;
+};
 
 test('assigns and removes a compatible media reference through the property update', () => {
   const assigned = update(manifest({ alt: 'Photo' }), { mediaId: 'hero' });

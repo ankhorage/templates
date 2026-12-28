@@ -10,6 +10,7 @@ import {
   insertManifestUiNode,
   resolveTemplate,
 } from '../src/index.js';
+import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
 
 const PLACEMENT = { index: 0, nodeId: 'new-node', parentId: 'root', screenId: 'home' } as const;
 
@@ -28,7 +29,8 @@ function cards(node: UiNode): readonly UiNode[] {
 
 function submittedInput(input: CreateAnkhComponentPickerInput, type: string): BindingInputMap {
   const binding = createAnkhComponentPicker(input).bindings[`ankh-component-picker-item-${type}`];
-  return binding?.events?.press?.[0]?.target.input ?? {};
+  const target = binding?.events?.press?.[0]?.target;
+  return target !== undefined && isBindingInvocation(target) ? (target.input ?? {}) : {};
 }
 
 function literalValues(input: BindingInputMap): Record<string, unknown> {

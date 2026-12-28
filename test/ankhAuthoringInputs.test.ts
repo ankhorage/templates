@@ -4,6 +4,7 @@ import type { ComponentDataBinding } from '@ankhorage/contracts';
 import { readOwnProperty } from '@ankhorage/utility/object';
 
 import { createAnkhAuthoringConfiguration } from '../src/authoring';
+import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
 
 type Input = Parameters<typeof createAnkhAuthoringConfiguration>[0];
 
@@ -119,11 +120,15 @@ test('routes draft edits only to the host draft capability with canonical identi
   expect(draftTargets.length).toBeGreaterThan(0);
   expect(
     draftTargets.every(
-      ({ target }) => target.capability === 'host.draft.apply' || target.capability === 'state.set',
+      ({ target }) =>
+        isBindingInvocation(target) &&
+        (target.capability === 'host.draft.apply' || target.capability === 'state.set'),
     ),
   ).toBe(true);
   expect(
-    draftTargets.find(({ target }) => target.capability === 'host.draft.apply')?.target.input,
+    draftTargets.find(
+      ({ target }) => isBindingInvocation(target) && target.capability === 'host.draft.apply',
+    )?.target.input,
   ).toMatchObject(identity);
 });
 

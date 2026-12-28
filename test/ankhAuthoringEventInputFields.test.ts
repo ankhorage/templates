@@ -9,6 +9,7 @@ import {
   applyAnkhAuthoringDraftMutation,
   createAnkhAuthoringConfiguration,
 } from '../src/authoring';
+import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
 
 const NODE: UiNode = { id: 'cta', props: {}, type: 'Button' };
 const DRAFT_PATH = ['authoring', 'draft', 'eventBindings', 'press'];
@@ -87,7 +88,7 @@ function emitted(authoringInputs: ReturnType<typeof inputsFor>, text = '') {
     .flatMap(({ events }) => Object.entries(events ?? {}))
     .flatMap(([eventName, bindings]) =>
       bindings
-        .filter(({ target }) => target.capability === 'host.draft.apply')
+        .filter(({ target }) => isBindingInvocation(target) && target.capability === 'host.draft.apply')
         .map(({ target }) =>
           resolveBindingInputMapSync(target.input, {
             capabilityValues:
