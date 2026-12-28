@@ -273,7 +273,7 @@ function expectCardPile(
   nodes: readonly UiNode[],
   frameId: string,
   carouselId: string,
-  cardIds: readonly string[],
+  cardIds: string[],
 ) {
   expect(findNode(nodes, frameId)?.props).toEqual({ flex: 1, minHeight: 0 });
   expect(findNode(nodes, carouselId)).toMatchObject({

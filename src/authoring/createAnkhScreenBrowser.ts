@@ -200,7 +200,7 @@ function createListEntry(
   screen: ScreenRegistry[string],
   actions: readonly ScreenAction[],
 ) {
-  const controls = actions.map((action) => createButton(surface, screen.id, action));
+  const actionGroup = createScreenActionGroup(surface, screen.id, actions);
   const node: UiNode = {
     id: `ankh-screen-card-${surface}-${screen.id}`,
     type: 'View',
@@ -229,15 +229,10 @@ function createListEntry(
           },
         ],
       },
-      {
-        id: `ankh-screen-actions-${surface}-${screen.id}`,
-        type: 'ActionGroup',
-        props: { align: 'stretch', gap: 's', orientation: 'responsive' },
-        children: controls.map((control) => control.node),
-      },
+      actionGroup.node,
     ],
   };
-  return { controls, node };
+  return { controls: actionGroup.controls, node };
 }
 
 /*** Render one screen as a regular card for rail and card-pile presentations. */
@@ -246,7 +241,7 @@ function createCard(
   screen: ScreenRegistry[string],
   actions: readonly ScreenAction[],
 ) {
-  const controls = actions.map((action) => createButton(surface, screen.id, action));
+  const actionGroup = createScreenActionGroup(surface, screen.id, actions);
   const node: UiNode = {
     id: `ankh-screen-card-${surface}-${screen.id}`,
     type: 'Card',
@@ -261,15 +256,28 @@ function createCard(
         type: 'Text',
         props: { text: screen.id, variant: 'caption' },
       },
-      {
-        id: `ankh-screen-actions-${surface}-${screen.id}`,
-        type: 'ActionGroup',
-        props: { align: 'stretch', gap: 's', orientation: 'responsive' },
-        children: controls.map((control) => control.node),
-      },
+      actionGroup.node,
     ],
   };
-  return { controls, node };
+  return { controls: actionGroup.controls, node };
+}
+
+/*** Create the responsive authorized action group shared by each screen presentation. */
+function createScreenActionGroup(
+  surface: Surface,
+  screenId: string,
+  actions: readonly ScreenAction[],
+): { readonly controls: readonly ScreenControl[]; readonly node: UiNode } {
+  const controls = actions.map((action) => createButton(surface, screenId, action));
+  return {
+    controls,
+    node: {
+      id: `ankh-screen-actions-${surface}-${screenId}`,
+      type: 'ActionGroup',
+      props: { align: 'stretch', gap: 's', orientation: 'responsive' },
+      children: controls.map((control) => control.node),
+    },
+  };
 }
 
 /*** Submit one card action with its host context and the card's canonical screen ID. */
