@@ -9,6 +9,7 @@ import { createNavigateAction } from '../utils/createNavigateAction.js';
 import { createNode } from '../utils/createNode.js';
 import { createPage } from '../utils/createPage.js';
 import { createPressAction } from '../utils/createPressAction.js';
+import { createSetStateAction } from '../utils/createSetStateAction.js';
 import { literal } from '../utils/literal.js';
 import { readState } from '../utils/readState.js';
 
@@ -110,7 +111,10 @@ export function createCampaignsFeature(): {
         imageAspectRatio: 2.2,
         compact: true,
       },
-      actions: [createNavigateAction(`/campaigns/${campaign.slug}`)],
+      actions: [
+        createSetStateAction('uwmContext.campaignId', literal(campaign.id)),
+        createNavigateAction(`/campaigns/${campaign.slug}`),
+      ],
       children: [
         createNode('View', `${campaign.id}-meta`, { direction: 'row', align: 'center', gap: 's' }, [
           createNode('Badge', `${campaign.id}-status`, {

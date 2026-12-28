@@ -213,7 +213,13 @@ test('every published template uses the environment-aware infrastructure contrac
       }
       expect(local.secretStore).toBeUndefined();
     } else {
-      expect(local.objectStorage).toEqual({ provider: 'supabase', buckets: { media: true } });
+      expect(local.objectStorage).toEqual({
+        provider: 'supabase',
+        buckets:
+          template.slug === 'urban-water-monitor'
+            ? { media: true, 'uwm-report-evidence': true }
+            : { media: true },
+      });
     }
     expect(Reflect.has(infra, 'storage')).toBe(false);
     expect(Reflect.has(local.deployment, 'target')).toBe(false);

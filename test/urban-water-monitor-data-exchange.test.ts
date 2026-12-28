@@ -38,23 +38,15 @@ function columnsOf(id: string): readonly unknown[] {
     : [];
 }
 
-test('data exchange composes into a valid manifest without id or route collisions', () => {
+test('data exchange is composed into a valid manifest without id or route collisions', () => {
   const app = resolveTemplate('business_productivity', 'urban-water-monitor').createAppManifest();
-  const composed = {
-    ...app,
-    apis: { [api.id]: api },
-    dataSources,
-    navigator: { ...app.navigator, routes: [...app.navigator.routes, ...feature.routes] },
-    screens: { ...app.screens, ...feature.screens },
-    dataBindings: { ...app.dataBindings, ...feature.dataBindings },
-  };
 
-  expect(isAppManifest(composed)).toBe(true);
+  expect(isAppManifest(app)).toBe(true);
   expect(new Set(nodes.map(({ id }) => id)).size).toBe(nodes.length);
-  for (const id of Object.keys(feature.screens)) expect(Object.keys(app.screens)).not.toContain(id);
+  for (const id of Object.keys(feature.screens)) expect(Object.keys(app.screens)).toContain(id);
   for (const { componentId } of bindings) {
     expect(nodes.map(({ id }) => id)).toContain(componentId);
-    expect(Object.keys(app.dataBindings ?? {})).not.toContain(componentId);
+    expect(Object.keys(app.dataBindings ?? {})).toContain(componentId);
   }
 });
 
