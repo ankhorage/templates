@@ -99,7 +99,9 @@ test('the exported rules accept stored rows', () => {
   ).toEqual([]);
   expect(Object.keys(uwmEventRules).sort()).toEqual([
     'assessEvent',
+    'calculatePollutantLoadScenario',
     'compareModelEstimates',
+    'comparePollutantLoadScenarios',
     'createCandidates',
     'rankSamplingLocations',
   ]);
