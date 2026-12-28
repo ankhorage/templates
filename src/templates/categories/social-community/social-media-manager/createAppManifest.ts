@@ -1442,7 +1442,11 @@ function workspaceRoot(
     {
       id: `${id}-screen`,
       type: 'Screen',
-      props: { ...props, safeArea: ['left', 'right', 'bottom'] },
+      props: {
+        ...props,
+        background: 'background',
+        safeArea: ['left', 'right', 'bottom'],
+      },
       children: [...children],
     },
   ]);
@@ -6985,7 +6989,7 @@ function contentScreen(): ScreenSpec {
         {
           id: 'content-master-detail',
           type: 'MasterDetail',
-          props: { activePane: 'master', desktopMode: 'split', masterWidth: 60 },
+          props: { activePane: 'master', desktopMode: 'master', masterWidth: 60 },
           children: [
             view('content-master-pane', { flex: 1, gap: 'm', p: 'm' }, [
               view(
@@ -7589,13 +7593,21 @@ const manifest = {
       dark: { primaryColor: '#6D28D9', harmony: 'analogous' },
       tokens: {
         spacing: { none: 0, xs: 4, s: 8, m: 16, l: 24, xl: 32, xxl: 48 },
-        radii: { none: 0, s: 8, m: 14, l: 20, full: 9999 },
+        radii: { none: 0, s: 8, m: 12, l: 24, full: 9999 },
         typography: {
           headings: {
-            '1': { size: 28, lineHeight: 34, weight: 'bold' },
-            '2': { size: 22, lineHeight: 28, weight: 'bold' },
-            '3': { size: 16, lineHeight: 22, weight: 'semiBold' },
+            '1': { size: 32, lineHeight: 40, weight: 'bold' },
+            '2': { size: 24, lineHeight: 32, weight: 'bold' },
+            '3': { size: 20, lineHeight: 28, weight: 'bold' },
           },
+        },
+      },
+      recipes: {
+        components: {
+          Button: { color: 'primary', size: 'm', variant: 'solid' },
+          Card: { compact: true, padding: 'm', radius: 'l', tone: 'default' },
+          Heading: { color: 'neutral', emphasis: 'default', weight: 'bold' },
+          Text: { color: 'neutral', emphasis: 'default' },
         },
       },
     },
@@ -7790,11 +7802,11 @@ const manifest = {
           result: 'social-manager.projects.social.connections.list',
         },
       ],
-      root: {
-        id: 'onboarding-root',
-        type: 'Screen',
-        props: { scroll: true, width: 'narrow' },
-        children: [
+      root: workspaceRoot(
+        'onboarding',
+        workspaceAppBar('onboarding-workspace-header'),
+        { scroll: true, width: 'narrow' },
+        [
           createHeadingNode('onboarding-title', 'Welcome to Social Media Manager', 1),
           copy(
             'onboarding-copy',
@@ -7802,11 +7814,11 @@ const manifest = {
             'body',
           ),
           card('onboarding-workspace', [
-            field('workspace-name-field', 'Workspace name', [
+            field('workspace-name-field', 'Name', [
               {
                 id: 'workspace-name',
                 type: 'TextInput',
-                props: { placeholder: 'Northstar Studio', value: '' },
+                props: { placeholder: 'Your name', value: '' },
               },
             ]),
             {
@@ -7845,9 +7857,9 @@ const manifest = {
             ),
             ...connectionControls('onboarding', 'onboarding-connect-provider'),
           ]),
-          action('onboarding-continue', 'Open content calendar'),
+          action('onboarding-continue', 'Continue'),
         ],
-      },
+      ),
     },
     calendar: calendarScreen(),
     content: contentScreen(),
