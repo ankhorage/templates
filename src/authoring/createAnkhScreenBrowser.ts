@@ -16,6 +16,8 @@ import type {
 
 import { createAnkhAuthoringActionControl } from './createAnkhAuthoringActionControl.js';
 import { createAnkhAuthoringFeedback } from './createAnkhAuthoringFeedback.js';
+import { createAnkhMobileScreenBrowserFrame } from './createAnkhMobileScreenBrowserFrame.js';
+import { createAnkhScreenBrowserCarousel } from './createAnkhScreenBrowserCarousel.js';
 
 interface ScreenBrowserInput {
   readonly mutationCapabilities?: AnkhAuthoringMutationCapabilities;
@@ -37,13 +39,12 @@ interface ScreenControl {
 }
 
 type Surface = 'desktop' | 'mobile';
-type CardDensity = 'compact' | 'regular';
 
 /***
- * Present the screen registry as one card per screen, in a ContentRail, a host-selected ZORA card
- * pile, or an opted-in vertical list from the `md` breakpoint and a Carousel below it. Vertical list
- * cards are compact and omit the screen description. Cards offer selection and removal only for the host capabilities supplied,
- * and never reordering, because `ScreenRegistry` publishes no ordered semantics.
+ * Present the screen registry as cards in a ContentRail or card pile, or as identity-first list
+ * rows. The responsive presentation stays consistent across desktop and mobile. Entries offer
+ * selection and removal only for the host capabilities supplied, and never reordering, because
+ * `ScreenRegistry` publishes no ordered semantics.
  */
 export function createAnkhScreenBrowser(
   screenRegistry: ScreenRegistry,
@@ -53,9 +54,13 @@ export function createAnkhScreenBrowser(
     left.id.localeCompare(right.id),
   );
   const actions = screenActions(input);
-  const density = input.screenBrowserPresentation === 'vertical-list' ? 'compact' : 'regular';
-  const desktop = screens.map((screen) => createCard('desktop', screen, actions, density));
-  const mobile = screens.map((screen) => createCard('mobile', screen, actions, 'regular'));
+  const presentation = input.screenBrowserPresentation;
+  const desktop = screens.map((screen) =>
+    createScreenEntry('desktop', screen, actions, presentation),
+  );
+  const mobile = screens.map((screen) =>
+    createScreenEntry('mobile', screen, actions, presentation),
+  );
   const feedback = createAnkhAuthoringFeedback('ankh-screen-browser-feedback');
   return {
     bindings: Object.fromEntries(
@@ -71,10 +76,13 @@ export function createAnkhScreenBrowser(
       children: [
         feedback.node,
         createDesktopFrame(
-          input.screenBrowserPresentation,
+          presentation,
           desktop.map(({ node }) => node),
         ),
-        createMobileCarousel(mobile.map(({ node }) => node)),
+        createAnkhMobileScreenBrowserFrame(
+          presentation,
+          mobile.map(({ node }) => node),
+        ),
         {
           id: 'ankh-screen-browser-note',
           type: 'Text',
@@ -124,9 +132,9 @@ function createDesktopFrame(
 ): UiNode {
   const desktopPresentation =
     presentation === 'vertical-list'
-      ? createList(cards)
+      ? createList('ankh-screen-list', cards)
       : presentation === 'card-pile'
-        ? createCardPile(cards)
+        ? createCardPile('ankh-screen-card-pile-frame', 'ankh-screen-card-pile', cards)
         : createRail(cards);
   return {
     id: 'ankh-screen-browser-desktop',
@@ -153,85 +161,92 @@ function createRail(cards: readonly UiNode[]): UiNode {
 }
 
 /*** Stack the cards at the panel width; the surrounding host owns vertical scrolling. */
-function createList(cards: readonly UiNode[]): UiNode {
-  return {
-    id: 'ankh-screen-list',
-    type: 'View',
-    props: { direction: 'column', gap: 's' },
-    children: [...cards],
-  };
-}
-
-/*** Arrange the active and following desktop cards through ZORA's released card-pile Carousel presentation. */
-function createCardPile(cards: readonly UiNode[]): UiNode {
-  return {
-    id: 'ankh-screen-card-pile-frame',
-    type: 'View',
-    props: { height: 320 },
-    children: [createCarousel('ankh-screen-card-pile', cards, 'card-pile')],
-  };
-}
-
-/*** Keep the narrow presentation in a swipeable, arrow-controlled Carousel below `md`. */
-function createMobileCarousel(cards: readonly UiNode[]): UiNode {
-  return {
-    id: 'ankh-screen-browser-mobile',
-    type: 'View',
-    props: { gap: 's', when: { base: true, md: false } },
-    children: [
-      {
-        id: 'ankh-screen-browser-hint',
-        type: 'Text',
-        props: { text: 'Swipe or use the arrows to browse screens.' },
-      },
-      {
-        id: 'ankh-screen-carousel-frame',
-        type: 'View',
-        props: { height: 320 },
-        children: [createCarousel('ankh-screen-carousel', cards)],
-      },
-    ],
-  };
-}
-
-/*** Reuse the canonical Carousel configuration while allowing the desktop card-pile presentation. */
-function createCarousel(id: string, cards: readonly UiNode[], presentation?: 'card-pile'): UiNode {
+function createList(id: string, entries: readonly UiNode[]): UiNode {
   return {
     id,
-    type: 'Carousel',
-    props: {
-      autoPlay: false,
-      loop: false,
-      nextLabel: 'Show next screen',
-      previousLabel: 'Show previous screen',
-      ...(presentation === undefined ? {} : { presentation }),
-      showArrows: true,
-      showIndicators: true,
-      transition: 'none',
-    },
-    children: [...cards],
+    type: 'View',
+    props: { direction: 'column', gap: 's' },
+    children: [...entries],
+  };
+}
+
+/*** Let ZORA's released card-pile Carousel fill the available panel without a fixed viewport height. */
+function createCardPile(frameId: string, carouselId: string, cards: readonly UiNode[]): UiNode {
+  return {
+    id: frameId,
+    type: 'View',
+    props: { flex: 1, minHeight: 0 },
+    children: [createAnkhScreenBrowserCarousel(carouselId, cards, 'card-pile')],
   };
 }
 
 /***
- * Render one canonical screen identity as a card with its available actions. Every generated node ID
- * is a fixed role and surface followed by the screen ID, so no screen ID can collide with another.
- * A compact card drops the description to stay short and wraps its actions inside a narrow panel.
+ * Render a screen entry in the host-selected presentation. Every generated node ID is a fixed role
+ * and surface followed by the screen ID, so no screen ID can collide with another.
  */
+function createScreenEntry(
+  surface: Surface,
+  screen: ScreenRegistry[string],
+  actions: readonly ScreenAction[],
+  presentation: AnkhAuthoringScreenBrowserPresentation | undefined,
+) {
+  if (presentation === 'vertical-list') return createListEntry(surface, screen, actions);
+  return createCard(surface, screen, actions);
+}
+
+/*** Render one compact, identity-first row so a vertical list is not a stack of cards. */
+function createListEntry(
+  surface: Surface,
+  screen: ScreenRegistry[string],
+  actions: readonly ScreenAction[],
+) {
+  const actionGroup = createScreenActionGroup(surface, screen.id, actions);
+  const node: UiNode = {
+    id: `ankh-screen-card-${surface}-${screen.id}`,
+    type: 'View',
+    props: {
+      align: { base: 'stretch', md: 'center' },
+      direction: { base: 'column', md: 'row' },
+      gap: 's',
+      justify: 'space-between',
+      wrap: 'wrap',
+    },
+    children: [
+      {
+        id: `ankh-screen-summary-${surface}-${screen.id}`,
+        type: 'View',
+        props: { flex: 1, gap: 'xs' },
+        children: [
+          {
+            id: `ankh-screen-title-${surface}-${screen.id}`,
+            type: 'Text',
+            props: { text: screen.title ?? screen.name, variant: 'body' },
+          },
+          {
+            id: `ankh-screen-identity-${surface}-${screen.id}`,
+            type: 'Text',
+            props: { text: screen.id, variant: 'caption' },
+          },
+        ],
+      },
+      actionGroup.node,
+    ],
+  };
+  return { controls: actionGroup.controls, node };
+}
+
+/*** Render one screen as a regular card for rail and card-pile presentations. */
 function createCard(
   surface: Surface,
   screen: ScreenRegistry[string],
   actions: readonly ScreenAction[],
-  density: CardDensity,
 ) {
-  const controls = actions.map((action) => createButton(surface, screen.id, action));
+  const actionGroup = createScreenActionGroup(surface, screen.id, actions);
   const node: UiNode = {
     id: `ankh-screen-card-${surface}-${screen.id}`,
     type: 'Card',
     props: {
-      ...(density === 'compact'
-        ? { compact: true }
-        : { description: screen.description ?? `Canonical screen ID: ${screen.id}` }),
+      description: screen.description ?? `Canonical screen ID: ${screen.id}`,
       title: screen.title ?? screen.name,
       tone: 'outline',
     },
@@ -241,15 +256,28 @@ function createCard(
         type: 'Text',
         props: { text: screen.id, variant: 'caption' },
       },
-      {
-        id: `ankh-screen-actions-${surface}-${screen.id}`,
-        type: 'View',
-        props: { direction: 'row', gap: 's', ...(density === 'compact' && { wrap: 'wrap' }) },
-        children: controls.map((control) => control.node),
-      },
+      actionGroup.node,
     ],
   };
-  return { controls, node };
+  return { controls: actionGroup.controls, node };
+}
+
+/*** Create the responsive authorized action group shared by each screen presentation. */
+function createScreenActionGroup(
+  surface: Surface,
+  screenId: string,
+  actions: readonly ScreenAction[],
+): { readonly controls: readonly ScreenControl[]; readonly node: UiNode } {
+  const controls = actions.map((action) => createButton(surface, screenId, action));
+  return {
+    controls,
+    node: {
+      id: `ankh-screen-actions-${surface}-${screenId}`,
+      type: 'ActionGroup',
+      props: { align: 'stretch', gap: 's', orientation: 'responsive' },
+      children: controls.map((control) => control.node),
+    },
+  };
 }
 
 /*** Submit one card action with its host context and the card's canonical screen ID. */
