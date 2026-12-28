@@ -40,6 +40,7 @@ export type {
   AnkhAuthoringScreens,
   AnkhAuthoringScreenSelection,
   AnkhAuthoringScreenUpsertAction,
+  AnkhAuthoringStructurePresentationVariants,
 } from '../types/ankh-authoring.js';
 export type {
   ComponentPickerCatalogEntry,
@@ -97,6 +98,7 @@ export { applyManifestScreenMutation } from './applyManifestScreenMutation.js';
 export { applyManifestThemeMutation } from './applyManifestThemeMutation.js';
 export { collectMediaAssetUsages } from './collectMediaAssetUsages.js';
 export { createAnkhAuthoringConfiguration } from './createAnkhAuthoringConfiguration.js';
+export type { CreateAnkhAuthoringConfigurationInput } from './createAnkhAuthoringConfiguration.js';
 export { createAnkhComponentPicker } from './createAnkhComponentPicker.js';
 export { createManifestScreenMutationInput } from './createManifestScreenMutationInput.js';
 export { createManifestThemeMutationInput } from './createManifestThemeMutationInput.js';
