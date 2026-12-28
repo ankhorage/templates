@@ -148,8 +148,14 @@ function resetDraft(): readonly EventBinding[] {
     createSetStateAction('capture.type', literal('')),
     createSetStateAction('capture.notes', literal('')),
     createSetStateAction('capture.photos', literal([])),
+    createSetStateAction('capture.evidence', literal({})),
     createSetStateAction('capture.attempted', literal(false)),
   ];
+}
+
+/*** Keep the private host reference that the report body persists after a successful upload. */
+function reportEvidenceField(field: 'uri' | 'media_type' | 'checksum'): BindingExpression {
+  return readState(`capture.evidence.${field}`, '');
 }
 
 /*** Repeat the actually selected photos as thumbnails. */
@@ -362,7 +368,7 @@ function createFormScreen() {
       ...createBinding('capture-address', 'Text', { props: { text: locationField('address') } }),
       ...createBinding('capture-add-photo', 'Uploader', {
         events: {
-          valueChange: [
+          uploadRequest: [
             {
               target: {
                 capability: 'state.update',
@@ -372,10 +378,47 @@ function createFormScreen() {
                     kind: 'object',
                     fields: {
                       kind: literal('append'),
-                      value: { capability: 'uploader.valueChange', path: 'payload.value' },
+                      value: { capability: 'uploader.uploadRequest', path: 'payload.asset' },
                     },
                   },
                 },
+              },
+            },
+            {
+              target: {
+                capability: 'api.urban-water-monitor.projects.uwm.files.upload',
+                result: 'capture-evidence',
+                input: { body: { capability: 'uploader.uploadRequest', path: 'payload.asset' } },
+              },
+            },
+            {
+              ...createSetStateAction('capture.evidence', {
+                kind: 'object',
+                fields: {
+                  uri: {
+                    capability: 'api.urban-water-monitor.projects.uwm.files.upload',
+                    result: 'capture-evidence',
+                    path: 'data.uri',
+                  },
+                  media_type: {
+                    capability: 'api.urban-water-monitor.projects.uwm.files.upload',
+                    result: 'capture-evidence',
+                    path: 'data.media_type',
+                  },
+                  checksum: {
+                    capability: 'api.urban-water-monitor.projects.uwm.files.upload',
+                    result: 'capture-evidence',
+                    path: 'data.checksum',
+                  },
+                },
+              }),
+              when: {
+                source: {
+                  capability: 'api.urban-water-monitor.projects.uwm.files.upload',
+                  result: 'capture-evidence',
+                  path: 'data.uri',
+                },
+                operator: 'exists',
               },
             },
           ],
@@ -453,6 +496,8 @@ function createReviewScreen() {
                     readState('capture.notes', ''),
                     literal('\nTrust class: '),
                     byMode(TRUST),
+                    literal('\nPrivate evidence reference: '),
+                    reportEvidenceField('uri'),
                   ],
                 },
                 status: literal('draft'),

@@ -251,6 +251,11 @@ function createReportsPage() {
               description: 'Saved reports appear here after the service returns them.',
             }),
           ]),
+          createNode('Text', 'profile-reports-status', {
+            text: 'Loading reports…',
+            variant: 'caption',
+            emphasis: 'muted',
+          }),
           results.node,
         ],
       ),
@@ -281,6 +286,24 @@ function createReportsPage() {
           ),
         },
       }),
+      'profile-reports-status': {
+        componentId: 'profile-reports-status',
+        componentType: 'Text',
+        props: {
+          text: {
+            value: {
+              kind: 'string',
+              parts: [
+                { kind: 'transform', value: reports, transforms: ['length'] },
+                literal(' reports loaded'),
+              ],
+            },
+            loading: { state: 'loading', value: literal('Loading reports…') },
+            empty: { state: 'empty', value: literal('No saved reports.') },
+            error: { state: 'error', value: literal('Reports could not be loaded.') },
+          },
+        },
+      },
     } satisfies ComponentDataBindingRegistry,
   };
 }

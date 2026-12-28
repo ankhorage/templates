@@ -1,4 +1,5 @@
 import type {
+  BindingExpression,
   ComponentDataBindingRegistry,
   EventBinding,
   ScreenRegistry,
@@ -18,6 +19,15 @@ import { readState } from '../utils/readState.js';
 import { summarizeDemoSites } from '../utils/summarizeDemoSites.js';
 
 const SUMMARY = summarizeDemoSites();
+
+/*** Read one collection returned by a dashboard loader without substituting demonstration records. */
+function loadedRows(capability: `${string}.${string}`, result: string): BindingExpression {
+  return {
+    kind: 'fallback',
+    value: { capability, result, path: 'data' },
+    fallback: literal([]),
+  };
+}
 
 const ACTIVITIES = [
   {
@@ -106,6 +116,11 @@ export function createDashboardFeature(): {
                 emphasis: 'muted',
               }),
             ]),
+            createNode('Text', 'dashboard-live-locations', {
+              text: 'Loading configured locations…',
+              variant: 'caption',
+              emphasis: 'muted',
+            }),
             health.node,
             createNode(
               'View',
@@ -170,6 +185,60 @@ export function createDashboardFeature(): {
       ...kpis.map((kpi) => kpi.bindings),
       ...recent.map((row) => row.bindings),
       ...history.map((row) => row.bindings),
+      {
+        'dashboard-live-locations': {
+          componentId: 'dashboard-live-locations',
+          componentType: 'Text',
+          props: {
+            text: {
+              value: {
+                kind: 'string',
+                parts: [
+                  {
+                    kind: 'transform',
+                    value: loadedRows(
+                      'api.urban-water-monitor.location.list',
+                      'uwmDashboard.locations',
+                    ),
+                    transforms: ['length'],
+                  },
+                  literal(' locations · '),
+                  {
+                    kind: 'transform',
+                    value: loadedRows(
+                      'api.urban-water-monitor.environmental_observation.list',
+                      'uwmDashboard.observations',
+                    ),
+                    transforms: ['length'],
+                  },
+                  literal(' observations · '),
+                  {
+                    kind: 'transform',
+                    value: loadedRows('api.urban-water-monitor.event.list', 'uwmDashboard.events'),
+                    transforms: ['length'],
+                  },
+                  literal(' events · '),
+                  {
+                    kind: 'transform',
+                    value: loadedRows(
+                      'api.urban-water-monitor.campaign.list',
+                      'uwmDashboard.campaigns',
+                    ),
+                    transforms: ['length'],
+                  },
+                  literal(' campaigns'),
+                ],
+              },
+              loading: { state: 'loading', value: literal('Loading configured locations…') },
+              empty: { state: 'empty', value: literal('No configured locations are available.') },
+              error: {
+                state: 'error',
+                value: literal('Configured locations could not be loaded.'),
+              },
+            },
+          },
+        },
+      },
     ),
     routes: [{ name: 'activity', path: '/activity', screenId: 'activity' }],
   };

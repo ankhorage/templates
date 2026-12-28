@@ -34,6 +34,19 @@ const PROVENANCE = { ph: 'Field observation', turbidity: 'Sensor', nitrate: 'Lab
 
 const UNIT_LABELS = { ph: 'pH', turbidity: 'Turbidity\nNTU', nitrate: 'Nitrate\nmg/L' } as const;
 
+/*** Read configured location rows while keeping the explicit map demonstration separate. */
+function loadedLocations(): BindingExpression {
+  return {
+    kind: 'fallback',
+    value: {
+      capability: 'api.urban-water-monitor.location.list',
+      result: 'uwmMap.locations',
+      path: 'data',
+    },
+    fallback: literal([]),
+  };
+}
+
 /*** Build the searchable, filterable monitoring map with its selected-site card. */
 export function createMapFeature(): {
   readonly screens: ScreenRegistry;
@@ -88,6 +101,34 @@ export function createMapFeature(): {
               value: 'all',
               size: 's',
               wrap: true,
+            }),
+            createNode('Heading', 'map-live-locations-heading', {
+              text: 'Configured locations',
+              level: 2,
+              size: 'h6',
+            }),
+            createNode('Text', 'map-live-locations-status', {
+              text: 'Loading configured locations…',
+              variant: 'caption',
+              emphasis: 'muted',
+            }),
+            {
+              ...createNode('View', 'map-live-location-row', { py: 'xs' }, [
+                createNode(
+                  'Pressable',
+                  'map-live-location-select',
+                  {
+                    accessibilityLabel: 'Select configured location',
+                  },
+                  [createNode('Text', 'map-live-location-name', { text: '' })],
+                ),
+              ]),
+              repeat: { source: loadedLocations(), itemAlias: 'location', keyPath: 'id' },
+            },
+            createNode('Text', 'map-demo-locations-heading', {
+              text: 'Demonstration map',
+              variant: 'caption',
+              emphasis: 'muted',
             }),
             list.node,
             createNode('View', 'map-empty', { when: false }, [
@@ -144,6 +185,41 @@ export function createMapFeature(): {
       ...listToggle.bindings,
       ...createControlBindings(),
       ...createMapViewBindings(),
+      'map-live-locations-status': {
+        componentId: 'map-live-locations-status',
+        componentType: 'Text',
+        props: {
+          text: {
+            value: {
+              kind: 'string',
+              parts: [
+                { kind: 'transform', value: loadedLocations(), transforms: ['length'] },
+                literal(' configured locations'),
+              ],
+            },
+            loading: { state: 'loading', value: literal('Loading configured locations…') },
+            empty: { state: 'empty', value: literal('No configured locations are available.') },
+            error: { state: 'error', value: literal('Configured locations could not be loaded.') },
+          },
+        },
+      },
+      ...createBinding('map-live-location-name', 'Text', {
+        props: { text: { capability: 'context.location', path: 'name' } },
+      }),
+      ...createBinding('map-live-location-select', 'Pressable', {
+        events: {
+          press: [
+            createSetStateAction('map.selectedSiteId', {
+              capability: 'context.location',
+              path: 'id',
+            }),
+            createSetStateAction('uwmContext.locationId', {
+              capability: 'context.location',
+              path: 'id',
+            }),
+          ],
+        },
+      }),
     },
   };
 }

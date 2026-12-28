@@ -5,9 +5,6 @@ import type {
   UiNode,
 } from '@ankhorage/contracts';
 
-import { DEMO_SITES } from '../constants/demoSites.js';
-import { MEASUREMENTS } from '../constants/measurements.js';
-import type { DemoSite } from '../types/demoSite.js';
 import { createBinding } from '../utils/createBinding.js';
 import { createControl } from '../utils/createControl.js';
 import { createHeader } from '../utils/createHeader.js';
@@ -17,12 +14,8 @@ import { createPage } from '../utils/createPage.js';
 import { createPressAction } from '../utils/createPressAction.js';
 import { createSetStateAction } from '../utils/createSetStateAction.js';
 import { createSiteRouteAction } from '../utils/createSiteRouteAction.js';
-import { formatReading } from '../utils/formatReading.js';
-import { isWithinRange } from '../utils/isWithinRange.js';
 import { literal } from '../utils/literal.js';
 import { readState } from '../utils/readState.js';
-
-const SITES = DEMO_SITES.filter((site) => site.kind === 'monitoring').map(toResultSite);
 
 const PERIODS = [
   { value: '7d', label: '7 Days', points: ['Apr 18', 'Apr 20', 'Apr 22', 'Apr 24'] },
@@ -30,16 +23,35 @@ const PERIODS = [
   { value: '3m', label: '3 Months', points: ['Feb', 'Mar', 'Apr'] },
 ] as const;
 
-type ResultSite = ReturnType<typeof toResultSite>;
+/*** Read live observation rows without falling back to the demonstration dataset. */
+function liveObservations(): BindingExpression {
+  return {
+    kind: 'fallback',
+    value: {
+      capability: 'api.urban-water-monitor.environmental_observation.list',
+      result: 'uwmResults.observations',
+      path: 'data',
+    },
+    fallback: literal([]),
+  };
+}
 
-const DEFAULT_SITE = { currentPh: 7.1 };
-
-/** Offsets from the current pH, oldest first; the last value equals the current measurement. */
-const PH_OFFSETS = {
-  '7d': [-0.1, 0.1, -0.1, 0],
-  '30d': [0.3, 0.2, -0.1, 0.1, 0],
-  '3m': [-0.2, 0.2, 0],
-} as const;
+/*** Project configured locations into the selected-site options. */
+function liveLocationOptions(): BindingExpression {
+  return {
+    kind: 'fallback',
+    value: {
+      kind: 'project',
+      source: {
+        capability: 'api.urban-water-monitor.location.list',
+        result: 'uwmResults.locations',
+        path: 'data',
+      },
+      fields: { value: 'id', label: 'name' },
+    },
+    fallback: literal([]),
+  };
+}
 
 /*** Build mode, period, site and provenance controls over deterministic demo evidence. */
 export function createResultsFeature(): {
@@ -70,11 +82,11 @@ export function createResultsFeature(): {
     type: 'Select',
     id: 'results-site-select',
     path: 'results.site',
-    initial: 'riverside-park',
+    initial: '',
     props: {
       label: 'Monitoring site',
       leadingIcon: { mediaId: 'uwm-icon-drop' },
-      options: SITES.map(({ value, label }) => ({ value, label })),
+      options: [],
     },
   });
   const source = createControl({
@@ -109,7 +121,6 @@ export function createResultsFeature(): {
     props: { children: 'View site evidence', variant: 'ghost' },
     actions: [createSiteRouteAction(readState('results.site', 'riverside-park'))],
   });
-  const rows = MEASUREMENTS.map(createMeasurementRow);
   return {
     screens: {
       results: {
@@ -138,14 +149,14 @@ export function createResultsFeature(): {
                     { direction: 'row', align: 'center', gap: 's' },
                     [
                       createNode('Badge', 'results-status-badge', {
-                        children: SITES[0]?.assessment,
-                        color: SITES[0]?.assessmentColor,
+                        children: 'Loading',
+                        color: 'neutral',
                         variant: 'solid',
                         size: 'l',
                       }),
                       createNode('View', 'results-status-copy-box', { flex: 1 }, [
                         createNode('Text', 'results-status-copy', {
-                          text: SITES[0]?.status,
+                          text: 'Configured observations for the selected location.',
                           variant: 'caption',
                         }),
                       ]),
@@ -160,7 +171,10 @@ export function createResultsFeature(): {
                   level: 2,
                   size: 'h5',
                 }),
-                ...rows.map((row) => row.node),
+                {
+                  ...createNode('Card', 'results-observation', { compact: true }),
+                  repeat: { source: liveObservations(), itemAlias: 'observation', keyPath: 'id' },
+                },
               ]),
               createNode(
                 'View',
@@ -173,12 +187,12 @@ export function createResultsFeature(): {
                     size: 'h5',
                   }),
                   createNode('LineChart', 'results-chart', {
-                    data: chartData(DEFAULT_SITE, PERIODS[1]),
+                    data: [],
                     height: 200,
                     yAxisLabel: 'pH',
                   }),
                   createNode('Text', 'results-trends-note', {
-                    text: 'Demo field observations of pH for the selected site and period.',
+                    text: 'Configured observations for the selected location and period.',
                     variant: 'caption',
                     emphasis: 'muted',
                   }),
@@ -199,7 +213,7 @@ export function createResultsFeature(): {
               ),
             ]),
             createNode('Text', 'results-updated', {
-              text: 'Last updated Apr 24, 2026 · 10:30 AM · static demo data, not a live feed',
+              text: 'Loading configured observations…',
               variant: 'caption',
               emphasis: 'muted',
             }),
@@ -218,7 +232,7 @@ export function createResultsFeature(): {
               query: {
                 kind: 'object',
                 fields: {
-                  'filter[location_id]': readState('uwmContext.locationId', 'riverside-park'),
+                  'filter[location_id]': readState('uwmContext.locationId', ''),
                   sort: literal('-measured_at'),
                 },
               },
@@ -234,20 +248,8 @@ export function createResultsFeature(): {
       site.bindings,
       createBinding('results-site-select', 'Select', {
         props: {
-          value: readState('results.site', 'riverside-park'),
-          options: {
-            kind: 'fallback',
-            value: {
-              kind: 'project',
-              source: {
-                capability: 'api.urban-water-monitor.location.list',
-                result: 'uwmResults.locations',
-                path: 'data',
-              },
-              fields: { value: 'id', label: 'name' },
-            },
-            fallback: literal(SITES.map(({ value, label }) => ({ value, label }))),
-          },
+          value: readState('results.site', ''),
+          options: liveLocationOptions(),
         },
         events: {
           valueChange: [
@@ -268,33 +270,95 @@ export function createResultsFeature(): {
       createBinding('results-filter', 'View', {
         props: { when: readState('results.showFilter', false) },
       }),
-      createBinding('results-status-badge', 'Badge', {
-        props: { children: siteField('assessment'), color: siteField('assessmentColor') },
-      }),
-      createBinding('results-status-copy', 'Text', { props: { text: siteField('status') } }),
+      {
+        'results-status-badge': {
+          componentId: 'results-status-badge',
+          componentType: 'Badge',
+          props: {
+            children: {
+              value: createLookup(
+                { kind: 'transform', value: liveObservations(), transforms: ['length'] },
+                [[0, literal('No data')]],
+                'Loaded',
+              ),
+              loading: { state: 'loading', value: literal('Loading') },
+              empty: { state: 'empty', value: literal('No data') },
+              error: { state: 'error', value: literal('Unavailable') },
+            },
+            color: { value: literal('neutral') },
+          },
+        },
+        'results-status-copy': {
+          componentId: 'results-status-copy',
+          componentType: 'Text',
+          props: {
+            text: {
+              value: literal('Configured observations for the selected location.'),
+              loading: { state: 'loading', value: literal('Loading configured observations…') },
+              empty: {
+                state: 'empty',
+                value: literal('No configured observations for this location.'),
+              },
+              error: {
+                state: 'error',
+                value: literal('Configured observations could not be loaded.'),
+              },
+            },
+          },
+        },
+      },
       createBinding('results-quality', 'View', { props: { when: showsMode('quality') } }),
       createBinding('results-trends', 'View', { props: { when: showsMode('trends') } }),
       createBinding('results-insights', 'View', { props: { when: showsMode('insights') } }),
       createBinding('results-chart', 'LineChart', {
         props: {
-          data: createLookup(
-            readState('results.site', 'riverside-park'),
-            SITES.map(
-              (option) =>
-                [
-                  option.value,
-                  createLookup(
-                    readState('results.period', '30d'),
-                    PERIODS.map((item) => [item.value, literal(chartData(option, item))] as const),
-                    chartData(option, PERIODS[1]),
-                  ),
-                ] as const,
-            ),
-            chartData(DEFAULT_SITE, PERIODS[1]),
-          ),
+          data: {
+            kind: 'project',
+            source: liveObservations(),
+            fields: { x: 'measured_at', y: 'value' },
+          },
         },
       }),
-      ...rows.map((row) => row.bindings),
+      createBinding('results-observation', 'Card', {
+        props: {
+          title: { capability: 'context.observation', path: 'parameter' },
+          eyebrow: { capability: 'context.observation', path: 'evidence_class' },
+          description: {
+            kind: 'string',
+            parts: [
+              { capability: 'context.observation', path: 'value' },
+              literal(' '),
+              { capability: 'context.observation', path: 'unit' },
+            ],
+          },
+        },
+      }),
+      {
+        'results-updated': {
+          componentId: 'results-updated',
+          componentType: 'Text',
+          props: {
+            text: {
+              value: {
+                kind: 'string',
+                parts: [
+                  { kind: 'transform', value: liveObservations(), transforms: ['length'] },
+                  literal(' configured observations'),
+                ],
+              },
+              loading: { state: 'loading', value: literal('Loading configured observations…') },
+              empty: {
+                state: 'empty',
+                value: literal('No configured observations are available.'),
+              },
+              error: {
+                state: 'error',
+                value: literal('Configured observations could not be loaded.'),
+              },
+            },
+          },
+        },
+      },
     ),
   };
 }
@@ -310,132 +374,4 @@ function showsMode(mode: 'quality' | 'trends' | 'insights'): BindingExpression {
     ],
     mode === 'quality',
   );
-}
-
-/*** Summarize one monitoring site's readings for the Results screen. */
-function toResultSite(site: DemoSite) {
-  const checks = MEASUREMENTS.map(({ key }) => isWithinRange(site, key));
-  const assessment = checks.includes(false)
-    ? { assessment: 'Attention', status: 'A measured value is outside the target range' }
-    : checks.includes(undefined)
-      ? {
-          assessment: 'Incomplete',
-          status: 'Measured values within target range; some were not measured',
-        }
-      : { assessment: 'Good', status: 'Within target range' };
-  return {
-    value: site.id,
-    label: site.name,
-    currentPh: site.ph ?? 7,
-    ph: formatReading(site, 'ph'),
-    turbidity: formatReading(site, 'turbidity'),
-    oxygen: formatReading(site, 'oxygen'),
-    nitrate: formatReading(site, 'nitrate'),
-    ...assessment,
-    assessmentColor: assessment.assessment === 'Good' ? 'success' : 'warning',
-  };
-}
-
-/*** Resolve one measurement, status or assessment for the selected site. */
-function siteField(
-  field: 'assessment' | 'assessmentColor' | 'status' | (typeof MEASUREMENTS)[number]['key'],
-): BindingExpression {
-  return createLookup(
-    readState('results.site', 'riverside-park'),
-    SITES.map((site) => [site.value, literal(site[field])] as const),
-    SITES[0]?.[field] ?? '',
-  );
-}
-
-/*** Say whether the selected site's reading is inside its reference range. */
-function rangeState(key: (typeof MEASUREMENTS)[number]['key']) {
-  const states = DEMO_SITES.filter((site) => site.kind === 'monitoring').map(
-    (site) => [site.id, isWithinRange(site, key) !== false] as const,
-  );
-  return {
-    children: createLookup(
-      readState('results.site', 'riverside-park'),
-      states.map(([id, within]) => [id, literal(within ? 'OK' : 'High')] as const),
-      'OK',
-    ),
-    color: createLookup(
-      readState('results.site', 'riverside-park'),
-      states.map(([id, within]) => [id, literal(within ? 'success' : 'warning')] as const),
-      'success',
-    ),
-  };
-}
-
-/*** Project one site's demo history onto the chart contract. */
-function chartData(site: Pick<ResultSite, 'currentPh'>, period: (typeof PERIODS)[number]) {
-  const offsets = PH_OFFSETS[period.value];
-  return period.points.map((x, index) => ({
-    x,
-    y: Math.round((site.currentPh + (offsets[index] ?? 0)) * 10) / 10,
-  }));
-}
-
-/*** Create one compact measurement row with value, range and provenance. */
-function createMeasurementRow(measurement: (typeof MEASUREMENTS)[number]): {
-  readonly node: UiNode;
-  readonly bindings: ComponentDataBindingRegistry;
-} {
-  const id = `results-${measurement.key}`;
-  return {
-    node: createNode('View', id, {}, [
-      createNode('View', `${id}-row`, { direction: 'row', align: 'center', gap: 's', py: 'xs' }, [
-        createNode('View', `${id}-name`, { flex: 1 }, [
-          createNode('Text', `${id}-label`, { text: measurement.label, weight: 'medium' }),
-          createNode('Text', `${id}-provenance`, {
-            text: measurement.provenance,
-            variant: 'caption',
-            emphasis: 'muted',
-          }),
-        ]),
-        createNode('View', `${id}-reading`, { flex: 1 }, [
-          createNode('Text', `${id}-value`, {
-            text: SITES[0]?.[measurement.key],
-            weight: 'bold',
-          }),
-          createNode('Text', `${id}-range`, {
-            text: `Target ${measurement.range}`,
-            variant: 'caption',
-          }),
-        ]),
-        createNode('View', `${id}-state`, {}, [
-          createNode('Badge', `${id}-badge`, {
-            children: 'OK',
-            color: 'success',
-            variant: 'soft',
-            size: 's',
-          }),
-        ]),
-      ]),
-      createNode('Divider', `${id}-divider`),
-    ]),
-    bindings: {
-      ...createBinding(id, 'View', {
-        props: {
-          when: createLookup(
-            readState('results.source', 'all'),
-            ['field', 'sensor', 'laboratory'].map(
-              (source) => [source, literal(source === measurement.source)] as const,
-            ),
-            true,
-          ),
-        },
-      }),
-      ...createBinding(`${id}-value`, 'Text', { props: { text: siteField(measurement.key) } }),
-      ...createBinding(`${id}-badge`, 'Badge', { props: rangeState(measurement.key) }),
-      ...createBinding(`${id}-state`, 'View', {
-        props: {
-          when: createLookup(
-            siteField(measurement.key),
-            [['No measurement', literal(false)]],
-            true,
-          ),
-        },
-      }),
-    },
-  };
 }

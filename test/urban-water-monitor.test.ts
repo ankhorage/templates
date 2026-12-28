@@ -76,11 +76,10 @@ test('Urban Water Monitor retains provenance and does not pass modelled context 
   ]);
 
   expect(results).toContain('not a verified pollution measurement');
-  for (const provenance of ['Field observation', 'Sensor measurement', 'Laboratory result']) {
-    expect(results).toContain(provenance);
-  }
-  expect(results).toContain('Dissolved Oxygen');
-  expect(results).toContain('not a live feed');
+  expect(JSON.stringify(manifest.dataBindings?.['results-observation'])).toContain(
+    'context.observation',
+  );
+  expect(results).toContain('Configured observations');
   expect(capture).toContain('not a sensor or laboratory measurement');
   expect(capture).toContain('becomes a laboratory result only');
 });
@@ -181,47 +180,37 @@ test('Urban Water Monitor filters events and campaigns from local state', () => 
   }
 });
 
-test('Urban Water Monitor marks the Results status incomplete when a site lacks a measurement', () => {
+test('Urban Water Monitor distinguishes loading, empty and error Results states without demo values', () => {
   const badge = urbanWaterMonitor().dataBindings?.['results-status-badge']?.props;
 
-  const lookup = (value: unknown) =>
-    new Map(
-      (value as { cases: { key: string; value: { value: string } }[] }).cases.map((entry) => [
-        entry.key,
-        entry.value.value,
-      ]),
-    );
-
-  expect(lookup(badge?.children?.value).get('riverside-park')).toBe('Good');
-  expect(lookup(badge?.children?.value).get('canal-lock')).toBe('Incomplete');
-  expect(lookup(badge?.children?.value).get('foundry-ditch')).toBe('Attention');
-  expect(lookup(badge?.color?.value).get('canal-lock')).toBe('warning');
+  expect(badge?.children).toMatchObject({
+    loading: { state: 'loading', value: { value: 'Loading' } },
+    empty: { state: 'empty', value: { value: 'No data' } },
+    error: { state: 'error', value: { value: 'Unavailable' } },
+  });
+  expect(JSON.stringify(badge?.children?.value)).toContain('uwmResults.observations');
 });
 
-test('Urban Water Monitor appends actually selected photos and repeats them as thumbnails', () => {
+test('Urban Water Monitor uploads selected evidence privately and persists only its returned reference', () => {
   const manifest = urbanWaterMonitor();
   const nodes = Object.values(manifest.screens)
     .filter(({ id }) => id === 'field-capture')
     .flatMap((screen) => flatten(screen.root));
 
   expect(
-    manifest.dataBindings?.['capture-add-photo']?.events?.valueChange?.[0]?.target,
+    manifest.dataBindings?.['capture-add-photo']?.events?.uploadRequest?.[1]?.target,
   ).toMatchObject({
-    capability: 'state.update',
-    input: {
-      path: { value: 'urbanWater.capture.photos' },
-      update: {
-        fields: {
-          kind: { value: 'append' },
-          value: { capability: 'uploader.valueChange', path: 'payload.value' },
-        },
-      },
-    },
+    capability: 'api.urban-water-monitor.projects.uwm.files.upload',
+    result: 'capture-evidence',
+    input: { body: { capability: 'uploader.uploadRequest', path: 'payload.asset' } },
   });
   expect(nodes.find(({ id }) => id === 'capture-photos')?.repeat).toMatchObject({
     itemAlias: 'photo',
     keyPath: 'uri',
   });
+  expect(JSON.stringify(manifest.dataBindings?.['capture-confirm'])).toContain(
+    'Private evidence reference:',
+  );
 });
 
 test('Urban Water Monitor requires a valid draft and persists it only after the report operation succeeds', () => {
@@ -293,6 +282,17 @@ test('Urban Water Monitor loads its community surfaces from declared records and
     { target: { input: { path: { value: 'urbanWater.results.site' } } } },
     { target: { input: { path: { value: 'urbanWater.uwmContext.locationId' } } } },
   ]);
+  const capabilities = manifest.requires?.capabilities ?? [];
+  expect(capabilities.map(({ capability }) => capability).join()).toBe(
+    'projects.uwm.events.candidates,projects.uwm.events.evidence,projects.uwm.files.download,projects.uwm.files.upload,projects.uwm.lab.import,projects.uwm.measurements.compare,projects.uwm.science.export',
+  );
+  expect(
+    capabilities.every(({ provider }) => provider?.packageName === '@ankhorage/projects'),
+  ).toBe(true);
+  expect(manifest.infra.environments.local.objectStorage).toEqual({
+    provider: 'supabase',
+    buckets: { media: true, 'uwm-report-evidence': true },
+  });
 });
 
 test('Urban Water Monitor creates a portable artifact with every referenced asset', () => {
@@ -309,7 +309,6 @@ function flatten(node: UiNode): UiNode[] {
   return [node, ...(node.children ?? []).flatMap(flatten)];
 }
 
-/** Return the target of one press binding from the composed UWM manifest. */
 function pressTarget(nodeId: string) {
   const binding = Object.values(urbanWaterMonitor().dataBindings ?? {}).find(
     ({ componentId }) => componentId === nodeId,
@@ -317,7 +316,6 @@ function pressTarget(nodeId: string) {
   return binding?.events?.press?.[0]?.target;
 }
 
-/** Return the declared loader capabilities for one screen without indexing its registry dynamically. */
 function screenLoaderCapabilities(
   manifest: ReturnType<typeof urbanWaterMonitor>,
   screenId: string,

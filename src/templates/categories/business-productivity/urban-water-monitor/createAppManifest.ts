@@ -18,6 +18,16 @@ import { createSiteDetailFeature } from './features/createSiteDetailFeature.js';
 import createScientificSamplingFeature from './features/scientific-sampling/createScientificSamplingFeature.js';
 import createLaboratoryFeature from './laboratory/createLaboratoryFeature.js';
 
+const PROJECTS_UWM_CAPABILITIES = [
+  'projects.uwm.events.candidates',
+  'projects.uwm.events.evidence',
+  'projects.uwm.files.download',
+  'projects.uwm.files.upload',
+  'projects.uwm.lab.import',
+  'projects.uwm.measurements.compare',
+  'projects.uwm.science.export',
+] as const;
+
 /*** Return the complete portable Urban Water Monitor demonstration manifest. */
 export default function createAppManifest(): AppManifest {
   return createValidatedManifest(manifest);
@@ -144,8 +154,23 @@ const manifest = {
   activeThemeMode: 'light',
   settings: { localization: { defaultLocale: 'en', locales: ['en'] } },
   state: { provider: 'legend', persistence: false },
+  requires: {
+    capabilities: PROJECTS_UWM_CAPABILITIES.map((capability) => ({
+      capability,
+      provider: { packageName: '@ankhorage/projects' },
+    })),
+  },
   infra: {
     ...structuredClone(BASE_INFRA),
+    environments: {
+      local: {
+        ...structuredClone(BASE_INFRA.environments.local),
+        objectStorage: {
+          provider: 'supabase',
+          buckets: { media: true, 'uwm-report-evidence': true },
+        },
+      },
+    },
     apis: {
       [database.api.id]: database.api,
       ...officialEnvironmentalDataSources.apis,

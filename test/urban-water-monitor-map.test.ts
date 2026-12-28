@@ -201,6 +201,15 @@ test('Urban Water Monitor derives every dashboard figure from its demo sites', (
   expect(nodes.get('dashboard-score-basis')?.props?.text).toContain('demo data');
 });
 
+test('Urban Water Monitor shares event and campaign selections with the community context', () => {
+  const bindings = urbanWaterMonitor().dataBindings;
+
+  expect(JSON.stringify(bindings?.['events-riverside'])).toContain('urbanWater.uwmContext.eventId');
+  expect(JSON.stringify(bindings?.['campaign-cleaner-rivers'])).toContain(
+    'urbanWater.uwmContext.campaignId',
+  );
+});
+
 function flatten(node: UiNode): UiNode[] {
   return [node, ...(node.children ?? []).flatMap(flatten)];
 }

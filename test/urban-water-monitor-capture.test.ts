@@ -31,6 +31,19 @@ function createCaptureHarness() {
             requests.push(request);
             return Promise.resolve({ ok: true, data: { id: 'saved-report' } });
           }
+          if (request.capability === 'api.urban-water-monitor.projects.uwm.files.upload') {
+            requests.push(request);
+            return Promise.resolve({
+              ok: true,
+              data: {
+                data: {
+                  checksum: 'sha256:evidence',
+                  media_type: 'image/jpeg',
+                  uri: 'uwm-file://private/report-evidence.jpg',
+                },
+              },
+            });
+          }
           if (request.capability !== 'navigator.navigate') {
             return Promise.resolve({ ok: false, diagnostics: [] });
           }
@@ -48,19 +61,24 @@ function createCaptureHarness() {
 
 test('Urban Water Monitor collects photos, gates review and saves the entered draft through the report operation', async () => {
   const { fire, read, requests, routes } = createCaptureHarness();
-  const photo = (uri: string) => ({ value: { kind: 'local', uri } });
+  const photo = (uri: string) => ({ asset: { kind: 'local', uri } });
 
-  await fire('capture-add-photo', 'uploader.valueChange', photo('file:///one.jpg'));
-  await fire('capture-add-photo', 'uploader.valueChange', photo('file:///two.jpg'));
+  await fire('capture-add-photo', 'uploader.uploadRequest', photo('file:///one.jpg'));
+  await fire('capture-add-photo', 'uploader.uploadRequest', photo('file:///two.jpg'));
   expect(read('capture.photos')).toEqual([
     { kind: 'local', uri: 'file:///one.jpg' },
     { kind: 'local', uri: 'file:///two.jpg' },
   ]);
+  expect(read('capture.evidence')).toEqual({
+    checksum: 'sha256:evidence',
+    media_type: 'image/jpeg',
+    uri: 'uwm-file://private/report-evidence.jpg',
+  });
 
   await fire('capture-review', 'button.press');
   await fire('capture-confirm', 'button.press');
   expect(routes).toEqual([]);
-  expect(requests).toEqual([]);
+  expect(requests).toHaveLength(2);
 
   await fire('capture-type', 'select.valueChange', { value: 'litter' });
   await fire('capture-notes', 'textInput.changeText', { value: 'Bottles by the drain' });
@@ -70,11 +88,19 @@ test('Urban Water Monitor collects photos, gates review and saves the entered dr
   expect(routes).toEqual(['/capture/review', '/capture/confirmed']);
   expect(requests).toMatchObject([
     {
+      capability: 'api.urban-water-monitor.projects.uwm.files.upload',
+      input: { body: { kind: 'local', uri: 'file:///one.jpg' } },
+    },
+    {
+      capability: 'api.urban-water-monitor.projects.uwm.files.upload',
+      input: { body: { kind: 'local', uri: 'file:///two.jpg' } },
+    },
+    {
       capability: 'api.urban-water-monitor.report.create',
       input: {
         body: {
           audience_role: 'citizen_scientist',
-          body: 'Location: Riverside Park\nMode: Observation\nDetails: Bottles by the drain\nTrust class: Field observation — not a sensor or laboratory measurement.',
+          body: 'Location: Riverside Park\nMode: Observation\nDetails: Bottles by the drain\nTrust class: Field observation — not a sensor or laboratory measurement.\nPrivate evidence reference: uwm-file://private/report-evidence.jpg',
           status: 'draft',
           title: 'Field capture: Litter / Debris',
         },
