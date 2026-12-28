@@ -1,4 +1,9 @@
-import type { ComponentDataBindingRegistry, ScreenRegistry, UiNode } from '@ankhorage/contracts';
+import type {
+  BindingExpression,
+  ComponentDataBindingRegistry,
+  ScreenRegistry,
+  UiNode,
+} from '@ankhorage/contracts';
 
 import { createBinding } from '../utils/createBinding.js';
 import { createDetailHeader } from '../utils/createDetailHeader.js';
@@ -17,6 +22,10 @@ const ENTRIES = [
   { id: 'profile-saved', label: 'Saved Locations', icon: 'pin', route: '/profile/locations' },
   { id: 'profile-events', label: 'My Events', icon: 'calendar', route: '/events' },
   { id: 'profile-campaigns', label: 'Campaigns', icon: 'campaigns', route: '/campaigns' },
+  { id: 'profile-data', label: 'Data sources', icon: 'reports', route: '/data' },
+  { id: 'profile-monitoring', label: 'Event monitoring', icon: 'calendar', route: '/monitoring' },
+  { id: 'profile-catchments', label: 'Catchments', icon: 'pin', route: '/catchments' },
+  { id: 'profile-science', label: 'Scientific workflows', icon: 'sample', route: '/science' },
   {
     id: 'profile-notifications',
     label: 'Notifications',
@@ -202,7 +211,7 @@ function createListEntry(id: string, label: string, icon: string, route: string)
   };
 }
 
-/*** List the reports actually queued in this session. */
+/*** List reports returned by the declared internal report operation. */
 function createReportsPage() {
   const header = createDetailHeader('profile-reports-page', 'My Reports', '/profile');
   const results = createPressAction({
@@ -211,55 +220,95 @@ function createReportsPage() {
     props: { children: 'View water quality results', variant: 'soft', size: 'l' },
     actions: [createNavigateAction('/results')],
   });
-  const queue = readState('capture.queue', []);
+  const reports: BindingExpression = {
+    kind: 'fallback' as const,
+    value: {
+      capability: 'api.urban-water-monitor.report.list',
+      result: 'uwmProfile.reports',
+      path: 'data',
+    },
+    fallback: literal([]),
+  };
   return {
-    screen: createPage(
-      {
-        id: 'profile-reports-page',
-        title: 'My Reports',
-        description: 'Reports queued in this app session.',
-      },
-      [
-        header.node,
+    screen: {
+      ...createPage(
         {
-          ...createNode('View', 'profile-queue', { gap: 's' }, [
-            createNode('Card', 'profile-queued-report', { compact: true }),
-          ]),
-          repeat: { source: queue, itemAlias: 'report' },
+          id: 'profile-reports-page',
+          title: 'My Reports',
+          description: 'Reports returned by the configured internal data operation.',
         },
-        createNode('View', 'profile-queue-empty', { when: true }, [
-          createNode('EmptyState', 'profile-queue-empty-state', {
-            title: 'No queued reports',
-            description: 'Reports you queue from the Report tab appear here.',
+        [
+          header.node,
+          {
+            ...createNode('View', 'profile-queue', { gap: 's' }, [
+              createNode('Card', 'profile-queued-report', { compact: true }),
+            ]),
+            repeat: { source: reports, itemAlias: 'report' },
+          },
+          createNode('View', 'profile-queue-empty', { when: true }, [
+            createNode('EmptyState', 'profile-queue-empty-state', {
+              title: 'No reports yet',
+              description: 'Saved reports appear here after the service returns them.',
+            }),
+          ]),
+          createNode('Text', 'profile-reports-status', {
+            text: 'Loading reports…',
+            variant: 'caption',
+            emphasis: 'muted',
           }),
-        ]),
-        results.node,
+          results.node,
+        ],
+      ),
+      dataLoaders: [
+        {
+          capability: 'api.urban-water-monitor.report.list',
+          result: 'uwmProfile.reports',
+          input: { query: { kind: 'object', fields: { sort: literal('-id') } } },
+        },
       ],
-    ),
+    },
     bindings: {
       ...header.bindings,
       ...results.bindings,
       ...createBinding('profile-queued-report', 'Card', {
         props: {
-          title: { capability: 'context.report', path: 'type' },
-          eyebrow: { capability: 'context.report', path: 'location' },
+          title: { capability: 'context.report', path: 'title' },
+          eyebrow: { capability: 'context.report', path: 'audience_role' },
           description: { capability: 'context.report', path: 'status' },
         },
       }),
       ...createBinding('profile-queue-empty', 'View', {
         props: {
           when: createLookup(
-            { kind: 'transform', value: queue, transforms: ['length'] },
+            { kind: 'transform', value: reports, transforms: ['length'] },
             [[0, literal(true)]],
             false,
           ),
         },
       }),
+      'profile-reports-status': {
+        componentId: 'profile-reports-status',
+        componentType: 'Text',
+        props: {
+          text: {
+            value: {
+              kind: 'string',
+              parts: [
+                { kind: 'transform', value: reports, transforms: ['length'] },
+                literal(' reports loaded'),
+              ],
+            },
+            loading: { state: 'loading', value: literal('Loading reports…') },
+            empty: { state: 'empty', value: literal('No saved reports.') },
+            error: { state: 'error', value: literal('Reports could not be loaded.') },
+          },
+        },
+      },
     } satisfies ComponentDataBindingRegistry,
   };
 }
 
-/*** Offer the saved demo sites as shortcuts into their results. */
+/*** Offer the saved demo sites as explicitly labelled demonstration shortcuts. */
 function createLocationsPage() {
   const header = createDetailHeader('profile-locations', 'Saved Locations', '/profile');
   const sites = [
@@ -278,7 +327,11 @@ function createLocationsPage() {
   );
   return {
     screen: createPage(
-      { id: 'profile-locations', title: 'Saved Locations', description: 'Demo monitoring sites.' },
+      {
+        id: 'profile-locations',
+        title: 'Saved Locations',
+        description: 'Explicit demonstration monitoring sites.',
+      },
       [header.node, ...sites.map((site) => site.node)],
     ),
     bindings: Object.assign({}, header.bindings, ...sites.map((site) => site.bindings)),
@@ -337,14 +390,18 @@ function createPreferencesPage() {
   const location = createPreferenceSwitch(
     'privacy-location',
     'privacy.shareLocation',
-    'Include location in queued reports',
+    'Include location in saved reports',
     true,
   );
   const clear = createPressAction({
     type: 'Button',
     id: 'privacy-clear',
-    props: { children: 'Delete queued reports', variant: 'outline', color: 'danger' },
-    actions: [createSetStateAction('capture.queue', literal([]))],
+    props: { children: 'Clear local capture draft', variant: 'outline', color: 'danger' },
+    actions: [
+      createSetStateAction('capture.type', literal('')),
+      createSetStateAction('capture.notes', literal('')),
+      createSetStateAction('capture.photos', literal([])),
+    ],
   });
   return {
     screen: createPage(

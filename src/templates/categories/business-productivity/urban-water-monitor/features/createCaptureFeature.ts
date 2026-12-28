@@ -55,7 +55,7 @@ const TRUST = {
 const MODES = ['observation', 'issue', 'sample'] as const;
 const MODE_LABELS = { observation: 'Observation', issue: 'Issue', sample: 'Sample' } as const;
 
-/*** Build field capture, review and local confirmation from app-owned form state. */
+/*** Build field capture, review and persisted report submission from app-owned form state. */
 export function createCaptureFeature(): {
   readonly screens: ScreenRegistry;
   readonly bindings: ComponentDataBindingRegistry;
@@ -132,13 +132,108 @@ function locationField(field: 'label' | 'address'): BindingExpression {
   );
 }
 
-/*** Reset the draft after it was queued or when the user starts over. */
+/*** Include the chosen location in a report only when the local privacy choice permits it. */
+function reportLocation(): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: readState('privacy.shareLocation', true),
+    cases: [{ key: false, value: literal('Location withheld') }],
+    fallback: locationField('label'),
+  };
+}
+
+/*** Reset a completed capture only when the reporter explicitly starts another report. */
 function resetDraft(): readonly EventBinding[] {
   return [
     createSetStateAction('capture.type', literal('')),
     createSetStateAction('capture.notes', literal('')),
     createSetStateAction('capture.photos', literal([])),
+    createSetStateAction('capture.evidence', literal([])),
+    createSetStateAction('capture.reportId', literal('')),
+    createSetStateAction('capture.evidenceLinks', literal({})),
+    createSetStateAction('capture.evidenceLinkHistory', literal([])),
+    createSetStateAction('capture.evidenceReconciliation', literal({})),
     createSetStateAction('capture.attempted', literal(false)),
+  ];
+}
+
+/*** Read the confirmed report identifier; it is never inferred from local form content. */
+function reportId(): BindingExpression {
+  return readState('capture.reportId', '');
+}
+
+/*** Read private evidence references returned by the configured upload host. */
+function uploadedEvidence(): BindingExpression {
+  return readState('capture.evidence', []);
+}
+
+/*** Reference an aggregate evidence-link result retained by the Runtime event dispatcher. */
+function evidenceLinkResult(slot = 'capture-evidence-links'): BindingExpression {
+  return {
+    capability: 'api.urban-water-monitor.media.create',
+    result: slot,
+  };
+}
+
+/*** Select only outcomes whose status has a safe, explicit retry meaning. */
+function evidenceOutcomes(status: 'error' | 'unattempted' | 'unknown'): BindingExpression {
+  return {
+    kind: 'filter',
+    source: readState('capture.evidenceLinks.outcomes', []),
+    rules: [{ path: 'status', value: literal(status) }],
+  };
+}
+
+/*** Build an ordered Media write for already private evidence and the confirmed report id. */
+function createEvidenceLinkWrite(
+  source: BindingExpression,
+  result: string,
+  itemPath = '',
+): EventBinding {
+  return {
+    target: {
+      source,
+      result,
+      item: {
+        capability: 'api.urban-water-monitor.media.create',
+        input: {
+          body: {
+            kind: 'object',
+            fields: {
+              subject_collection: literal('uwm_reports'),
+              subject_id: reportId(),
+              uri: { capability: 'runtime.repeat.item', path: `${itemPath}uri` },
+              media_type: { capability: 'runtime.repeat.item', path: `${itemPath}media_type` },
+              checksum: { capability: 'runtime.repeat.item', path: `${itemPath}checksum` },
+              captured_at: {
+                capability: 'runtime.repeat.item',
+                path: `${itemPath}captured_at`,
+              },
+            },
+          },
+        },
+      },
+    },
+  };
+}
+
+/*** Retain the latest outcome and append it to the immutable local attempt history. */
+function retainEvidenceLinkResult(result: string): readonly EventBinding[] {
+  const value = evidenceLinkResult(result);
+  return [
+    createSetStateAction('capture.evidenceLinks', value),
+    {
+      target: {
+        capability: 'state.update',
+        input: {
+          path: literal('urbanWater.capture.evidenceLinkHistory'),
+          update: {
+            kind: 'object',
+            fields: { kind: literal('append'), value },
+          },
+        },
+      },
+    },
   ];
 }
 
@@ -197,7 +292,8 @@ function createFormScreen() {
       {
         id: 'field-capture',
         title: 'Report / Capture',
-        description: 'A local-only report with explicit trust classes.',
+        description:
+          'A report saved through the configured internal data operation with explicit trust classes.',
       },
       [
         createHeader('field-capture', 'Report / Capture', restart.node),
@@ -289,6 +385,21 @@ function createFormScreen() {
         },
       }),
       ...location.bindings,
+      ...createBinding('capture-location', 'Select', {
+        props: { value: readState('capture.location', 'riverside-park') },
+        events: {
+          valueChange: [
+            createSetStateAction('capture.location', {
+              capability: 'select.valueChange',
+              path: 'payload.value',
+            }),
+            createSetStateAction('uwmContext.locationId', {
+              capability: 'select.valueChange',
+              path: 'payload.value',
+            }),
+          ],
+        },
+      }),
       ...createBinding('capture-type', 'Select', {
         props: {
           value: readState('capture.type', ''),
@@ -336,7 +447,7 @@ function createFormScreen() {
       ...createBinding('capture-address', 'Text', { props: { text: locationField('address') } }),
       ...createBinding('capture-add-photo', 'Uploader', {
         events: {
-          valueChange: [
+          uploadRequest: [
             {
               target: {
                 capability: 'state.update',
@@ -346,10 +457,63 @@ function createFormScreen() {
                     kind: 'object',
                     fields: {
                       kind: literal('append'),
-                      value: { capability: 'uploader.valueChange', path: 'payload.value' },
+                      value: { capability: 'uploader.uploadRequest', path: 'payload.asset' },
                     },
                   },
                 },
+              },
+            },
+            {
+              target: {
+                capability: 'api.urban-water-monitor.projects.uwm.files.upload',
+                result: 'capture-evidence',
+                input: { body: { capability: 'uploader.uploadRequest', path: 'payload.asset' } },
+              },
+            },
+            {
+              target: {
+                capability: 'state.update',
+                input: {
+                  path: literal('urbanWater.capture.evidence'),
+                  update: {
+                    kind: 'object',
+                    fields: {
+                      kind: literal('append'),
+                      value: {
+                        kind: 'object',
+                        fields: {
+                          uri: {
+                            capability: 'api.urban-water-monitor.projects.uwm.files.upload',
+                            result: 'capture-evidence',
+                            path: 'data.uri',
+                          },
+                          media_type: {
+                            capability: 'api.urban-water-monitor.projects.uwm.files.upload',
+                            result: 'capture-evidence',
+                            path: 'data.media_type',
+                          },
+                          checksum: {
+                            capability: 'api.urban-water-monitor.projects.uwm.files.upload',
+                            result: 'capture-evidence',
+                            path: 'data.checksum',
+                          },
+                          captured_at: {
+                            capability: 'uploader.uploadRequest',
+                            path: 'payload.asset.createdAt',
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+              when: {
+                source: {
+                  capability: 'api.urban-water-monitor.projects.uwm.files.upload',
+                  result: 'capture-evidence',
+                  path: 'data.uri',
+                },
+                operator: 'exists',
               },
             },
           ],
@@ -399,67 +563,98 @@ function createFormScreen() {
 function createReviewScreen() {
   const header = createDetailHeader('capture-review', 'Review report', '/capture');
   const ready = createLookup(validation(), [['ok', literal(true)]], false);
-  const record: BindingExpression = {
-    kind: 'object',
-    fields: {
-      mode: captureMode(),
-      type: typeLabel(),
-      location: {
-        kind: 'lookup',
-        source: readState('privacy.shareLocation', true),
-        cases: [{ key: false, value: literal('Location withheld') }],
-        fallback: locationField('label'),
-      },
-      notes: readState('capture.notes', ''),
-      photos: readState('capture.photos', []),
-      trust: byMode(TRUST),
-      status: literal('Queued on this device — not submitted'),
-    },
-  };
   const confirm = createPressAction({
     type: 'Button',
     id: 'capture-confirm',
-    props: { children: 'Queue report on this device', variant: 'solid', size: 'l' },
+    props: { children: 'Save report', variant: 'solid', size: 'l' },
     actions: [
       {
-        when: { source: validation(), operator: 'eq', value: literal('ok') },
+        when: {
+          source: {
+            kind: 'lookup',
+            source: validation(),
+            cases: [{ key: 'ok', value: reportId() }],
+            fallback: literal('already-invalid'),
+          },
+          operator: 'eq',
+          value: literal(''),
+        },
         target: {
-          capability: 'state.update',
+          capability: 'api.urban-water-monitor.report.create',
           input: {
-            path: literal('urbanWater.capture.queue'),
-            update: {
+            body: {
               kind: 'object',
               fields: {
-                kind: literal('append'),
-                value: record,
+                title: {
+                  kind: 'string',
+                  parts: [literal('Field capture: '), typeLabel()],
+                },
+                body: {
+                  kind: 'string',
+                  parts: [
+                    literal('Location: '),
+                    reportLocation(),
+                    literal('\nMode: '),
+                    byMode(MODE_LABELS),
+                    literal('\nDetails: '),
+                    readState('capture.notes', ''),
+                    literal('\nTrust class: '),
+                    byMode(TRUST),
+                  ],
+                },
+                status: literal('draft'),
+                audience_role: literal('citizen_scientist'),
               },
             },
           },
-          result: 'queued-report',
+          result: 'capture-report',
         },
       },
-      // Leave the review before clearing the draft it is showing.
-      ...[createNavigateAction('/capture/confirmed'), ...resetDraft()].map(
-        (action): EventBinding => ({
-          ...action,
-          when: {
-            source: { capability: 'state.update', result: 'queued-report' },
-            operator: 'exists',
+      {
+        target: {
+          capability: 'state.set',
+          input: {
+            path: literal('urbanWater.capture.reportId'),
+            value: {
+              capability: 'api.urban-water-monitor.report.create',
+              result: 'capture-report',
+              path: 'id',
+            },
           },
-        }),
-      ),
+        },
+        when: {
+          source: {
+            capability: 'api.urban-water-monitor.report.create',
+            result: 'capture-report',
+            path: 'id',
+          },
+          operator: 'exists',
+        },
+      },
+      {
+        ...createEvidenceLinkWrite(uploadedEvidence(), 'capture-evidence-links'),
+        when: { source: reportId(), operator: 'neq' as const, value: literal('') },
+      },
+      ...retainEvidenceLinkResult('capture-evidence-links').map((action) => ({
+        ...action,
+        when: { source: evidenceLinkResult(), operator: 'exists' as const },
+      })),
+      {
+        ...createNavigateAction('/capture/confirmed'),
+        when: { source: reportId(), operator: 'neq' as const, value: literal('') },
+      },
     ],
   });
   return {
     screen: createPage(
-      { id: 'capture-review', title: 'Review report', description: 'Check before queueing.' },
+      { id: 'capture-review', title: 'Review report', description: 'Check before saving.' },
       [
         header.node,
         createNode('View', 'capture-review-ready', { when: false, gap: 's' }, [
           createNode('DescriptionList', 'capture-review-facts', { dividers: true, items: [] }),
           photoThumbnails('capture-review-photos'),
           createNode('Text', 'capture-review-copy', {
-            text: 'Queueing keeps the report in this app session only. Nothing is sent, and it is cleared when the app closes.',
+            text: 'Saving creates one draft report, then links every privately stored evidence file to its confirmed report id.',
             variant: 'bodySmall',
           }),
           confirm.node,
@@ -515,7 +710,7 @@ function createReviewScreen() {
   };
 }
 
-/*** Create the truthful local-queue confirmation. */
+/*** Create the truthful persistence confirmation. */
 function createConfirmedScreen() {
   const home = createPressAction({
     type: 'Button',
@@ -526,27 +721,129 @@ function createConfirmedScreen() {
   const reports = createPressAction({
     type: 'Button',
     id: 'capture-confirmed-reports',
-    props: { children: 'View queued reports', variant: 'soft', size: 'l' },
+    props: { children: 'View my reports', variant: 'soft', size: 'l' },
     actions: [createNavigateAction('/profile/reports')],
   });
+  const reconcile = createPressAction({
+    type: 'Button',
+    id: 'capture-confirmed-reconcile',
+    props: { children: 'Reconcile unconfirmed evidence', variant: 'outline', size: 'l' },
+    actions: [
+      {
+        target: {
+          capability: 'api.urban-water-monitor.media.list',
+          result: 'capture-evidence-reconciliation',
+          input: {
+            'filter[subject_collection]': literal('uwm_reports'),
+            'filter[subject_id]': reportId(),
+          },
+        },
+        when: { source: reportId(), operator: 'neq', value: literal('') },
+      },
+      {
+        target: {
+          capability: 'state.set',
+          input: {
+            path: literal('urbanWater.capture.evidenceReconciliation'),
+            value: {
+              capability: 'api.urban-water-monitor.media.list',
+              result: 'capture-evidence-reconciliation',
+            },
+          },
+        },
+        when: {
+          source: {
+            capability: 'api.urban-water-monitor.media.list',
+            result: 'capture-evidence-reconciliation',
+          },
+          operator: 'exists',
+        },
+      },
+    ],
+  });
+  const retry = (id: string, status: 'error' | 'unattempted') =>
+    createPressAction({
+      type: 'Button',
+      id,
+      props: {
+        children:
+          status === 'error' ? 'Retry failed evidence links' : 'Retry unattempted evidence links',
+        variant: 'outline',
+        size: 'l',
+      },
+      actions: [
+        createEvidenceLinkWrite(
+          evidenceOutcomes(status),
+          `capture-evidence-retry-${status}`,
+          'item.',
+        ),
+        ...retainEvidenceLinkResult(`capture-evidence-retry-${status}`).map((action) => ({
+          ...action,
+          when: {
+            source: evidenceLinkResult(`capture-evidence-retry-${status}`),
+            operator: 'exists' as const,
+          },
+        })),
+      ],
+    });
+  const retryFailed = retry('capture-confirmed-retry-failed', 'error');
+  const retryUnattempted = retry('capture-confirmed-retry-unattempted', 'unattempted');
   return {
     screen: createPage(
       {
         id: 'capture-confirmed',
-        title: 'Report queued',
-        description: 'Held locally; nothing is transmitted.',
+        title: 'Report saved',
+        description:
+          'The configured report service accepted a draft. No laboratory result was created.',
       },
       [
         createNode('Card', 'capture-confirmed-card', {
-          title: 'Report queued on this device',
+          title: 'Draft report saved',
           description:
-            'It was not submitted or transmitted and no laboratory result was created. It is cleared when the app closes.',
+            'The service accepted this draft report. Private evidence is linked only when each Media write is confirmed; no laboratory result was created.',
           tone: 'subtle',
         }),
+        createNode('Text', 'capture-confirmed-evidence-status', { text: '', variant: 'bodySmall' }),
+        reconcile.node,
+        retryFailed.node,
+        retryUnattempted.node,
         reports.node,
         home.node,
       ],
     ),
-    bindings: { ...home.bindings, ...reports.bindings },
+    bindings: {
+      ...home.bindings,
+      ...reports.bindings,
+      ...reconcile.bindings,
+      ...retryFailed.bindings,
+      ...retryUnattempted.bindings,
+      ...createBinding('capture-confirmed-evidence-status', 'Text', {
+        props: {
+          text: {
+            kind: 'lookup',
+            source: readState('capture.evidenceLinks.status', 'empty'),
+            cases: [
+              { key: 'success', value: literal('Every selected evidence link was confirmed.') },
+              { key: 'empty', value: literal('No privately stored evidence was selected.') },
+              {
+                key: 'partial',
+                value: literal(
+                  'Some evidence links were confirmed. Retry only the listed failures.',
+                ),
+              },
+              {
+                key: 'error',
+                value: literal(
+                  'No evidence link was confirmed. Retry failed or unattempted links.',
+                ),
+              },
+            ],
+            fallback: literal(
+              'An evidence-link result is unconfirmed. Reconcile it before deciding whether another write is safe.',
+            ),
+          },
+        },
+      }),
+    },
   };
 }

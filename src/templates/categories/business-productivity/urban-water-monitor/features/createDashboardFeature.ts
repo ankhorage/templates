@@ -1,4 +1,5 @@
 import type {
+  BindingExpression,
   ComponentDataBindingRegistry,
   EventBinding,
   ScreenRegistry,
@@ -18,6 +19,15 @@ import { readState } from '../utils/readState.js';
 import { summarizeDemoSites } from '../utils/summarizeDemoSites.js';
 
 const SUMMARY = summarizeDemoSites();
+
+/*** Read one collection returned by a dashboard loader without substituting demonstration records. */
+function loadedRows(capability: `${string}.${string}`, result: string): BindingExpression {
+  return {
+    kind: 'fallback',
+    value: { capability, result, path: 'data' },
+    fallback: literal([]),
+  };
+}
 
 const ACTIVITIES = [
   {
@@ -74,65 +84,94 @@ export function createDashboardFeature(): {
   const header = createDetailHeader('activity', 'Recent Activity', '/');
   return {
     screens: {
-      dashboard: createPage(
-        {
-          id: 'dashboard',
-          title: 'Good morning, Taylor',
-          description: 'Operational summary of the local demo dataset.',
-        },
-        [
-          createNode('View', 'dashboard-greeting', { gap: 'xs' }, [
-            createNode(
-              'View',
-              'dashboard-greeting-row',
-              { direction: 'row', align: 'center', gap: 's' },
-              [
-                createNode('Heading', 'dashboard-title', {
-                  text: 'Good morning, Taylor',
-                  level: 1,
-                  size: 'h3',
-                }),
-                createNode('Icon', 'dashboard-sun', {
-                  source: { mediaId: 'uwm-icon-sun' },
-                  size: 22,
-                  color: 'warning',
-                }),
-              ],
-            ),
-            createNode('Text', 'dashboard-lead', {
-              text: 'Clean water. Stronger cities.',
-              variant: 'bodySmall',
+      dashboard: {
+        ...createPage(
+          {
+            id: 'dashboard',
+            title: 'Good morning, Taylor',
+            description: 'Operational summary of the local demo dataset.',
+          },
+          [
+            createNode('View', 'dashboard-greeting', { gap: 'xs' }, [
+              createNode(
+                'View',
+                'dashboard-greeting-row',
+                { direction: 'row', align: 'center', gap: 's' },
+                [
+                  createNode('Heading', 'dashboard-title', {
+                    text: 'Good morning, Taylor',
+                    level: 1,
+                    size: 'h3',
+                  }),
+                  createNode('Icon', 'dashboard-sun', {
+                    source: { mediaId: 'uwm-icon-sun' },
+                    size: 22,
+                    color: 'warning',
+                  }),
+                ],
+              ),
+              createNode('Text', 'dashboard-lead', {
+                text: 'Clean water. Stronger cities.',
+                variant: 'bodySmall',
+                emphasis: 'muted',
+              }),
+            ]),
+            createNode('Text', 'dashboard-live-locations', {
+              text: 'Loading configured locations…',
+              variant: 'caption',
               emphasis: 'muted',
             }),
-          ]),
-          health.node,
-          createNode(
-            'View',
-            'dashboard-kpis',
-            { direction: 'row', gap: 's', align: 'stretch' },
-            kpis.map((kpi) => kpi.node),
-          ),
-          createNode(
-            'View',
-            'dashboard-activity-header',
-            { direction: 'row', align: 'center', justify: 'space-between', gap: 's' },
-            [
-              createNode('Heading', 'dashboard-activity', {
-                text: 'Recent Activity',
-                level: 2,
-                size: 'h5',
-              }),
-              viewAll.node,
-            ],
-          ),
-          createNode(
-            'View',
-            'dashboard-activity-list',
-            {},
-            recent.map((row) => row.node),
-          ),
+            health.node,
+            createNode(
+              'View',
+              'dashboard-kpis',
+              { direction: 'row', gap: 's', align: 'stretch' },
+              kpis.map((kpi) => kpi.node),
+            ),
+            createNode(
+              'View',
+              'dashboard-activity-header',
+              { direction: 'row', align: 'center', justify: 'space-between', gap: 's' },
+              [
+                createNode('Heading', 'dashboard-activity', {
+                  text: 'Recent Activity',
+                  level: 2,
+                  size: 'h5',
+                }),
+                viewAll.node,
+              ],
+            ),
+            createNode(
+              'View',
+              'dashboard-activity-list',
+              {},
+              recent.map((row) => row.node),
+            ),
+          ],
+        ),
+        dataLoaders: [
+          {
+            capability: 'api.urban-water-monitor.location.list',
+            result: 'uwmDashboard.locations',
+            input: { query: { kind: 'object', fields: { sort: literal('name') } } },
+          },
+          {
+            capability: 'api.urban-water-monitor.environmental_observation.list',
+            result: 'uwmDashboard.observations',
+            input: { query: { kind: 'object', fields: { sort: literal('-measured_at') } } },
+          },
+          {
+            capability: 'api.urban-water-monitor.event.list',
+            result: 'uwmDashboard.events',
+            input: { query: { kind: 'object', fields: { sort: literal('-started_at') } } },
+          },
+          {
+            capability: 'api.urban-water-monitor.campaign.list',
+            result: 'uwmDashboard.campaigns',
+            input: { query: { kind: 'object', fields: { sort: literal('name') } } },
+          },
         ],
-      ),
+      },
       activity: createPage(
         { id: 'activity', title: 'Recent Activity', description: 'All demo activity records.' },
         [header.node, ...history.map((row) => row.node)],
@@ -146,6 +185,60 @@ export function createDashboardFeature(): {
       ...kpis.map((kpi) => kpi.bindings),
       ...recent.map((row) => row.bindings),
       ...history.map((row) => row.bindings),
+      {
+        'dashboard-live-locations': {
+          componentId: 'dashboard-live-locations',
+          componentType: 'Text',
+          props: {
+            text: {
+              value: {
+                kind: 'string',
+                parts: [
+                  {
+                    kind: 'transform',
+                    value: loadedRows(
+                      'api.urban-water-monitor.location.list',
+                      'uwmDashboard.locations',
+                    ),
+                    transforms: ['length'],
+                  },
+                  literal(' locations · '),
+                  {
+                    kind: 'transform',
+                    value: loadedRows(
+                      'api.urban-water-monitor.environmental_observation.list',
+                      'uwmDashboard.observations',
+                    ),
+                    transforms: ['length'],
+                  },
+                  literal(' observations · '),
+                  {
+                    kind: 'transform',
+                    value: loadedRows('api.urban-water-monitor.event.list', 'uwmDashboard.events'),
+                    transforms: ['length'],
+                  },
+                  literal(' events · '),
+                  {
+                    kind: 'transform',
+                    value: loadedRows(
+                      'api.urban-water-monitor.campaign.list',
+                      'uwmDashboard.campaigns',
+                    ),
+                    transforms: ['length'],
+                  },
+                  literal(' campaigns'),
+                ],
+              },
+              loading: { state: 'loading', value: literal('Loading configured locations…') },
+              empty: { state: 'empty', value: literal('No configured locations are available.') },
+              error: {
+                state: 'error',
+                value: literal('Configured locations could not be loaded.'),
+              },
+            },
+          },
+        },
+      },
     ),
     routes: [{ name: 'activity', path: '/activity', screenId: 'activity' }],
   };

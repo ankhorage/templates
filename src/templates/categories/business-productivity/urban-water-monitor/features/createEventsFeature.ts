@@ -140,7 +140,10 @@ export function createEventsFeature(): {
       type: 'Pressable',
       id: event.slug === 'riverside-clean-up' ? 'events-riverside' : `${id}-open`,
       props: { accessibilityLabel: `Open ${event.title}` },
-      actions: [createNavigateAction(`/events/${event.slug}`)],
+      actions: [
+        createSetStateAction('uwmContext.eventId', literal(event.slug)),
+        createNavigateAction(`/events/${event.slug}`),
+      ],
       children: [
         createNode('View', `${id}-row`, { direction: 'row', gap: 'm', align: 'center', py: 's' }, [
           createNode('Image', `${id}-image`, {

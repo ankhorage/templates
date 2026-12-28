@@ -27,7 +27,7 @@ function createInput(formId: string, field: LabField): UiNode {
     type,
     props:
       type === 'TextInput'
-        ? { placeholder: label, accessibilityLabel: label, value: '' }
+        ? { placeholder: label, value: '' }
         : { label, ...(field.options === undefined ? {} : { options: field.options }) },
   };
 }
