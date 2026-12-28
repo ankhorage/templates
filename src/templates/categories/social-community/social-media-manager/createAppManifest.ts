@@ -1311,7 +1311,6 @@ function action(
       ...(options.leadingIcon === undefined ? {} : { leadingIcon: options.leadingIcon }),
       ...(options.trailingIcon === undefined ? {} : { trailingIcon: options.trailingIcon }),
     },
-    style: { minHeight: 44 },
   };
 }
 
@@ -1324,25 +1323,18 @@ function card(
   return {
     id,
     type: 'Card',
-    props,
+    props: { padding: 'm', radius: 'm', ...props },
     children: [...children],
-    style: { borderRadius: 12, padding: 16, gap: 12 },
   };
 }
 
 /*** Create one vertical or horizontal layout region. */
-function view(
-  id: string,
-  props: Record<string, unknown>,
-  children: readonly UiNode[],
-  style?: Record<string, number | string>,
-): UiNode {
+function view(id: string, props: Record<string, unknown>, children: readonly UiNode[]): UiNode {
   return {
     id,
     type: 'View',
     props,
     children: [...children],
-    ...(style === undefined ? {} : { style }),
   };
 }
 
@@ -1428,15 +1420,10 @@ function destinationCard(id: string, label: string, description: string): UiNode
             source: { mediaId: `social-manager-${id}-art` },
           },
         },
-        view(
-          `${id}-labels`,
-          { gap: 'xs' },
-          [
-            createHeadingNode(`${id}-title`, label, 3),
-            copy(`${id}-description`, description, 'bodySmall', { emphasis: 'muted' }),
-          ],
-          { flex: 1, minWidth: 0 },
-        ),
+        view(`${id}-labels`, { gap: 'xs', flex: 1, minWidth: 0 }, [
+          createHeadingNode(`${id}-title`, label, 3),
+          copy(`${id}-description`, description, 'bodySmall', { emphasis: 'muted' }),
+        ]),
         svgIcon(`${id}-chevron`, 'social-manager-chevron-icon', 20, 'primary'),
       ]),
     ],
@@ -1450,20 +1437,15 @@ function workspaceRoot(
   props: Record<string, unknown>,
   children: readonly UiNode[],
 ): UiNode {
-  return view(
-    `${id}-root`,
-    {},
-    [
-      appBar,
-      {
-        id: `${id}-screen`,
-        type: 'Screen',
-        props: { ...props, safeArea: ['left', 'right', 'bottom'] },
-        children: [...children],
-      },
-    ],
-    { flex: 1, minHeight: 0 },
-  );
+  return view(`${id}-root`, { flex: 1, minHeight: 0 }, [
+    appBar,
+    {
+      id: `${id}-screen`,
+      type: 'Screen',
+      props: { ...props, safeArea: ['left', 'right', 'bottom'] },
+      children: [...children],
+    },
+  ]);
 }
 
 /*** Head a More child with a way back on the widths where primary navigation only offers More. */
@@ -1485,25 +1467,20 @@ function moreChildRoot(
       ],
     },
   };
-  return view(
-    `${id}-root`,
-    {},
-    [
-      view(`${id}-header`, {}, [
-        view(`${id}-header-compact`, { when: { base: true, lg: false } }, [backBar]),
-        view(`${id}-header-wide`, { when: { base: false, lg: true } }, [
-          workspaceAppBar(`${id}-workspace-header`),
-        ]),
+  return view(`${id}-root`, { flex: 1, minHeight: 0 }, [
+    view(`${id}-header`, {}, [
+      view(`${id}-header-compact`, { when: { base: true, lg: false } }, [backBar]),
+      view(`${id}-header-wide`, { when: { base: false, lg: true } }, [
+        workspaceAppBar(`${id}-workspace-header`),
       ]),
-      {
-        id: `${id}-screen`,
-        type: 'Screen',
-        props: { ...props, safeArea: ['left', 'right', 'bottom'] },
-        children: [...children],
-      },
-    ],
-    { flex: 1, minHeight: 0 },
-  );
+    ]),
+    {
+      id: `${id}-screen`,
+      type: 'Screen',
+      props: { ...props, safeArea: ['left', 'right', 'bottom'] },
+      children: [...children],
+    },
+  ]);
 }
 
 /***
@@ -4230,8 +4207,7 @@ const COMPOSER_SURFACE = { gap: 's', p: 'm', radius: 'm', bg: 'background' };
 
 /*** Separate the composer's field groups more clearly than the fields inside one group. */
 function composerCard(children: readonly UiNode[]): UiNode {
-  const base = card('content-composer', children);
-  return { ...base, style: { ...base.style, gap: 20 } };
+  return card('content-composer', children);
 }
 
 /*** Present one channel or destination as a spaced button that shows whether it is selected. */
@@ -7270,8 +7246,9 @@ function libraryMasterPane(): UiNode {
     'library-master-pane',
     { flex: 1, minWidth: 0, p: 'm', accessibilityLabel: 'Media library' },
     [
-      {
-        ...card('library-master-card', [
+      card(
+        'library-master-card',
+        [
           view(
             'library-heading',
             { direction: 'row', align: 'flex-start', justify: 'space-between', gap: 'm' },
@@ -7328,9 +7305,9 @@ function libraryMasterPane(): UiNode {
           view('library-grid-compact', { when: { base: true, lg: false } }, [
             libraryGrid('library-compact-media-explorer', 140, 300),
           ]),
-        ]),
-        style: { borderRadius: 20, padding: 12, gap: 12 },
-      },
+        ],
+        { padding: 's', radius: 'l' },
+      ),
       view('library-compact-selection', { pt: 's', when: { base: true, lg: false } }, [
         view('library-compact-content', { when: false }, [
           card('library-compact-card', [

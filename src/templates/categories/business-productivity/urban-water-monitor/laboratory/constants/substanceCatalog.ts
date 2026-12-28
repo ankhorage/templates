@@ -116,6 +116,15 @@ export const SUBSTANCE_CATALOG: readonly SubstanceSuggestion[] = [
     'Root-resistant roofing, land application',
   ],
   [
+    'glyphosate',
+    'Glyphosate',
+    'N-(Phosphonomethyl)glycine',
+    '1071-83-6',
+    'https://pubchem.ncbi.nlm.nih.gov/compound/Glyphosate',
+    'pesticide; herbicide',
+    'Agricultural land application',
+  ],
+  [
     'diclofenac',
     'Diclofenac',
     '',

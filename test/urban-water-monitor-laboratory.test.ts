@@ -130,12 +130,22 @@ test('a reference value needs jurisdiction, document version and a unit beside a
 
 test('starter substances preserve reviewed identities and mark PMT only as candidates', () => {
   const classes = SUBSTANCE_CATALOG.map(({ category }) => category).join(' ');
-  expect(SUBSTANCE_CATALOG).toHaveLength(16);
+  expect(SUBSTANCE_CATALOG).toHaveLength(17);
   for (const name of ['PFAS', 'PMT candidate', 'tire wear', 'biocide', 'pharmaceutical', 'metal']) {
     expect(classes).toContain(name);
   }
   expect(classes).toContain('transformation product');
   expect(SUBSTANCE_CATALOG.map(({ name }) => name)).toContain('6PPD-quinone');
+  expect(SUBSTANCE_CATALOG.find(({ id }) => id === 'glyphosate')).toEqual({
+    id: 'glyphosate',
+    name: 'Glyphosate',
+    aliases: 'N-(Phosphonomethyl)glycine',
+    cas_number: '1071-83-6',
+    identity_source: 'https://pubchem.ncbi.nlm.nih.gov/compound/Glyphosate',
+    category: 'pesticide; herbicide',
+    matrices: 'water',
+    source_hypothesis: 'Agricultural land application',
+  });
 
   for (const { cas_number, category, identity_source } of SUBSTANCE_CATALOG) {
     const digits = [...cas_number.replaceAll('-', '')].map(Number).reverse();

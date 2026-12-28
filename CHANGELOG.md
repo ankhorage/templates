@@ -1,5 +1,23 @@
 # @ankhorage/templates
 
+## 13.48.0
+
+### Minor Changes
+
+- 748bdbe: Add reproducible Urban Water Monitor pollutant-load and changed precipitation-event scenario rules with explicit units, uncertainty bounds, BGI assumptions and provenance.
+
+## 13.47.6
+
+### Patch Changes
+
+- 17eb645: Add glyphosate to the Urban Water Monitor starter substance catalog.
+
+## 13.47.5
+
+### Patch Changes
+
+- a2f0c44: Render the Social Media Manager workspace composition through published ZORA layout props and record every approved reference-to-manifest mapping.
+
 ## 13.47.4
 
 ### Patch Changes

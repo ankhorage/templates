@@ -971,6 +971,22 @@ Create a URL-backed media asset after validating and normalizing its credential-
   - args: `{ readonly id: string; readonly kind: MediaAssetKind; readonly name: string; readonly url: string; }`
   - returns: `UrlMediaAssetResult`
 
+## default
+
+Kind: `function`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/calculateUwmPollutantLoadScenario.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/calculateUwmPollutantLoadScenario.ts:14:1`
+
+Calculate a pollutant-load screening scenario from caller-supplied runoff, concentration and
+optional BGI assumptions. It records bounds directly and does not infer climate, retention or
+contaminant fate.
+
+### Signatures
+
+- `(input: UwmPollutantLoadScenarioInput) => UwmPollutantLoadScenarioResult`
+  - input: `UwmPollutantLoadScenarioInput`
+  - returns: `UwmPollutantLoadScenarioResult`
+
 ## DESIGN_DENSITIES
 
 Kind: `value`
@@ -1776,14 +1792,170 @@ Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
 Source: `src/types/manifest-authoring.ts:205:1`
 
+## UwmBgiTreatmentAssumptions
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts:43:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| basis | property | `string` | yes |  |
+| retainedPollutantFraction | property | `UwmScenarioRange` | yes |  |
+| treatedRunoffFraction | property | `UwmScenarioRange` | yes |  |
+
+## UwmCatchmentRunoffVolume
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts:32:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| areaUnit | property | `"m2"` | yes |  |
+| catchmentArea | property | `UwmScenarioRange` | yes |  |
+| coefficientUnit | property | `"1"` | yes |  |
+| kind | property | `"catchment_runoff"` | yes |  |
+| precipitationDepth | property | `UwmScenarioRange` | yes |  |
+| precipitationUnit | property | `"mm"` | yes |  |
+| runoffCoefficient | property | `UwmScenarioRange` | yes |  |
+
 ## uwmEventRules
 
 Kind: `value`
 Module: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/uwmEventRules.ts`
-Source: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/uwmEventRules.ts:10:14`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/uwmEventRules.ts:12:14`
 
 The Urban Water Monitor event rules, for a host to inject as its `UwmEventRules`. They are pure:
 the host loads the records its caller may see and passes them through.
+
+## UwmMeasuredRunoffVolume
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts:25:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| kind | property | `"measured_runoff_volume"` | yes |  |
+| unit | property | `"m3"` | yes |  |
+| volume | property | `UwmScenarioRange` | yes |  |
+
+## UwmModelEstimateCandidate
+
+Kind: `unknown`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts:65:1`
+
+## UwmPollutantLoadDiagnostic
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts:76:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| kind | property | `"missing_input" \| "incompatible_input"` | yes |  |
+| message | property | `string` | yes |  |
+
+## UwmPollutantLoadRange
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts:68:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| lower | property | `number` | yes |  |
+| point | property | `number` | yes |  |
+| unit | property | `"kg"` | yes |  |
+| upper | property | `number` | yes |  |
+
+## UwmPollutantLoadScenarioComparison
+
+Kind: `unknown`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts:101:1`
+
+## UwmPollutantLoadScenarioInput
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts:50:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| bgiTreatment | property | `UwmBgiTreatmentAssumptions` | no |  |
+| concentration | property | `UwmScenarioRange` | yes |  |
+| concentrationUnit | property | `"mg/L"` | yes |  |
+| eventId | property | `string` | no |  |
+| intervalEnd | property | `string` | yes |  |
+| intervalStart | property | `string` | yes |  |
+| locationId | property | `string` | no |  |
+| pollutant | property | `string` | yes |  |
+| provenance | property | `UwmScenarioProvenance` | yes |  |
+| runoff | property | `UwmCatchmentRunoffVolume \| UwmMeasuredRunoffVolume` | yes |  |
+| scenarioId | property | `string` | yes |  |
+
+## UwmPollutantLoadScenarioResult
+
+Kind: `unknown`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts:82:1`
+
+## UwmScenarioProvenance
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts:17:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| inputBasis | property | `string` | yes |  |
+| modelName | property | `string` | yes |  |
+| modelVersion | property | `string` | yes |  |
+| sources | property | `readonly UwmScenarioSource[]` | yes |  |
+
+## UwmScenarioRange
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts:4:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| lower | property | `number` | yes |  |
+| point | property | `number` | yes |  |
+| upper | property | `number` | yes |  |
+
+## UwmScenarioSource
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts:11:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| basis | property | `string` | yes |  |
+| reference | property | `string` | yes |  |
 
 ## validateTemplateManifest
 

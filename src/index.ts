@@ -159,6 +159,22 @@ export type {
   UwmEffectSample,
 } from './templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.js';
 export { uwmEffectAnalysisRules } from './templates/categories/business-productivity/urban-water-monitor/effect-analysis/uwmEffectAnalysisRules.js';
+export { default as calculateUwmPollutantLoadScenario } from './templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/calculateUwmPollutantLoadScenario.js';
+export { default as compareUwmPollutantLoadScenarios } from './templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/compareUwmPollutantLoadScenarios.js';
+export type {
+  UwmBgiTreatmentAssumptions,
+  UwmCatchmentRunoffVolume,
+  UwmMeasuredRunoffVolume,
+  UwmModelEstimateCandidate,
+  UwmPollutantLoadDiagnostic,
+  UwmPollutantLoadRange,
+  UwmPollutantLoadScenarioComparison,
+  UwmPollutantLoadScenarioInput,
+  UwmPollutantLoadScenarioResult,
+  UwmScenarioProvenance,
+  UwmScenarioRange,
+  UwmScenarioSource,
+} from './templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.js';
 export { uwmEventRules } from './templates/categories/business-productivity/urban-water-monitor/event-monitoring/uwmEventRules.js';
 export type {
   InsertManifestUiNodeInput,
