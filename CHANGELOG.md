@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.47.6
+
+### Patch Changes
+
+- 17eb645: Add glyphosate to the Urban Water Monitor starter substance catalog.
+
 ## 13.47.5
 
 ### Patch Changes
