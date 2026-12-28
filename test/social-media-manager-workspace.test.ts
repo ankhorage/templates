@@ -58,7 +58,7 @@ function expectQueueRows(manifest: AppManifest): void {
       fields: {
         approval: 'metadata.approvalStatus',
         plannedAt: 'range.start',
-        thumbnail: 'media.url',
+        thumbnail: 'metadata.media.url',
         title: 'title',
       },
     },
@@ -123,7 +123,7 @@ test('Social Media Manager keeps Calendar focused on calendar, queue, history, a
     type: 'Calendar',
     props: {
       view: 'week',
-      eventPresentation: { thumbnail: 'metadata.url', title: 'title' },
+      eventPresentation: { thumbnail: 'metadata.media.url', title: 'title' },
     },
   });
   expectDashboardLoaders(manifest);
