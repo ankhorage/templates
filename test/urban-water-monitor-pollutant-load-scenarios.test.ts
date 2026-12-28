@@ -32,7 +32,7 @@ const baseline: UwmPollutantLoadScenarioInput = {
   },
 };
 
-test('calculates a bounded pollutant load and keeps BGI retention separate from destruction', () => {
+test('calculates a partially retained pollutant load with physically consistent bounds', () => {
   const result = calculateUwmPollutantLoadScenario(baseline);
 
   expect(result).toMatchObject({
@@ -44,19 +44,35 @@ test('calculates a bounded pollutant load and keeps BGI retention separate from 
       model_version: '1.0.0',
       parameter: 'zinc',
       unit: 'kg',
-      value: 0.16,
     },
   });
   if (result.status !== 'complete') throw new Error('Expected a complete calculation.');
   expect(result.bgiRetainedLoad?.point).toBeCloseTo(0.04);
-  expect(result.downstreamLoad.lower).toBeCloseTo(0.06);
+  expect(result.downstreamLoad.lower).toBeCloseTo(0.096);
   expect(result.downstreamLoad.point).toBeCloseTo(0.16);
-  expect(result.downstreamLoad.upper).toBeCloseTo(0.276);
+  expect(result.downstreamLoad.upper).toBeCloseTo(0.24);
+  expect(result.candidate.value).toBeCloseTo(0.16);
   expect(result.candidate).not.toHaveProperty('id');
   expect(result.unresolvedMassPathways.join(' ')).toContain('not destroyed');
 });
 
-test('derives runoff only from explicit catchment, precipitation and runoff-coefficient inputs', () => {
+test('calculates zero downstream load for fully retained incoming pollutant load', () => {
+  const result = calculateUwmPollutantLoadScenario({
+    ...baseline,
+    bgiTreatment: {
+      treatedRunoffFraction: range(1),
+      retainedPollutantFraction: range(1),
+      basis: 'Paired BGI monitoring protocol v2',
+    },
+  });
+
+  expect(result).toMatchObject({
+    status: 'complete',
+    downstreamLoad: { lower: 0, point: 0, unit: 'kg', upper: 0 },
+  });
+});
+
+test('preserves incoming load when no retention assumptions are supplied', () => {
   const result = calculateUwmPollutantLoadScenario({
     scenarioId: 'derived-runoff-event',
     pollutant: baseline.pollutant,
@@ -102,8 +118,10 @@ test('compares explicitly supplied changed precipitation events without supplyin
 
   expect(comparison).toMatchObject({
     status: 'complete',
-    downstreamLoadDifference: { point: 0.16, unit: 'kg' },
+    downstreamLoadDifference: { unit: 'kg' },
   });
+  if (comparison.status !== 'complete') throw new Error('Expected a complete comparison.');
+  expect(comparison.downstreamLoadDifference.point).toBeCloseTo(0.16);
   expect(uwmEventRules.calculatePollutantLoadScenario).toBe(calculateUwmPollutantLoadScenario);
   expect(uwmEventRules.comparePollutantLoadScenarios).toBe(compareUwmPollutantLoadScenarios);
 });

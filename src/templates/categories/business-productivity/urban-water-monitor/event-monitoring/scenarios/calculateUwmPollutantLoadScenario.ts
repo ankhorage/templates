@@ -38,7 +38,9 @@ export default function calculateUwmPollutantLoadScenario(
       ? undefined
       : toLoadRange(multiplyRanges(incomingLoad, treatmentFraction));
   const downstreamLoad =
-    bgiRetainedLoad === undefined ? incomingLoad : subtractRanges(incomingLoad, bgiRetainedLoad);
+    treatmentFraction === undefined
+      ? incomingLoad
+      : toLoadRange(multiplyRanges(incomingLoad, remainingFraction(treatmentFraction)));
   return {
     status: 'complete',
     input,
@@ -89,16 +91,12 @@ function toLoadRange(range: UwmScenarioRange): UwmPollutantLoadRange {
   return { unit: 'kg', ...range };
 }
 
-/*** Subtract an accounted retained load without claiming anything about its eventual fate. */
-function subtractRanges(
-  incoming: UwmPollutantLoadRange,
-  retained: UwmPollutantLoadRange,
-): UwmPollutantLoadRange {
+/*** Derive the remaining share so downstream bounds retain their dependence on incoming load. */
+function remainingFraction(treatmentFraction: UwmScenarioRange): UwmScenarioRange {
   return {
-    unit: 'kg',
-    point: incoming.point - retained.point,
-    lower: incoming.lower - retained.upper,
-    upper: incoming.upper - retained.lower,
+    point: 1 - treatmentFraction.point,
+    lower: 1 - treatmentFraction.upper,
+    upper: 1 - treatmentFraction.lower,
   };
 }
 
