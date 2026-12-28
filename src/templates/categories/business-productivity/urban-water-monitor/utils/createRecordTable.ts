@@ -3,6 +3,7 @@ import type { UiNode } from '@ankhorage/contracts';
 import { ANALYSIS_ENTITIES } from '../constants/analysisEntities.js';
 import { EXCHANGE_ENTITIES } from '../constants/exchangeEntities.js';
 import { OBSERVATION_ENTITIES } from '../constants/observationEntities.js';
+import { SITE_ENTITIES } from '../constants/siteEntities.js';
 import { SAMPLING_ENTITIES } from '../constants/samplingEntities.js';
 
 /***
@@ -12,6 +13,7 @@ import { SAMPLING_ENTITIES } from '../constants/samplingEntities.js';
 export default function createRecordTable(id: string, resource: string): UiNode {
   const entity = [
     ...OBSERVATION_ENTITIES,
+    ...SITE_ENTITIES,
     ...SAMPLING_ENTITIES,
     ...ANALYSIS_ENTITIES,
     ...EXCHANGE_ENTITIES,

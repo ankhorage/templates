@@ -7,6 +7,7 @@ import { INTEROPERABILITY_MAPPING } from './constants/interoperability.js';
 import type { DataExchangeFeature, RecordSection, ScreenPart } from './types/dataExchange.js';
 import createExportForm from './utils/createExportForm.js';
 import createFileDownloads from './utils/createFileDownloads.js';
+import createMetadataExchange from './utils/createMetadataExchange.js';
 import createRecordSection from './utils/createRecordSection.js';
 import createSharingForm from './utils/createSharingForm.js';
 import createVersionForm from './utils/createVersionForm.js';
@@ -22,6 +23,7 @@ export default function createDataExchangeFeature(): DataExchangeFeature {
     createValuesScreen(),
     createExportScreen(),
     createSharingScreen(),
+    createMetadataScreen(),
   ];
 
   return {
@@ -36,6 +38,7 @@ const PAGES = [
   { screenId: 'data-values', path: '/data/values', title: 'Values' },
   { screenId: 'data-export', path: '/data/export', title: 'Export' },
   { screenId: 'data-sharing', path: '/data/sharing', title: 'Sharing' },
+  { screenId: 'data-metadata', path: '/data/metadata', title: 'Metadata' },
 ] as const;
 
 /*** Create the source datasets, their preserved file versions and the form that adds one. */
@@ -119,6 +122,18 @@ function createSharingScreen() {
       withRemoval(published, 'published_dataset', 'Withdraw', 'title'),
     ],
     [createSharingForm({ versions, shares, published })],
+  );
+}
+
+/*** Create the scoped scientific metadata inspection within Data exchange. */
+function createMetadataScreen() {
+  const datasets = createRecordSection('metadata-datasets', 'Available datasets', 'source_dataset');
+  const sites = createRecordSection('metadata-sites', 'Available sites', 'location');
+  return createPage(
+    'data-metadata',
+    'Inspect the published, profile-versioned scientific metadata exchange.',
+    [datasets, sites],
+    [createMetadataExchange(datasets, sites)],
   );
 }
 

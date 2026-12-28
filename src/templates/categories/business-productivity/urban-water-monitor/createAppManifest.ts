@@ -25,6 +25,8 @@ const PROJECTS_UWM_CAPABILITIES = [
   'projects.uwm.files.upload',
   'projects.uwm.lab.import',
   'projects.uwm.measurements.compare',
+  'projects.uwm.scientific-metadata.exchange',
+  'projects.uwm.scientific-metadata.import',
   'projects.uwm.science.export',
 ] as const;
 
