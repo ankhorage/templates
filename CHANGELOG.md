@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.49.10
+
+### Patch Changes
+
+- 49c20e1: Update dependencies: `@ankhorage/runtime`.
+- fd0ed34: Keep template unit tests compatible with event collection invocation targets from Contracts 31.8.0 by narrowing capability invocations structurally.
+
 ## 13.49.9
 
 ### Patch Changes
