@@ -43,6 +43,7 @@ const expectedWidths = {
   'business_productivity/urban-water-monitor': {
     dashboard: 'default',
     map: 'wide',
+    radar: 'default',
     events: 'default',
     'event-detail': 'default',
     'event-workshop': 'default',
