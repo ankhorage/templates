@@ -90,8 +90,8 @@ export function createUrbanWaterMonitorOfficialEnvironmentalDataSources(): Urban
       ),
       'meteoswiss-radar': binding(
         'meteoswiss-stac.radar-day.get',
-        'measured',
-        'environmental_observation',
+        'source-metadata',
+        'source_dataset',
       ),
       'geo-admin-features': binding(
         'geo-admin-rest.feature.get',
