@@ -102,14 +102,27 @@ function resolveProp(
 
 test('Calendar loader enriches the first pinned media and keeps the host event complete', async () => {
   const { inputs, resultSlots } = await loadScreen('calendar');
+  const loader = manifest.screens.calendar?.dataLoaders?.[0];
 
+  expect(loader).toMatchObject({
+    enrich: { item: { result: 'media' }, targetPath: 'metadata.media' },
+  });
   expect(inputs).toEqual([{ mediaId: 'media-1' }, { mediaId: 'media-1' }]);
   expect(resultSlots).toHaveProperty(
     [CALENDAR_SLOT],
-    EVENTS.map((event) => ({ ...event, media: { url: 'blob:launch' } })),
+    EVENTS.map((event) => ({
+      ...event,
+      metadata: { ...event.metadata, media: { url: 'blob:launch' } },
+    })),
   );
   expect(resolveProp('calendar-schedule', 'events', resultSlots)).toEqual(
-    EVENTS.map((event) => ({ ...event, media: { url: 'blob:launch' } })),
+    EVENTS.map((event) => ({
+      ...event,
+      metadata: { ...event.metadata, media: { url: 'blob:launch' } },
+    })),
+  );
+  expect(JSON.stringify(manifest.screens.calendar)).toContain(
+    '"eventPresentation":{"thumbnail":"metadata.media.url","title":"title"}',
   );
 });
 
@@ -155,6 +168,12 @@ test('Cancel and approval refresh the enriched events and keep the run identity'
   expect(cancel.calls[0]?.input).toEqual({ runId: 'run-1' });
 
   const approve = publicationHost({ approval: { runId: 'run-2' } });
+  const approvedEvents = EVENTS.map((event) =>
+    event.id === 'run-2'
+      ? { ...event, metadata: { ...event.metadata, approvalStatus: 'approved' } }
+      : event,
+  );
+  approve.respond('publications.calendar.list', approvedEvents);
   approve.seed(CALENDAR_SLOT, [{ id: 'run-2', metadata: { approvalStatus: 'pending' } }]);
   await approve.dispatch('approvals-approve');
 
@@ -168,6 +187,12 @@ test('Cancel and approval refresh the enriched events and keep the run identity'
     'content.list',
   ]);
   expect(approve.read('approval.runId')).toBeUndefined();
+  expect(approve.prop('calendar-schedule', 'events')).toEqual(
+    approvedEvents.map((event) => ({
+      ...event,
+      metadata: { ...event.metadata, media: { url: 'blob:launch' } },
+    })),
+  );
 });
 
 test('Tables label providers and statuses and format instants in the workspace time zone', () => {

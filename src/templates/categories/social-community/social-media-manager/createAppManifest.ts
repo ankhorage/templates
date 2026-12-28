@@ -395,7 +395,7 @@ function scheduledPublicationRows(): BindingExpression {
         plannedAt: 'range.start',
         provider: 'metadata.provider',
         status: 'metadata.publicationStatus',
-        thumbnail: 'media.url',
+        thumbnail: 'metadata.media.url',
         title: 'title',
       },
     },
@@ -484,6 +484,7 @@ function contentListEnrichment(): BindingCollectionItemEnrichment {
 function calendarListEnrichment(): BindingCollectionItemEnrichment {
   return {
     path: '',
+    targetPath: 'metadata.media',
     item: {
       capability: apiCapability('projects.social.media.content'),
       input: {
@@ -554,7 +555,6 @@ function calendarPublicationEvents(): BindingExpression {
       },
       fields: {
         id: 'id',
-        media: 'media',
         metadata: 'metadata',
         range: 'range',
         status: 'status',
@@ -4012,7 +4012,7 @@ function calendarColumn(): UiNode {
         props: {
           view: 'week',
           density: 'compact',
-          eventPresentation: { thumbnail: 'metadata.url', title: 'title' },
+          eventPresentation: { thumbnail: 'metadata.media.url', title: 'title' },
           timeZone: 'Europe/Zurich',
           weekLayout: 'fit',
           weekStartsOn: 1,

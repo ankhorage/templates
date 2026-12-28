@@ -135,15 +135,71 @@ test('A failed request retains the active editor and its saved draft', async () 
     {
       content: { activePane: 'detail', editorMode: 'draft' },
       draft: { id: 'draft-1', revision: 1, text: 'Caption', ...channel },
+      publish: { mode: 'later' },
       schedule: { date: '2026-12-29', time: '08:00' },
     },
   );
   host.failing.add('publications.schedule');
 
+  await type(host, 'composer-title-input', 'Launch');
   await host.dispatch('schedule-confirm');
 
+  expect(host.operations()).toContain('publications.schedule');
   expect(host.read('content.activePane')).toBe('detail');
-  expect(host.read('draft')).toMatchObject({ id: 'draft-1', revision: 1, text: 'Caption' });
+  expect(host.read('draft')).toMatchObject({ id: 'draft-1', revision: 2, text: 'Caption' });
+});
+
+test('A scheduled post updates Calendar in the workspace time zone without a view change', async () => {
+  const event = {
+    id: RUN,
+    title: 'Launch',
+    range: {
+      allDay: false,
+      duration: 'PT1M',
+      start: '2026-12-29T07:00:00.000Z',
+      timeZone: 'Europe/Zurich',
+    },
+    metadata: {
+      approvalStatus: 'pending',
+      mediaIds: ['media-1'],
+    },
+  };
+  const host = createHost(
+    {
+      'publications.schedule': { run: { id: RUN, status: 'pending' } },
+      'publications.calendar.list': [event],
+      'publications.scheduled.list': [],
+      'publications.history.list': [],
+      'publications.receipts.list': [],
+      'media.content': { url: 'blob:launch' },
+      'drafts.list': [],
+    },
+    {
+      content: { activePane: 'detail', editorMode: 'draft' },
+      draft: { id: 'draft-1', revision: 1, text: 'Caption', ...channel },
+      publish: { mode: 'later' },
+      schedule: { date: '2026-12-29', time: '08:00' },
+      workspace: { timeZone: 'Europe/Zurich' },
+    },
+  );
+
+  await type(host, 'composer-title-input', 'Launch');
+  await host.dispatch('schedule-confirm');
+
+  expect(
+    host.calls.find(({ operation }) => operation === 'publications.schedule')?.input,
+  ).toMatchObject({
+    localDate: '2026-12-29',
+    localTime: '08:00',
+    timeZone: 'Europe/Zurich',
+  });
+  expect(host.prop('calendar-schedule', 'timeZone')).toBe('Europe/Zurich');
+  expect(host.prop('calendar-schedule', 'view')).toBe('week');
+  expect(host.prop('calendar-schedule', 'events')).toEqual([
+    { ...event, metadata: { ...event.metadata, media: { url: 'blob:launch' } } },
+  ]);
+  expect(host.read('content.activePane')).toBe('master');
+  expect(host.read('draft')).toMatchObject({ id: 'draft-1', revision: 2 });
 });
 
 test('A decision taken in Approvals updates the tracked run shown in the composer', async () => {
