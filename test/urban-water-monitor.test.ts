@@ -41,11 +41,11 @@ test('Urban Water Monitor composes community and scientific screens with five pr
     primaryRoutes
       .filter((route) => route.showInPrimaryNavigation !== false)
       .map((route) => route.name),
-  ).toEqual(['dashboard', 'map', 'capture', 'campaigns', 'profile']);
+  ).toEqual(['dashboard', 'map', 'capture', 'data', 'more']);
   const hiddenRouteNames = primaryRoutes
     .filter((route) => route.showInPrimaryNavigation === false)
     .map((route) => route.name);
-  expect(hiddenRouteNames).toEqual(['events', 'results']);
+  expect(hiddenRouteNames).toEqual(['events', 'campaigns', 'results']);
   expect(validateTemplateManifest(manifest, 'release')).toMatchObject({
     status: 'ready',
     diagnostics: [],
@@ -94,7 +94,7 @@ test('Urban Water Monitor does not fabricate live assessment or registration and
     'No registration is offered or sent',
   );
   expect(JSON.stringify(manifest.screens['capture-review'])).toContain(
-    'configured report operation',
+    'links every privately stored evidence file to its confirmed report id',
   );
   expect(JSON.stringify(manifest.screens['capture-confirmed'])).toContain(
     'service accepted this draft report',
@@ -191,7 +191,7 @@ test('Urban Water Monitor distinguishes loading, empty and error Results states 
   expect(JSON.stringify(badge?.children?.value)).toContain('uwmResults.observations');
 });
 
-test('Urban Water Monitor uploads selected evidence privately and persists only its returned reference', () => {
+test('Urban Water Monitor uploads selected evidence privately and links every returned reference to the confirmed report', () => {
   const manifest = urbanWaterMonitor();
   const nodes = Object.values(manifest.screens)
     .filter(({ id }) => id === 'field-capture')
@@ -208,9 +208,28 @@ test('Urban Water Monitor uploads selected evidence privately and persists only 
     itemAlias: 'photo',
     keyPath: 'uri',
   });
-  expect(JSON.stringify(manifest.dataBindings?.['capture-confirm'])).toContain(
-    'Private evidence reference:',
-  );
+  const confirm = manifest.dataBindings?.['capture-confirm']?.events?.press ?? [];
+  expect(confirm[2]?.target).toMatchObject({
+    result: 'capture-evidence-links',
+    item: {
+      capability: 'api.urban-water-monitor.media.create',
+      input: {
+        body: {
+          fields: {
+            subject_collection: { kind: 'literal', value: 'uwm_reports' },
+            subject_id: {
+              kind: 'fallback',
+              value: { capability: 'state.urbanWater', path: 'capture.reportId' },
+            },
+            uri: { capability: 'runtime.repeat.item', path: 'uri' },
+            checksum: { capability: 'runtime.repeat.item', path: 'checksum' },
+            media_type: { capability: 'runtime.repeat.item', path: 'media_type' },
+          },
+        },
+      },
+    },
+  });
+  expect(JSON.stringify(manifest.screens['capture-confirmed'])).toContain('Reconcile unconfirmed');
 });
 
 test('Urban Water Monitor requires a valid draft and persists it only after the report operation succeeds', () => {
@@ -234,8 +253,8 @@ test('Urban Water Monitor requires a valid draft and persists it only after the 
       },
     },
   });
-  expect(confirm.slice(1).every((action) => action.when?.operator === 'exists')).toBe(true);
-  expect(confirm[1]?.target).toMatchObject({
+  expect(confirm[1]?.when).toMatchObject({ operator: 'exists' });
+  expect(confirm.at(-1)?.target).toMatchObject({
     input: { route: { value: '/capture/confirmed' } },
   });
   expect(manifest.screens['profile-reports-page']?.dataLoaders).toMatchObject([
