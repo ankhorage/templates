@@ -13,6 +13,8 @@ import {
   createAnkhAuthoringConfiguration,
 } from '../src/authoring';
 
+import { ordinaryInvocation } from './fixtures/ordinaryInvocation.js';
+
 const AUTHORING_INPUTS = {
   bindingCapabilities: {
     apis: {},
@@ -99,13 +101,13 @@ function emitted(section: string, name: string, text = '') {
     .flatMap(({ componentId, events }) =>
       Object.entries(events ?? {}).flatMap(([eventName, bindings]) =>
         bindings
-          .filter(({ target }) => target.capability === 'host.draft.apply')
+          .filter(({ target }) => ordinaryInvocation(target)?.capability === 'host.draft.apply')
           .flatMap(({ target }) => {
             const control = findControl(AUTHORED, componentId);
             if (!control) throw new Error(`No control was composed for ${componentId}.`);
             const source = `${control.type.charAt(0).toLowerCase()}${control.type.slice(1)}`;
             return payloads(control, eventName, text).map((payload) =>
-              resolveBindingInputMapSync(target.input, {
+              resolveBindingInputMapSync(ordinaryInvocation(target)?.input, {
                 capabilityValues: { [`${source}.${eventName}`]: { payload } },
               }),
             );

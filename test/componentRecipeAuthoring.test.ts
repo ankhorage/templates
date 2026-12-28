@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { BindingExpression, ThemeConfig } from '@ankhorage/contracts';
+import type { ThemeConfig } from '@ankhorage/contracts';
 import { ZORA_THEME_RECIPE_META } from '@ankhorage/zora/metadata';
 import { compileZoraTheme } from '@ankhorage/zora/theme';
 
@@ -10,6 +10,8 @@ import {
   listComponentRecipeDescriptors,
 } from '../src/authoring';
 import { resolveTemplate } from '../src/index.js';
+
+import { ordinaryInvocation } from './fixtures/ordinaryInvocation.js';
 
 const manifest = resolveTemplate('food_drink', 'nutriflow').createAppManifest();
 const { themeId } = manifest.metadata;
@@ -47,7 +49,8 @@ function emittedPaths(authored: ReturnType<typeof configure>, prefix: string): u
     .filter(([id]) => id.startsWith(prefix))
     .flatMap(([, binding]) => Object.values(binding.events ?? {}).flat())
     .map(({ target }) => {
-      const { path, pathPrefix } = target.input as Record<string, BindingExpression>;
+      const path = ordinaryInvocation(target)?.input?.path;
+      const pathPrefix = ordinaryInvocation(target)?.input?.pathPrefix;
       if (path === undefined || pathPrefix === undefined) return undefined;
       if (!('value' in path) || !('value' in pathPrefix)) return undefined;
       return [pathPrefix.value, path.value];

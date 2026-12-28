@@ -11,6 +11,8 @@ import {
   resolveTemplate,
 } from '../src/index.js';
 
+import { ordinaryInvocation } from './fixtures/ordinaryInvocation.js';
+
 const PLACEMENT = { index: 0, nodeId: 'new-node', parentId: 'root', screenId: 'home' } as const;
 
 const INPUT: CreateAnkhComponentPickerInput = {
@@ -28,7 +30,7 @@ function cards(node: UiNode): readonly UiNode[] {
 
 function submittedInput(input: CreateAnkhComponentPickerInput, type: string): BindingInputMap {
   const binding = createAnkhComponentPicker(input).bindings[`ankh-component-picker-item-${type}`];
-  return binding?.events?.press?.[0]?.target.input ?? {};
+  return ordinaryInvocation(binding?.events?.press?.[0]?.target)?.input ?? {};
 }
 
 function literalValues(input: BindingInputMap): Record<string, unknown> {

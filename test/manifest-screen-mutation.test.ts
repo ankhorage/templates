@@ -14,6 +14,8 @@ import {
 import { applyManifestScreenMutation, resolveTemplate } from '../src/index.js';
 import type { AnkhAuthoringScreenMutationRequest } from '../src/types/manifest-authoring.js';
 
+import { ordinaryInvocation } from './fixtures/ordinaryInvocation.js';
+
 const METADATA = 'host.screen.metadata';
 const REQUIREMENTS = 'host.screen.requirements';
 const CONTEXT = {
@@ -62,7 +64,9 @@ function screenEvents(authored: ReturnType<typeof configure>) {
   return Object.entries(authored.dataBindings).flatMap(([componentId, binding]) =>
     Object.values(binding.events ?? {})
       .flat()
-      .filter(({ target }) => [METADATA, REQUIREMENTS].includes(target.capability))
+      .filter(({ target }) =>
+        [METADATA, REQUIREMENTS].includes(ordinaryInvocation(target)?.capability ?? ''),
+      )
       .map((event) => ({ componentId, ...event })),
   );
 }
@@ -81,7 +85,10 @@ function mutationInput(componentId: string, payload: unknown) {
   const event = screenEvents(configure()).find((entry) => entry.componentId === componentId);
   if (event === undefined) throw new Error(`No mutation event for "${componentId}".`);
   const request = Object.fromEntries(
-    Object.entries(event.target.input ?? {}).map(([key, value]) => [key, resolve(value, payload)]),
+    Object.entries(ordinaryInvocation(event.target)?.input ?? {}).map(([key, value]) => [
+      key,
+      resolve(value, payload),
+    ]),
   );
   expect(request.projectId).toBe('project-1');
   return createManifestScreenMutationInput(
@@ -184,10 +191,13 @@ test('carries screen identity on every event and never edits identity', () => {
 
   expect(events.length).toBeGreaterThan(0);
   for (const { target } of events) {
-    expect(target.input?.screenId).toEqual({ kind: 'literal', value: 'detail' });
-    expect(target.input?.pathPrefix).toEqual({
+    expect(ordinaryInvocation(target)?.input?.screenId).toEqual({
       kind: 'literal',
-      value: target.capability === METADATA ? [] : ['requires'],
+      value: 'detail',
+    });
+    expect(ordinaryInvocation(target)?.input?.pathPrefix).toEqual({
+      kind: 'literal',
+      value: ordinaryInvocation(target)?.capability === METADATA ? [] : ['requires'],
     });
   }
   const ids = events.map(({ componentId }) => componentId);

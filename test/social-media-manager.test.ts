@@ -11,6 +11,8 @@ import { createNavigatorPlan } from '@ankhorage/navigator';
 
 import { resolveTemplate, validateTemplateManifest } from '../src/index';
 
+import { ordinaryInvocation } from './fixtures/ordinaryInvocation.js';
+
 await mock.module('react-native', () => ({
   StyleSheet: { create: <T>(styles: T) => styles },
   Text: () => null,
@@ -32,7 +34,7 @@ function findNode(node: UiNode, id: string): UiNode | undefined {
 /*** Read the ordered invocation targets authored for one component press event. */
 function pressTargets(manifest: AppManifest, componentId: string): readonly BindingInvocation[] {
   const binding = new Map(Object.entries(manifest.dataBindings ?? {})).get(componentId);
-  return (binding?.events?.press ?? []).map(({ target }) => target);
+  return (binding?.events?.press ?? []).flatMap(({ target }) => ordinaryInvocation(target) ?? []);
 }
 
 /*** Dispatch one supported workflow action through the released Runtime state boundary. */
@@ -165,9 +167,9 @@ test('Social Media Manager records optional AI provider metadata without a crede
 
 test('Social Media Manager creates, updates, previews, and publishes exact host-owned draft revisions', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
-  const autosave = (manifest.dataBindings?.['composer-title-input']?.events?.changeText ?? []).map(
-    ({ target }) => target,
-  );
+  const autosave = (manifest.dataBindings?.['composer-title-input']?.events?.changeText ?? [])
+    .map(({ target }) => ordinaryInvocation(target))
+    .filter((target) => target !== undefined);
   const updateDraft = autosave.find(
     ({ capability }) => capability === 'api.social-manager.projects.social.drafts.update',
   );

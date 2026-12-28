@@ -11,6 +11,8 @@ import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
 import createAppManifest from '../src/templates/categories/education-learning/sharkprey/createAppManifest';
 
+import { ordinaryInvocation } from './fixtures/ordinaryInvocation.js';
+
 test('SharkPrey invokes Navigator through its canonical capability', () => {
   const manifest = createAppManifest();
   const [event] = requireEvents(requireBinding(manifest, 'setup-game'), 'valueChange');
@@ -177,7 +179,7 @@ test('SharkPrey uses ZORA emitted event IDs and canonical context route referenc
   const manifest = createAppManifest();
   const [event] = requireEvents(requireBinding(manifest, 'setup-street'), 'valueChange');
 
-  expect(event?.target.input).toMatchObject({
+  expect(ordinaryInvocation(event?.target)?.input).toMatchObject({
     params: {
       kind: 'object',
       fields: {

@@ -10,6 +10,8 @@ import {
 import { resolveTemplate } from '../src/index.js';
 import type { AnkhAuthoringThemeMutationRequest } from '../src/types/manifest-authoring.js';
 
+import { ordinaryInvocation } from './fixtures/ordinaryInvocation.js';
+
 const CAPABILITY = 'host.theme.mutate';
 const CONTEXT = {
   input: {
@@ -49,7 +51,7 @@ function configure(
 function themeEvents(authored: ReturnType<typeof configure>): readonly EventBinding[] {
   return Object.values(authored.dataBindings)
     .flatMap((binding) => Object.values(binding.events ?? {}).flat())
-    .filter(({ target }) => target.capability === CAPABILITY);
+    .filter(({ target }) => ordinaryInvocation(target)?.capability === CAPABILITY);
 }
 
 /*** Resolve the literal expressions of an emitted request; control payloads become the given value. */
@@ -67,7 +69,10 @@ function request(componentId: string, payload?: unknown): Record<string, unknown
     .flatMap(([, binding]) => Object.values(binding.events ?? {}).flat());
   if (event === undefined) throw new Error(`No mutation event for "${componentId}".`);
   return Object.fromEntries(
-    Object.entries(event.target.input ?? {}).map(([key, value]) => [key, resolve(value, payload)]),
+    Object.entries(ordinaryInvocation(event.target)?.input ?? {}).map(([key, value]) => [
+      key,
+      resolve(value, payload),
+    ]),
   );
 }
 
@@ -113,15 +118,17 @@ test('carries context and a path prefix on every theme mutation event', () => {
 
   expect(events.length).toBeGreaterThan(0);
   for (const { target } of events) {
-    expect(target.input?.projectId).toEqual(CONTEXT.input.projectId);
-    expect(target.input?.themeId).toEqual({ kind: 'literal', value: themeId });
-    expect(target.input?.pathPrefix).toBeDefined();
+    expect(ordinaryInvocation(target)?.input?.projectId).toEqual(CONTEXT.input.projectId);
+    expect(ordinaryInvocation(target)?.input?.themeId).toEqual({ kind: 'literal', value: themeId });
+    expect(ordinaryInvocation(target)?.input?.pathPrefix).toBeDefined();
   }
 });
 
 test('keeps theme identity, recipes and absent optional sections non-editable', () => {
   const authored = configure();
-  const paths = themeEvents(authored).map(({ target }) => JSON.stringify(target.input?.path));
+  const paths = themeEvents(authored).map(({ target }) =>
+    JSON.stringify(ordinaryInvocation(target)?.input?.path),
+  );
 
   expect(paths.filter((path) => /"value":\["(id|recipes)"/.test(path))).toEqual([]);
   const { tokens: _tokens, ...themeWithoutTokens } = theme;

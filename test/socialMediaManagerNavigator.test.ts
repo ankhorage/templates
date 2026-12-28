@@ -5,6 +5,8 @@ import type { AppManifest, ScreenSpec, UiNode } from '@ankhorage/contracts';
 
 import { resolveTemplate } from '../src/index';
 
+import { ordinaryInvocation } from './fixtures/ordinaryInvocation.js';
+
 const designAssetBundle = JSON.parse(
   readFileSync(
     'src/templates/categories/social-community/social-media-manager/design-assets.json',
@@ -153,7 +155,9 @@ function expectCalendarNewPostAction(manifest: AppManifest): void {
     componentType: action.type,
   });
   expect(
-    binding.events?.press?.some(({ target }) => target.capability === 'navigator.navigate'),
+    binding.events?.press?.some(
+      ({ target }) => ordinaryInvocation(target)?.capability === 'navigator.navigate',
+    ),
   ).toBe(true);
 }
 

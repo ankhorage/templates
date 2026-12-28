@@ -11,6 +11,8 @@ import {
   resolveTemplate,
 } from '../src/index.js';
 
+import { ordinaryInvocation } from './fixtures/ordinaryInvocation.js';
+
 const ROOT: UiNode = {
   id: 'root',
   type: 'Screen',
@@ -73,8 +75,9 @@ function items(tree: AnkhLayerTree): readonly TreeItem[] {
 }
 
 function submitted(tree: AnkhLayerTree, operation: string): Record<string, unknown> | undefined {
-  const input: BindingInputMap | undefined =
-    tree.bindings[`ankh-layer-tree-${operation}`]?.events?.press?.[0]?.target.input;
+  const input: BindingInputMap | undefined = ordinaryInvocation(
+    tree.bindings[`ankh-layer-tree-${operation}`]?.events?.press?.[0]?.target,
+  )?.input;
   return (
     input &&
     Object.fromEntries(

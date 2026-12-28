@@ -11,6 +11,8 @@ import {
   updateManifestUiNodeProperty,
 } from '../src/authoring';
 
+import { ordinaryInvocation } from './fixtures/ordinaryInvocation.js';
+
 const literal = <TValue>(value: TValue) => ({ kind: 'literal', value }) as const;
 
 const URL_SOURCE = 'https://example.com/photo.png';
@@ -63,8 +65,10 @@ function configure(source: AppManifest, bound?: ComponentDataBinding) {
 }
 
 const submitted = (authored: ReturnType<typeof configure>, id: string) =>
-  readOwnProperty<ComponentDataBinding>(authored.dataBindings, `ankh-input-property-photo-${id}`)
-    ?.events?.press?.[0]?.target.input;
+  ordinaryInvocation(
+    readOwnProperty<ComponentDataBinding>(authored.dataBindings, `ankh-input-property-photo-${id}`)
+      ?.events?.press?.[0]?.target,
+  )?.input;
 
 test('assigns and removes a compatible media reference through the property update', () => {
   const assigned = update(manifest({ alt: 'Photo' }), { mediaId: 'hero' });

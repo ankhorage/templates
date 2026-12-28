@@ -8,6 +8,7 @@ import {
 
 import { resolveTemplate } from '../src/index';
 
+import { ordinaryInvocation } from './fixtures/ordinaryInvocation.js';
 import { createHost, type } from './socialMediaManagerComposerHost';
 
 /*** Find one authored node by its stable manifest identity. */
@@ -91,7 +92,7 @@ test('Social Media Manager keeps table identity separate from selected draft ide
   expect(manifest.dataBindings?.['content-draft-table']?.props?.activeRowId?.value).toMatchObject({
     value: { capability: 'state.social-media-manager', path: 'content.selectedRowId' },
   });
-  expect(activation?.[0]?.target.input).toMatchObject({
+  expect(ordinaryInvocation(activation?.[0]?.target)?.input).toMatchObject({
     path: { kind: 'literal', value: 'social-media-manager.content.pendingRow' },
     value: {
       kind: 'filter',
@@ -118,9 +119,11 @@ test('Social Media Manager derives a publication selection from the activated pe
   expect(
     activation?.find(
       ({ target }) =>
-        target.capability === 'state.set' &&
-        JSON.stringify(target.input).includes('social-media-manager.content.editorMode') &&
-        JSON.stringify(target.input).includes('publication'),
+        ordinaryInvocation(target)?.capability === 'state.set' &&
+        JSON.stringify(ordinaryInvocation(target)?.input).includes(
+          'social-media-manager.content.editorMode',
+        ) &&
+        JSON.stringify(ordinaryInvocation(target)?.input).includes('publication'),
     ),
   ).toMatchObject({
     when: {
@@ -137,7 +140,8 @@ test('Social Media Manager derives a draft selection after publication from the 
 
   expect(
     activation?.find(
-      ({ target }) => target.capability === 'api.social-manager.projects.social.drafts.read',
+      ({ target }) =>
+        ordinaryInvocation(target)?.capability === 'api.social-manager.projects.social.drafts.read',
     ),
   ).toMatchObject({
     when: {

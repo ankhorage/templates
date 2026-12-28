@@ -21,6 +21,7 @@ async function pressAsync(
   const requests: { capability: string; input: unknown }[] = [];
   const events: readonly EventBinding[] = bindings.get(componentId)?.events?.press ?? [];
   for (const { target } of events) {
+    if (!('capability' in target)) throw new Error('Expected an ordinary event invocation.');
     await executeRuntimeBindingInvocation(target, {
       context,
       stateAdapter: createStateAdapter(state),
@@ -213,6 +214,7 @@ async function expectResultSlotsAsync(
   const resultSlots = new Map<string, BindingValue | undefined>();
   const events: readonly EventBinding[] = bindings.get(componentId)?.events?.press ?? [];
   for (const { target } of events) {
+    if (!('capability' in target)) throw new Error('Expected an ordinary event invocation.');
     await executeRuntimeBindingInvocation(target, {
       stateAdapter: createStateAdapter(state),
       executeCapability: () => Promise.resolve({ ok: true, data: { data: [] } }),

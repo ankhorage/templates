@@ -13,6 +13,8 @@ import {
   createAnkhAuthoringConfiguration,
 } from '../src/authoring';
 
+import { ordinaryInvocation } from './fixtures/ordinaryInvocation.js';
+
 const CASES = [
   { type: 'Heading', name: 'level', current: 2, next: 3, undeclared: [7, '3'] },
   { type: 'Link', name: 'target', current: '_self', next: '_blank', undeclared: ['_top', 1] },
@@ -56,9 +58,9 @@ function emitted(configuration: ReturnType<typeof compose>['configuration'], opt
   const event = { payload: { value: option } };
   return Object.values(configuration.dataBindings)
     .flatMap(({ events }) => Object.values(events ?? {}).flat())
-    .filter(({ target }) => target.capability === 'host.draft.apply')
+    .filter(({ target }) => ordinaryInvocation(target)?.capability === 'host.draft.apply')
     .map(({ target }) =>
-      resolveBindingInputMapSync(target.input, {
+      resolveBindingInputMapSync(ordinaryInvocation(target)?.input, {
         capabilityValues: { 'radioGroup.valueChange': event, 'select.valueChange': event },
       }),
     )
