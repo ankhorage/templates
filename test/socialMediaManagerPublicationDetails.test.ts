@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 
 import type { BindingValue, UiNode } from '@ankhorage/contracts';
 
-import { createHost, manifest } from './socialMediaManagerComposerHost';
+import { createHost, draft, manifest, type } from './socialMediaManagerComposerHost';
 
 const runtime = await import('@ankhorage/runtime');
 const CALENDAR_SLOT = 'social-manager.projects.social.publications.calendar.list';
@@ -16,8 +16,12 @@ function calendarEvent(id: string, title: string, publicationStatus: string) {
     title,
     status: 'confirmed',
     range: { allDay: false, start: '2026-12-30T09:00:00.000Z', timeZone: 'Etc/UTC' },
-    metadata: { provider: 'instagram', mediaIds: ['media-1'], publicationStatus },
-    media: { url: `blob:${id}` },
+    metadata: {
+      provider: 'instagram',
+      mediaIds: ['media-1'],
+      publicationStatus,
+      media: { url: `blob:${id}` },
+    },
   };
 }
 
@@ -33,6 +37,21 @@ function attempt(runId: string, draftId: string, status: string) {
     provider: 'linkedin',
     status,
     plannedAt: '2026-12-30T09:00:00.000Z',
+  };
+}
+
+/*** Build the exact host Content row pinned to the selected Calendar run. */
+function calendarContentRow(status: string, approvalStatus = 'pending') {
+  return {
+    id: 'publication:run-2',
+    kind: 'publication',
+    runId: 'run-2',
+    draftId: 'draft-1',
+    revision: 3,
+    status,
+    approvalStatus,
+    title: 'Pinned title',
+    mediaIds: [],
   };
 }
 
@@ -124,7 +143,10 @@ test.each(['calendar-schedule', 'scheduled-queue'] as const)(
     ]);
 
     await host.dispatch('scheduled-queue-cancel');
-    expect(host.calls[0]).toEqual({ input: { runId: 'run-2' }, operation: 'publications.cancel' });
+    expect(host.calls).toContainEqual({
+      input: { runId: 'run-2' },
+      operation: 'publications.cancel',
+    });
   },
 );
 
@@ -182,6 +204,83 @@ test('Calendar publications can be explicitly deselected', async () => {
   const host = await activate('calendar-schedule', 'run-2');
   await host.dispatch('calendar-publication-clear-selection');
   expect(host.read('queue.selectedPublicationId')).toBeUndefined();
+});
+
+test.each([
+  ['calendar-schedule', 'pending', 'approved'],
+  ['scheduled-queue', 'waiting_for_approval', 'pending'],
+] as const)(
+  '%s opens an eligible host post in the shared autosaved composer',
+  async (componentId, status, approval) => {
+    const row = calendarContentRow(status, approval);
+    const host = createHost({
+      'drafts.read': draft({
+        title: 'Pinned title',
+        text: 'Original',
+        mediaIds: [],
+        destinations: [],
+      }),
+      'content.list': [row],
+    });
+    host.seed(CALENDAR_SLOT, EVENTS);
+    host.seed('social-manager.projects.social.content.list', [row]);
+
+    const calendar = componentId === 'calendar-schedule';
+    await host.dispatch(
+      componentId,
+      calendar ? 'eventActivate' : 'rowActivate',
+      calendar ? { eventId: 'run-2' } : { rowId: 'run-2' },
+      calendar ? 'calendar.eventActivate' : 'dataTable.rowActivate',
+    );
+
+    expect(host.calls).toContainEqual({ operation: 'drafts.read', input: { draftId: 'draft-1' } });
+    expect(host.read('draft.title')).toBe('Pinned title');
+    expect(host.read('draft.text')).toBe('Original');
+    expect(host.read('content.editorMode')).toBe('draft');
+    expect(host.read('calendar.editorRunId')).toBe('run-2');
+    expect(host.read('publication.status')).toBe(status);
+    expect(host.read('publication.approval')).toBe(approval);
+    expect(host.operations()).not.toContain('publications.approval.resolve');
+    expect(host.prop('calendar-composer-pane', 'when')).toBe(true);
+    expect(host.prop('composer-schedule-action', 'when')).toBe(status === 'pending');
+    expect(host.prop('composer-publish-now', 'disabled')).toBe(true);
+
+    await type(host, 'composer-title-input', 'Next revision');
+    expect(host.operations()).toContain('drafts.update');
+    expect(host.read('draft.title')).toBe('Next revision');
+    expect(host.prop('calendar-composer-pane', 'when')).toBe(true);
+    await host.dispatch('calendar-publication-clear-selection');
+    expect(host.prop('calendar-composer-pane', 'when')).toBe(false);
+    expect(host.prop('composer-publish-now', 'disabled')).toBe(true);
+
+    host.seed('social-manager.projects.social.content.list', [{ ...row, status: 'running' }]);
+    expect(host.prop('calendar-composer-pane', 'when')).toBe(false);
+  },
+);
+
+test('A running Calendar post and a failed draft read never expose an editable composer', async () => {
+  const row = calendarContentRow('running');
+  const host = createHost({ 'content.list': [row] });
+  host.seed(CALENDAR_SLOT, EVENTS);
+  host.seed('social-manager.projects.social.content.list', [row]);
+  await host.dispatch(
+    'calendar-schedule',
+    'eventActivate',
+    { eventId: 'run-2' },
+    'calendar.eventActivate',
+  );
+  expect(host.operations()).not.toContain('drafts.read');
+  expect(host.prop('calendar-composer-pane', 'when')).toBe(false);
+
+  host.respond('content.list', [{ ...row, status: 'pending' }]);
+  await host.dispatch(
+    'calendar-schedule',
+    'eventActivate',
+    { eventId: 'run-2' },
+    'calendar.eventActivate',
+  );
+  expect(host.operations()).toContain('drafts.read');
+  expect(host.prop('calendar-composer-pane', 'when')).toBe(false);
 });
 
 test('Post details list every attempt of exactly the shown draft', () => {
