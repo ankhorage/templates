@@ -55,10 +55,10 @@ test('Social Media Manager composes the Content Hub from the authoritative owner
 
 test('Social Media Manager uses the compiled indigo workspace theme and an edge-to-edge onboarding shell', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
-  const onboarding = manifest.screens.onboarding;
+  const { onboarding } = manifest.screens;
   if (onboarding === undefined) throw new Error('Missing Social Media Manager onboarding screen.');
 
-  expect(manifest.themes?.['studio-social']).toMatchObject({
+  expect(manifest.themes['studio-social']).toMatchObject({
     light: { harmony: 'analogous', primaryColor: '#6D28D9' },
     recipes: {
       components: {
