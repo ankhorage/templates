@@ -55,6 +55,36 @@ Relationships are listed in the data source `metadata.relationships`.
   version. Nothing evaluates a result against it, and no default threshold exists.
 - Custody is the ordered list of `custody_events`; a BGI pair links inflow and outflow samples or
   observations of one infrastructure asset.
+- `scientific_variable` gives a canonical identity, domain, medium and default unit; provider
+  alternatives are append-only `variable_identifiers`. Chemical records retain their existing
+  `pollutant_id` relationship to the pollutant catalog rather than duplicating that catalog.
+- `site_identifiers` are provider-scoped external identities. `site_contexts` are append-only,
+  effective-dated records for coordinates and explicit CRS, country, site type, catchment area and
+  unit, land use, hierarchy, owner and additional information. A later context never overwrites the
+  context applicable to an earlier measurement.
+- `scientific_methods` are reusable versioned sampling, analytical, calibration or inspection
+  descriptions. They retain sampling type, composite semantics and sample preparation. A sampling
+  task or sample may name its method and documented trigger; laboratory records may name their
+  analytical method and laboratory while retaining the originally reported text.
+- `lod`, `loq` and `reporting_limit` are independent optional values. No limit is inferred from a
+  censored result, and a reporting limit is not re-labelled as a detection or quantification limit.
+- An environmental observation may link its canonical variable and applicable sensor deployment;
+  deployments have append-only service records (maintenance, calibration, inspection) and
+  effective quality periods. Existing events, custody, field observations and QA reviews remain
+  the record of their respective facts.
+- Source datasets can retain DOI, version, project and QA documentation. Append-only
+  `source_dataset_sites` and `source_dataset_contacts` link scientific site and contact context;
+  published datasets retain their publication DOI.
+
+## UWM scientific exchange profile
+
+`constants/scientificExchangeProfile.ts` defines the neutral, versioned
+`uwm-scientific-metadata` profile. Its `published_draft` fields trace Figure 2 of the published
+water-quality metadata draft (DOI `10.71573/py4f7005`) as `identifying`, `necessary` or
+`recommended`; `uwm_addition` fields identify UWM's preservation requirements. The profile does
+not make a field mandatory at storage time: omitted values remain missing, `value_state: unknown`
+remains unknown, and a context may document non-applicability in its additional information. This
+avoids fabricating scientific metadata while keeping exchange consumers able to distinguish state.
 
 ## Starter substance evidence
 
