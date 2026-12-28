@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.49.6
+
+### Patch Changes
+
+- 3912f40: Render authoring screen-browser list and card-pile presentations responsively without fixed-height frames.
+
 ## 13.49.5
 
 ### Patch Changes

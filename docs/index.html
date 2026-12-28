@@ -297,6 +297,11 @@
       <small>9 functions</small>
     </button>
   </li><li>
+    <button class="nav-button" type="button" data-target="src/authoring/createAnkhMobileScreenBrowserFrame.ts">
+      src/authoring/createAnkhMobileScreenBrowserFrame.ts
+      <small>5 functions</small>
+    </button>
+  </li><li>
     <button class="nav-button" type="button" data-target="src/authoring/createAnkhPropBindingDescriptor.ts">
       src/authoring/createAnkhPropBindingDescriptor.ts
       <small>14 functions</small>
@@ -304,7 +309,12 @@
   </li><li>
     <button class="nav-button" type="button" data-target="src/authoring/createAnkhScreenBrowser.ts">
       src/authoring/createAnkhScreenBrowser.ts
-      <small>10 functions</small>
+      <small>11 functions</small>
+    </button>
+  </li><li>
+    <button class="nav-button" type="button" data-target="src/authoring/createAnkhScreenBrowserCarousel.ts">
+      src/authoring/createAnkhScreenBrowserCarousel.ts
+      <small>1 function</small>
     </button>
   </li><li>
     <button class="nav-button" type="button" data-target="src/authoring/createAnkhScreenCreationInputs.ts">
@@ -1358,7 +1368,7 @@
       <div class="summary">
         <div><strong>168</strong><span class="muted">public exports</span></div>
         <div><strong>0</strong><span class="muted">components</span></div>
-        <div><strong>297</strong><span class="muted">modules</span></div>
+        <div><strong>299</strong><span class="muted">modules</span></div>
         <div><strong>1</strong><span class="muted">entrypoints</span></div>
       </div>
       <h3>Entrypoints</h3>
@@ -1544,16 +1554,26 @@
     <p class="muted">Referenced module</p>
     <p><strong>Dependencies:</strong> <code>src/authoring/collectMediaAssetUsages.ts</code>, <code>src/authoring/createMediaAssetReference.ts</code>, <code>src/authoring/listMediaAssets.ts</code></p>
     <p><strong>Exports:</strong> <code>createAnkhMediaPoolProjection</code></p>
+  </article><article class="item" data-search="src/authoring/createAnkhMobileScreenBrowserFrame.ts src/authoring/createAnkhScreenBrowserCarousel.ts src/types/ankh-authoring.ts createAnkhMobileScreenBrowserFrame">
+    <h3>src/authoring/createAnkhMobileScreenBrowserFrame.ts</h3>
+    <p class="muted">Referenced module</p>
+    <p><strong>Dependencies:</strong> <code>src/authoring/createAnkhScreenBrowserCarousel.ts</code>, <code>src/types/ankh-authoring.ts</code></p>
+    <p><strong>Exports:</strong> <code>createAnkhMobileScreenBrowserFrame</code></p>
   </article><article class="item" data-search="src/authoring/createAnkhPropBindingDescriptor.ts src/authoring/collectAnkhBindingPositions.ts src/authoring/resolveContractReference.ts src/authoring/toStructureValue.ts src/constants/ankhAuthoringBindingChoices.ts src/types/ankh-authoring-inputs.ts src/types/ankh-binding-positions.ts createAnkhPropBindingDescriptor">
     <h3>src/authoring/createAnkhPropBindingDescriptor.ts</h3>
     <p class="muted">Referenced module</p>
     <p><strong>Dependencies:</strong> <code>src/authoring/collectAnkhBindingPositions.ts</code>, <code>src/authoring/resolveContractReference.ts</code>, <code>src/authoring/toStructureValue.ts</code>, <code>src/constants/ankhAuthoringBindingChoices.ts</code>, <code>src/types/ankh-authoring-inputs.ts</code>, <code>src/types/ankh-binding-positions.ts</code></p>
     <p><strong>Exports:</strong> <code>createAnkhPropBindingDescriptor</code></p>
-  </article><article class="item" data-search="src/authoring/createAnkhScreenBrowser.ts src/authoring/createAnkhAuthoringActionControl.ts src/authoring/createAnkhAuthoringFeedback.ts src/types/ankh-authoring.ts createAnkhScreenBrowser">
+  </article><article class="item" data-search="src/authoring/createAnkhScreenBrowser.ts src/authoring/createAnkhAuthoringActionControl.ts src/authoring/createAnkhAuthoringFeedback.ts src/authoring/createAnkhMobileScreenBrowserFrame.ts src/authoring/createAnkhScreenBrowserCarousel.ts src/types/ankh-authoring.ts createAnkhScreenBrowser">
     <h3>src/authoring/createAnkhScreenBrowser.ts</h3>
     <p class="muted">Referenced module</p>
-    <p><strong>Dependencies:</strong> <code>src/authoring/createAnkhAuthoringActionControl.ts</code>, <code>src/authoring/createAnkhAuthoringFeedback.ts</code>, <code>src/types/ankh-authoring.ts</code></p>
+    <p><strong>Dependencies:</strong> <code>src/authoring/createAnkhAuthoringActionControl.ts</code>, <code>src/authoring/createAnkhAuthoringFeedback.ts</code>, <code>src/authoring/createAnkhMobileScreenBrowserFrame.ts</code>, <code>src/authoring/createAnkhScreenBrowserCarousel.ts</code>, <code>src/types/ankh-authoring.ts</code></p>
     <p><strong>Exports:</strong> <code>createAnkhScreenBrowser</code></p>
+  </article><article class="item" data-search="src/authoring/createAnkhScreenBrowserCarousel.ts createAnkhScreenBrowserCarousel">
+    <h3>src/authoring/createAnkhScreenBrowserCarousel.ts</h3>
+    <p class="muted">Referenced module</p>
+    <p><strong>Dependencies:</strong> <span class="empty">None</span></p>
+    <p><strong>Exports:</strong> <code>createAnkhScreenBrowserCarousel</code></p>
   </article><article class="item" data-search="src/authoring/createAnkhScreenCreationInputs.ts src/authoring/createAnkhAuthoringActionControl.ts src/authoring/toStructureValue.ts src/constants/ankhAuthoringDraft.ts src/types/ankh-authoring-inputs.ts src/types/ankh-authoring.ts src/types/component-authoring.ts createAnkhScreenCreationInputs">
     <h3>src/authoring/createAnkhScreenCreationInputs.ts</h3>
     <p class="muted">Referenced module</p>
@@ -7795,6 +7815,10 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhMediaPoolProjection_ts --&gt; module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts --&gt; module_src_authoring_createMediaAssetReference_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts --&gt; module_src_authoring_listMediaAssets_ts
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts[&quot;src/authoring/createAnkhMobileScreenBrowserFrame.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_createAnkhMobileScreenBrowserFrame_ts
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts --&gt; module_src_authoring_createAnkhScreenBrowserCarousel_ts
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts --&gt; module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhPropBindingDescriptor_ts[&quot;src/authoring/createAnkhPropBindingDescriptor.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_createAnkhPropBindingDescriptor_ts
   module_src_authoring_createAnkhPropBindingDescriptor_ts --&gt; module_src_authoring_collectAnkhBindingPositions_ts
@@ -7807,7 +7831,11 @@ has been taken out of its current position.</p>
   package__ankhorage_templates -.-&gt; module_src_authoring_createAnkhScreenBrowser_ts
   module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_authoring_createAnkhAuthoringActionControl_ts
   module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_authoring_createAnkhAuthoringFeedback_ts
+  module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_authoring_createAnkhMobileScreenBrowserFrame_ts
+  module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_authoring_createAnkhScreenBrowserCarousel_ts
   module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_types_ankh_authoring_ts
+  module_src_authoring_createAnkhScreenBrowserCarousel_ts[&quot;src/authoring/createAnkhScreenBrowserCarousel.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_createAnkhScreenBrowserCarousel_ts
   module_src_authoring_createAnkhScreenCreationInputs_ts[&quot;src/authoring/createAnkhScreenCreationInputs.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_createAnkhScreenCreationInputs_ts
   module_src_authoring_createAnkhScreenCreationInputs_ts --&gt; module_src_authoring_createAnkhAuthoringActionControl_ts
@@ -9355,6 +9383,10 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhMediaPoolProjection_ts --&gt; module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts --&gt; module_src_authoring_createMediaAssetReference_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts --&gt; module_src_authoring_listMediaAssets_ts
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts[&quot;src/authoring/createAnkhMobileScreenBrowserFrame.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_createAnkhMobileScreenBrowserFrame_ts
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts --&gt; module_src_authoring_createAnkhScreenBrowserCarousel_ts
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts --&gt; module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhPropBindingDescriptor_ts[&quot;src/authoring/createAnkhPropBindingDescriptor.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_createAnkhPropBindingDescriptor_ts
   module_src_authoring_createAnkhPropBindingDescriptor_ts --&gt; module_src_authoring_collectAnkhBindingPositions_ts
@@ -9367,7 +9399,11 @@ has been taken out of its current position.</p>
   package__ankhorage_templates -.-&gt; module_src_authoring_createAnkhScreenBrowser_ts
   module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_authoring_createAnkhAuthoringActionControl_ts
   module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_authoring_createAnkhAuthoringFeedback_ts
+  module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_authoring_createAnkhMobileScreenBrowserFrame_ts
+  module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_authoring_createAnkhScreenBrowserCarousel_ts
   module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_types_ankh_authoring_ts
+  module_src_authoring_createAnkhScreenBrowserCarousel_ts[&quot;src/authoring/createAnkhScreenBrowserCarousel.ts&quot;]
+  package__ankhorage_templates -.-&gt; module_src_authoring_createAnkhScreenBrowserCarousel_ts
   module_src_authoring_createAnkhScreenCreationInputs_ts[&quot;src/authoring/createAnkhScreenCreationInputs.ts&quot;]
   package__ankhorage_templates -.-&gt; module_src_authoring_createAnkhScreenCreationInputs_ts
   module_src_authoring_createAnkhScreenCreationInputs_ts --&gt; module_src_authoring_createAnkhAuthoringActionControl_ts
@@ -10751,8 +10787,10 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhEventInputDescriptor_ts[&quot;src/authoring/createAnkhEventInputDescriptor.ts&quot;]
   module_src_authoring_createAnkhMediaPoolInputs_ts[&quot;src/authoring/createAnkhMediaPoolInputs.ts&quot;]
   module_src_authoring_createAnkhMediaPoolProjection_ts[&quot;src/authoring/createAnkhMediaPoolProjection.ts&quot;]
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts[&quot;src/authoring/createAnkhMobileScreenBrowserFrame.ts&quot;]
   module_src_authoring_createAnkhPropBindingDescriptor_ts[&quot;src/authoring/createAnkhPropBindingDescriptor.ts&quot;]
   module_src_authoring_createAnkhScreenBrowser_ts[&quot;src/authoring/createAnkhScreenBrowser.ts&quot;]
+  module_src_authoring_createAnkhScreenBrowserCarousel_ts[&quot;src/authoring/createAnkhScreenBrowserCarousel.ts&quot;]
   module_src_authoring_createAnkhScreenCreationInputs_ts[&quot;src/authoring/createAnkhScreenCreationInputs.ts&quot;]
   module_src_authoring_createColorContract_ts[&quot;src/authoring/createColorContract.ts&quot;]
   module_src_authoring_createColorPresentation_ts[&quot;src/authoring/createColorPresentation.ts&quot;]
@@ -11141,6 +11179,8 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhMediaPoolProjection_ts --&gt; module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts --&gt; module_src_authoring_createMediaAssetReference_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts --&gt; module_src_authoring_listMediaAssets_ts
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts --&gt; module_src_authoring_createAnkhScreenBrowserCarousel_ts
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts --&gt; module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhPropBindingDescriptor_ts --&gt; module_src_authoring_collectAnkhBindingPositions_ts
   module_src_authoring_createAnkhPropBindingDescriptor_ts --&gt; module_src_authoring_resolveContractReference_ts
   module_src_authoring_createAnkhPropBindingDescriptor_ts --&gt; module_src_authoring_toStructureValue_ts
@@ -11149,6 +11189,8 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhPropBindingDescriptor_ts --&gt; module_src_types_ankh_binding_positions_ts
   module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_authoring_createAnkhAuthoringActionControl_ts
   module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_authoring_createAnkhAuthoringFeedback_ts
+  module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_authoring_createAnkhMobileScreenBrowserFrame_ts
+  module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_authoring_createAnkhScreenBrowserCarousel_ts
   module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhScreenCreationInputs_ts --&gt; module_src_authoring_createAnkhAuthoringActionControl_ts
   module_src_authoring_createAnkhScreenCreationInputs_ts --&gt; module_src_authoring_toStructureValue_ts
@@ -12012,8 +12054,10 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhEventInputDescriptor_ts[&quot;src/authoring/createAnkhEventInputDescriptor.ts&quot;]
   module_src_authoring_createAnkhMediaPoolInputs_ts[&quot;src/authoring/createAnkhMediaPoolInputs.ts&quot;]
   module_src_authoring_createAnkhMediaPoolProjection_ts[&quot;src/authoring/createAnkhMediaPoolProjection.ts&quot;]
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts[&quot;src/authoring/createAnkhMobileScreenBrowserFrame.ts&quot;]
   module_src_authoring_createAnkhPropBindingDescriptor_ts[&quot;src/authoring/createAnkhPropBindingDescriptor.ts&quot;]
   module_src_authoring_createAnkhScreenBrowser_ts[&quot;src/authoring/createAnkhScreenBrowser.ts&quot;]
+  module_src_authoring_createAnkhScreenBrowserCarousel_ts[&quot;src/authoring/createAnkhScreenBrowserCarousel.ts&quot;]
   module_src_authoring_createAnkhScreenCreationInputs_ts[&quot;src/authoring/createAnkhScreenCreationInputs.ts&quot;]
   module_src_authoring_createColorContract_ts[&quot;src/authoring/createColorContract.ts&quot;]
   module_src_authoring_createColorPresentation_ts[&quot;src/authoring/createColorPresentation.ts&quot;]
@@ -12402,6 +12446,8 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhMediaPoolProjection_ts --&gt; module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts --&gt; module_src_authoring_createMediaAssetReference_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts --&gt; module_src_authoring_listMediaAssets_ts
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts --&gt; module_src_authoring_createAnkhScreenBrowserCarousel_ts
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts --&gt; module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhPropBindingDescriptor_ts --&gt; module_src_authoring_collectAnkhBindingPositions_ts
   module_src_authoring_createAnkhPropBindingDescriptor_ts --&gt; module_src_authoring_resolveContractReference_ts
   module_src_authoring_createAnkhPropBindingDescriptor_ts --&gt; module_src_authoring_toStructureValue_ts
@@ -12410,6 +12456,8 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhPropBindingDescriptor_ts --&gt; module_src_types_ankh_binding_positions_ts
   module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_authoring_createAnkhAuthoringActionControl_ts
   module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_authoring_createAnkhAuthoringFeedback_ts
+  module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_authoring_createAnkhMobileScreenBrowserFrame_ts
+  module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_authoring_createAnkhScreenBrowserCarousel_ts
   module_src_authoring_createAnkhScreenBrowser_ts --&gt; module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhScreenCreationInputs_ts --&gt; module_src_authoring_createAnkhAuthoringActionControl_ts
   module_src_authoring_createAnkhScreenCreationInputs_ts --&gt; module_src_authoring_toStructureValue_ts
@@ -13275,8 +13323,10 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhEventInputDescriptor_ts[&quot;src/authoring/createAnkhEventInputDescriptor.ts&quot;]
   module_src_authoring_createAnkhMediaPoolInputs_ts[&quot;src/authoring/createAnkhMediaPoolInputs.ts&quot;]
   module_src_authoring_createAnkhMediaPoolProjection_ts[&quot;src/authoring/createAnkhMediaPoolProjection.ts&quot;]
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts[&quot;src/authoring/createAnkhMobileScreenBrowserFrame.ts&quot;]
   module_src_authoring_createAnkhPropBindingDescriptor_ts[&quot;src/authoring/createAnkhPropBindingDescriptor.ts&quot;]
   module_src_authoring_createAnkhScreenBrowser_ts[&quot;src/authoring/createAnkhScreenBrowser.ts&quot;]
+  module_src_authoring_createAnkhScreenBrowserCarousel_ts[&quot;src/authoring/createAnkhScreenBrowserCarousel.ts&quot;]
   module_src_authoring_createAnkhScreenCreationInputs_ts[&quot;src/authoring/createAnkhScreenCreationInputs.ts&quot;]
   module_src_authoring_createColorContract_ts[&quot;src/authoring/createColorContract.ts&quot;]
   module_src_authoring_createColorPresentation_ts[&quot;src/authoring/createColorPresentation.ts&quot;]
@@ -14033,8 +14083,10 @@ has been taken out of its current position.</p>
   module_src_authoring_createAnkhEventInputDescriptor_ts[&quot;src/authoring/createAnkhEventInputDescriptor.ts&quot;]
   module_src_authoring_createAnkhMediaPoolInputs_ts[&quot;src/authoring/createAnkhMediaPoolInputs.ts&quot;]
   module_src_authoring_createAnkhMediaPoolProjection_ts[&quot;src/authoring/createAnkhMediaPoolProjection.ts&quot;]
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts[&quot;src/authoring/createAnkhMobileScreenBrowserFrame.ts&quot;]
   module_src_authoring_createAnkhPropBindingDescriptor_ts[&quot;src/authoring/createAnkhPropBindingDescriptor.ts&quot;]
   module_src_authoring_createAnkhScreenBrowser_ts[&quot;src/authoring/createAnkhScreenBrowser.ts&quot;]
+  module_src_authoring_createAnkhScreenBrowserCarousel_ts[&quot;src/authoring/createAnkhScreenBrowserCarousel.ts&quot;]
   module_src_authoring_createAnkhScreenCreationInputs_ts[&quot;src/authoring/createAnkhScreenCreationInputs.ts&quot;]
   module_src_authoring_createColorContract_ts[&quot;src/authoring/createColorContract.ts&quot;]
   module_src_authoring_createColorPresentation_ts[&quot;src/authoring/createColorPresentation.ts&quot;]
@@ -16493,6 +16545,31 @@ that the host keeps every existing reference valid.</p>
     <p>Keep every canonical media-usage location visible in the inventory instead of collapsing it into a guessed status.</p>
   </article>
     </section>
+  </section><section id="view-src-authoring-createankhmobilescreenbrowserframe-ts" class="view" data-view="src/authoring/createAnkhMobileScreenBrowserFrame.ts" hidden>
+    <section class="panel">
+      <h2>src/authoring/createAnkhMobileScreenBrowserFrame.ts</h2>
+      <article class="item" data-search="createAnkhMobileScreenBrowserFrame src/authoring/createAnkhMobileScreenBrowserFrame.ts Preserve the host-selected screen-browser presentation below the `md` breakpoint.">
+    <h3>createAnkhMobileScreenBrowserFrame</h3>
+    <p class="muted"><code>src/authoring/createAnkhMobileScreenBrowserFrame.ts:8:1</code></p>
+    <p>Preserve the host-selected screen-browser presentation below the `md` breakpoint.</p>
+  </article><article class="item" data-search="mobileHint src/authoring/createAnkhMobileScreenBrowserFrame.ts Give the selected mobile presentation an instruction that matches its available interaction.">
+    <h3>mobileHint</h3>
+    <p class="muted"><code>src/authoring/createAnkhMobileScreenBrowserFrame.ts:24:1</code></p>
+    <p>Give the selected mobile presentation an instruction that matches its available interaction.</p>
+  </article><article class="item" data-search="createMobilePresentation src/authoring/createAnkhMobileScreenBrowserFrame.ts Keep the mobile projection structurally aligned with the host-selected presentation.">
+    <h3>createMobilePresentation</h3>
+    <p class="muted"><code>src/authoring/createAnkhMobileScreenBrowserFrame.ts:30:1</code></p>
+    <p>Keep the mobile projection structurally aligned with the host-selected presentation.</p>
+  </article><article class="item" data-search="createList src/authoring/createAnkhMobileScreenBrowserFrame.ts Render the mobile identity-first list without carousel controls.">
+    <h3>createList</h3>
+    <p class="muted"><code>src/authoring/createAnkhMobileScreenBrowserFrame.ts:45:1</code></p>
+    <p>Render the mobile identity-first list without carousel controls.</p>
+  </article><article class="item" data-search="createCardPile src/authoring/createAnkhMobileScreenBrowserFrame.ts Let the released card-pile Carousel fill the available mobile panel.">
+    <h3>createCardPile</h3>
+    <p class="muted"><code>src/authoring/createAnkhMobileScreenBrowserFrame.ts:55:1</code></p>
+    <p>Let the released card-pile Carousel fill the available mobile panel.</p>
+  </article>
+    </section>
   </section><section id="view-src-authoring-createankhpropbindingdescriptor-ts" class="view" data-view="src/authoring/createAnkhPropBindingDescriptor.ts" hidden>
     <section class="panel">
       <h2>src/authoring/createAnkhPropBindingDescriptor.ts</h2>
@@ -16560,51 +16637,63 @@ structure alone cannot build a value of a recursive contract.</p>
   </section><section id="view-src-authoring-createankhscreenbrowser-ts" class="view" data-view="src/authoring/createAnkhScreenBrowser.ts" hidden>
     <section class="panel">
       <h2>src/authoring/createAnkhScreenBrowser.ts</h2>
-      <article class="item" data-search="createAnkhScreenBrowser src/authoring/createAnkhScreenBrowser.ts Present the screen registry as one card per screen, in a ContentRail, a host-selected ZORA card&#10;pile, or an opted-in vertical list from the `md` breakpoint and a Carousel below it. Vertical list&#10;cards are compact and omit the screen description. Cards offer selection and removal only for the host capabilities supplied,&#10;and never reordering, because `ScreenRegistry` publishes no ordered semantics.">
+      <article class="item" data-search="createAnkhScreenBrowser src/authoring/createAnkhScreenBrowser.ts Present the screen registry as cards in a ContentRail or card pile, or as identity-first list&#10;rows. The responsive presentation stays consistent across desktop and mobile. Entries offer&#10;selection and removal only for the host capabilities supplied, and never reordering, because&#10;`ScreenRegistry` publishes no ordered semantics.">
     <h3>createAnkhScreenBrowser</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:48:1</code></p>
-    <p>Present the screen registry as one card per screen, in a ContentRail, a host-selected ZORA card
-pile, or an opted-in vertical list from the `md` breakpoint and a Carousel below it. Vertical list
-cards are compact and omit the screen description. Cards offer selection and removal only for the host capabilities supplied,
-and never reordering, because `ScreenRegistry` publishes no ordered semantics.</p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:49:1</code></p>
+    <p>Present the screen registry as cards in a ContentRail or card pile, or as identity-first list
+rows. The responsive presentation stays consistent across desktop and mobile. Entries offer
+selection and removal only for the host capabilities supplied, and never reordering, because
+`ScreenRegistry` publishes no ordered semantics.</p>
   </article><article class="item" data-search="screenActions src/authoring/createAnkhScreenBrowser.ts Offer each card action only with its host capability; removal also needs its request context.">
     <h3>screenActions</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:92:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:100:1</code></p>
     <p>Offer each card action only with its host capability; removal also needs its request context.</p>
   </article><article class="item" data-search="createDesktopFrame src/authoring/createAnkhScreenBrowser.ts Keep the wide presentation from the `md` breakpoint upwards, as a rail unless the host chooses a list or card pile.">
     <h3>createDesktopFrame</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:121:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:129:1</code></p>
     <p>Keep the wide presentation from the `md` breakpoint upwards, as a rail unless the host chooses a list or card pile.</p>
   </article><article class="item" data-search="createRail src/authoring/createAnkhScreenBrowser.ts Scroll the cards horizontally with previous and next controls.">
     <h3>createRail</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:140:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:148:1</code></p>
     <p>Scroll the cards horizontally with previous and next controls.</p>
   </article><article class="item" data-search="createList src/authoring/createAnkhScreenBrowser.ts Stack the cards at the panel width; the surrounding host owns vertical scrolling.">
     <h3>createList</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:156:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:164:1</code></p>
     <p>Stack the cards at the panel width; the surrounding host owns vertical scrolling.</p>
-  </article><article class="item" data-search="createCardPile src/authoring/createAnkhScreenBrowser.ts Arrange the active and following desktop cards through ZORA&#39;s released card-pile Carousel presentation.">
+  </article><article class="item" data-search="createCardPile src/authoring/createAnkhScreenBrowser.ts Let ZORA&#39;s released card-pile Carousel fill the available panel without a fixed viewport height.">
     <h3>createCardPile</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:166:1</code></p>
-    <p>Arrange the active and following desktop cards through ZORA&#39;s released card-pile Carousel presentation.</p>
-  </article><article class="item" data-search="createMobileCarousel src/authoring/createAnkhScreenBrowser.ts Keep the narrow presentation in a swipeable, arrow-controlled Carousel below `md`.">
-    <h3>createMobileCarousel</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:176:1</code></p>
-    <p>Keep the narrow presentation in a swipeable, arrow-controlled Carousel below `md`.</p>
-  </article><article class="item" data-search="createCarousel src/authoring/createAnkhScreenBrowser.ts Reuse the canonical Carousel configuration while allowing the desktop card-pile presentation.">
-    <h3>createCarousel</h3>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:174:1</code></p>
+    <p>Let ZORA&#39;s released card-pile Carousel fill the available panel without a fixed viewport height.</p>
+  </article><article class="item" data-search="createScreenEntry src/authoring/createAnkhScreenBrowser.ts Render a screen entry in the host-selected presentation. Every generated node ID is a fixed role&#10;and surface followed by the screen ID, so no screen ID can collide with another.">
+    <h3>createScreenEntry</h3>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:187:1</code></p>
+    <p>Render a screen entry in the host-selected presentation. Every generated node ID is a fixed role
+and surface followed by the screen ID, so no screen ID can collide with another.</p>
+  </article><article class="item" data-search="createListEntry src/authoring/createAnkhScreenBrowser.ts Render one compact, identity-first row so a vertical list is not a stack of cards.">
+    <h3>createListEntry</h3>
     <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:198:1</code></p>
-    <p>Reuse the canonical Carousel configuration while allowing the desktop card-pile presentation.</p>
-  </article><article class="item" data-search="createCard src/authoring/createAnkhScreenBrowser.ts Render one canonical screen identity as a card with its available actions. Every generated node ID&#10;is a fixed role and surface followed by the screen ID, so no screen ID can collide with another.&#10;A compact card drops the description to stay short and wraps its actions inside a narrow panel.">
+    <p>Render one compact, identity-first row so a vertical list is not a stack of cards.</p>
+  </article><article class="item" data-search="createCard src/authoring/createAnkhScreenBrowser.ts Render one screen as a regular card for rail and card-pile presentations.">
     <h3>createCard</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:221:1</code></p>
-    <p>Render one canonical screen identity as a card with its available actions. Every generated node ID
-is a fixed role and surface followed by the screen ID, so no screen ID can collide with another.
-A compact card drops the description to stay short and wraps its actions inside a narrow panel.</p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:239:1</code></p>
+    <p>Render one screen as a regular card for rail and card-pile presentations.</p>
+  </article><article class="item" data-search="createScreenActionGroup src/authoring/createAnkhScreenBrowser.ts Create the responsive authorized action group shared by each screen presentation.">
+    <h3>createScreenActionGroup</h3>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:266:1</code></p>
+    <p>Create the responsive authorized action group shared by each screen presentation.</p>
   </article><article class="item" data-search="createButton src/authoring/createAnkhScreenBrowser.ts Submit one card action with its host context and the card&#39;s canonical screen ID.">
     <h3>createButton</h3>
-    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:256:1</code></p>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowser.ts:284:1</code></p>
     <p>Submit one card action with its host context and the card&#39;s canonical screen ID.</p>
+  </article>
+    </section>
+  </section><section id="view-src-authoring-createankhscreenbrowsercarousel-ts" class="view" data-view="src/authoring/createAnkhScreenBrowserCarousel.ts" hidden>
+    <section class="panel">
+      <h2>src/authoring/createAnkhScreenBrowserCarousel.ts</h2>
+      <article class="item" data-search="createAnkhScreenBrowserCarousel src/authoring/createAnkhScreenBrowserCarousel.ts Create the non-looping, explicitly controlled Carousel shared by screen-browser presentations.">
+    <h3>createAnkhScreenBrowserCarousel</h3>
+    <p class="muted"><code>src/authoring/createAnkhScreenBrowserCarousel.ts:4:1</code></p>
+    <p>Create the non-looping, explicitly controlled Carousel shared by screen-browser presentations.</p>
   </article>
     </section>
   </section><section id="view-src-authoring-createankhscreencreationinputs-ts" class="view" data-view="src/authoring/createAnkhScreenCreationInputs.ts" hidden>

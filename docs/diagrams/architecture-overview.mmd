@@ -200,6 +200,10 @@ graph TD
   module_src_authoring_createAnkhMediaPoolProjection_ts --> module_src_authoring_collectMediaAssetUsages_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts --> module_src_authoring_createMediaAssetReference_ts
   module_src_authoring_createAnkhMediaPoolProjection_ts --> module_src_authoring_listMediaAssets_ts
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts["src/authoring/createAnkhMobileScreenBrowserFrame.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createAnkhMobileScreenBrowserFrame_ts
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts --> module_src_authoring_createAnkhScreenBrowserCarousel_ts
+  module_src_authoring_createAnkhMobileScreenBrowserFrame_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createAnkhPropBindingDescriptor_ts["src/authoring/createAnkhPropBindingDescriptor.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhPropBindingDescriptor_ts
   module_src_authoring_createAnkhPropBindingDescriptor_ts --> module_src_authoring_collectAnkhBindingPositions_ts
@@ -212,7 +216,11 @@ graph TD
   package__ankhorage_templates -.-> module_src_authoring_createAnkhScreenBrowser_ts
   module_src_authoring_createAnkhScreenBrowser_ts --> module_src_authoring_createAnkhAuthoringActionControl_ts
   module_src_authoring_createAnkhScreenBrowser_ts --> module_src_authoring_createAnkhAuthoringFeedback_ts
+  module_src_authoring_createAnkhScreenBrowser_ts --> module_src_authoring_createAnkhMobileScreenBrowserFrame_ts
+  module_src_authoring_createAnkhScreenBrowser_ts --> module_src_authoring_createAnkhScreenBrowserCarousel_ts
   module_src_authoring_createAnkhScreenBrowser_ts --> module_src_types_ankh_authoring_ts
+  module_src_authoring_createAnkhScreenBrowserCarousel_ts["src/authoring/createAnkhScreenBrowserCarousel.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createAnkhScreenBrowserCarousel_ts
   module_src_authoring_createAnkhScreenCreationInputs_ts["src/authoring/createAnkhScreenCreationInputs.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createAnkhScreenCreationInputs_ts
   module_src_authoring_createAnkhScreenCreationInputs_ts --> module_src_authoring_createAnkhAuthoringActionControl_ts

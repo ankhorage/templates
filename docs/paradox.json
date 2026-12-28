@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.49.5",
+      "value": "v13.49.6",
       "color": "cb3837"
     },
     {
@@ -522,6 +522,17 @@
       ]
     },
     {
+      "path": "src/authoring/createAnkhMobileScreenBrowserFrame.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/authoring/createAnkhScreenBrowserCarousel.ts",
+        "src/types/ankh-authoring.ts"
+      ],
+      "exports": [
+        "createAnkhMobileScreenBrowserFrame"
+      ]
+    },
+    {
       "path": "src/authoring/createAnkhPropBindingDescriptor.ts",
       "isEntrypoint": false,
       "dependencies": [
@@ -542,10 +553,20 @@
       "dependencies": [
         "src/authoring/createAnkhAuthoringActionControl.ts",
         "src/authoring/createAnkhAuthoringFeedback.ts",
+        "src/authoring/createAnkhMobileScreenBrowserFrame.ts",
+        "src/authoring/createAnkhScreenBrowserCarousel.ts",
         "src/types/ankh-authoring.ts"
       ],
       "exports": [
         "createAnkhScreenBrowser"
+      ]
+    },
+    {
+      "path": "src/authoring/createAnkhScreenBrowserCarousel.ts",
+      "isEntrypoint": false,
+      "dependencies": [],
+      "exports": [
+        "createAnkhScreenBrowserCarousel"
       ]
     },
     {
@@ -12179,6 +12200,51 @@
       }
     },
     {
+      "name": "createAnkhMobileScreenBrowserFrame",
+      "description": "Preserve the host-selected screen-browser presentation below the `md` breakpoint.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhMobileScreenBrowserFrame.ts",
+        "line": 8,
+        "column": 1
+      }
+    },
+    {
+      "name": "mobileHint",
+      "description": "Give the selected mobile presentation an instruction that matches its available interaction.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhMobileScreenBrowserFrame.ts",
+        "line": 24,
+        "column": 1
+      }
+    },
+    {
+      "name": "createMobilePresentation",
+      "description": "Keep the mobile projection structurally aligned with the host-selected presentation.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhMobileScreenBrowserFrame.ts",
+        "line": 30,
+        "column": 1
+      }
+    },
+    {
+      "name": "createList",
+      "description": "Render the mobile identity-first list without carousel controls.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhMobileScreenBrowserFrame.ts",
+        "line": 45,
+        "column": 1
+      }
+    },
+    {
+      "name": "createCardPile",
+      "description": "Let the released card-pile Carousel fill the available mobile panel.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhMobileScreenBrowserFrame.ts",
+        "line": 55,
+        "column": 1
+      }
+    },
+    {
       "name": "createAnkhPropBindingDescriptor",
       "description": "Describe one PropBinding draft. Its open expression unions are switched through ZORA choices,\nstate and capability sources come only from the host catalogs, and the accepted value may keep a\nsource the draft already reads but cannot introduce another one.",
       "sourceLocation": {
@@ -12306,10 +12372,10 @@
     },
     {
       "name": "createAnkhScreenBrowser",
-      "description": "Present the screen registry as one card per screen, in a ContentRail, a host-selected ZORA card\npile, or an opted-in vertical list from the `md` breakpoint and a Carousel below it. Vertical list\ncards are compact and omit the screen description. Cards offer selection and removal only for the host capabilities supplied,\nand never reordering, because `ScreenRegistry` publishes no ordered semantics.",
+      "description": "Present the screen registry as cards in a ContentRail or card pile, or as identity-first list\nrows. The responsive presentation stays consistent across desktop and mobile. Entries offer\nselection and removal only for the host capabilities supplied, and never reordering, because\n`ScreenRegistry` publishes no ordered semantics.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 48,
+        "line": 49,
         "column": 1
       }
     },
@@ -12318,7 +12384,7 @@
       "description": "Offer each card action only with its host capability; removal also needs its request context.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 92,
+        "line": 100,
         "column": 1
       }
     },
@@ -12327,7 +12393,7 @@
       "description": "Keep the wide presentation from the `md` breakpoint upwards, as a rail unless the host chooses a list or card pile.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 121,
+        "line": 129,
         "column": 1
       }
     },
@@ -12336,7 +12402,7 @@
       "description": "Scroll the cards horizontally with previous and next controls.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 140,
+        "line": 148,
         "column": 1
       }
     },
@@ -12345,31 +12411,31 @@
       "description": "Stack the cards at the panel width; the surrounding host owns vertical scrolling.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 156,
+        "line": 164,
         "column": 1
       }
     },
     {
       "name": "createCardPile",
-      "description": "Arrange the active and following desktop cards through ZORA's released card-pile Carousel presentation.",
+      "description": "Let ZORA's released card-pile Carousel fill the available panel without a fixed viewport height.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 166,
+        "line": 174,
         "column": 1
       }
     },
     {
-      "name": "createMobileCarousel",
-      "description": "Keep the narrow presentation in a swipeable, arrow-controlled Carousel below `md`.",
+      "name": "createScreenEntry",
+      "description": "Render a screen entry in the host-selected presentation. Every generated node ID is a fixed role\nand surface followed by the screen ID, so no screen ID can collide with another.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 176,
+        "line": 187,
         "column": 1
       }
     },
     {
-      "name": "createCarousel",
-      "description": "Reuse the canonical Carousel configuration while allowing the desktop card-pile presentation.",
+      "name": "createListEntry",
+      "description": "Render one compact, identity-first row so a vertical list is not a stack of cards.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
         "line": 198,
@@ -12378,10 +12444,19 @@
     },
     {
       "name": "createCard",
-      "description": "Render one canonical screen identity as a card with its available actions. Every generated node ID\nis a fixed role and surface followed by the screen ID, so no screen ID can collide with another.\nA compact card drops the description to stay short and wraps its actions inside a narrow panel.",
+      "description": "Render one screen as a regular card for rail and card-pile presentations.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 221,
+        "line": 239,
+        "column": 1
+      }
+    },
+    {
+      "name": "createScreenActionGroup",
+      "description": "Create the responsive authorized action group shared by each screen presentation.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenBrowser.ts",
+        "line": 266,
         "column": 1
       }
     },
@@ -12390,7 +12465,16 @@
       "description": "Submit one card action with its host context and the card's canonical screen ID.",
       "sourceLocation": {
         "filePath": "src/authoring/createAnkhScreenBrowser.ts",
-        "line": 256,
+        "line": 284,
+        "column": 1
+      }
+    },
+    {
+      "name": "createAnkhScreenBrowserCarousel",
+      "description": "Create the non-looping, explicitly controlled Carousel shared by screen-browser presentations.",
+      "sourceLocation": {
+        "filePath": "src/authoring/createAnkhScreenBrowserCarousel.ts",
+        "line": 4,
         "column": 1
       }
     },
@@ -21741,6 +21825,16 @@
         "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
       },
       {
+        "fromPath": "src/authoring/createAnkhMobileScreenBrowserFrame.ts",
+        "toPath": "src/types/ankh-authoring.ts",
+        "sourcePath": "src/authoring/createAnkhMobileScreenBrowserFrame.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhMobileScreenBrowserFrame.ts",
+        "toPath": "src/authoring/createAnkhScreenBrowserCarousel.ts",
+        "sourcePath": "src/authoring/createAnkhMobileScreenBrowserFrame.ts"
+      },
+      {
         "fromPath": "src/authoring/createAnkhPropBindingDescriptor.ts",
         "toPath": "src/constants/ankhAuthoringBindingChoices.ts",
         "sourcePath": "src/authoring/createAnkhPropBindingDescriptor.ts"
@@ -21783,6 +21877,16 @@
       {
         "fromPath": "src/authoring/createAnkhScreenBrowser.ts",
         "toPath": "src/authoring/createAnkhAuthoringFeedback.ts",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhScreenBrowser.ts",
+        "toPath": "src/authoring/createAnkhMobileScreenBrowserFrame.ts",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromPath": "src/authoring/createAnkhScreenBrowser.ts",
+        "toPath": "src/authoring/createAnkhScreenBrowserCarousel.ts",
         "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
       },
       {
@@ -28200,6 +28304,42 @@
         "sourcePath": "src/authoring/createAnkhMediaPoolProjection.ts"
       },
       {
+        "fromSymbol": "createAnkhMobileScreenBrowserFrame",
+        "toSymbol": "mobileHint",
+        "callExpression": "mobileHint",
+        "sourcePath": "src/authoring/createAnkhMobileScreenBrowserFrame.ts"
+      },
+      {
+        "fromSymbol": "createAnkhMobileScreenBrowserFrame",
+        "toSymbol": "createMobilePresentation",
+        "callExpression": "createMobilePresentation",
+        "sourcePath": "src/authoring/createAnkhMobileScreenBrowserFrame.ts"
+      },
+      {
+        "fromSymbol": "createMobilePresentation",
+        "toSymbol": "createList",
+        "callExpression": "createList",
+        "sourcePath": "src/authoring/createAnkhMobileScreenBrowserFrame.ts"
+      },
+      {
+        "fromSymbol": "createMobilePresentation",
+        "toSymbol": "createCardPile",
+        "callExpression": "createCardPile",
+        "sourcePath": "src/authoring/createAnkhMobileScreenBrowserFrame.ts"
+      },
+      {
+        "fromSymbol": "createMobilePresentation",
+        "toSymbol": "createAnkhScreenBrowserCarousel",
+        "callExpression": "createAnkhScreenBrowserCarousel",
+        "sourcePath": "src/authoring/createAnkhMobileScreenBrowserFrame.ts"
+      },
+      {
+        "fromSymbol": "createCardPile",
+        "toSymbol": "createAnkhScreenBrowserCarousel",
+        "callExpression": "createAnkhScreenBrowserCarousel",
+        "sourcePath": "src/authoring/createAnkhMobileScreenBrowserFrame.ts"
+      },
+      {
         "fromSymbol": "createAnkhPropBindingDescriptor",
         "toSymbol": "listSources",
         "callExpression": "listSources",
@@ -28399,8 +28539,8 @@
       },
       {
         "fromSymbol": "src/authoring/createAnkhScreenBrowser.ts",
-        "toSymbol": "createCard",
-        "callExpression": "createCard",
+        "toSymbol": "createScreenEntry",
+        "callExpression": "createScreenEntry",
         "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
       },
       {
@@ -28417,8 +28557,8 @@
       },
       {
         "fromSymbol": "createAnkhScreenBrowser",
-        "toSymbol": "createMobileCarousel",
-        "callExpression": "createMobileCarousel",
+        "toSymbol": "createAnkhMobileScreenBrowserFrame",
+        "callExpression": "createAnkhMobileScreenBrowserFrame",
         "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
       },
       {
@@ -28441,14 +28581,32 @@
       },
       {
         "fromSymbol": "createCardPile",
-        "toSymbol": "createCarousel",
-        "callExpression": "createCarousel",
+        "toSymbol": "createAnkhScreenBrowserCarousel",
+        "callExpression": "createAnkhScreenBrowserCarousel",
         "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
       },
       {
-        "fromSymbol": "createMobileCarousel",
-        "toSymbol": "createCarousel",
-        "callExpression": "createCarousel",
+        "fromSymbol": "createScreenEntry",
+        "toSymbol": "createListEntry",
+        "callExpression": "createListEntry",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromSymbol": "createScreenEntry",
+        "toSymbol": "createCard",
+        "callExpression": "createCard",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromSymbol": "createListEntry",
+        "toSymbol": "createScreenActionGroup",
+        "callExpression": "createScreenActionGroup",
+        "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
+      },
+      {
+        "fromSymbol": "createCard",
+        "toSymbol": "createScreenActionGroup",
+        "callExpression": "createScreenActionGroup",
         "sourcePath": "src/authoring/createAnkhScreenBrowser.ts"
       },
       {
