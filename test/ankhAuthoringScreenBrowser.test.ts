@@ -155,11 +155,10 @@ test('keeps exact selection and removal requests for screen IDs that resemble no
   }
 });
 
-test('stacks the desktop cards vertically when the host selects the list presentation', () => {
+test('uses identity-first rows at every breakpoint when the host selects the list presentation', () => {
   const host = { ...removal, screenSelection };
   const rail = configure(host);
   const list = configure({ ...host, screenBrowserPresentation: 'vertical-list' });
-  const railNodes = flatten(rail.screens.screens);
   const listNodes = flatten(list.screens.screens);
   const find = (nodes: readonly UiNode[], id: string) => nodes.find((node) => node.id === id);
   const listNode = find(listNodes, 'ankh-screen-list');
@@ -170,20 +169,23 @@ test('stacks the desktop cards vertically when the host selects the list present
   });
   expect(listNode?.type).toBe('View');
   expect(listNode?.props).toEqual({ direction: 'column', gap: 's' });
-  expect(listNode?.children?.map(({ id }) => id)).toEqual(
-    find(railNodes, 'ankh-screen-rail')?.children?.map(({ id }) => id),
-  );
+  expect(listNode?.children?.map(({ id }) => id)).toEqual([
+    'ankh-screen-card-desktop-home',
+    'ankh-screen-card-desktop-settings',
+  ]);
   expect(listNodes.some(({ type }) => type === 'ContentRail')).toBe(false);
-  expect(find(listNodes, 'ankh-screen-browser-mobile')).toEqual(
-    find(railNodes, 'ankh-screen-browser-mobile'),
-  );
+  expect(find(listNodes, 'ankh-screen-list-mobile')?.children?.map(({ id }) => id)).toEqual([
+    'ankh-screen-card-mobile-home',
+    'ankh-screen-card-mobile-settings',
+  ]);
+  expect(listNodes.some(({ type }) => type === 'Carousel')).toBe(false);
   expect(list.dataBindings).toEqual(rail.dataBindings);
   expect(list.routes).toEqual(rail.routes);
   expect(list.operationActions).toEqual(rail.operationActions);
   expect(list.ownerGaps).toEqual(rail.ownerGaps);
 });
 
-test('renders compact list cards with title, identity and actions that wrap', () => {
+test('renders list rows with a screen identity and responsive authorized actions', () => {
   const authored = configure({
     ...removal,
     screenBrowserPresentation: 'vertical-list',
@@ -192,15 +194,32 @@ test('renders compact list cards with title, identity and actions that wrap', ()
   const list = flatten(authored.screens.screens).find(({ id }) => id === 'ankh-screen-list');
   const cards = list?.children ?? [];
 
+  expect(cards.map(({ type }) => type)).toEqual(['View', 'View']);
   expect(cards.map(({ props }) => props)).toEqual([
-    { compact: true, title: 'Welcome', tone: 'outline' },
-    { compact: true, title: 'Settings', tone: 'outline' },
+    {
+      align: { base: 'stretch', md: 'center' },
+      direction: { base: 'column', md: 'row' },
+      gap: 's',
+      justify: 'space-between',
+      wrap: 'wrap',
+    },
+    {
+      align: { base: 'stretch', md: 'center' },
+      direction: { base: 'column', md: 'row' },
+      gap: 's',
+      justify: 'space-between',
+      wrap: 'wrap',
+    },
   ]);
-  expect(cards.map(({ children }) => children?.[0]?.props?.text)).toEqual(['home', 'settings']);
+  expect(cards.map(({ children }) => children?.[0]?.children?.[1]?.props?.text)).toEqual([
+    'home',
+    'settings',
+  ]);
   for (const card of cards) {
     const actions = card.children?.[1];
 
-    expect(actions?.props).toEqual({ direction: 'row', gap: 's', wrap: 'wrap' });
+    expect(actions?.type).toBe('ActionGroup');
+    expect(actions?.props).toEqual({ align: 'stretch', gap: 's', orientation: 'responsive' });
     expect(buttonLabels(actions)).toEqual(['Edit screen', 'Remove']);
   }
 });
@@ -209,7 +228,7 @@ test('keeps the ContentRail as the default desktop presentation', () => {
   expect(configure({ screenBrowserPresentation: 'content-rail' })).toEqual(configure());
 });
 
-test('uses the released card-pile Carousel presentation only when the host requests it', () => {
+test('uses the released responsive card-pile Carousel presentation only when the host requests it', () => {
   const rail = configure({ ...removal, screenSelection });
   const cardPile = configure({
     ...removal,
@@ -218,15 +237,46 @@ test('uses the released card-pile Carousel presentation only when the host reque
   });
   const railNodes = flatten(rail.screens.screens);
   const cardPileNodes = flatten(cardPile.screens.screens);
-  const find = (nodes: readonly UiNode[], id: string) => nodes.find((node) => node.id === id);
 
-  expect(find(cardPileNodes, 'ankh-screen-browser-desktop')?.props?.when).toEqual({
+  expect(findNode(cardPileNodes, 'ankh-screen-browser-desktop')?.props?.when).toEqual({
     base: false,
     md: true,
   });
-  expect(find(cardPileNodes, 'ankh-screen-card-pile-frame')?.props).toEqual({ height: 320 });
-  expect(find(cardPileNodes, 'ankh-screen-card-pile')).toMatchObject({
-    children: find(railNodes, 'ankh-screen-rail')?.children,
+  expectCardPile(cardPileNodes, 'ankh-screen-card-pile-frame', 'ankh-screen-card-pile', [
+    'ankh-screen-card-desktop-home',
+    'ankh-screen-card-desktop-settings',
+  ]);
+  expectCardPile(
+    cardPileNodes,
+    'ankh-screen-card-pile-mobile-frame',
+    'ankh-screen-card-pile-mobile',
+    ['ankh-screen-card-mobile-home', 'ankh-screen-card-mobile-settings'],
+  );
+  expect(findNode(cardPileNodes, 'ankh-screen-card-pile')?.children).toEqual(
+    findNode(railNodes, 'ankh-screen-rail')?.children,
+  );
+  expect(cardPile.dataBindings).toEqual(rail.dataBindings);
+  expect(cardPile.routes).toEqual(rail.routes);
+  expect(cardPile.operationActions).toEqual(rail.operationActions);
+  expect(cardPile.ownerGaps).toEqual(rail.ownerGaps);
+});
+
+function flatten(node: UiNode | undefined): readonly UiNode[] {
+  return node ? [node, ...(node.children ?? []).flatMap(flatten)] : [];
+}
+
+function findNode(nodes: readonly UiNode[], id: string) {
+  return nodes.find((node) => node.id === id);
+}
+
+function expectCardPile(
+  nodes: readonly UiNode[],
+  frameId: string,
+  carouselId: string,
+  cardIds: string[],
+) {
+  expect(findNode(nodes, frameId)?.props).toEqual({ flex: 1, minHeight: 0 });
+  expect(findNode(nodes, carouselId)).toMatchObject({
     props: {
       autoPlay: false,
       loop: false,
@@ -237,17 +287,7 @@ test('uses the released card-pile Carousel presentation only when the host reque
     },
     type: 'Carousel',
   });
-  expect(find(cardPileNodes, 'ankh-screen-browser-mobile')).toEqual(
-    find(railNodes, 'ankh-screen-browser-mobile'),
-  );
-  expect(cardPile.dataBindings).toEqual(rail.dataBindings);
-  expect(cardPile.routes).toEqual(rail.routes);
-  expect(cardPile.operationActions).toEqual(rail.operationActions);
-  expect(cardPile.ownerGaps).toEqual(rail.ownerGaps);
-});
-
-function flatten(node: UiNode | undefined): readonly UiNode[] {
-  return node ? [node, ...(node.children ?? []).flatMap(flatten)] : [];
+  expect(findNode(nodes, carouselId)?.children?.map(({ id }) => id)).toEqual(cardIds);
 }
 
 function buttonLabels(node: UiNode | undefined) {
