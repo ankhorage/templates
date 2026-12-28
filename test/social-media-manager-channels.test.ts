@@ -9,7 +9,8 @@ import {
 } from '@ankhorage/runtime';
 
 import { resolveTemplate } from '../src/index';
-import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
+
+import { isBindingInvocation, isBindingInvocationEvent } from './fixtures/isBindingInvocation.js';
 
 /*** Find the Channels node with its stable authoring identity. */
 function findNode(node: UiNode, id: string): UiNode | undefined {
@@ -62,9 +63,9 @@ test('Social Media Manager exposes the host-owned responsive Channels workspace'
     'api.social-manager.projects.social.connections.reconnect',
   );
   expect(
-    manifest.dataBindings?.['channels-supported-table']?.events?.action?.map(
-      ({ target }) => target.capability,
-    ),
+    manifest.dataBindings?.['channels-supported-table']?.events?.action
+      ?.filter(isBindingInvocationEvent)
+      .map(({ target }) => target.capability),
   ).toContain('api.social-manager.projects.social.connections.connect');
   expect(operation(manifest, 'channels-disconnect')).toMatchObject({
     capability: 'api.social-manager.projects.social.connections.disconnect',

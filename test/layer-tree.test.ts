@@ -10,6 +10,7 @@ import {
   removeManifestUiNode,
   resolveTemplate,
 } from '../src/index.js';
+
 import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
 
 const ROOT: UiNode = {

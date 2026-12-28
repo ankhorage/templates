@@ -15,7 +15,8 @@ import {
 } from '@ankhorage/runtime';
 
 import { resolveTemplate } from '../src/index.js';
-import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
+
+import { isBindingInvocationEvent } from './fixtures/isBindingInvocation.js';
 
 const API_PREFIX = 'api.acquisition.';
 
@@ -32,7 +33,7 @@ function collectInvokedCapabilities(): readonly string[] {
   );
   const loaders = Object.values(manifest.screens).flatMap(({ dataLoaders }) => dataLoaders ?? []);
   return [
-    ...events.filter(({ target }) => isBindingInvocation(target)).map(({ target }) => target.capability),
+    ...events.filter(isBindingInvocationEvent).map(({ target }) => target.capability),
     ...loaders.map((loader) => loader.capability),
   ];
 }

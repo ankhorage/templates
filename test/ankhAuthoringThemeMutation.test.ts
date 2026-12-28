@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import type { BindingExpression, EventBinding } from '@ankhorage/contracts';
+import type { BindingExpression } from '@ankhorage/contracts';
 
 import {
   applyManifestThemeMutation,
@@ -9,7 +9,8 @@ import {
 } from '../src/authoring';
 import { resolveTemplate } from '../src/index.js';
 import type { AnkhAuthoringThemeMutationRequest } from '../src/types/manifest-authoring.js';
-import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
+
+import { isBindingInvocation, isBindingInvocationEvent } from './fixtures/isBindingInvocation.js';
 
 const CAPABILITY = 'host.theme.mutate';
 const CONTEXT = {
@@ -47,10 +48,11 @@ function configure(
   });
 }
 
-function themeEvents(authored: ReturnType<typeof configure>): readonly EventBinding[] {
+function themeEvents(authored: ReturnType<typeof configure>) {
   return Object.values(authored.dataBindings)
     .flatMap((binding) => Object.values(binding.events ?? {}).flat())
-    .filter(({ target }) => isBindingInvocation(target) && target.capability === CAPABILITY);
+    .filter(isBindingInvocationEvent)
+    .filter(({ target }) => target.capability === CAPABILITY);
 }
 
 /*** Resolve the literal expressions of an emitted request; control payloads become the given value. */

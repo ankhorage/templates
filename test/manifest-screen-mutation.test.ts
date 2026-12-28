@@ -13,7 +13,8 @@ import {
 } from '../src/authoring';
 import { applyManifestScreenMutation, resolveTemplate } from '../src/index.js';
 import type { AnkhAuthoringScreenMutationRequest } from '../src/types/manifest-authoring.js';
-import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
+
+import { isBindingInvocation, isBindingInvocationEvent } from './fixtures/isBindingInvocation.js';
 
 const METADATA = 'host.screen.metadata';
 const REQUIREMENTS = 'host.screen.requirements';
@@ -63,9 +64,8 @@ function screenEvents(authored: ReturnType<typeof configure>) {
   return Object.entries(authored.dataBindings).flatMap(([componentId, binding]) =>
     Object.values(binding.events ?? {})
       .flat()
-      .filter(
-        ({ target }) => isBindingInvocation(target) && [METADATA, REQUIREMENTS].includes(target.capability),
-      )
+      .filter(isBindingInvocationEvent)
+      .filter(({ target }) => [METADATA, REQUIREMENTS].includes(target.capability))
       .map((event) => ({ componentId, ...event })),
   );
 }

@@ -11,8 +11,8 @@ import { resolveTemplate } from '../src/index.js';
 import createUrbanWaterMonitorDatabase from '../src/templates/categories/business-productivity/urban-water-monitor/createUrbanWaterMonitorDatabase.js';
 import createScientificSamplingFeature from '../src/templates/categories/business-productivity/urban-water-monitor/features/scientific-sampling/createScientificSamplingFeature.js';
 
-import { dispatchScienceEventAsync, resolveScienceText } from './fixtures/scienceEvents.js';
 import { isBindingInvocationEvent } from './fixtures/isBindingInvocation.js';
+import { dispatchScienceEventAsync, resolveScienceText } from './fixtures/scienceEvents.js';
 
 const feature = createScientificSamplingFeature();
 const { api, dataSources } = createUrbanWaterMonitorDatabase();

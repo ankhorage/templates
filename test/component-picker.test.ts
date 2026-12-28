@@ -10,6 +10,7 @@ import {
   insertManifestUiNode,
   resolveTemplate,
 } from '../src/index.js';
+
 import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
 
 const PLACEMENT = { index: 0, nodeId: 'new-node', parentId: 'root', screenId: 'home' } as const;

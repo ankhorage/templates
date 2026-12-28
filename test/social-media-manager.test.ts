@@ -10,6 +10,7 @@ import type {
 import { createNavigatorPlan } from '@ankhorage/navigator';
 
 import { resolveTemplate, validateTemplateManifest } from '../src/index';
+
 import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
 
 await mock.module('react-native', () => ({
@@ -166,9 +167,9 @@ test('Social Media Manager records optional AI provider metadata without a crede
 
 test('Social Media Manager creates, updates, previews, and publishes exact host-owned draft revisions', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
-  const autosave = (manifest.dataBindings?.['composer-title-input']?.events?.changeText ?? []).map(
-    ({ target }) => target,
-  );
+  const autosave = (manifest.dataBindings?.['composer-title-input']?.events?.changeText ?? [])
+    .map(({ target }) => target)
+    .filter(isBindingInvocation);
   const updateDraft = autosave.find(
     ({ capability }) => capability === 'api.social-manager.projects.social.drafts.update',
   );

@@ -7,6 +7,7 @@ import { resolveTemplate, validateTemplateManifest } from '../src/index.js';
 import createUrbanWaterMonitorDatabase from '../src/templates/categories/business-productivity/urban-water-monitor/createUrbanWaterMonitorDatabase.js';
 import { SUBSTANCE_CATALOG } from '../src/templates/categories/business-productivity/urban-water-monitor/laboratory/constants/substanceCatalog.js';
 import createLaboratoryFeature from '../src/templates/categories/business-productivity/urban-water-monitor/laboratory/createLaboratoryFeature.js';
+
 import { isBindingInvocationEvent } from './fixtures/isBindingInvocation.js';
 
 const { api, dataSources } = createUrbanWaterMonitorDatabase();

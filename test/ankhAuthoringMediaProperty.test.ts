@@ -10,6 +10,7 @@ import {
   removeMediaAsset,
   updateManifestUiNodeProperty,
 } from '../src/authoring';
+
 import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
 
 const literal = <TValue>(value: TValue) => ({ kind: 'literal', value }) as const;

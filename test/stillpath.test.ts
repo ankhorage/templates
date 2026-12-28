@@ -8,6 +8,7 @@ import { createNavigatorPlan, generateNavigator, getNavigatorCatalog } from '@an
 
 import { validateTemplateManifest } from '../src/index';
 import createAppManifest from '../src/templates/categories/lifestyle/stillpath/createAppManifest';
+
 import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
 
 const expoRouterRange = getNavigatorCatalog()

@@ -8,6 +8,7 @@ import {
 
 import { resolveTemplate } from '../src/index';
 
+import { isBindingInvocation, isBindingInvocationEvent } from './fixtures/isBindingInvocation.js';
 import { createHost, type } from './socialMediaManagerComposerHost';
 
 /*** Find one authored node by its stable manifest identity. */
@@ -91,7 +92,10 @@ test('Social Media Manager keeps table identity separate from selected draft ide
   expect(manifest.dataBindings?.['content-draft-table']?.props?.activeRowId?.value).toMatchObject({
     value: { capability: 'state.social-media-manager', path: 'content.selectedRowId' },
   });
-  expect(activation?.[0]?.target.input).toMatchObject({
+  const target = activation?.[0]?.target;
+  expect(
+    target !== undefined && isBindingInvocation(target) ? target.input : undefined,
+  ).toMatchObject({
     path: { kind: 'literal', value: 'social-media-manager.content.pendingRow' },
     value: {
       kind: 'filter',
@@ -118,6 +122,7 @@ test('Social Media Manager derives a publication selection from the activated pe
   expect(
     activation?.find(
       ({ target }) =>
+        isBindingInvocation(target) &&
         target.capability === 'state.set' &&
         JSON.stringify(target.input).includes('social-media-manager.content.editorMode') &&
         JSON.stringify(target.input).includes('publication'),
@@ -136,9 +141,9 @@ test('Social Media Manager derives a draft selection after publication from the 
   const activation = manifest.dataBindings?.['content-draft-table']?.events?.rowActivate;
 
   expect(
-    activation?.find(
-      ({ target }) => target.capability === 'api.social-manager.projects.social.drafts.read',
-    ),
+    activation
+      ?.filter(isBindingInvocationEvent)
+      .find(({ target }) => target.capability === 'api.social-manager.projects.social.drafts.read'),
   ).toMatchObject({
     when: {
       operator: 'eq',
