@@ -60,7 +60,7 @@ function expectAvailableThemeSections(authored: ReturnType<typeof configuration>
 
 function expectThemeSectionBindings(authored: ReturnType<typeof configuration>): void {
   expect(
-    authored.dataBindings['ankh-authoring-theme-light/primaryColor:control']?.props?.value,
+    authored.dataBindings['ankh-authoring-theme-light/primaryColor:control']?.props?.text,
   ).toEqual({
     value: {
       kind: 'state',
@@ -68,7 +68,7 @@ function expectThemeSectionBindings(authored: ReturnType<typeof configuration>):
     },
   });
   expect(
-    authored.dataBindings['ankh-authoring-theme-tokens-spacing/medium:control']?.props?.value,
+    authored.dataBindings['ankh-authoring-theme-tokens-spacing/medium:control']?.props?.text,
   ).toMatchObject({
     value: {
       value: {

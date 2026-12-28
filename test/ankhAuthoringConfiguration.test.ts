@@ -51,7 +51,7 @@ test('projects canonical screen and theme configuration with Runtime state bindi
     type: 'Screen',
   });
   expect(authored.screens.theme).toMatchObject({ id: 'ankh-theme', type: 'Screen' });
-  expect(authored.dataBindings['ankh-screen-metadata/id:control']?.props?.value).toEqual({
+  expect(authored.dataBindings['ankh-screen-metadata/id:control']?.props?.text).toEqual({
     value: {
       kind: 'state',
       path: { kind: 'literal', value: ['authoring', 'screenMetadata', 'id'] },
