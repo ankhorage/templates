@@ -2835,6 +2835,44 @@
     "structuredRows": []
   },
   {
+    "name": "default",
+    "description": "Calculate a pollutant-load screening scenario from caller-supplied runoff, concentration and\noptional BGI assumptions. It records bounds directly and does not infer climate, retention or\ncontaminant fate.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/calculateUwmPollutantLoadScenario.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/calculateUwmPollutantLoadScenario.ts",
+      "line": 14,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UwmPollutantLoadScenarioComparison",
+      "UwmPollutantLoadScenarioInput",
+      "UwmPollutantLoadScenarioResult"
+    ],
+    "signatures": [
+      {
+        "label": "(input: UwmPollutantLoadScenarioInput) => UwmPollutantLoadScenarioResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "UwmPollutantLoadScenarioInput",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "UwmPollutantLoadScenarioResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "DESIGN_DENSITIES",
     "description": null,
     "isReadme": false,
@@ -5299,6 +5337,122 @@
     "structuredRows": []
   },
   {
+    "name": "UwmBgiTreatmentAssumptions",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+      "line": 43,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UwmScenarioRange"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "basis",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "retainedPollutantFraction",
+        "kind": "property",
+        "type": "UwmScenarioRange",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "treatedRunoffFraction",
+        "kind": "property",
+        "type": "UwmScenarioRange",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmCatchmentRunoffVolume",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+      "line": 32,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UwmScenarioRange"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "areaUnit",
+        "kind": "property",
+        "type": "\"m2\"",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "catchmentArea",
+        "kind": "property",
+        "type": "UwmScenarioRange",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "coefficientUnit",
+        "kind": "property",
+        "type": "\"1\"",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "kind",
+        "kind": "property",
+        "type": "\"catchment_runoff\"",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "precipitationDepth",
+        "kind": "property",
+        "type": "UwmScenarioRange",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "precipitationUnit",
+        "kind": "property",
+        "type": "\"mm\"",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "runoffCoefficient",
+        "kind": "property",
+        "type": "UwmScenarioRange",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
     "name": "uwmEventRules",
     "description": "The Urban Water Monitor event rules, for a host to inject as its `UwmEventRules`. They are pure:\nthe host loads the records its caller may see and passes them through.",
     "isReadme": false,
@@ -5307,7 +5461,7 @@
     "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/uwmEventRules.ts",
     "sourceLocation": {
       "filePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/uwmEventRules.ts",
-      "line": 10,
+      "line": 12,
       "column": 14
     },
     "exportPaths": [
@@ -5316,6 +5470,426 @@
     "relatedSymbols": [],
     "signatures": [],
     "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmMeasuredRunoffVolume",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+      "line": 25,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UwmScenarioRange"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "kind",
+        "kind": "property",
+        "type": "\"measured_runoff_volume\"",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "unit",
+        "kind": "property",
+        "type": "\"m3\"",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "volume",
+        "kind": "property",
+        "type": "UwmScenarioRange",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmModelEstimateCandidate",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+      "line": 65,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmPollutantLoadDiagnostic",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+      "line": 76,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "kind",
+        "kind": "property",
+        "type": "\"missing_input\" | \"incompatible_input\"",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "message",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmPollutantLoadRange",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+      "line": 68,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "lower",
+        "kind": "property",
+        "type": "number",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "point",
+        "kind": "property",
+        "type": "number",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "unit",
+        "kind": "property",
+        "type": "\"kg\"",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "upper",
+        "kind": "property",
+        "type": "number",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmPollutantLoadScenarioComparison",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+      "line": 101,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmPollutantLoadScenarioInput",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+      "line": 50,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UwmBgiTreatmentAssumptions",
+      "UwmCatchmentRunoffVolume",
+      "UwmMeasuredRunoffVolume",
+      "UwmScenarioProvenance",
+      "UwmScenarioRange"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "bgiTreatment",
+        "kind": "property",
+        "type": "UwmBgiTreatmentAssumptions",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "concentration",
+        "kind": "property",
+        "type": "UwmScenarioRange",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "concentrationUnit",
+        "kind": "property",
+        "type": "\"mg/L\"",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "eventId",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "intervalEnd",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "intervalStart",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "locationId",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "pollutant",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "provenance",
+        "kind": "property",
+        "type": "UwmScenarioProvenance",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "runoff",
+        "kind": "property",
+        "type": "UwmCatchmentRunoffVolume | UwmMeasuredRunoffVolume",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "scenarioId",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmPollutantLoadScenarioResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+      "line": 82,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmScenarioProvenance",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+      "line": 17,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UwmScenarioSource"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "inputBasis",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "modelName",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "modelVersion",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "sources",
+        "kind": "property",
+        "type": "readonly UwmScenarioSource[]",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmScenarioRange",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+      "line": 4,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "lower",
+        "kind": "property",
+        "type": "number",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "point",
+        "kind": "property",
+        "type": "number",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "upper",
+        "kind": "property",
+        "type": "number",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmScenarioSource",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/scenarios/types.ts",
+      "line": 11,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "basis",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "reference",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
     "structuredRows": []
   },
   {

@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.48.0
+
+### Minor Changes
+
+- 748bdbe: Add reproducible Urban Water Monitor pollutant-load and changed precipitation-event scenario rules with explicit units, uncertainty bounds, BGI assumptions and provenance.
+
 ## 13.47.6
 
 ### Patch Changes
