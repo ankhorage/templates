@@ -113,7 +113,7 @@ test('Social Media Manager keeps Calendar focused on calendar, queue, history, a
   const workspace = findNode(calendar.root, 'calendar-dashboard');
 
   expect(workspace?.type).toBe('View');
-  expect(workspace?.props).toMatchObject({ direction: { base: 'column', xl: 'row' } });
+  expect(workspace?.props).toMatchObject({ direction: { base: 'column', xl: 'row' }, p: 'm' });
   expect(workspace?.children?.map(({ id }) => id)).toEqual([
     'calendar-dashboard-calendar-column',
     'calendar-history-column',

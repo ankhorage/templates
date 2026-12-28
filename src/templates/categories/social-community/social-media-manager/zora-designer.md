@@ -79,14 +79,26 @@
     { "reference": "social-media-manager-automation-desktop-reference.png", "manifest": "screens.automation / moreChildRoot", "composition": "Owner cards present the unavailable automation state without an inert workflow control.", "remainingOwnerLimitation": "None." },
     { "reference": "social-media-manager-automation-mobile-reference.png", "manifest": "screens.automation / moreChildRoot", "composition": "The compact unavailable state retains the canonical More return path without a pseudo-action.", "remainingOwnerLimitation": "None." }
   ],
+  "continuationImplementationMap": [
+    { "references": ["calendar-week-desktop.png", "calendar-week-mobile.png"], "actualChanges": "Added the reference gutters around the released Calendar, queue, history, and receipt composition. The Calendar uses ZORA 36.11.0 availableViews, arrow navigation, Today, compact density, provider icons, semantic status badges, and fitted responsive week presentation." },
+    { "references": ["social-media-manager-content-reference.png", "social-media-manager-content-editor-reference.png", "social-media-manager-composer-mobile-reference.png"], "actualChanges": "Placed the existing status filter, search, and host-bound thumbnail table on a distinct subtle owner Card; retained the full-width editor and autosave bindings." },
+    { "references": ["social-media-manager-approvals-desktop-reference.png", "social-media-manager-approvals-reference.png"], "actualChanges": "Adjusted released MasterDetail to the reference 60/40 desktop hierarchy and gave both approval regions distinct subtle owner surfaces." },
+    { "references": ["channels-desktop-reference.png", "channels-mobile-reference.png"], "actualChanges": "Applied the reference list hierarchy through the released subtle master Card; provider, reconnect, and disconnect bindings remain unchanged." },
+    { "references": ["social-media-manager-assets-tip-reference.png", "social-media-manager-assets-reference.png"], "actualChanges": "Added the responsive workspace gutter and a distinct selected-asset detail surface around the existing released MediaExplorer composition." },
+    { "references": ["social-media-manager-analytics-desktop-reference.png", "social-media-manager-analytics-mobile-reference.png"], "actualChanges": "Grouped the released provider filters, selection, observation cards, and responsive tables within a padded analytics workspace." },
+    { "references": ["social-media-manager-more-desktop-reference.png", "social-media-manager-more-mobile-reference.png", "social-media-manager-more-mobile-return-reference.png"], "actualChanges": "Placed the bundled-art destination cards and host-counted figures in a padded root More composition; existing More-child return bindings remain canonical." },
+    { "references": ["social-media-manager-audit-desktop-reference.png", "social-media-manager-audit-mobile-reference.png"], "actualChanges": "Reflowed capability cards as a released responsive Card grid while retaining the More return state." },
+    { "references": ["social-media-manager-automation-desktop-reference.png", "social-media-manager-automation-mobile-reference.png"], "actualChanges": "Applied the same unavailable-state Card treatment without adding a FlowCanvas control.", "blocker": "A FlowCanvas screen remains blocked until a public ZORA owner API releases." },
+    { "references": ["social-media-manager-onboarding-desktop-reference.png", "social-media-manager-onboarding-mobile-reference.png"], "actualChanges": "The existing shared AppBar, narrow form hierarchy, optional connection card, and Continue action are retained; no unsupported setup state was added." }
+  ],
   "assets": { "bundlePath": "design-assets.json", "status": "pass", "entries": "All listed PNGs are design evidence only; runtime media remains defined by the unchanged manifest." },
   "validation": {
     "scope": "audit",
     "status": "partial",
-    "gates": ["reference asset bundle: pass", "owner-api inspection: pass", "manifest and bindings: intentionally unmodified"],
+    "gates": ["22 approved mapped references inspected", "owner-api inspection: pass", "released owner composition updated while existing bindings remain unchanged"],
     "applicationGate": "not-assessable",
     "ownerRuntimeDrift": [],
-    "blockers": ["Owner design approval of these revised reference assets."]
+    "blockers": ["FlowCanvas remains unreleased; Calendar #1957 APIs were deliberately not implemented."]
   },
   "findings": [
     "One Social Media Manager brand, icon treatment, typography scale, lavender surface system, imagery, and responsive shell is used throughout.",

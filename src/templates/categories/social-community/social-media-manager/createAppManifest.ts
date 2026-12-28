@@ -1323,7 +1323,7 @@ function card(
   return {
     id,
     type: 'Card',
-    props: { padding: 'm', radius: 'm', ...props },
+    props: { padding: 'm', radius: 'l', tone: 'default', ...props },
     children: [...children],
   };
 }
@@ -1481,7 +1481,7 @@ function moreChildRoot(
     {
       id: `${id}-screen`,
       type: 'Screen',
-      props: { ...props, safeArea: ['left', 'right', 'bottom'] },
+      props: { ...props, background: 'background', safeArea: ['left', 'right', 'bottom'] },
       children: [...children],
     },
   ]);
@@ -3141,123 +3141,127 @@ function metric(id: string, label: string, icon: string): UiNode {
 /*** Compose the connected accounts and the platforms that can still be connected. */
 function channelListPane(): UiNode {
   return view('channels-master-pane', { flex: 58, minWidth: 0, accessibilityLabel: 'Channels' }, [
-    card('channels-master-card', [
-      createHeadingNode('channels-title', 'Channels', 1),
-      copy('channels-subtitle', 'Manage your connected social media accounts.', 'body'),
-      view(
-        'channels-summary',
-        { direction: { base: 'column', sm: 'row' }, gap: 's', when: false },
-        [
-          metric('channels-connected-count', 'Connected accounts', 'link-outline'),
-          metric('channels-disconnected-count', 'Disconnected', 'unlink-outline'),
-        ],
-      ),
-      ...connectionControls('channels', 'channels-connect'),
-      view('channels-connected', { gap: 's', when: false }, [
-        createHeadingNode('channels-connected-title', 'Your accounts', 2),
-        responsiveTable(
-          {
-            id: 'channels-table',
-            type: 'DataTable',
-            props: {
-              rows: [],
-              rowKey: 'connectionId',
-              density: 'comfortable',
-              emptyTitle: 'No accounts connected',
-              emptyDescription: 'Connect a platform to start publishing.',
-              columns: [
-                {
-                  id: 'provider',
-                  header: 'Platform',
-                  cell: providerIconCell(CONNECTION_PROVIDER_LABELS),
-                  minWidth: 130,
-                },
-                {
-                  id: 'accountId',
-                  header: 'Account ID',
-                  cell: { kind: 'text', value: 'accountId' },
-                  minWidth: 120,
-                },
-                {
-                  id: 'authorizationProvenance',
-                  header: 'Type',
-                  cell: {
-                    kind: 'badge',
-                    label: 'authorizationProvenance',
-                    labels: CONNECTION_PROVENANCE_LABELS,
-                    variant: 'outline',
-                  },
-                  minWidth: 140,
-                },
-                {
-                  id: 'status',
-                  header: 'Status',
-                  cell: {
-                    kind: 'badge',
-                    label: 'status',
-                    colors: CONNECTION_STATUS_COLORS,
-                    labels: CONNECTION_STATUS_LABELS,
-                    variant: 'soft',
-                  },
-                  minWidth: 120,
-                },
-              ],
-            },
-          },
-          'Account',
+    card(
+      'channels-master-card',
+      [
+        createHeadingNode('channels-title', 'Channels', 1),
+        copy('channels-subtitle', 'Manage your connected social media accounts.', 'body'),
+        view(
+          'channels-summary',
+          { direction: { base: 'column', sm: 'row' }, gap: 's', when: false },
           [
-            textLine('provider', CONNECTION_PROVIDER_LABELS, true),
-            textLine('accountId'),
-            badgeLine('status', CONNECTION_STATUS_LABELS),
+            metric('channels-connected-count', 'Connected accounts', 'link-outline'),
+            metric('channels-disconnected-count', 'Disconnected', 'unlink-outline'),
           ],
         ),
-      ]),
-      view('channels-supported', { gap: 's', when: false }, [
-        createHeadingNode('channels-supported-title', 'Not connected', 2),
-        responsiveTable(
-          {
-            id: 'channels-supported-table',
-            type: 'DataTable',
-            props: {
-              rows: [],
-              rowKey: 'providerId',
-              density: 'compact',
-              columns: [
-                {
-                  id: 'provider',
-                  header: 'Platform',
-                  cell: providerIconCell(CONNECTION_PROVIDER_LABELS),
-                  minWidth: 130,
-                },
-                {
-                  id: 'status',
-                  header: 'Status',
-                  cell: {
-                    kind: 'badge',
-                    label: 'status',
-                    colors: UNCONNECTED_STATUS_COLORS,
-                    variant: 'soft',
+        ...connectionControls('channels', 'channels-connect'),
+        view('channels-connected', { gap: 's', when: false }, [
+          createHeadingNode('channels-connected-title', 'Your accounts', 2),
+          responsiveTable(
+            {
+              id: 'channels-table',
+              type: 'DataTable',
+              props: {
+                rows: [],
+                rowKey: 'connectionId',
+                density: 'comfortable',
+                emptyTitle: 'No accounts connected',
+                emptyDescription: 'Connect a platform to start publishing.',
+                columns: [
+                  {
+                    id: 'provider',
+                    header: 'Platform',
+                    cell: providerIconCell(CONNECTION_PROVIDER_LABELS),
+                    minWidth: 130,
                   },
-                  minWidth: 120,
-                },
-                {
-                  id: 'connect',
-                  header: 'Actions',
-                  cell: { kind: 'action', actionId: 'connect', label: 'actionLabel' },
-                  minWidth: 100,
-                },
-              ],
+                  {
+                    id: 'accountId',
+                    header: 'Account ID',
+                    cell: { kind: 'text', value: 'accountId' },
+                    minWidth: 120,
+                  },
+                  {
+                    id: 'authorizationProvenance',
+                    header: 'Type',
+                    cell: {
+                      kind: 'badge',
+                      label: 'authorizationProvenance',
+                      labels: CONNECTION_PROVENANCE_LABELS,
+                      variant: 'outline',
+                    },
+                    minWidth: 140,
+                  },
+                  {
+                    id: 'status',
+                    header: 'Status',
+                    cell: {
+                      kind: 'badge',
+                      label: 'status',
+                      colors: CONNECTION_STATUS_COLORS,
+                      labels: CONNECTION_STATUS_LABELS,
+                      variant: 'soft',
+                    },
+                    minWidth: 120,
+                  },
+                ],
+              },
             },
-          },
-          'Platform',
-          [
-            textLine('provider', undefined, true),
-            textLine('status'),
-            { kind: 'action', actionId: 'connect', label: 'actionLabel' },
-          ],
-        ),
-      ]),
-    ]),
+            'Account',
+            [
+              textLine('provider', CONNECTION_PROVIDER_LABELS, true),
+              textLine('accountId'),
+              badgeLine('status', CONNECTION_STATUS_LABELS),
+            ],
+          ),
+        ]),
+        view('channels-supported', { gap: 's', when: false }, [
+          createHeadingNode('channels-supported-title', 'Not connected', 2),
+          responsiveTable(
+            {
+              id: 'channels-supported-table',
+              type: 'DataTable',
+              props: {
+                rows: [],
+                rowKey: 'providerId',
+                density: 'compact',
+                columns: [
+                  {
+                    id: 'provider',
+                    header: 'Platform',
+                    cell: providerIconCell(CONNECTION_PROVIDER_LABELS),
+                    minWidth: 130,
+                  },
+                  {
+                    id: 'status',
+                    header: 'Status',
+                    cell: {
+                      kind: 'badge',
+                      label: 'status',
+                      colors: UNCONNECTED_STATUS_COLORS,
+                      variant: 'soft',
+                    },
+                    minWidth: 120,
+                  },
+                  {
+                    id: 'connect',
+                    header: 'Actions',
+                    cell: { kind: 'action', actionId: 'connect', label: 'actionLabel' },
+                    minWidth: 100,
+                  },
+                ],
+              },
+            },
+            'Platform',
+            [
+              textLine('provider', undefined, true),
+              textLine('status'),
+              { kind: 'action', actionId: 'connect', label: 'actionLabel' },
+            ],
+          ),
+        ]),
+      ],
+      { tone: 'subtle' },
+    ),
   ]);
 }
 
@@ -6921,22 +6925,24 @@ function analyticsScreen(): ScreenSpec {
       { capability: apiCapability('projects.social.drafts.list'), result: SLOTS.drafts },
     ],
     root: moreChildRoot('analytics', { scroll: true, width: 'wide' }, [
-      view('analytics-heading', { gap: 'xs' }, [
-        createHeadingNode('analytics-title', 'Analytics', 1),
-        copy('analytics-subtitle', 'Track available social performance measurements.', 'lead'),
+      view('analytics-workspace', { gap: 'm', p: 'm' }, [
+        view('analytics-heading', { gap: 'xs' }, [
+          createHeadingNode('analytics-title', 'Analytics', 1),
+          copy('analytics-subtitle', 'Track available social performance measurements.', 'lead'),
+        ]),
+        card('analytics-filter-card', [analyticsFilters()], { tone: 'subtle' }),
+        copy('analytics-connections-status', 'Loading channels…', 'bodySmall'),
+        analyticsPostPicker(),
+        analyticsMetricChoice(),
+        analyticsWindowCard(),
+        analyticsResults(),
+        copy(
+          'analytics-comparison-note',
+          'No trend chart or channel ranking is shown: providers report one total per metric and window, and unlike metrics are not comparable.',
+          'bodySmall',
+        ),
+        action('analytics-open-audit', 'Open analytics integration status', { variant: 'outline' }),
       ]),
-      card('analytics-filter-card', [analyticsFilters()]),
-      copy('analytics-connections-status', 'Loading channels…', 'bodySmall'),
-      analyticsPostPicker(),
-      analyticsMetricChoice(),
-      analyticsWindowCard(),
-      analyticsResults(),
-      copy(
-        'analytics-comparison-note',
-        'No trend chart or channel ranking is shown: providers report one total per metric and window, and unlike metrics are not comparable.',
-        'bodySmall',
-      ),
-      action('analytics-open-audit', 'Open analytics integration status', { variant: 'outline' }),
     ]),
   };
 }
@@ -6972,6 +6978,7 @@ function calendarScreen(): ScreenSpec {
           {
             direction: { base: 'column', xl: 'row' },
             gap: 'm',
+            p: 'm',
             align: { base: 'stretch', xl: 'flex-start' },
             wrap: { base: 'nowrap', xl: 'wrap' },
             accessibilityLabel: 'Social Media Manager workspace',
@@ -7043,99 +7050,111 @@ function contentScreen(): ScreenSpec {
                 }),
               ]),
             ]),
-            {
-              id: 'content-status-tabs',
-              type: 'SegmentedControl',
-              props: {
-                value: 'all',
-                items: [
-                  { value: 'all', label: 'All' },
-                  { value: 'drafts', label: 'Drafts' },
-                  { value: 'scheduled', label: 'Scheduled' },
-                  { value: 'published', label: 'Published' },
-                ],
-                presentation: 'text',
-              },
-            },
-            {
-              id: 'content-search',
-              type: 'SearchInput',
-              props: { value: '', clearable: true, placeholder: 'Search drafts by exact title' },
-            },
-            responsiveTable(
-              {
-                id: 'content-draft-table',
-                type: 'DataTable',
-                props: {
-                  rows: [],
-                  rowKey: 'id',
-                  density: 'comfortable',
-                  emptyTitle: 'No drafts yet',
-                  emptyDescription: 'Create a post to start your first draft.',
-                  columns: [
-                    {
-                      id: 'content',
-                      header: 'Content',
-                      minWidth: 260,
-                      cell: {
-                        kind: 'stack',
-                        direction: 'row',
-                        align: 'center',
-                        gap: 's',
-                        children: [
-                          { kind: 'image', source: 'thumbnail', alt: 'title' },
-                          {
+            card(
+              'content-library-card',
+              [
+                view('content-library-controls', { gap: 's' }, [
+                  {
+                    id: 'content-status-tabs',
+                    type: 'SegmentedControl',
+                    props: {
+                      value: 'all',
+                      items: [
+                        { value: 'all', label: 'All' },
+                        { value: 'drafts', label: 'Drafts' },
+                        { value: 'scheduled', label: 'Scheduled' },
+                        { value: 'published', label: 'Published' },
+                      ],
+                      presentation: 'text',
+                    },
+                  },
+                  {
+                    id: 'content-search',
+                    type: 'SearchInput',
+                    props: {
+                      value: '',
+                      clearable: true,
+                      placeholder: 'Search drafts by exact title',
+                    },
+                  },
+                ]),
+                responsiveTable(
+                  {
+                    id: 'content-draft-table',
+                    type: 'DataTable',
+                    props: {
+                      rows: [],
+                      rowKey: 'id',
+                      density: 'comfortable',
+                      emptyTitle: 'No drafts yet',
+                      emptyDescription: 'Create a post to start your first draft.',
+                      columns: [
+                        {
+                          id: 'content',
+                          header: 'Content',
+                          minWidth: 260,
+                          cell: {
                             kind: 'stack',
-                            direction: 'column',
-                            gap: 'xxs',
+                            direction: 'row',
+                            align: 'center',
+                            gap: 's',
                             children: [
-                              { kind: 'text', value: 'title', weight: 'semiBold' },
+                              { kind: 'image', source: 'thumbnail', alt: 'title' },
                               {
-                                kind: 'text',
-                                value: 'kind',
-                                labels: { draft: 'Draft', publication: 'Publication' },
-                                variant: 'caption',
+                                kind: 'stack',
+                                direction: 'column',
+                                gap: 'xxs',
+                                children: [
+                                  { kind: 'text', value: 'title', weight: 'semiBold' },
+                                  {
+                                    kind: 'text',
+                                    value: 'kind',
+                                    labels: { draft: 'Draft', publication: 'Publication' },
+                                    variant: 'caption',
+                                  },
+                                ],
                               },
                             ],
                           },
-                        ],
-                      },
+                        },
+                        {
+                          id: 'channel',
+                          header: 'Channel',
+                          minWidth: 140,
+                          cell: providerIconCell(SOCIAL_PROVIDER_LABELS),
+                        },
+                        {
+                          id: 'plannedAt',
+                          header: 'Planned date & time',
+                          minWidth: 180,
+                          cell: { kind: 'dateTime', value: 'plannedAt' },
+                        },
+                        {
+                          id: 'status',
+                          header: 'Status',
+                          cell: {
+                            kind: 'badge',
+                            label: 'status',
+                            colors: PUBLICATION_STATUS_COLORS,
+                            labels: PUBLICATION_STATUS_LABELS,
+                            variant: 'soft',
+                          },
+                          minWidth: 120,
+                        },
+                      ],
                     },
-                    {
-                      id: 'channel',
-                      header: 'Channel',
-                      minWidth: 140,
-                      cell: providerIconCell(SOCIAL_PROVIDER_LABELS),
-                    },
-                    {
-                      id: 'plannedAt',
-                      header: 'Planned date & time',
-                      minWidth: 180,
-                      cell: { kind: 'dateTime', value: 'plannedAt' },
-                    },
-                    {
-                      id: 'status',
-                      header: 'Status',
-                      cell: {
-                        kind: 'badge',
-                        label: 'status',
-                        colors: PUBLICATION_STATUS_COLORS,
-                        labels: PUBLICATION_STATUS_LABELS,
-                        variant: 'soft',
-                      },
-                      minWidth: 120,
-                    },
+                  },
+                  'Content',
+                  [
+                    textLine('title', undefined, true),
+                    textLine('provider', SOCIAL_PROVIDER_LABELS),
+                    timeLine('plannedAt'),
+                    badgeLine('status', PUBLICATION_STATUS_LABELS),
                   ],
-                },
-              },
-              'Content',
-              [
-                textLine('title', undefined, true),
-                textLine('provider', SOCIAL_PROVIDER_LABELS),
-                timeLine('plannedAt'),
-                badgeLine('status', PUBLICATION_STATUS_LABELS),
+                  'thumbnail',
+                ),
               ],
-              'thumbnail',
+              { tone: 'subtle' },
             ),
           ]),
           view('content-editor-pane', { flex: 1, gap: 'm', p: 'm' }, [
@@ -7172,22 +7191,24 @@ function moreScreen(): ScreenSpec {
       workspaceAppBar('more-workspace-header', 'More', true),
       { scroll: true, width: 'wide' },
       [
-        moreOverview(),
-        view(
-          'more-destinations',
-          {
-            direction: { base: 'column', lg: 'row' },
-            wrap: { base: 'nowrap', lg: 'wrap' },
-            gap: 's',
-          },
-          [
-            destinationCard('more-channels', 'Channels', 'Manage connected accounts'),
-            destinationCard('more-assets', 'Assets', 'Browse media library'),
-            destinationCard('more-analytics', 'Analytics', 'View post performance'),
-            destinationCard('more-audit', 'Audit status', 'See what this app has connected'),
-            destinationCard('more-automation', 'Advanced automation', 'Unavailable'),
-          ],
-        ),
+        view('more-workspace', { gap: 'm', p: 'm' }, [
+          moreOverview(),
+          view(
+            'more-destinations',
+            {
+              direction: { base: 'column', lg: 'row' },
+              wrap: { base: 'nowrap', lg: 'wrap' },
+              gap: 's',
+            },
+            [
+              destinationCard('more-channels', 'Channels', 'Manage connected accounts'),
+              destinationCard('more-assets', 'Assets', 'Browse media library'),
+              destinationCard('more-analytics', 'Analytics', 'View post performance'),
+              destinationCard('more-audit', 'Audit status', 'See what this app has connected'),
+              destinationCard('more-automation', 'Advanced automation', 'Unavailable'),
+            ],
+          ),
+        ]),
       ],
     ),
   };
@@ -7362,20 +7383,24 @@ function libraryDetailPane(): UiNode {
     'library-detail-pane',
     { flex: 0.4, minWidth: 304, p: 'm', when: { base: false, lg: true } },
     [
-      card('library-detail-card', [
-        view('library-detail-empty', { when: true }, [
-          copy('library-detail-empty-copy', 'Select an asset to see its details.'),
-        ]),
-        view('library-detail-content', { gap: 'm', when: false }, [
-          view('library-detail-preview', { align: 'center' }, [
-            librarySelectionTile('library-detail-selection', 256),
+      card(
+        'library-detail-card',
+        [
+          view('library-detail-empty', { when: true }, [
+            copy('library-detail-empty-copy', 'Select an asset to see its details.'),
           ]),
-          { id: 'library-detail-metadata', type: 'DescriptionList', props: { items: [] } },
-          ...librarySelectionStatusLines('library-detail'),
-          ...libraryUsageActions('library'),
-          action('library-delete-media', 'Delete', { variant: 'outline' }),
-        ]),
-      ]),
+          view('library-detail-content', { gap: 'm', when: false }, [
+            view('library-detail-preview', { align: 'center' }, [
+              librarySelectionTile('library-detail-selection', 256),
+            ]),
+            { id: 'library-detail-metadata', type: 'DescriptionList', props: { items: [] } },
+            ...librarySelectionStatusLines('library-detail'),
+            ...libraryUsageActions('library'),
+            action('library-delete-media', 'Delete', { variant: 'outline' }),
+          ]),
+        ],
+        { tone: 'subtle' },
+      ),
     ],
   );
 }
@@ -7389,7 +7414,7 @@ function libraryScreen(): ScreenSpec {
     description: 'Upload, select, preview, and use persisted media through the trusted host.',
     dataLoaders: [mediaListLoader()],
     root: moreChildRoot('library', { scroll: false, width: 'wide' }, [
-      view('library-workspace', { direction: { base: 'column', lg: 'row' }, gap: 'm' }, [
+      view('library-workspace', { direction: { base: 'column', lg: 'row' }, gap: 'm', p: 'm' }, [
         libraryMasterPane(),
         libraryDetailPane(),
       ]),
@@ -7413,7 +7438,7 @@ function approvalsScreen(): ScreenSpec {
         {
           id: 'approvals-master-detail',
           type: 'MasterDetail',
-          props: { activePane: 'master', desktopMode: 'split', masterWidth: 55 },
+          props: { activePane: 'master', desktopMode: 'split', masterWidth: 60 },
           children: [approvalInboxPane(), approvalDetailPane()],
         },
       ],
@@ -7435,55 +7460,60 @@ function approvalInboxPane(): UiNode {
       ],
     ),
     copy('approvals-feedback', '', 'bodySmall'),
-    card('approvals-pending-card', [
-      sectionHeader('approvals-pending', 'Pending requests'),
-      responsiveTable(
-        {
-          id: 'approvals-table',
-          type: 'DataTable',
-          props: {
-            columns: [
-              postPreviewColumn(220),
-              {
-                id: 'channel',
-                header: 'Channel',
-                minWidth: 120,
-                cell: providerIconCell(SOCIAL_PROVIDER_LABELS),
-              },
-              {
-                id: 'scheduled',
-                header: 'Planned date & time',
-                minWidth: 180,
-                cell: { kind: 'dateTime', value: 'plannedAt' },
-              },
-              {
-                id: 'approval',
-                header: 'Approval',
-                minWidth: 150,
-                cell: {
-                  kind: 'badge',
-                  label: 'approval',
-                  colors: APPROVAL_STATUS_COLORS,
-                  labels: APPROVAL_LABELS,
-                  variant: 'soft',
+    card(
+      'approvals-pending-card',
+      [
+        sectionHeader('approvals-pending', 'Pending requests'),
+        responsiveTable(
+          {
+            id: 'approvals-table',
+            type: 'DataTable',
+            props: {
+              columns: [
+                postPreviewColumn(220),
+                {
+                  id: 'channel',
+                  header: 'Channel',
+                  minWidth: 120,
+                  cell: providerIconCell(SOCIAL_PROVIDER_LABELS),
                 },
-              },
-            ],
-            emptyDescription: 'New publication requests appear here after you publish or schedule.',
-            emptyTitle: 'Nothing is waiting for approval',
-            rowKey: 'id',
+                {
+                  id: 'scheduled',
+                  header: 'Planned date & time',
+                  minWidth: 180,
+                  cell: { kind: 'dateTime', value: 'plannedAt' },
+                },
+                {
+                  id: 'approval',
+                  header: 'Approval',
+                  minWidth: 150,
+                  cell: {
+                    kind: 'badge',
+                    label: 'approval',
+                    colors: APPROVAL_STATUS_COLORS,
+                    labels: APPROVAL_LABELS,
+                    variant: 'soft',
+                  },
+                },
+              ],
+              emptyDescription:
+                'New publication requests appear here after you publish or schedule.',
+              emptyTitle: 'Nothing is waiting for approval',
+              rowKey: 'id',
+            },
           },
-        },
-        'Post',
-        [
-          textLine('title', undefined, true),
-          textLine('provider', SOCIAL_PROVIDER_LABELS),
-          timeLine('plannedAt'),
-          badgeLine('approval', APPROVAL_LABELS),
-        ],
-        'thumbnail',
-      ),
-    ]),
+          'Post',
+          [
+            textLine('title', undefined, true),
+            textLine('provider', SOCIAL_PROVIDER_LABELS),
+            timeLine('plannedAt'),
+            badgeLine('approval', APPROVAL_LABELS),
+          ],
+          'thumbnail',
+        ),
+      ],
+      { tone: 'subtle' },
+    ),
   ]);
 }
 
@@ -7494,7 +7524,9 @@ function approvalDetailPane(): UiNode {
       action('approvals-back', 'Back to approvals', { variant: 'ghost' }),
     ]),
     sectionHeader('approvals-detail', 'Selected post'),
-    card('approvals-identity-card', [approvalMedia(), approvalSummary(), approvalContent()]),
+    card('approvals-identity-card', [approvalMedia(), approvalSummary(), approvalContent()], {
+      tone: 'subtle',
+    }),
     view('approvals-actions', { direction: 'row', gap: 's', justify: 'flex-end', wrap: 'wrap' }, [
       action('approvals-reject', 'Reject', {
         variant: 'outline',
@@ -7892,48 +7924,70 @@ const manifest = {
             createHeadingNode('audit-title', 'Audit', 1),
             copy('audit-subtitle', 'A clear view of available account capabilities.', 'body'),
           ]),
-          card('audit-local-flow', [
-            statusLine(
-              'audit-local-flow',
-              'shield-checkmark-outline',
-              'Declared host operations',
-              'primary',
-            ),
-            createHeadingNode('audit-local-title', 'Trusted host workflow', 2),
-            copy(
-              'audit-local-copy',
-              'Drafts, exact approvals, scheduling, receipts, and history are declared as Projects host operations.',
-            ),
-          ]),
-          card('audit-provider-gap', [
-            statusLine(
-              'audit-provider-gap',
-              'cloud-offline-outline',
-              'Acceptance outstanding',
-              'warning',
-            ),
-            createHeadingNode('audit-provider-title', 'External providers', 2),
-            copy(
-              'audit-provider-copy',
-              'Deterministic local provider fixtures are host-owned. Real-provider acceptance remains outstanding, and no successful publication or metrics are shown locally.',
-            ),
-          ]),
-          card('audit-analytics-gap', [
-            statusLine('audit-analytics-gap', 'bar-chart-outline', 'Totals only', 'neutral'),
-            createHeadingNode('audit-analytics-title', 'Analytics integration', 2),
-            copy(
-              'audit-analytics-copy',
-              'Analytics reads provider-native totals for one owned destination or published post. No series, cross-channel aggregate or post ranking is published, so none is shown.',
-            ),
-          ]),
-          card('audit-flow-gap', [
-            statusLine('audit-flow-gap', 'git-network-outline', 'Unavailable', 'neutral'),
-            createHeadingNode('audit-flow-title', 'Advanced automation', 2),
-            copy(
-              'audit-flow-copy',
-              'The FlowCanvas view awaits the published @ankhorage/zora/flow owner API; no node graph is embedded in this template.',
-            ),
-          ]),
+          view(
+            'audit-capability-cards',
+            { direction: { base: 'column', lg: 'row' }, gap: 'm', wrap: true },
+            [
+              card(
+                'audit-local-flow',
+                [
+                  statusLine(
+                    'audit-local-flow',
+                    'shield-checkmark-outline',
+                    'Declared host operations',
+                    'primary',
+                  ),
+                  createHeadingNode('audit-local-title', 'Trusted host workflow', 2),
+                  copy(
+                    'audit-local-copy',
+                    'Drafts, exact approvals, scheduling, receipts, and history are declared as Projects host operations.',
+                  ),
+                ],
+                { flex: 1, minWidth: { base: 0, lg: 320 } },
+              ),
+              card(
+                'audit-provider-gap',
+                [
+                  statusLine(
+                    'audit-provider-gap',
+                    'cloud-offline-outline',
+                    'Acceptance outstanding',
+                    'warning',
+                  ),
+                  createHeadingNode('audit-provider-title', 'External providers', 2),
+                  copy(
+                    'audit-provider-copy',
+                    'Deterministic local provider fixtures are host-owned. Real-provider acceptance remains outstanding, and no successful publication or metrics are shown locally.',
+                  ),
+                ],
+                { flex: 1, minWidth: { base: 0, lg: 320 } },
+              ),
+              card(
+                'audit-analytics-gap',
+                [
+                  statusLine('audit-analytics-gap', 'bar-chart-outline', 'Totals only', 'neutral'),
+                  createHeadingNode('audit-analytics-title', 'Analytics integration', 2),
+                  copy(
+                    'audit-analytics-copy',
+                    'Analytics reads provider-native totals for one owned destination or published post. No series, cross-channel aggregate or post ranking is published, so none is shown.',
+                  ),
+                ],
+                { flex: 1, minWidth: { base: 0, lg: 320 } },
+              ),
+              card(
+                'audit-flow-gap',
+                [
+                  statusLine('audit-flow-gap', 'git-network-outline', 'Unavailable', 'neutral'),
+                  createHeadingNode('audit-flow-title', 'Advanced automation', 2),
+                  copy(
+                    'audit-flow-copy',
+                    'The FlowCanvas view awaits the published @ankhorage/zora/flow owner API; no node graph is embedded in this template.',
+                  ),
+                ],
+                { flex: 1, minWidth: { base: 0, lg: 320 } },
+              ),
+            ],
+          ),
         ]),
       ]),
     },
@@ -7948,14 +8002,23 @@ const manifest = {
             createHeadingNode('automation-title', 'Automation', 1),
             copy('automation-subtitle', 'Manual publishing remains available.', 'body'),
           ]),
-          card('automation-availability', [
-            statusLine('automation-availability', 'git-network-outline', 'Unavailable', 'neutral'),
-            copy(
-              'automation-copy',
-              'Automation authoring is unavailable until @ankhorage/zora/flow publishes its public FlowCanvas API. Everyday drafting, review, and scheduling do not require a graph.',
-            ),
-            action('automation-unavailable', 'FlowCanvas unavailable', { disabled: true }),
-          ]),
+          card(
+            'automation-availability',
+            [
+              statusLine(
+                'automation-availability',
+                'git-network-outline',
+                'Unavailable',
+                'neutral',
+              ),
+              copy(
+                'automation-copy',
+                'Automation authoring is unavailable until @ankhorage/zora/flow publishes its public FlowCanvas API. Everyday drafting, review, and scheduling do not require a graph.',
+              ),
+              action('automation-unavailable', 'FlowCanvas unavailable', { disabled: true }),
+            ],
+            { tone: 'subtle' },
+          ),
         ]),
       ]),
     },
