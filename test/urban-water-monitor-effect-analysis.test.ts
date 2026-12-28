@@ -14,8 +14,8 @@ import type {
 
 const sample = {
   id: 'sample-1',
-  interval_start: '2026-01-01T09:00:00Z',
   interval_end: '2026-01-01T10:00:00Z',
+  interval_start: '2026-01-01T09:00:00Z',
 } as const;
 
 const model: UwmCalibratedEffectModel = {
@@ -27,10 +27,10 @@ const model: UwmCalibratedEffectModel = {
   input_name: 'response signal',
   input_unit: 'relative response',
   output_unit: 'relative effect',
-  input_range: { minimum: 0, maximum: 10 },
+  input_range: { maximum: 10, minimum: 0 },
   calibration: {
     provenance: 'https://example.test/calibration-1',
-    relation: { kind: 'linear', intercept: 1, slope: 2 },
+    relation: { intercept: 1, kind: 'linear', slope: 2 },
     reported_uncertainty: 0.3,
     uncertainty_basis: '95% interval',
   },
@@ -66,13 +66,13 @@ test('evaluates an explicit calibrated relation and preserves its provenance and
     estimate: {
       sample,
       model: {
-        id: 'calibration-1',
-        version: '2.0.0',
         assay_name: 'ER-alpha reporter',
+        calibration_provenance: 'https://example.test/calibration-1',
         effect_endpoint: 'ER-alpha activation',
+        id: 'calibration-1',
         method: 'OECD TG 455',
         output_unit: 'relative effect',
-        calibration_provenance: 'https://example.test/calibration-1',
+        version: '2.0.0',
       },
       input_name: 'response signal',
       input_value: 3,
