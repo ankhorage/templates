@@ -70,6 +70,8 @@ the runtime authority.
   transfer: draft PR #1703 documents that Projects has not yet materialized the
   required `createTrustedUwmHost` operation (Projects #131).
 
-The UWM logo mark in `uwm-approved-logo-reference.png` is an extracted visual
-reference from the existing approved `design.png`. It is deliberately not
-registered as runtime media or added to `design-assets.json`.
+The owner-approved `Urban-Water-Monitor-Logo-Concept.png` is the source for
+the `uwm-approved-logo-reference.png` full lockup used in every desktop
+sidebar. Its separately preserved `uwm-approved-mark-reference.png` and
+`uwm-approved-app-icon-reference.png` variants are design-reference assets
+only; none is registered as runtime media or added to `design-assets.json`.
