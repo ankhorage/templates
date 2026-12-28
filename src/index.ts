@@ -143,6 +143,22 @@ export {
   type UrbanWaterMonitorEnvironmentalBinding,
   type UrbanWaterMonitorOfficialEnvironmentalDataSources,
 } from './templates/categories/business-productivity/urban-water-monitor/createOfficialEnvironmentalDataSources.js';
+export { compareBgiBioassayMeasurements } from './templates/categories/business-productivity/urban-water-monitor/effect-analysis/compareBgiBioassayMeasurements.js';
+export { compareBioassayEffectEstimates } from './templates/categories/business-productivity/urban-water-monitor/effect-analysis/compareBioassayEffectEstimates.js';
+export { predictCalibratedEffect } from './templates/categories/business-productivity/urban-water-monitor/effect-analysis/predictCalibratedEffect.js';
+export type {
+  UwmBgiBioassayComparison,
+  UwmBgiBioassayMeasurement,
+  UwmBgiPairingBasis,
+  UwmBioassayEffectComparison,
+  UwmBioassayMeasurement,
+  UwmBioassayRecord,
+  UwmCalibratedEffectModel,
+  UwmEffectModelEstimate,
+  UwmEffectPredictionResult,
+  UwmEffectSample,
+} from './templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.js';
+export { uwmEffectAnalysisRules } from './templates/categories/business-productivity/urban-water-monitor/effect-analysis/uwmEffectAnalysisRules.js';
 export { uwmEventRules } from './templates/categories/business-productivity/urban-water-monitor/event-monitoring/uwmEventRules.js';
 export type {
   InsertManifestUiNodeInput,
