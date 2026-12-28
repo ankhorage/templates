@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.47.5
+
+### Patch Changes
+
+- a2f0c44: Render the Social Media Manager workspace composition through published ZORA layout props and record every approved reference-to-manifest mapping.
+
 ## 13.47.4
 
 ### Patch Changes
