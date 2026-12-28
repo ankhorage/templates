@@ -10,6 +10,8 @@ import { isRecord } from '@ankhorage/utility/object';
 
 import { resolveTemplate } from '../src/index.js';
 
+import { isBindingInvocationEvent } from './fixtures/isBindingInvocation.js';
+
 const selectedCompany = {
   uid: 'CHE-123.456.789',
   name: 'Example AG',
@@ -111,9 +113,9 @@ function resolveLindasRows(rows: readonly Record<string, Readonly<{ value: strin
 /** Resolve the fixed-shape LINDAS request input before it reaches the trusted Worker. */
 function resolveLindasDiscoveryInput(lindas: Record<string, string> = {}) {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
-  const discovery = manifest.dataBindings?.['lindas-discover']?.events?.press?.find(
-    ({ target }) => target.capability === 'api.lindas-zefix.company.discover',
-  );
+  const discovery = manifest.dataBindings?.['lindas-discover']?.events?.press
+    ?.filter(isBindingInvocationEvent)
+    .find(({ target }) => target.capability === 'api.lindas-zefix.company.discover');
   if (discovery === undefined) throw new Error('Acquisition must declare LINDAS discovery.');
   return resolveBindingInputMapSync(discovery.target.input, {
     stateAdapter: createRuntimeMemoryStateAdapter({ initialState: { acquisition: { lindas } } }),
@@ -228,9 +230,9 @@ test('Acquisition resolves detail projections from the selected company object',
 /** Resolve the name-search request body for one Acquisition session state adapter. */
 function resolveNameSearchBodyFrom(stateAdapter: StateAdapter): unknown {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
-  const search = manifest.dataBindings?.['company-search']?.events?.submit?.find(
-    ({ target }) => target.capability === 'api.zefix.company.search',
-  );
+  const search = manifest.dataBindings?.['company-search']?.events?.submit
+    ?.filter(isBindingInvocationEvent)
+    .find(({ target }) => target.capability === 'api.zefix.company.search');
   if (search === undefined) throw new Error('Acquisition must declare the name search.');
   const input = resolveBindingInputMapSync(search.target.input, { stateAdapter });
   return isRecord(input) ? input.body : undefined;

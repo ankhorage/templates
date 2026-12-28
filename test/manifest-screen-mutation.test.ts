@@ -14,6 +14,8 @@ import {
 import { applyManifestScreenMutation, resolveTemplate } from '../src/index.js';
 import type { AnkhAuthoringScreenMutationRequest } from '../src/types/manifest-authoring.js';
 
+import { isBindingInvocation, isBindingInvocationEvent } from './fixtures/isBindingInvocation.js';
+
 const METADATA = 'host.screen.metadata';
 const REQUIREMENTS = 'host.screen.requirements';
 const CONTEXT = {
@@ -62,6 +64,7 @@ function screenEvents(authored: ReturnType<typeof configure>) {
   return Object.entries(authored.dataBindings).flatMap(([componentId, binding]) =>
     Object.values(binding.events ?? {})
       .flat()
+      .filter(isBindingInvocationEvent)
       .filter(({ target }) => [METADATA, REQUIREMENTS].includes(target.capability))
       .map((event) => ({ componentId, ...event })),
   );
@@ -79,7 +82,8 @@ function resolve(expression: BindingExpression, payload: unknown): unknown {
 /*** Resolve the first request of one control and map it through the public boundary. */
 function mutationInput(componentId: string, payload: unknown) {
   const event = screenEvents(configure()).find((entry) => entry.componentId === componentId);
-  if (event === undefined) throw new Error(`No mutation event for "${componentId}".`);
+  if (event === undefined || !isBindingInvocation(event.target))
+    throw new Error(`No mutation event for "${componentId}".`);
   const request = Object.fromEntries(
     Object.entries(event.target.input ?? {}).map(([key, value]) => [key, resolve(value, payload)]),
   );

@@ -16,6 +16,8 @@ import {
 
 import { resolveTemplate } from '../src/index.js';
 
+import { isBindingInvocationEvent } from './fixtures/isBindingInvocation.js';
+
 const API_PREFIX = 'api.acquisition.';
 
 /** Resolve the Acquisition manifest used by every persistence assertion. */
@@ -30,7 +32,10 @@ function collectInvokedCapabilities(): readonly string[] {
     Object.values(binding.events ?? {}).flat(),
   );
   const loaders = Object.values(manifest.screens).flatMap(({ dataLoaders }) => dataLoaders ?? []);
-  return [...events.map(({ target }) => target.capability), ...loaders.map((l) => l.capability)];
+  return [
+    ...events.filter(isBindingInvocationEvent).map(({ target }) => target.capability),
+    ...loaders.map((loader) => loader.capability),
+  ];
 }
 
 /** Dispatch one authored event against a fake host that answers Acquisition API operations. */

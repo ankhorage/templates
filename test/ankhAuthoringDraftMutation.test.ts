@@ -13,6 +13,8 @@ import {
   createAnkhAuthoringConfiguration,
 } from '../src/authoring';
 
+import { isBindingInvocationEvent } from './fixtures/isBindingInvocation.js';
+
 const AUTHORING_INPUTS = {
   bindingCapabilities: {
     apis: {},
@@ -99,6 +101,7 @@ function emitted(section: string, name: string, text = '') {
     .flatMap(({ componentId, events }) =>
       Object.entries(events ?? {}).flatMap(([eventName, bindings]) =>
         bindings
+          .filter(isBindingInvocationEvent)
           .filter(({ target }) => target.capability === 'host.draft.apply')
           .flatMap(({ target }) => {
             const control = findControl(AUTHORED, componentId);
