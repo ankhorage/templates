@@ -1,6 +1,23 @@
 import type { BindingExpression, BindingInputMap } from '@ankhorage/contracts';
 import type { UiNode } from '@ankhorage/contracts';
 import type { Capability } from '@ankhorage/contracts/capability';
+import type { StructurePresentationVariant } from '@ankhorage/zora/structure-projection';
+
+/*** ZORA value-path variants for each Structure-projected authoring surface. */
+export interface AnkhAuthoringStructurePresentationVariants {
+  readonly componentDataBindingRegistry?: Readonly<Record<string, StructurePresentationVariant>>;
+  readonly metadata?: Readonly<Record<string, StructurePresentationVariant>>;
+  readonly requirements?: Readonly<Record<string, StructurePresentationVariant>>;
+  readonly theme?: Readonly<Record<string, StructurePresentationVariant>>;
+  readonly themeColorConfig?: Readonly<Record<string, StructurePresentationVariant>>;
+  /*** Shared by the light and dark ThemeModeConfig projections. */
+  readonly themeColors?: Readonly<Record<string, StructurePresentationVariant>>;
+  readonly themeRadii?: Readonly<Record<string, StructurePresentationVariant>>;
+  readonly themeShadows?: Readonly<Record<string, StructurePresentationVariant>>;
+  readonly themeSpacing?: Readonly<Record<string, StructurePresentationVariant>>;
+  readonly themeTypography?: Readonly<Record<string, StructurePresentationVariant>>;
+  readonly uiNode?: Readonly<Record<string, StructurePresentationVariant>>;
+}
 
 export type AnkhAuthoringRouteId =
   | 'bindings'

@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import type { UiNode } from '@ankhorage/contracts';
+
 import { createAnkhAuthoringConfiguration } from '../src/authoring';
 
 const configuration = () =>
@@ -51,13 +53,26 @@ test('projects canonical screen and theme configuration with Runtime state bindi
     type: 'Screen',
   });
   expect(authored.screens.theme).toMatchObject({ id: 'ankh-theme', type: 'Screen' });
-  expect(authored.dataBindings['ankh-screen-metadata/id:control']?.props?.value).toEqual({
-    value: {
-      kind: 'state',
-      path: { kind: 'literal', value: ['authoring', 'screenMetadata', 'id'] },
-    },
+  expect(findNode(authored.screens['screen-detail'], 'ankh-screen-metadata/id:control')).toEqual({
+    id: 'ankh-screen-metadata/id:control',
+    type: 'Text',
+    props: {},
+  });
+  const state = {
+    kind: 'state' as const,
+    path: { kind: 'literal' as const, value: ['authoring', 'screenMetadata', 'id'] },
+  };
+  expect(authored.dataBindings['ankh-screen-metadata/id:control']).toEqual({
+    componentId: 'ankh-screen-metadata/id:control',
+    componentType: 'Text',
+    props: { text: { value: state } },
   });
 });
+
+function findNode(root: UiNode | undefined, id: string): UiNode | undefined {
+  if (root?.id === id) return root;
+  return root?.children?.map((child) => findNode(child, id)).find((child) => child !== undefined);
+}
 
 test('keeps owner-gated routes explicit instead of presenting placeholder screens as available', () => {
   const authored = configuration();
@@ -232,21 +247,12 @@ test('projects supplied registry, selected node, and bindings through their cano
 });
 
 function expectAuthoringSurfaces(authored: ReturnType<typeof ownerValuesConfiguration>): void {
-  expect(
-    authored.routes
-      .filter(({ availability }) => availability === 'manifest-ready')
-      .map(({ id }) => id),
-  ).toContain('screens');
-  expect(
-    authored.routes
-      .filter(({ availability }) => availability === 'manifest-ready')
-      .map(({ id }) => id),
-  ).toContain('properties');
-  expect(
-    authored.routes
-      .filter(({ availability }) => availability === 'manifest-ready')
-      .map(({ id }) => id),
-  ).toContain('bindings');
+  const availableRoutes = authored.routes
+    .filter(({ availability }) => availability === 'manifest-ready')
+    .map(({ id }) => id);
+  expect(availableRoutes).toContain('screens');
+  expect(availableRoutes).toContain('properties');
+  expect(availableRoutes).toContain('bindings');
   expect(authored.screens.screens).toMatchObject({ id: 'ankh-screens', type: 'Screen' });
   expect(authored.screens.properties).toMatchObject({ id: 'ankh-properties', type: 'Screen' });
   expect(authored.screens.bindings).toMatchObject({ id: 'ankh-bindings', type: 'Screen' });
