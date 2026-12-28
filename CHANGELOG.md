@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.50.0
+
+### Minor Changes
+
+- 353c51f: Expose published ZORA Structure presentation variants through the authoring configuration while preserving owner hints, bindings, and default layouts.
+
 ## 13.49.11
 
 ### Patch Changes

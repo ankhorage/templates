@@ -9,7 +9,10 @@ import {
   type UiNode,
 } from '@ankhorage/contracts';
 import type { Capability } from '@ankhorage/contracts/capability';
-import type { StructureProjectionInput } from '@ankhorage/zora/structure-projection';
+import type {
+  StructurePresentationVariant,
+  StructureProjectionInput,
+} from '@ankhorage/zora/structure-projection';
 
 import type {
   AnkhAuthoringInputConfiguration,
@@ -28,6 +31,7 @@ import type {
   AnkhAuthoringScreenBrowserPresentation,
   AnkhAuthoringScreens,
   AnkhAuthoringScreenSelection,
+  AnkhAuthoringStructurePresentationVariants,
 } from '../types/ankh-authoring.js';
 
 import { createAnkhAuthoringInputs } from './createAnkhAuthoringInputs.js';
@@ -78,6 +82,8 @@ export interface CreateAnkhAuthoringConfigurationInput {
   readonly screenRequirements?: ScreenRequirements;
   /*** Host capability offered on each screen card of the screen browser. */
   readonly screenSelection?: AnkhAuthoringScreenSelection;
+  /*** ZORA variants keyed by authoring surface and URI-encoded value path; `''` selects its root. */
+  readonly structurePresentationVariants?: AnkhAuthoringStructurePresentationVariants;
   readonly uiNode?: UiNode;
 }
 
@@ -175,11 +181,13 @@ function createProjections(input: CreateAnkhAuthoringConfigurationInput): AnkhAu
       : createAnkhScreenBrowser(input.screenRegistry, input);
   const uiNode = projectOptional('ui-node', input.uiNode, input.statePaths.uiNode, {
     presentation: { props: { readOnly: true } },
+    presentationVariants: input.structurePresentationVariants?.uiNode,
   });
   const componentDataBindingRegistry = projectOptional(
     'component-data-binding-registry',
     input.componentDataBindingRegistry,
     input.statePaths.componentDataBindingRegistry,
+    { presentationVariants: input.structurePresentationVariants?.componentDataBindingRegistry },
   );
 
   return {
@@ -221,6 +229,7 @@ function projectScreenContext(
         mutationCapability: metadataCapability,
         mutationContext: metadataContext,
         presentation: { id: { readOnly: true } },
+        presentationVariants: input.structurePresentationVariants?.metadata,
       },
     ),
     requirements: projectOptional(
@@ -232,6 +241,7 @@ function projectScreenContext(
       {
         mutationCapability: requirementsCapability,
         mutationContext: requirementsContext,
+        presentationVariants: input.structurePresentationVariants?.requirements,
       },
     ),
   };
@@ -281,6 +291,8 @@ function projectOptional(
     readonly mutationCapability?: Capability['id'] | undefined;
     readonly mutationContext?: StructureProjectionInput['mutationContext'];
     readonly presentation?: StructureProjectionInput['presentation'];
+    readonly presentationVariants?:
+      Readonly<Record<string, StructurePresentationVariant>> | undefined;
   } = {},
 ): undefined | { readonly bindings: ComponentDataBindingRegistry; readonly node: UiNode } {
   if (value === undefined || statePath === undefined) return undefined;
@@ -296,6 +308,8 @@ function project(
     readonly mutationCapability?: Capability['id'] | undefined;
     readonly mutationContext?: StructureProjectionInput['mutationContext'];
     readonly presentation?: StructureProjectionInput['presentation'];
+    readonly presentationVariants?:
+      Readonly<Record<string, StructurePresentationVariant>> | undefined;
   } = {},
 ): { readonly bindings: ComponentDataBindingRegistry; readonly node: UiNode } {
   const descriptorId = Object.entries(STRUCTURE_DESCRIPTOR.roots).find(
@@ -308,6 +322,7 @@ function project(
     mutationCapability: options.mutationCapability,
     ...(options.mutationContext === undefined ? {} : { mutationContext: options.mutationContext }),
     presentation: options.presentation,
+    presentationVariants: options.presentationVariants,
     statePath,
     value,
   });
