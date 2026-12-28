@@ -37,25 +37,20 @@ const submissions = Object.values(feature.dataBindings).flatMap((binding) =>
   }),
 );
 
-test('the laboratory feature composes into a releasable manifest without changing the template', () => {
+test('the laboratory feature is composed into a releasable manifest', () => {
   const base = resolveTemplate('business_productivity', 'urban-water-monitor').createAppManifest();
-  const manifest = {
-    ...base,
-    dataSources,
-    apis: { [api.id]: api },
-    screens: { ...base.screens, ...feature.screens },
-    dataBindings: { ...base.dataBindings, ...feature.dataBindings },
-    navigator: { ...base.navigator, routes: [...base.navigator.routes, ...feature.routes] },
-  };
 
-  expect(validateTemplateManifest(manifest, 'release')).toMatchObject({
+  expect(validateTemplateManifest(base, 'release')).toMatchObject({
     status: 'ready',
     diagnostics: [],
   });
-  expect(Object.keys(base.screens).some((id) => id.startsWith('lab-'))).toBe(false);
+  expect(Object.keys(base.screens).some((id) => id.startsWith('lab-'))).toBe(true);
   expect(new Set(allNodes.map(({ id }) => id)).size).toBe(allNodes.length);
   const nodeIds = new Set(allNodes.map(({ id }) => id));
-  for (const id of Object.keys(feature.dataBindings)) expect(nodeIds.has(id)).toBe(true);
+  for (const id of Object.keys(feature.dataBindings)) {
+    expect(nodeIds.has(id)).toBe(true);
+    expect(base.dataBindings).toHaveProperty(id);
+  }
 });
 
 test('every database submission targets a declared operation and supplies each required field', () => {

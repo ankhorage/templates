@@ -5,6 +5,7 @@ import type { StructureProjectionInput } from '@ankhorage/zora/structure-project
 import type {
   AnkhAuthoringMutationCapabilities,
   AnkhAuthoringMutationContext,
+  AnkhAuthoringStructurePresentationVariants,
 } from '../types/ankh-authoring.js';
 
 import { createComponentRecipeProjection } from './createComponentRecipeProjection.js';
@@ -18,6 +19,7 @@ interface ThemeAuthoringInput {
   readonly componentRecipeName?: string;
   readonly mutationCapabilities?: AnkhAuthoringMutationCapabilities;
   readonly mutationContext?: AnkhAuthoringMutationContext;
+  readonly structurePresentationVariants?: AnkhAuthoringStructurePresentationVariants;
 }
 
 /*** Project the Theme root, sections and selected recipe, editable only with host capability and context. */
@@ -28,9 +30,43 @@ export function projectAnkhAuthoringTheme(input: ThemeAuthoringInput): {
 } {
   const mutationCapability: Capability['id'] | undefined =
     input.mutationContext === undefined ? undefined : input.mutationCapabilities?.theme;
+  const theme = projectThemeRoot(input, mutationCapability);
+  const themeSections = createThemeProjections({
+    mutationCapability,
+    project: (
+      descriptorId,
+      value,
+      statePath,
+      sectionCapability,
+      pathPrefix,
+      presentation,
+      variants,
+    ) =>
+      projectAnkhAuthoringStructure({
+        descriptorId,
+        presentation,
+        presentationVariants: variants,
+        mutationCapability: sectionCapability,
+        ...themeMutationContext(input, pathPrefix),
+        statePath,
+        value,
+      }),
+    statePath: input.statePaths.theme,
+    theme: input.theme,
+    variants: input.structurePresentationVariants,
+  });
+  const componentRecipe = projectSelectedRecipe(input, mutationCapability);
+  return { componentRecipe, theme, themeSections };
+}
+
+/*** Project the Theme root with Templates-owned identity and recipe restrictions. */
+function projectThemeRoot(
+  input: ThemeAuthoringInput,
+  mutationCapability: Capability['id'] | undefined,
+): ReturnType<typeof projectAnkhAuthoringStructure> {
   // Recipe values have no Contracts descriptor; the component recipe screens own them.
   const { recipes, ...themeRoot } = input.theme;
-  const theme = projectAnkhAuthoringStructure({
+  return projectAnkhAuthoringStructure({
     descriptorId: STRUCTURE_DESCRIPTOR.roots['theme-config'],
     idPrefix: 'ankh-theme-config',
     mutationCapability,
@@ -43,34 +79,25 @@ export function projectAnkhAuthoringTheme(input: ThemeAuthoringInput): {
         ...(recipes === undefined ? {} : { inherited: 'Edited per component' }),
       },
     },
+    presentationVariants: input.structurePresentationVariants?.theme,
     statePath: input.statePaths.theme,
     value: themeRoot,
   });
-  const themeSections = createThemeProjections({
+}
+
+/*** Project only the selected component recipe; its values have no Contracts descriptor. */
+function projectSelectedRecipe(
+  input: ThemeAuthoringInput,
+  mutationCapability: Capability['id'] | undefined,
+): ReturnType<typeof createComponentRecipeProjection> | undefined {
+  if (input.componentRecipeName === undefined) return undefined;
+  return createComponentRecipeProjection({
     mutationCapability,
-    project: (descriptorId, value, statePath, sectionCapability, pathPrefix, presentation) =>
-      projectAnkhAuthoringStructure({
-        descriptorId,
-        presentation,
-        mutationCapability: sectionCapability,
-        ...themeMutationContext(input, pathPrefix),
-        statePath,
-        value,
-      }),
-    statePath: input.statePaths.theme,
+    ...themeMutationContext(input, ['recipes', 'components', input.componentRecipeName]),
+    recipeName: input.componentRecipeName,
     theme: input.theme,
+    themeStatePath: input.statePaths.theme,
   });
-  const componentRecipe =
-    input.componentRecipeName === undefined
-      ? undefined
-      : createComponentRecipeProjection({
-          mutationCapability,
-          ...themeMutationContext(input, ['recipes', 'components', input.componentRecipeName]),
-          recipeName: input.componentRecipeName,
-          theme: input.theme,
-          themeStatePath: input.statePaths.theme,
-        });
-  return { componentRecipe, theme, themeSections };
 }
 
 /*** Attach canonical theme identity and the projection's ThemeConfig path to the host request context. */

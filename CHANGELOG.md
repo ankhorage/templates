@@ -1,5 +1,23 @@
 # @ankhorage/templates
 
+## 13.51.1
+
+### Patch Changes
+
+- 1997d31: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/doctor`.
+
+## 13.51.0
+
+### Minor Changes
+
+- 85a28ab: Compose the Urban Water Monitor's scientific data, event, catchment, sampling, laboratory and data-exchange features into its portable manifest.
+
+## 13.50.0
+
+### Minor Changes
+
+- 353c51f: Expose published ZORA Structure presentation variants through the authoring configuration while preserving owner hints, bindings, and default layouts.
+
 ## 13.49.11
 
 ### Patch Changes
