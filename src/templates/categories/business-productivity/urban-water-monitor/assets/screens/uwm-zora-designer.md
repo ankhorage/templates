@@ -9,8 +9,20 @@
           {
             'id': 'uwm-approved-logo-reference',
             'path': 'uwm-approved-logo-reference.png',
-            'role': 'design-reference-logo',
-            'provenance': 'extracted from existing design.png; not a runtime catalog asset',
+            'role': 'design-reference-lockup',
+            'provenance': 'derived from owner-approved Urban Water Monitor Logo Concept.png; not a runtime catalog asset',
+          },
+          {
+            'id': 'uwm-approved-mark-reference',
+            'path': 'uwm-approved-mark-reference.png',
+            'role': 'design-reference-mark',
+            'provenance': 'derived from owner-approved Urban Water Monitor Logo Concept.png; not a runtime catalog asset',
+          },
+          {
+            'id': 'uwm-approved-app-icon-reference',
+            'path': 'uwm-approved-app-icon-reference.png',
+            'role': 'design-reference-app-icon',
+            'provenance': 'derived from owner-approved Urban Water Monitor Logo Concept.png; not a runtime catalog asset',
           },
         ],
     },
@@ -79,7 +91,7 @@
       'diagnostics': [],
       'assumptions':
         [
-          'The existing flattened board is the only repository-local logo source; its mark was extracted as reference evidence only.',
+          'The owner-approved Urban Water Monitor Logo Concept.png is the source for the design-reference lockup, mark and app icon.',
         ],
       'unsupported':
         [
@@ -318,6 +330,7 @@
         [
           'templates issue #1717',
           'existing UWM design.png',
+          'owner-approved Urban Water Monitor Logo Concept.png',
           'current UWM routes and features',
           'merged and open linked UWM pull requests',
         ],
@@ -326,7 +339,12 @@
           {
             'id': 'existing-board',
             'location': 'assets/screens/design.png',
-            'observation': 'Existing approved seven-screen design evidence and embedded UWM logo source.',
+            'observation': 'Existing approved seven-screen design evidence.',
+          },
+          {
+            'id': 'owner-approved-logo-concept',
+            'location': 'assets/screens/Urban-Water-Monitor-Logo-Concept.png',
+            'observation': 'Owner-approved source for the cyan/navy monitoring-node droplet, UWM wordmark and Urban Water Monitor name.',
           },
           {
             'id': 'manifest',
@@ -382,7 +400,7 @@ Water-oriented cyan and deep-navy operational design. Measured, modelled, missin
 
 ## Resolved decisions and origins
 
-The user supplied the required adaptive navigation and areas. Existing UWM evidence supplied the visual identity and logo source. Installed owner metadata supplied the current ZORA provenance.
+The user supplied the required adaptive navigation and areas. Existing UWM evidence supplied the visual identity, and the owner-approved Urban Water Monitor Logo Concept supplied the logo source. Installed owner metadata supplied the current ZORA provenance.
 
 ## Color system
 
@@ -418,7 +436,7 @@ No fabricated scientific result or completed integration appears in the referenc
 
 ## Risks needing verification
 
-The extracted logo should be replaced by the owner-provided standalone source before any runtime implementation uses it.
+The logo assets remain design evidence and are not runtime media.
 
 ## Not assessable
 

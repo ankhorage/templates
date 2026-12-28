@@ -1,5 +1,53 @@
 # @ankhorage/templates
 
+## 13.49.8
+
+### Patch Changes
+
+- 136a4b2: Update dependencies: `@ankhorage/runtime`.
+
+## 13.49.7
+
+### Patch Changes
+
+- 3ddc0b0: Update dependencies: `@ankhorage/data-sources`.
+
+## 13.49.6
+
+### Patch Changes
+
+- 3912f40: Render authoring screen-browser list and card-pile presentations responsively without fixed-height frames.
+
+## 13.49.5
+
+### Patch Changes
+
+- 961f343: Update dependencies: `@ankhorage/navigator`.
+
+## 13.49.4
+
+### Patch Changes
+
+- a4b3795: Update dependencies: `@ankhorage/runtime`.
+
+## 13.49.3
+
+### Patch Changes
+
+- 99c6df7: Update dependencies: `@ankhorage/data-sources`.
+
+## 13.49.2
+
+### Patch Changes
+
+- a9da5d2: Update dependencies: `@ankhorage/runtime`.
+
+## 13.49.1
+
+### Patch Changes
+
+- d1e4f80: Update dependencies: `@ankhorage/data-sources`.
+
 ## 13.49.0
 
 ### Minor Changes
