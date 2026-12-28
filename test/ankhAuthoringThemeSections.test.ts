@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import type { UiNode } from '@ankhorage/contracts';
+
 import { createAnkhAuthoringConfiguration } from '../src/authoring';
 
 const configuration = () =>
@@ -60,26 +62,55 @@ function expectAvailableThemeSections(authored: ReturnType<typeof configuration>
 
 function expectThemeSectionBindings(authored: ReturnType<typeof configuration>): void {
   expect(
-    authored.dataBindings['ankh-authoring-theme-light/primaryColor:control']?.props?.value,
+    findNode(authored.screens['theme-colors'], 'ankh-authoring-theme-light/primaryColor:control'),
   ).toEqual({
-    value: {
-      kind: 'state',
-      path: { kind: 'literal', value: ['authoring', 'theme', 'light', 'primaryColor'] },
-    },
+    id: 'ankh-authoring-theme-light/primaryColor:control',
+    type: 'Text',
+    props: {},
   });
-  expect(
-    authored.dataBindings['ankh-authoring-theme-tokens-spacing/medium:control']?.props?.value,
-  ).toMatchObject({
-    value: {
-      value: {
-        kind: 'state',
-        path: { kind: 'literal', value: ['authoring', 'theme', 'tokens', 'spacing', 'medium'] },
+  expect(authored.dataBindings['ankh-authoring-theme-light/primaryColor:control']).toEqual({
+    componentId: 'ankh-authoring-theme-light/primaryColor:control',
+    componentType: 'Text',
+    props: {
+      text: {
+        value: {
+          kind: 'state',
+          path: { kind: 'literal', value: ['authoring', 'theme', 'light', 'primaryColor'] },
+        },
       },
     },
   });
   expect(
-    authored.dataBindings['ankh-authoring-theme-light/primaryColor:control']?.events,
-  ).toBeUndefined();
+    findNode(
+      authored.screens['theme-spacing'],
+      'ankh-authoring-theme-tokens-spacing/medium:control',
+    ),
+  ).toEqual({
+    id: 'ankh-authoring-theme-tokens-spacing/medium:control',
+    type: 'Text',
+    props: {},
+  });
+  expect(authored.dataBindings['ankh-authoring-theme-tokens-spacing/medium:control']).toEqual({
+    componentId: 'ankh-authoring-theme-tokens-spacing/medium:control',
+    componentType: 'Text',
+    props: {
+      text: {
+        value: {
+          kind: 'transform',
+          transforms: ['string'],
+          value: {
+            kind: 'state',
+            path: { kind: 'literal', value: ['authoring', 'theme', 'tokens', 'spacing', 'medium'] },
+          },
+        },
+      },
+    },
+  });
+}
+
+function findNode(root: UiNode | undefined, id: string): UiNode | undefined {
+  if (root?.id === id) return root;
+  return root?.children?.map((child) => findNode(child, id)).find((child) => child !== undefined);
 }
 
 function expectUnavailableRecipeRoutes(authored: ReturnType<typeof configuration>): void {
