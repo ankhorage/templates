@@ -4,6 +4,7 @@ import { isAppManifest } from '@ankhorage/contracts';
 import type { DataOperationConfig } from '@ankhorage/contracts/data';
 
 import { resolveTemplate } from '../src/index.js';
+import { UWM_SCIENTIFIC_EXCHANGE_PROFILE } from '../src/templates/categories/business-productivity/urban-water-monitor/constants/scientificExchangeProfile.js';
 import createUrbanWaterMonitorDatabase from '../src/templates/categories/business-productivity/urban-water-monitor/createUrbanWaterMonitorDatabase.js';
 
 const { api, dataSources } = createUrbanWaterMonitorDatabase();
@@ -125,4 +126,47 @@ test('measured records keep time, provenance and method apart from modelled esti
       ?.enum,
   ).toEqual(['measured', 'observed']);
   expect(fieldNames('uwm_model_estimates')).toContain('model_version');
+});
+
+test('scientific metadata preserves canonical identities, historical context and limit semantics', () => {
+  for (const collection of [
+    'uwm_scientific_variables',
+    'uwm_variable_identifiers',
+    'uwm_site_identifiers',
+    'uwm_site_contexts',
+    'uwm_scientific_methods',
+    'uwm_sensor_deployments',
+    'uwm_sensor_services',
+    'uwm_sensor_quality_periods',
+    'uwm_source_dataset_sites',
+    'uwm_scientific_contacts',
+    'uwm_source_dataset_contacts',
+  ])
+    expect(collections.has(collection)).toBe(true);
+  for (const field of [
+    'valid_from',
+    'valid_to',
+    'coordinate_reference_system',
+    'catchment_area_unit',
+    'parent_location_id',
+  ]) {
+    expect(fieldNames('uwm_site_contexts')).toContain(field);
+  }
+  for (const field of ['variable_id', 'sensor_deployment_id', 'lod', 'loq', 'reporting_limit']) {
+    expect(fieldNames('uwm_environmental_observations')).toContain(field);
+  }
+  for (const field of ['analytical_method_id', 'laboratory_id', 'reporting_limit']) {
+    expect(fieldNames('uwm_lab_results')).toContain(field);
+  }
+  expect(operation('site_context.update')).toBeUndefined();
+  expect(UWM_SCIENTIFIC_EXCHANGE_PROFILE).toMatchObject({
+    version: '1.0.0',
+    publishedDraft: { doi: '10.71573/py4f7005', figure: 'Figure 2' },
+  });
+  expect(UWM_SCIENTIFIC_EXCHANGE_PROFILE.fields.map(({ source }) => source)).toContain(
+    'published_draft',
+  );
+  expect(UWM_SCIENTIFIC_EXCHANGE_PROFILE.fields.map(({ source }) => source)).toContain(
+    'uwm_addition',
+  );
 });

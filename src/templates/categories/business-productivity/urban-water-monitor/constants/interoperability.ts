@@ -9,6 +9,16 @@ export const INTEROPERABILITY_MAPPING = [
     sensorThings: 'Thing, Location and FeatureOfInterest',
   },
   { id: 'parameter', waterml2: 'om:observedProperty', sensorThings: 'ObservedProperty' },
+  {
+    id: 'variable_id',
+    waterml2: 'om:observedProperty identifier',
+    sensorThings: 'ObservedProperty',
+  },
+  {
+    id: 'sensor_deployment_id',
+    waterml2: 'om:procedure',
+    sensorThings: 'Datastream.Thing and Sensor',
+  },
   { id: 'method', waterml2: 'om:procedure', sensorThings: 'Sensor' },
   { id: 'measured_at', waterml2: 'wml2:time', sensorThings: 'Observation.phenomenonTime' },
   {
@@ -19,7 +29,7 @@ export const INTEROPERABILITY_MAPPING = [
   { id: 'value', waterml2: 'wml2:value', sensorThings: 'Observation.result' },
   { id: 'unit', waterml2: 'wml2:uom', sensorThings: 'Datastream.unitOfMeasurement' },
   {
-    id: 'value_state, qualifier, lod, loq',
+    id: 'value_state, qualifier, lod, loq, reporting_limit',
     waterml2: 'wml2:censoredReason and wml2:qualifier',
     sensorThings: 'Observation.parameters',
   },
@@ -36,6 +46,16 @@ export const INTEROPERABILITY_MAPPING = [
   },
   {
     id: 'source_dataset_id, license',
+    waterml2: 'wml2:Collection metadata',
+    sensorThings: 'Datastream.properties',
+  },
+  {
+    id: 'site_identifier, site_context',
+    waterml2: 'wml2:MonitoringPoint metadata',
+    sensorThings: 'Location.properties',
+  },
+  {
+    id: 'dataset doi, version, project, qa documentation',
     waterml2: 'wml2:Collection metadata',
     sensorThings: 'Datastream.properties',
   },

@@ -54,6 +54,26 @@ export const EXCHANGE_ENTITIES = [
     removable: true,
   }),
   createUwmEntity({
+    resource: 'source_dataset_site',
+    table: 'source_dataset_sites',
+    required: { source_dataset_id: 'uuid', location_id: 'uuid' },
+    optional: { source_site_id: 'text', valid_from: 'datetime', valid_to: 'datetime' },
+    references: { source_dataset_id: 'uwm_source_datasets', location_id: 'uwm_locations' },
+  }),
+  createUwmEntity({
+    resource: 'scientific_contact',
+    table: 'scientific_contacts',
+    required: { name: 'text', role: 'text' },
+    optional: { organization: 'text', email: 'text', orcid: 'text' },
+    updatable: ['name', 'role', 'organization', 'email', 'orcid'],
+  }),
+  createUwmEntity({
+    resource: 'source_dataset_contact',
+    table: 'source_dataset_contacts',
+    required: { source_dataset_id: 'uuid', contact_id: 'uuid', role: 'text' },
+    references: { source_dataset_id: 'uwm_source_datasets', contact_id: 'uwm_scientific_contacts' },
+  }),
+  createUwmEntity({
     resource: 'published_dataset',
     table: 'published_datasets',
     required: {
@@ -68,7 +88,7 @@ export const EXCHANGE_ENTITIES = [
       checksum: 'text',
       published_at: 'datetime',
     },
-    optional: { published_by: 'text' },
+    optional: { published_by: 'text', doi: 'text' },
     choices: { representation: REPRESENTATIONS },
     references: { dataset_version_id: 'uwm_dataset_versions' },
     generated: { id: 'uuid', published_at: 'utc-receipt-time' },

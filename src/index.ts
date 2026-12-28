@@ -138,6 +138,7 @@ export {
   type TemplateDefinition,
   type TemplateImageAsset,
 } from './templates/catalog.js';
+export { UWM_SCIENTIFIC_EXCHANGE_PROFILE } from './templates/categories/business-productivity/urban-water-monitor/constants/scientificExchangeProfile.js';
 export {
   createUrbanWaterMonitorOfficialEnvironmentalDataSources,
   type UrbanWaterMonitorEnvironmentalBinding,
