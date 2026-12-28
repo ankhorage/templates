@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.49.0
+
+### Minor Changes
+
+- 2a4cc21: Add published pure rules for calibrated bioassay effect estimates and comparable BGI influent/effluent measurements.
+- c4c85d6: Add the versioned Urban Water Monitor scientific metadata exchange profile and portable scientific context model.
+
 ## 13.48.0
 
 ### Minor Changes

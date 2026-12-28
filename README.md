@@ -3,7 +3,7 @@
 
 # @ankhorage/templates
 
-![license: MIT](././docs/badges/license.svg) ![npm: v13.48.0](././docs/badges/npm.svg) ![runtime: bun](././docs/badges/runtime.svg) ![typescript: strict](././docs/badges/typescript.svg) ![eslint: configured](././docs/badges/eslint.svg) ![prettier: configured](././docs/badges/prettier.svg) ![build: checked](././docs/badges/build.svg) ![tests: configured](././docs/badges/tests.svg) ![docs: paradox](././docs/badges/docs.svg)
+![license: MIT](././docs/badges/license.svg) ![npm: v13.49.0](././docs/badges/npm.svg) ![runtime: bun](././docs/badges/runtime.svg) ![typescript: strict](././docs/badges/typescript.svg) ![eslint: configured](././docs/badges/eslint.svg) ![prettier: configured](././docs/badges/prettier.svg) ![build: checked](././docs/badges/build.svg) ![tests: configured](././docs/badges/tests.svg) ![docs: paradox](././docs/badges/docs.svg)
 
 Portable Ankhorage app templates, presets, and manifest authoring helpers.
 
@@ -26,6 +26,8 @@ bunx @ankhorage/templates
 - [applyAnkhMediaDraftMutation sequence](././docs/diagrams/sequences/apply-ankh-media-draft-mutation.mmd)
 - [applyAnkhScreenDraftMutation sequence](././docs/diagrams/sequences/apply-ankh-screen-draft-mutation.mmd)
 - [collectMediaAssetUsages sequence](././docs/diagrams/sequences/collect-media-asset-usages.mmd)
+- [compareBgiBioassayMeasurements sequence](././docs/diagrams/sequences/compare-bgi-bioassay-measurements.mmd)
+- [compareBioassayEffectEstimates sequence](././docs/diagrams/sequences/compare-bioassay-effect-estimates.mmd)
 - [createBlankScreenSpec sequence](././docs/diagrams/sequences/create-blank-screen-spec.mmd)
 - [createComponentNode sequence](././docs/diagrams/sequences/create-component-node.mmd)
 - [createManifestScreenMutationInput sequence](././docs/diagrams/sequences/create-manifest-screen-mutation-input.mmd)
@@ -33,6 +35,7 @@ bunx @ankhorage/templates
 - [createUrlMediaAsset sequence](././docs/diagrams/sequences/create-url-media-asset.mmd)
 - [listMediaAssets sequence](././docs/diagrams/sequences/list-media-assets.mmd)
 - [moveBindingEvent sequence](././docs/diagrams/sequences/move-binding-event.mmd)
+- [predictCalibratedEffect sequence](././docs/diagrams/sequences/predict-calibrated-effect.mmd)
 - [removeBindingEvent sequence](././docs/diagrams/sequences/remove-binding-event.mmd)
 - [removeBindingProp sequence](././docs/diagrams/sequences/remove-binding-prop.mmd)
 - [removeScreen sequence](././docs/diagrams/sequences/remove-screen.mmd)

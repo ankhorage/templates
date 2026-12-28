@@ -33,6 +33,7 @@ export const VALUE_FIELDS: Readonly<Record<string, DbFieldType>> = {
   unit: 'text',
   lod: 'number',
   loq: 'number',
+  reporting_limit: 'number',
   uncertainty: 'number',
   uncertainty_basis: 'text',
   reference_basis: 'text',

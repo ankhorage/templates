@@ -24,6 +24,8 @@ export const SAMPLING_ENTITIES = [
       assignee: 'text',
       scheduled_for: 'datetime',
       method: 'text',
+      sampling_method_id: 'uuid',
+      trigger_condition: 'text',
     },
     defaults: { status: 'planned' },
     choices: {
@@ -34,8 +36,18 @@ export const SAMPLING_ENTITIES = [
       campaign_id: 'uwm_campaigns',
       location_id: 'uwm_locations',
       event_id: 'uwm_events',
+      sampling_method_id: 'uwm_scientific_methods',
     },
-    updatable: ['status', 'status_reason', 'event_id', 'assignee', 'scheduled_for', 'method'],
+    updatable: [
+      'status',
+      'status_reason',
+      'event_id',
+      'assignee',
+      'scheduled_for',
+      'method',
+      'sampling_method_id',
+      'trigger_condition',
+    ],
     variants: [
       { properties: { status: { enum: TASK_STATUSES_WITHOUT_REASON } } },
       {
@@ -69,6 +81,8 @@ export const SAMPLING_ENTITIES = [
       interval_start: 'datetime',
       interval_end: 'datetime',
       collected_by: 'text',
+      sampling_method_id: 'uuid',
+      trigger_condition: 'text',
     },
     unique: ['qr_code'],
     defaults: { qc_type: 'routine' },
@@ -82,6 +96,7 @@ export const SAMPLING_ENTITIES = [
       event_id: 'uwm_events',
       deployment_id: 'uwm_passive_sampler_deployments',
       duplicate_of_sample_id: 'uwm_samples',
+      sampling_method_id: 'uwm_scientific_methods',
     },
     variants: [
       {
@@ -144,5 +159,34 @@ export const SAMPLING_ENTITIES = [
       action: ['collected', 'handed_over', 'received', 'stored', 'analysis_started', 'disposed'],
     },
     references: { sample_id: 'uwm_samples' },
+  }),
+  createUwmEntity({
+    resource: 'sensor_device',
+    table: 'sensor_devices',
+    required: { manufacturer: 'text', model: 'text' },
+    optional: { serial_number: 'text', description: 'text', provider: 'text', external_id: 'text' },
+  }),
+  createUwmEntity({
+    resource: 'sensor_deployment',
+    table: 'sensor_deployments',
+    required: { device_id: 'uuid', location_id: 'uuid', deployed_at: 'datetime' },
+    optional: { retrieved_at: 'datetime', deployed_by: 'text', description: 'text' },
+    references: { device_id: 'uwm_sensor_devices', location_id: 'uwm_locations' },
+  }),
+  createUwmEntity({
+    resource: 'sensor_service',
+    table: 'sensor_services',
+    required: { deployment_id: 'uuid', kind: 'text', occurred_at: 'datetime', recorded_by: 'text' },
+    optional: { method_id: 'uuid', description: 'text', result: 'text' },
+    choices: { kind: ['maintenance', 'calibration', 'inspection'] },
+    references: { deployment_id: 'uwm_sensor_deployments', method_id: 'uwm_scientific_methods' },
+  }),
+  createUwmEntity({
+    resource: 'sensor_quality_period',
+    table: 'sensor_quality_periods',
+    required: { deployment_id: 'uuid', status: 'text', starts_at: 'datetime' },
+    optional: { ends_at: 'datetime', basis: 'text', description: 'text' },
+    choices: { status: ['unreviewed', 'accepted', 'flagged', 'rejected'] },
+    references: { deployment_id: 'uwm_sensor_deployments' },
   }),
 ] as const;

@@ -1,0 +1,14 @@
+sequenceDiagram
+  participant participant_hasCompleteModelIdentity as hasCompleteModelIdentity
+  participant participant_isFiniteModel as isFiniteModel
+  participant participant_isValidEffectSample as isValidEffectSample
+  participant participant_predictCalibratedEffect as predictCalibratedEffect
+  participant participant_predictionReasons as predictionReasons
+  participant_predictCalibratedEffect->>participant_predictionReasons: predictionReasons()
+  participant_predictionReasons->>participant_hasCompleteModelIdentity: hasCompleteModelIdentity()
+  participant_hasCompleteModelIdentity-->>participant_predictionReasons: return
+  participant_predictionReasons->>participant_isValidEffectSample: isValidEffectSample()
+  participant_isValidEffectSample-->>participant_predictionReasons: return
+  participant_predictionReasons->>participant_isFiniteModel: isFiniteModel()
+  participant_isFiniteModel-->>participant_predictionReasons: return
+  participant_predictionReasons-->>participant_predictCalibratedEffect: return
