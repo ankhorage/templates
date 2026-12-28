@@ -56,21 +56,22 @@ function createCaptureHarness() {
         },
       }),
     });
-  const read = (path: string) => {
-    const result = stateAdapter.get(`urbanWater.${path}`);
-    return result.ok ? result.data : undefined;
-  };
-  return { fire, read, requests, routes };
+  return { fire, read: (path: string) => readCaptureState(stateAdapter, path), requests, routes };
 }
 
-test('Urban Water Monitor collects photos, gates review and saves the entered draft through the report operation', async () => {
-  const { fire, read, requests, routes } = createCaptureHarness();
-  const photo = (uri: string) => ({
-    asset: { createdAt: '2026-12-28T12:00:00.000Z', kind: 'local', uri },
-  });
+/** Read one capture value from the test Runtime state. */
+function readCaptureState(
+  stateAdapter: ReturnType<typeof createRuntimeMemoryStateAdapter>,
+  path: string,
+) {
+  const result = stateAdapter.get(`urbanWater.${path}`);
+  return result.ok ? result.data : undefined;
+}
 
-  await fire('capture-add-photo', 'uploader.uploadRequest', photo('file:///one.jpg'));
-  await fire('capture-add-photo', 'uploader.uploadRequest', photo('file:///two.jpg'));
+type CaptureHarness = ReturnType<typeof createCaptureHarness>;
+
+/** Assert the private upload responses retained capture provenance. */
+function expectCapturedEvidence({ read }: CaptureHarness) {
   expect(read('capture.photos')).toEqual([
     { createdAt: '2026-12-28T12:00:00.000Z', kind: 'local', uri: 'file:///one.jpg' },
     { createdAt: '2026-12-28T12:00:00.000Z', kind: 'local', uri: 'file:///two.jpg' },
@@ -89,17 +90,10 @@ test('Urban Water Monitor collects photos, gates review and saves the entered dr
       uri: 'uwm-file://private/report-evidence.jpg',
     },
   ]);
+}
 
-  await fire('capture-review', 'button.press');
-  await fire('capture-confirm', 'button.press');
-  expect(routes).toEqual([]);
-  expect(requests).toHaveLength(2);
-
-  await fire('capture-type', 'select.valueChange', { value: 'litter' });
-  await fire('capture-notes', 'textInput.changeText', { value: 'Bottles by the drain' });
-  await fire('capture-review', 'button.press');
-  await fire('capture-confirm', 'button.press');
-
+/** Assert a confirmed report is linked to every successfully stored evidence file. */
+function expectPersistedCapture({ read, requests, routes }: CaptureHarness) {
   expect(routes).toEqual(['/capture/review', '/capture/confirmed']);
   expect(requests).toMatchObject([
     {
@@ -145,4 +139,27 @@ test('Urban Water Monitor collects photos, gates review and saves the entered dr
   expect(read('capture.reportId')).toBe('saved-report');
   expect(read('capture.photos')).toHaveLength(2);
   expect(read('capture.type')).toBe('litter');
+}
+
+test('Urban Water Monitor collects photos, gates review and saves the entered draft through the report operation', async () => {
+  const { fire, read, requests, routes } = createCaptureHarness();
+  const photo = (uri: string) => ({
+    asset: { createdAt: '2026-12-28T12:00:00.000Z', kind: 'local', uri },
+  });
+
+  await fire('capture-add-photo', 'uploader.uploadRequest', photo('file:///one.jpg'));
+  await fire('capture-add-photo', 'uploader.uploadRequest', photo('file:///two.jpg'));
+  expectCapturedEvidence({ fire, read, requests, routes });
+
+  await fire('capture-review', 'button.press');
+  await fire('capture-confirm', 'button.press');
+  expect(routes).toEqual([]);
+  expect(requests).toHaveLength(2);
+
+  await fire('capture-type', 'select.valueChange', { value: 'litter' });
+  await fire('capture-notes', 'textInput.changeText', { value: 'Bottles by the drain' });
+  await fire('capture-review', 'button.press');
+  await fire('capture-confirm', 'button.press');
+
+  expectPersistedCapture({ fire, read, requests, routes });
 });

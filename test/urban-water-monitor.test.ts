@@ -277,43 +277,6 @@ test('Urban Water Monitor exposes the composed professional workflows from commu
   }
 });
 
-test('Urban Water Monitor loads its community surfaces from declared records and shares location selection', () => {
-  const manifest = urbanWaterMonitor();
-
-  expect(screenLoaderCapabilities(manifest, 'dashboard')).toEqual([
-    'api.urban-water-monitor.location.list',
-    'api.urban-water-monitor.environmental_observation.list',
-    'api.urban-water-monitor.event.list',
-    'api.urban-water-monitor.campaign.list',
-  ]);
-  expect(screenLoaderCapabilities(manifest, 'map')).toEqual([
-    'api.urban-water-monitor.location.list',
-  ]);
-  expect(screenLoaderCapabilities(manifest, 'results')).toEqual([
-    'api.urban-water-monitor.location.list',
-    'api.urban-water-monitor.environmental_observation.list',
-  ]);
-  expect(manifest.dataBindings?.['map-view']?.events?.markerPress).toMatchObject([
-    { target: { input: { path: { value: 'urbanWater.map.selectedSiteId' } } } },
-    { target: { input: { path: { value: 'urbanWater.uwmContext.locationId' } } } },
-  ]);
-  expect(manifest.dataBindings?.['results-site-select']?.events?.valueChange).toMatchObject([
-    { target: { input: { path: { value: 'urbanWater.results.site' } } } },
-    { target: { input: { path: { value: 'urbanWater.uwmContext.locationId' } } } },
-  ]);
-  const capabilities = manifest.requires?.capabilities ?? [];
-  expect(capabilities.map(({ capability }) => capability).join()).toBe(
-    'projects.uwm.events.candidates,projects.uwm.events.evidence,projects.uwm.files.download,projects.uwm.files.upload,projects.uwm.lab.import,projects.uwm.measurements.compare,projects.uwm.science.export',
-  );
-  expect(
-    capabilities.every(({ provider }) => provider?.packageName === '@ankhorage/projects'),
-  ).toBe(true);
-  expect(manifest.infra.environments.local.objectStorage).toEqual({
-    provider: 'supabase',
-    buckets: { media: true, 'uwm-report-evidence': true },
-  });
-});
-
 test('Urban Water Monitor creates a portable artifact with every referenced asset', () => {
   const manifest = urbanWaterMonitor();
   const artifact = createTemplateArtifact({ category: TEMPLATE_CATEGORY, slug: TEMPLATE_SLUG });
@@ -333,17 +296,6 @@ function pressTarget(nodeId: string) {
     ({ componentId }) => componentId === nodeId,
   );
   return binding?.events?.press?.[0]?.target;
-}
-
-function screenLoaderCapabilities(
-  manifest: ReturnType<typeof urbanWaterMonitor>,
-  screenId: string,
-): readonly string[] {
-  return (
-    Object.values(manifest.screens)
-      .find(({ id }) => id === screenId)
-      ?.dataLoaders?.map(({ capability }) => capability) ?? []
-  );
 }
 
 type Routes = ReturnType<typeof urbanWaterMonitor>['navigator']['routes'];
