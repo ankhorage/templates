@@ -31,10 +31,9 @@ test('Social Media Manager composes the Content Hub from the authoritative owner
       },
     },
   });
-  expect(findNode(content.root, 'content-master-detail')).toMatchObject({
-    type: 'MasterDetail',
-    props: { desktopMode: 'master', masterWidth: 60 },
-  });
+  expect(findNode(content.root, 'content-master-detail')).toMatchObject({ type: 'View' });
+  expect(findNode(content.root, 'content-overview-pane')).toMatchObject({ type: 'View' });
+  expect(findNode(content.root, 'content-editor-pane')).toMatchObject({ type: 'View' });
   expect(findNode(content.root, 'content-draft-table')).toMatchObject({
     type: 'DataTable',
     props: { rowKey: 'id' },
@@ -43,9 +42,7 @@ test('Social Media Manager composes the Content Hub from the authoritative owner
   expect(table).toContain('"kind":"image"');
   expect(table).toContain('"header":"Channel"');
   expect(table).toContain('"header":"Planned date & time"');
-  expect(findNode(content.root, 'content-back-to-list-compact')?.props).toEqual({
-    when: { base: true, xl: false },
-  });
+  expect(findNode(content.root, 'content-back-to-list-wide')).toMatchObject({ type: 'View' });
   expect(findNode(content.root, 'composer-preview')?.type).toBe('PostCard');
   const bindings = JSON.stringify(manifest.dataBindings?.['content-draft-table']);
   expect(bindings).toContain('projects.social.drafts.read');

@@ -6995,136 +6995,136 @@ function contentScreen(): ScreenSpec {
       [
         view('content-master-detail', { flex: 1, minHeight: 0 }, [
           view('content-overview-pane', { flex: 1, gap: 'm', p: 'm' }, [
-              view(
-                'content-heading-row',
-                {
-                  direction: { base: 'column', md: 'row' },
-                  justify: 'space-between',
-                  align: { base: 'flex-start', md: 'center' },
-                  gap: 's',
-                },
-                [
-                  view('content-heading-copy', { gap: 'xs' }, [
-                    createHeadingNode('content-title', 'Content', 1),
-                    copy(
-                      'content-subtitle',
-                      'Plan, create, and manage your social media posts.',
-                      'body',
-                    ),
-                  ]),
-                  view('content-heading-actions', { direction: 'row', gap: 's', wrap: 'wrap' }, [
-                    action('content-new-post', 'New post', { leadingIcon: ADD_ICON }),
-                  ]),
-                ],
-              ),
-              copy('content-list-feedback', '', 'bodySmall'),
-              view('content-awaiting-approval', { gap: 'xs' }, [
-                copy(
-                  'content-awaiting-approval-copy',
-                  'Some posts are still awaiting approval and will not publish without it.',
-                  'bodySmall',
-                ),
-                view('content-awaiting-approval-actions', { direction: 'row' }, [
-                  action('content-review-approvals', 'Review approvals', {
-                    variant: 'outline',
-                    size: 's',
-                  }),
+            view(
+              'content-heading-row',
+              {
+                direction: { base: 'column', md: 'row' },
+                justify: 'space-between',
+                align: { base: 'flex-start', md: 'center' },
+                gap: 's',
+              },
+              [
+                view('content-heading-copy', { gap: 'xs' }, [
+                  createHeadingNode('content-title', 'Content', 1),
+                  copy(
+                    'content-subtitle',
+                    'Plan, create, and manage your social media posts.',
+                    'body',
+                  ),
                 ]),
-              ]),
-              {
-                id: 'content-status-tabs',
-                type: 'SegmentedControl',
-                props: {
-                  value: 'all',
-                  items: [
-                    { value: 'all', label: 'All' },
-                    { value: 'drafts', label: 'Drafts' },
-                    { value: 'scheduled', label: 'Scheduled' },
-                    { value: 'published', label: 'Published' },
-                  ],
-                  presentation: 'text',
-                },
-              },
-              {
-                id: 'content-search',
-                type: 'SearchInput',
-                props: { value: '', clearable: true, placeholder: 'Search drafts by exact title' },
-              },
-              responsiveTable(
-                {
-                  id: 'content-draft-table',
-                  type: 'DataTable',
-                  props: {
-                    rows: [],
-                    rowKey: 'id',
-                    density: 'comfortable',
-                    emptyTitle: 'No drafts yet',
-                    emptyDescription: 'Create a post to start your first draft.',
-                    columns: [
-                      {
-                        id: 'content',
-                        header: 'Content',
-                        minWidth: 260,
-                        cell: {
-                          kind: 'stack',
-                          direction: 'row',
-                          align: 'center',
-                          gap: 's',
-                          children: [
-                            { kind: 'image', source: 'thumbnail', alt: 'title' },
-                            {
-                              kind: 'stack',
-                              direction: 'column',
-                              gap: 'xxs',
-                              children: [
-                                { kind: 'text', value: 'title', weight: 'semiBold' },
-                                {
-                                  kind: 'text',
-                                  value: 'kind',
-                                  labels: { draft: 'Draft', publication: 'Publication' },
-                                  variant: 'caption',
-                                },
-                              ],
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        id: 'channel',
-                        header: 'Channel',
-                        minWidth: 140,
-                        cell: providerIconCell(SOCIAL_PROVIDER_LABELS),
-                      },
-                      {
-                        id: 'plannedAt',
-                        header: 'Planned date & time',
-                        minWidth: 180,
-                        cell: { kind: 'dateTime', value: 'plannedAt' },
-                      },
-                      {
-                        id: 'status',
-                        header: 'Status',
-                        cell: {
-                          kind: 'badge',
-                          label: 'status',
-                          colors: PUBLICATION_STATUS_COLORS,
-                          labels: PUBLICATION_STATUS_LABELS,
-                          variant: 'soft',
-                        },
-                        minWidth: 120,
-                      },
-                    ],
-                  },
-                },
-                'Content',
-                [
-                  textLine('title', undefined, true),
-                  textLine('provider', SOCIAL_PROVIDER_LABELS),
-                  timeLine('plannedAt'),
-                  badgeLine('status', PUBLICATION_STATUS_LABELS),
-                ],
-                'thumbnail',
+                view('content-heading-actions', { direction: 'row', gap: 's', wrap: 'wrap' }, [
+                  action('content-new-post', 'New post', { leadingIcon: ADD_ICON }),
+                ]),
+              ],
+            ),
+            copy('content-list-feedback', '', 'bodySmall'),
+            view('content-awaiting-approval', { gap: 'xs' }, [
+              copy(
+                'content-awaiting-approval-copy',
+                'Some posts are still awaiting approval and will not publish without it.',
+                'bodySmall',
               ),
+              view('content-awaiting-approval-actions', { direction: 'row' }, [
+                action('content-review-approvals', 'Review approvals', {
+                  variant: 'outline',
+                  size: 's',
+                }),
+              ]),
+            ]),
+            {
+              id: 'content-status-tabs',
+              type: 'SegmentedControl',
+              props: {
+                value: 'all',
+                items: [
+                  { value: 'all', label: 'All' },
+                  { value: 'drafts', label: 'Drafts' },
+                  { value: 'scheduled', label: 'Scheduled' },
+                  { value: 'published', label: 'Published' },
+                ],
+                presentation: 'text',
+              },
+            },
+            {
+              id: 'content-search',
+              type: 'SearchInput',
+              props: { value: '', clearable: true, placeholder: 'Search drafts by exact title' },
+            },
+            responsiveTable(
+              {
+                id: 'content-draft-table',
+                type: 'DataTable',
+                props: {
+                  rows: [],
+                  rowKey: 'id',
+                  density: 'comfortable',
+                  emptyTitle: 'No drafts yet',
+                  emptyDescription: 'Create a post to start your first draft.',
+                  columns: [
+                    {
+                      id: 'content',
+                      header: 'Content',
+                      minWidth: 260,
+                      cell: {
+                        kind: 'stack',
+                        direction: 'row',
+                        align: 'center',
+                        gap: 's',
+                        children: [
+                          { kind: 'image', source: 'thumbnail', alt: 'title' },
+                          {
+                            kind: 'stack',
+                            direction: 'column',
+                            gap: 'xxs',
+                            children: [
+                              { kind: 'text', value: 'title', weight: 'semiBold' },
+                              {
+                                kind: 'text',
+                                value: 'kind',
+                                labels: { draft: 'Draft', publication: 'Publication' },
+                                variant: 'caption',
+                              },
+                            ],
+                          },
+                        ],
+                      },
+                    },
+                    {
+                      id: 'channel',
+                      header: 'Channel',
+                      minWidth: 140,
+                      cell: providerIconCell(SOCIAL_PROVIDER_LABELS),
+                    },
+                    {
+                      id: 'plannedAt',
+                      header: 'Planned date & time',
+                      minWidth: 180,
+                      cell: { kind: 'dateTime', value: 'plannedAt' },
+                    },
+                    {
+                      id: 'status',
+                      header: 'Status',
+                      cell: {
+                        kind: 'badge',
+                        label: 'status',
+                        colors: PUBLICATION_STATUS_COLORS,
+                        labels: PUBLICATION_STATUS_LABELS,
+                        variant: 'soft',
+                      },
+                      minWidth: 120,
+                    },
+                  ],
+                },
+              },
+              'Content',
+              [
+                textLine('title', undefined, true),
+                textLine('provider', SOCIAL_PROVIDER_LABELS),
+                timeLine('plannedAt'),
+                badgeLine('status', PUBLICATION_STATUS_LABELS),
+              ],
+              'thumbnail',
+            ),
           ]),
           view('content-editor-pane', { flex: 1, gap: 'm', p: 'm' }, [
             view('content-back-to-list-wide', { align: 'flex-start' }, [
