@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant participant_compareBgiBioassayMeasurements as compareBgiBioassayMeasurements
+  participant participant_hasPairingBasis as hasPairingBasis
+  participant participant_isComparablePair as isComparablePair
+  participant participant_isQuantifiedAcceptedBioassay as isQuantifiedAcceptedBioassay
+  participant participant_isValidEffectSample as isValidEffectSample
+  participant_compareBgiBioassayMeasurements->>participant_isQuantifiedAcceptedBioassay: isQuantifiedAcceptedBioassay()
+  participant_isQuantifiedAcceptedBioassay-->>participant_compareBgiBioassayMeasurements: return
+  participant_compareBgiBioassayMeasurements->>participant_isComparablePair: isComparablePair()
+  participant_isComparablePair->>participant_isQuantifiedAcceptedBioassay: isQuantifiedAcceptedBioassay()
+  participant_isQuantifiedAcceptedBioassay-->>participant_isComparablePair: return
+  participant_isComparablePair->>participant_isValidEffectSample: isValidEffectSample()
+  participant_isValidEffectSample-->>participant_isComparablePair: return
+  participant_isComparablePair->>participant_hasPairingBasis: hasPairingBasis()
+  participant_hasPairingBasis-->>participant_isComparablePair: return
+  participant_isComparablePair-->>participant_compareBgiBioassayMeasurements: return

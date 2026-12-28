@@ -1,0 +1,5 @@
+sequenceDiagram
+  participant participant_compareBioassayEffectEstimates as compareBioassayEffectEstimates
+  participant participant_isQuantifiedAcceptedBioassay as isQuantifiedAcceptedBioassay
+  participant_compareBioassayEffectEstimates->>participant_isQuantifiedAcceptedBioassay: isQuantifiedAcceptedBioassay()
+  participant_isQuantifiedAcceptedBioassay-->>participant_compareBioassayEffectEstimates: return

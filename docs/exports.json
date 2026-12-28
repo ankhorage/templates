@@ -1712,6 +1712,93 @@
     "structuredRows": []
   },
   {
+    "name": "compareBgiBioassayMeasurements",
+    "description": "Compare paired BGI influent and effluent bioassays only on an identical documented basis.\nThe result is an effect difference, never a pollutant-removal or treatment-efficacy prediction.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/compareBgiBioassayMeasurements.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/compareBgiBioassayMeasurements.ts",
+      "line": 13,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UwmBgiBioassayComparison",
+      "UwmBgiBioassayMeasurement"
+    ],
+    "signatures": [
+      {
+        "label": "(influent: UwmBgiBioassayMeasurement, effluent: UwmBgiBioassayMeasurement) => UwmBgiBioassayComparison | undefined",
+        "parameters": [
+          {
+            "name": "effluent",
+            "type": "UwmBgiBioassayMeasurement",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "influent",
+            "type": "UwmBgiBioassayMeasurement",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "UwmBgiBioassayComparison | undefined",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "compareBioassayEffectEstimates",
+    "description": "Return model candidates comparable to one accepted quantified bioassay without changing either\nthe measured or modelled record.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/compareBioassayEffectEstimates.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/compareBioassayEffectEstimates.ts",
+      "line": 13,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UwmBioassayEffectComparison",
+      "UwmBioassayMeasurement",
+      "UwmEffectModelEstimate"
+    ],
+    "signatures": [
+      {
+        "label": "(measurement: UwmBioassayMeasurement, estimates: readonly UwmEffectModelEstimate[]) => readonly UwmBioassayEffectComparison[]",
+        "parameters": [
+          {
+            "name": "estimates",
+            "type": "readonly UwmEffectModelEstimate[]",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "measurement",
+            "type": "UwmBioassayMeasurement",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "readonly UwmBioassayEffectComparison[]",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "compileCategoryDesign",
     "description": "Resolve and compile a category theme through the released ZORA owner pipeline.",
     "isReadme": false,
@@ -3792,6 +3879,44 @@
     "structuredRows": []
   },
   {
+    "name": "predictCalibratedEffect",
+    "description": "Evaluate only a supplied, versioned empirical effect relation inside its documented input range.\nIt does not infer calibration, toxicity, thresholds, or substance-to-effect relationships.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/predictCalibratedEffect.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/predictCalibratedEffect.ts",
+      "line": 12,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UwmCalibratedEffectModel",
+      "UwmEffectPredictionResult",
+      "UwmEffectSample"
+    ],
+    "signatures": [
+      {
+        "label": "(input: { readonly model?: UwmCalibratedEffectModel; readonly sample?: UwmEffectSample; readonly input_value?: number; readonly input_unit?: string; }) => UwmEffectPredictionResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "{ readonly model?: UwmCalibratedEffectModel; readonly sample?: UwmEffectSample; readonly input_value?: number; readonly input_unit?: string; }",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "UwmEffectPredictionResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "registerUrlMediaAsset",
     "description": "Register a credential-free URL as a new canonical media asset without replacing an existing entry.",
     "isReadme": false,
@@ -5337,6 +5462,173 @@
     "structuredRows": []
   },
   {
+    "name": "UWM_SCIENTIFIC_EXCHANGE_PROFILE",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "value",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/constants/scientificExchangeProfile.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/constants/scientificExchangeProfile.ts",
+      "line": 5,
+      "column": 14
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmBgiBioassayComparison",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+      "line": 96,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UwmBgiBioassayMeasurement"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "difference",
+        "kind": "property",
+        "type": "number",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "effluent",
+        "kind": "property",
+        "type": "UwmBgiBioassayMeasurement",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "influent",
+        "kind": "property",
+        "type": "UwmBgiBioassayMeasurement",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "relative_difference",
+        "kind": "property",
+        "type": "number",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmBgiBioassayMeasurement",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+      "line": 83,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UwmBgiPairingBasis",
+      "UwmBioassayRecord"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "bioassay",
+        "kind": "property",
+        "type": "UwmBioassayRecord",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "pairing",
+        "kind": "property",
+        "type": "UwmBgiPairingBasis",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmBgiPairingBasis",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+      "line": 74,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UwmEffectSample"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "coverage_basis",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "flow_basis",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "pair_id",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "role",
+        "kind": "property",
+        "type": "\"influent\" | \"effluent\"",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "sample",
+        "kind": "property",
+        "type": "UwmEffectSample",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
     "name": "UwmBgiTreatmentAssumptions",
     "description": null,
     "isReadme": false,
@@ -5374,6 +5666,306 @@
         "name": "treatedRunoffFraction",
         "kind": "property",
         "type": "UwmScenarioRange",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmBioassayEffectComparison",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+      "line": 89,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UwmBioassayMeasurement",
+      "UwmEffectModelEstimate"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "difference",
+        "kind": "property",
+        "type": "number",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "estimate",
+        "kind": "property",
+        "type": "UwmEffectModelEstimate",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "measurement",
+        "kind": "property",
+        "type": "UwmBioassayMeasurement",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmBioassayMeasurement",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+      "line": 28,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UwmBioassayRecord",
+      "UwmEffectSample"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "bioassay",
+        "kind": "property",
+        "type": "UwmBioassayRecord",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "sample",
+        "kind": "property",
+        "type": "UwmEffectSample",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmBioassayRecord",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+      "line": 2,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "assay_name",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "effect_endpoint",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "id",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "method",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "provenance",
+        "kind": "property",
+        "type": "unknown",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "qualifier",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "quality_status",
+        "kind": "property",
+        "type": "\"unreviewed\" | \"accepted\" | \"flagged\" | \"rejected\"",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "raw_value",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "sample_id",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "source_record_id",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "uncertainty",
+        "kind": "property",
+        "type": "number",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "uncertainty_basis",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "unit",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "value",
+        "kind": "property",
+        "type": "number",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "value_state",
+        "kind": "property",
+        "type": "\"quantified\" | \"below_loq\" | \"non_detect\" | \"not_measured\" | \"unknown\"",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmCalibratedEffectModel",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+      "line": 34,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "assay_name",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "calibration",
+        "kind": "property",
+        "type": "{ readonly provenance: string; readonly relation?: { readonly kind: \"linear\"; readonly intercept: number; readonly slope: number; }; readonly reported_uncertainty?: number; readonly uncertainty_basis?: string; }",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "effect_endpoint",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "id",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "input_name",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "input_range",
+        "kind": "property",
+        "type": "{ readonly minimum: number; readonly maximum: number; }",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "input_unit",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "method",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "output_unit",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "version",
+        "kind": "property",
+        "type": "string",
         "required": true,
         "description": null
       }
@@ -5446,6 +6038,168 @@
         "name": "runoffCoefficient",
         "kind": "property",
         "type": "UwmScenarioRange",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "uwmEffectAnalysisRules",
+    "description": "Pure Urban Water Monitor effect-analysis rules for an authorized record-loading host.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "value",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/uwmEffectAnalysisRules.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/uwmEffectAnalysisRules.ts",
+      "line": 6,
+      "column": 14
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmEffectModelEstimate",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+      "line": 57,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "UwmCalibratedEffectModel",
+      "UwmEffectSample"
+    ],
+    "signatures": [],
+    "members": [
+      {
+        "name": "input_name",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "input_unit",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "input_value",
+        "kind": "property",
+        "type": "number",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "model",
+        "kind": "property",
+        "type": "Pick<UwmCalibratedEffectModel, \"id\" | \"version\" | \"assay_name\" | \"effect_endpoint\" | \"method\" | \"output_unit\"> & { readonly calibration_provenance: string; }",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "sample",
+        "kind": "property",
+        "type": "UwmEffectSample",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "uncertainty",
+        "kind": "property",
+        "type": "number",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "uncertainty_basis",
+        "kind": "property",
+        "type": "string",
+        "required": false,
+        "description": null
+      },
+      {
+        "name": "value",
+        "kind": "property",
+        "type": "number",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmEffectPredictionResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+      "line": 104,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "UwmEffectSample",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+    "sourceLocation": {
+      "filePath": "src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts",
+      "line": 21,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "id",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "interval_end",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "interval_start",
+        "kind": "property",
+        "type": "string",
         "required": true,
         "description": null
       }

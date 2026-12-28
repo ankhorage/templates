@@ -584,6 +584,38 @@ Collect every media reference to one asset: node properties (including repeat em
   - mediaId: `string`
   - returns: `readonly MediaAssetUsage[]`
 
+## compareBgiBioassayMeasurements
+
+Kind: `function`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/compareBgiBioassayMeasurements.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/compareBgiBioassayMeasurements.ts:13:1`
+
+Compare paired BGI influent and effluent bioassays only on an identical documented basis.
+The result is an effect difference, never a pollutant-removal or treatment-efficacy prediction.
+
+### Signatures
+
+- `(influent: UwmBgiBioassayMeasurement, effluent: UwmBgiBioassayMeasurement) => UwmBgiBioassayComparison | undefined`
+  - effluent: `UwmBgiBioassayMeasurement`
+  - influent: `UwmBgiBioassayMeasurement`
+  - returns: `UwmBgiBioassayComparison | undefined`
+
+## compareBioassayEffectEstimates
+
+Kind: `function`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/compareBioassayEffectEstimates.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/compareBioassayEffectEstimates.ts:13:1`
+
+Return model candidates comparable to one accepted quantified bioassay without changing either
+the measured or modelled record.
+
+### Signatures
+
+- `(measurement: UwmBioassayMeasurement, estimates: readonly UwmEffectModelEstimate[]) => readonly UwmBioassayEffectComparison[]`
+  - estimates: `readonly UwmEffectModelEstimate[]`
+  - measurement: `UwmBioassayMeasurement`
+  - returns: `readonly UwmBioassayEffectComparison[]`
+
 ## compileCategoryDesign
 
 Kind: `function`
@@ -1292,6 +1324,21 @@ Kind: `unknown`
 Module: `src/fixtures/oauth.ts`
 Source: `src/fixtures/oauth.ts:6:1`
 
+## predictCalibratedEffect
+
+Kind: `function`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/predictCalibratedEffect.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/predictCalibratedEffect.ts:12:1`
+
+Evaluate only a supplied, versioned empirical effect relation inside its documented input range.
+It does not infer calibration, toxicity, thresholds, or substance-to-effect relationships.
+
+### Signatures
+
+- `(input: { readonly model?: UwmCalibratedEffectModel; readonly sample?: UwmEffectSample; readonly input_value?: number; readonly input_unit?: string; }) => UwmEffectPredictionResult`
+  - input: `{ readonly model?: UwmCalibratedEffectModel; readonly sample?: UwmEffectSample; readonly input_value?: number; readonly input_unit?: string; }`
+  - returns: `UwmEffectPredictionResult`
+
 ## registerUrlMediaAsset
 
 Kind: `function`
@@ -1792,6 +1839,56 @@ Kind: `unknown`
 Module: `src/types/manifest-authoring.ts`
 Source: `src/types/manifest-authoring.ts:205:1`
 
+## UWM_SCIENTIFIC_EXCHANGE_PROFILE
+
+Kind: `value`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/constants/scientificExchangeProfile.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/constants/scientificExchangeProfile.ts:5:14`
+
+## UwmBgiBioassayComparison
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts:96:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| difference | property | `number` | yes |  |
+| effluent | property | `UwmBgiBioassayMeasurement` | yes |  |
+| influent | property | `UwmBgiBioassayMeasurement` | yes |  |
+| relative_difference | property | `number` | yes |  |
+
+## UwmBgiBioassayMeasurement
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts:83:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| bioassay | property | `UwmBioassayRecord` | yes |  |
+| pairing | property | `UwmBgiPairingBasis` | yes |  |
+
+## UwmBgiPairingBasis
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts:74:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| coverage_basis | property | `string` | yes |  |
+| flow_basis | property | `string` | yes |  |
+| pair_id | property | `string` | yes |  |
+| role | property | `"influent" \| "effluent"` | yes |  |
+| sample | property | `UwmEffectSample` | yes |  |
+
 ## UwmBgiTreatmentAssumptions
 
 Kind: `type`
@@ -1805,6 +1902,80 @@ Source: `src/templates/categories/business-productivity/urban-water-monitor/even
 | basis | property | `string` | yes |  |
 | retainedPollutantFraction | property | `UwmScenarioRange` | yes |  |
 | treatedRunoffFraction | property | `UwmScenarioRange` | yes |  |
+
+## UwmBioassayEffectComparison
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts:89:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| difference | property | `number` | yes |  |
+| estimate | property | `UwmEffectModelEstimate` | yes |  |
+| measurement | property | `UwmBioassayMeasurement` | yes |  |
+
+## UwmBioassayMeasurement
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts:28:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| bioassay | property | `UwmBioassayRecord` | yes |  |
+| sample | property | `UwmEffectSample` | yes |  |
+
+## UwmBioassayRecord
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts:2:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| assay_name | property | `string` | yes |  |
+| effect_endpoint | property | `string` | yes |  |
+| id | property | `string` | yes |  |
+| method | property | `string` | yes |  |
+| provenance | property | `unknown` | no |  |
+| qualifier | property | `string` | no |  |
+| quality_status | property | `"unreviewed" \| "accepted" \| "flagged" \| "rejected"` | yes |  |
+| raw_value | property | `string` | no |  |
+| sample_id | property | `string` | yes |  |
+| source_record_id | property | `string` | no |  |
+| uncertainty | property | `number` | no |  |
+| uncertainty_basis | property | `string` | no |  |
+| unit | property | `string` | no |  |
+| value | property | `number` | no |  |
+| value_state | property | `"quantified" \| "below_loq" \| "non_detect" \| "not_measured" \| "unknown"` | yes |  |
+
+## UwmCalibratedEffectModel
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts:34:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| assay_name | property | `string` | yes |  |
+| calibration | property | `{ readonly provenance: string; readonly relation?: { readonly kind: "linear"; readonly intercept: number; readonly slope: number; }; readonly reported_uncertainty?: number; readonly uncertainty_basis?: string; }` | no |  |
+| effect_endpoint | property | `string` | yes |  |
+| id | property | `string` | yes |  |
+| input_name | property | `string` | yes |  |
+| input_range | property | `{ readonly minimum: number; readonly maximum: number; }` | yes |  |
+| input_unit | property | `string` | yes |  |
+| method | property | `string` | yes |  |
+| output_unit | property | `string` | yes |  |
+| version | property | `string` | yes |  |
 
 ## UwmCatchmentRunoffVolume
 
@@ -1823,6 +1994,53 @@ Source: `src/templates/categories/business-productivity/urban-water-monitor/even
 | precipitationDepth | property | `UwmScenarioRange` | yes |  |
 | precipitationUnit | property | `"mm"` | yes |  |
 | runoffCoefficient | property | `UwmScenarioRange` | yes |  |
+
+## uwmEffectAnalysisRules
+
+Kind: `value`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/uwmEffectAnalysisRules.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/uwmEffectAnalysisRules.ts:6:14`
+
+Pure Urban Water Monitor effect-analysis rules for an authorized record-loading host.
+
+## UwmEffectModelEstimate
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts:57:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| input_name | property | `string` | yes |  |
+| input_unit | property | `string` | yes |  |
+| input_value | property | `number` | yes |  |
+| model | property | `Pick<UwmCalibratedEffectModel, "id" \| "version" \| "assay_name" \| "effect_endpoint" \| "method" \| "output_unit"> & { readonly calibration_provenance: string; }` | yes |  |
+| sample | property | `UwmEffectSample` | yes |  |
+| uncertainty | property | `number` | no |  |
+| uncertainty_basis | property | `string` | no |  |
+| value | property | `number` | yes |  |
+
+## UwmEffectPredictionResult
+
+Kind: `unknown`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts:104:1`
+
+## UwmEffectSample
+
+Kind: `type`
+Module: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts`
+Source: `src/templates/categories/business-productivity/urban-water-monitor/effect-analysis/types/effectAnalysis.ts:21:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| id | property | `string` | yes |  |
+| interval_end | property | `string` | yes |  |
+| interval_start | property | `string` | yes |  |
 
 ## uwmEventRules
 
