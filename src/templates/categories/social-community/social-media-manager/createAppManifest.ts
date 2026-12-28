@@ -416,6 +416,7 @@ function contentRows(): BindingExpression {
     source: slotValue('projects.social.content.list', SLOTS.content),
     fields: {
       channel: 'channel',
+      approvalStatus: 'approvalStatus',
       draftId: 'draftId',
       id: 'id',
       kind: 'kind',
@@ -541,10 +542,7 @@ function publicationContentRows(runId: BindingExpression): BindingExpression {
   };
 }
 
-/***
- * Project Projects' publication events for presentation only: Calendar reads media from `metadata`,
- * so the enriched media takes that place here while the result slot keeps the complete host event.
- */
+/*** Project host Calendar events without discarding their lifecycle metadata or enriched media. */
 function calendarPublicationEvents(): BindingExpression {
   return {
     kind: 'fallback',
@@ -554,8 +552,14 @@ function calendarPublicationEvents(): BindingExpression {
         capability: 'api.social-manager.projects.social.publications.calendar.list',
         result: 'social-manager.projects.social.publications.calendar.list',
       },
-      fields: { id: 'id', metadata: 'media', range: 'range', status: 'status', title: 'title' },
-      fallbacks: { metadata: ['metadata'] },
+      fields: {
+        id: 'id',
+        media: 'media',
+        metadata: 'metadata',
+        range: 'range',
+        status: 'status',
+        title: 'title',
+      },
     },
     fallback: { kind: 'literal', value: [] },
   };
@@ -2280,6 +2284,16 @@ function resetComposer(): readonly EventBinding[] {
     deleteState('publish.mode'),
     deleteState('preview.key'),
     deleteState('publication.key'),
+  ];
+}
+
+/*** Close a successfully completed Content editor without discarding its saved draft state. */
+function closeContentEditor(when: BindingCondition): readonly EventBinding[] {
+  return [
+    deleteState('content.selectedRowId', when),
+    deleteState('content.selection', when),
+    setState('content.editorMode', literal('new'), when),
+    setState('content.activePane', literal('master'), when),
   ];
 }
 
@@ -4887,6 +4901,7 @@ function publicationRequestEvents(
     setState('publication.key', stateValue('publication.requested'), accepted),
     ...refreshPublications(accepted),
     ...refreshContent(accepted),
+    ...closeContentEditor(accepted),
   ]);
 }
 
@@ -5731,6 +5746,14 @@ function approvalDecision(
     { id: response('runId'), runId, status: response('status') },
     { id: runId },
   );
+  const decidedTrackedPublication = whenAll(
+    {
+      resolvedRunId: response('runId'),
+      publicationRunId: stateValue('publication.runId'),
+      status: response('status'),
+    },
+    { resolvedRunId: stateValue('publication.runId') },
+  );
   return {
     componentId,
     componentType: 'Button',
@@ -5748,6 +5771,7 @@ function approvalDecision(
         ...refreshContent(decided),
         setState('approval.activePane', literal('master'), decided),
         deleteState('approval.runId', decided),
+        ...closeContentEditor(decidedTrackedPublication),
       ],
     },
   };

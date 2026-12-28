@@ -109,13 +109,7 @@ test('Calendar loader enriches the first pinned media and keeps the host event c
     EVENTS.map((event) => ({ ...event, media: { url: 'blob:launch' } })),
   );
   expect(resolveProp('calendar-schedule', 'events', resultSlots)).toEqual(
-    EVENTS.map(({ id, range, status, title }) => ({
-      id,
-      metadata: { url: 'blob:launch' },
-      range,
-      status,
-      title,
-    })),
+    EVENTS.map((event) => ({ ...event, media: { url: 'blob:launch' } })),
   );
 });
 
@@ -212,6 +206,7 @@ test('Content Hub rows carry the publication provider without adding draft suppr
   const rows = [
     { draftId: 'd', id: 'draft:d', kind: 'draft', title: 'Draft' },
     {
+      approvalStatus: 'approved',
       draftId: 'd',
       id: 'publication:run-1',
       kind: 'publication',
@@ -223,6 +218,7 @@ test('Content Hub rows carry the publication provider without adding draft suppr
   expect(resolveProp('content-draft-table', 'rows', { [CONTENT_SLOT]: rows })).toEqual([
     { draftId: 'd', id: 'draft:d', kind: 'draft', status: 'draft', title: 'Draft' },
     {
+      approvalStatus: 'approved',
       draftId: 'd',
       id: 'publication:run-1',
       kind: 'publication',
