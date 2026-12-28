@@ -3,6 +3,7 @@ import type {
   UwmEffectPredictionResult,
   UwmEffectSample,
 } from './types/effectAnalysis.js';
+import { isValidEffectSample } from './isValidEffectSample.js';
 
 /***
  * Evaluate only a supplied, versioned empirical effect relation inside its documented input range.
@@ -75,6 +76,13 @@ function predictionReasons(input: {
     return reasons;
   return [
     ...reasons,
+    ...(hasCompleteModelIdentity(model)
+      ? []
+      : ['A complete calibrated model identity is required.']),
+    ...(input.sample === undefined || isValidEffectSample(input.sample)
+      ? []
+      : ['A valid source sample identity and ordered interval are required.']),
+    ...(input.input_unit.trim().length > 0 ? [] : ['A calibrated input unit is required.']),
     ...(input.input_unit !== model.input_unit
       ? ['Input units are not compatible with calibration.']
       : []),
@@ -84,7 +92,8 @@ function predictionReasons(input: {
       ? ['Input value is outside the documented calibration range.']
       : []),
     ...(model.calibration?.relation === undefined ? ['A calibration relation is required.'] : []),
-    ...(model.calibration?.provenance === undefined || model.calibration.provenance === ''
+    ...(model.calibration?.provenance === undefined ||
+    model.calibration.provenance.trim().length === 0
       ? ['Calibration provenance is required.']
       : []),
     ...(model.calibration?.reported_uncertainty === undefined
@@ -92,6 +101,20 @@ function predictionReasons(input: {
       : []),
     ...(!isFiniteModel(model) ? ['Calibration coefficients and range must be finite.'] : []),
   ];
+}
+
+/*** Require the scientific identity that makes a supplied calibration independently attributable. */
+function hasCompleteModelIdentity(model: UwmCalibratedEffectModel): boolean {
+  return [
+    model.id,
+    model.version,
+    model.assay_name,
+    model.effect_endpoint,
+    model.method,
+    model.input_name,
+    model.input_unit,
+    model.output_unit,
+  ].every((value) => value.trim().length > 0);
 }
 
 /*** Reject malformed numeric calibration metadata instead of extrapolating from it. */

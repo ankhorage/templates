@@ -1,9 +1,10 @@
 import type {
   UwmBioassayEffectComparison,
   UwmBioassayMeasurement,
-  UwmBioassayRecord,
   UwmEffectModelEstimate,
 } from './types/effectAnalysis.js';
+import { isQuantifiedAcceptedBioassay } from './isQuantifiedAcceptedBioassay.js';
+import { isValidEffectSample } from './isValidEffectSample.js';
 
 /***
  * Return model candidates comparable to one accepted quantified bioassay without changing either
@@ -20,18 +21,6 @@ export function compareBioassayEffectEstimates(
     .map((estimate) => ({ measurement, estimate, difference: bioassay.value - estimate.value }));
 }
 
-/*** Accept only a reported finite effect value whose quality status is accepted. */
-function isQuantifiedAcceptedBioassay(
-  bioassay: UwmBioassayRecord,
-): bioassay is UwmBioassayRecord & { readonly value: number; readonly unit: string } {
-  return (
-    bioassay.value_state === 'quantified' &&
-    bioassay.quality_status === 'accepted' &&
-    bioassay.unit !== undefined &&
-    Number.isFinite(bioassay.value)
-  );
-}
-
 /*** Require the assay, endpoint, method, source sample, interval, and units to agree exactly. */
 function isComparable(
   measurement: UwmBioassayMeasurement,
@@ -39,6 +28,9 @@ function isComparable(
 ): boolean {
   const { bioassay, sample } = measurement;
   return (
+    isValidEffectSample(sample) &&
+    isValidEffectSample(estimate.sample) &&
+    hasCompleteEffectEstimateIdentity(estimate) &&
     bioassay.assay_name === estimate.model.assay_name &&
     bioassay.effect_endpoint === estimate.model.effect_endpoint &&
     bioassay.method === estimate.model.method &&
@@ -49,4 +41,19 @@ function isComparable(
     sample.interval_end === estimate.sample.interval_end &&
     Number.isFinite(estimate.value)
   );
+}
+
+/*** Require the calibrated estimate's versioned model identity and measurement units. */
+function hasCompleteEffectEstimateIdentity(estimate: UwmEffectModelEstimate): boolean {
+  return [
+    estimate.model.id,
+    estimate.model.version,
+    estimate.model.assay_name,
+    estimate.model.effect_endpoint,
+    estimate.model.method,
+    estimate.model.output_unit,
+    estimate.model.calibration_provenance,
+    estimate.input_name,
+    estimate.input_unit,
+  ].every((value) => value.trim().length > 0);
 }

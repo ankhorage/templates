@@ -107,6 +107,25 @@ test('does not infer a calibration or evaluate outside its documented domain', (
   ).toMatchObject({ status: 'not_evaluable' });
 });
 
+test('rejects unversioned calibrations and source samples without valid identities and intervals', () => {
+  expect(
+    predictCalibratedEffect({
+      model: { ...model, version: '' },
+      sample,
+      input_value: 3,
+      input_unit: 'relative response',
+    }),
+  ).toMatchObject({ status: 'not_evaluable' });
+  expect(
+    predictCalibratedEffect({
+      model,
+      sample: { ...sample, id: ' ', interval_start: '2026-01-01T11:00:00Z' },
+      input_value: 3,
+      input_unit: 'relative response',
+    }),
+  ).toMatchObject({ status: 'not_evaluable' });
+});
+
 test('returns only fully compatible effect-model candidates and retains the actual record', () => {
   const prediction = predictCalibratedEffect({
     model,
@@ -129,27 +148,28 @@ test('returns only fully compatible effect-model candidates and retains the actu
       [prediction.estimate],
     ),
   ).toEqual([]);
+  const missingEvidenceSample = {
+    id: '',
+    interval_end: 'not-a-time',
+    interval_start: 'not-a-time',
+  };
+  const missingEvidenceMeasurement: UwmBioassayMeasurement = {
+    bioassay: { ...bioassay, sample_id: '' },
+    sample: missingEvidenceSample,
+  };
+  expect(
+    compareBioassayEffectEstimates(missingEvidenceMeasurement, [
+      {
+        ...prediction.estimate,
+        model: { ...prediction.estimate.model, version: '' },
+        sample: missingEvidenceSample,
+      },
+    ]),
+  ).toEqual([]);
 });
 
 test('calculates a BGI effect difference only for one accepted paired measurement basis', () => {
-  const influent: UwmBgiBioassayMeasurement = {
-    bioassay,
-    pairing: {
-      pair_id: 'swale-1',
-      role: 'influent',
-      sample,
-      coverage_basis: 'complete 60-minute composite',
-      flow_basis: 'flow-proportional',
-    },
-  };
-  const effluent: UwmBgiBioassayMeasurement = {
-    bioassay: { ...bioassay, id: 'bioassay-2', sample_id: 'sample-2', value: 3 },
-    pairing: {
-      ...influent.pairing,
-      role: 'effluent',
-      sample: { ...sample, id: 'sample-2' },
-    },
-  };
+  const { effluent, influent } = createBgiMeasurements();
 
   expect(compareBgiBioassayMeasurements(influent, effluent)).toEqual({
     influent,
@@ -171,6 +191,28 @@ test('calculates a BGI effect difference only for one accepted paired measuremen
   ).toBeUndefined();
 });
 
+test('rejects paired BGI measurements with unordered source intervals', () => {
+  const { effluent, influent } = createBgiMeasurements();
+  expect(
+    compareBgiBioassayMeasurements(
+      {
+        ...influent,
+        pairing: {
+          ...influent.pairing,
+          sample: { ...influent.pairing.sample, interval_start: '2026-01-01T11:00:00Z' },
+        },
+      },
+      {
+        ...effluent,
+        pairing: {
+          ...effluent.pairing,
+          sample: { ...effluent.pairing.sample, interval_start: '2026-01-01T11:00:00Z' },
+        },
+      },
+    ),
+  ).toBeUndefined();
+});
+
 test('publishes the effect rules for a host that loads authorized records', () => {
   expect(uwmEffectAnalysisRules).toEqual({
     compareBgiBioassayMeasurements,
@@ -182,4 +224,31 @@ test('publishes the effect rules for a host that loads authorized records', () =
 function withoutCalibration(modelToCopy: UwmCalibratedEffectModel): UwmCalibratedEffectModel {
   const { calibration: _calibration, ...without } = modelToCopy;
   return without;
+}
+
+function createBgiMeasurements(): {
+  readonly effluent: UwmBgiBioassayMeasurement;
+  readonly influent: UwmBgiBioassayMeasurement;
+} {
+  const influent: UwmBgiBioassayMeasurement = {
+    bioassay,
+    pairing: {
+      pair_id: 'swale-1',
+      role: 'influent',
+      sample,
+      coverage_basis: 'complete 60-minute composite',
+      flow_basis: 'flow-proportional',
+    },
+  };
+  return {
+    influent,
+    effluent: {
+      bioassay: { ...bioassay, id: 'bioassay-2', sample_id: 'sample-2', value: 3 },
+      pairing: {
+        ...influent.pairing,
+        role: 'effluent',
+        sample: { ...sample, id: 'sample-2' },
+      },
+    },
+  };
 }
