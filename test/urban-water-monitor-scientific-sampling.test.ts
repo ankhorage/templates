@@ -11,6 +11,7 @@ import { resolveTemplate } from '../src/index.js';
 import createUrbanWaterMonitorDatabase from '../src/templates/categories/business-productivity/urban-water-monitor/createUrbanWaterMonitorDatabase.js';
 import createScientificSamplingFeature from '../src/templates/categories/business-productivity/urban-water-monitor/features/scientific-sampling/createScientificSamplingFeature.js';
 
+import { isBindingInvocationEvent } from './fixtures/isBindingInvocation.js';
 import { dispatchScienceEventAsync, resolveScienceText } from './fixtures/scienceEvents.js';
 
 const feature = createScientificSamplingFeature();
@@ -38,6 +39,7 @@ function collectInvocations() {
     ...Object.values(feature.dataBindings).flatMap((binding) =>
       Object.values(binding.events ?? {})
         .flat()
+        .filter(isBindingInvocationEvent)
         .map(({ target }) => target),
     ),
     ...Object.values(feature.screens).flatMap(({ dataLoaders }) => dataLoaders ?? []),

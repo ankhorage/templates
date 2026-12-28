@@ -10,6 +10,8 @@ import {
 import { uwmEventRules } from '../src/index.js';
 import createUwmEventMonitoring from '../src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/createUwmEventMonitoring.js';
 
+import { isBindingInvocation } from './fixtures/isBindingInvocation.js';
+
 const bindings = new Map(Object.entries(createUwmEventMonitoring().dataBindings));
 
 /** Run the bound press actions of one button and return the requests that leave the screen. */
@@ -21,6 +23,7 @@ async function pressAsync(
   const requests: { capability: string; input: unknown }[] = [];
   const events: readonly EventBinding[] = bindings.get(componentId)?.events?.press ?? [];
   for (const { target } of events) {
+    if (!isBindingInvocation(target)) throw new Error('Expected a capability invocation.');
     await executeRuntimeBindingInvocation(target, {
       context,
       stateAdapter: createStateAdapter(state),
@@ -213,6 +216,7 @@ async function expectResultSlotsAsync(
   const resultSlots = new Map<string, BindingValue | undefined>();
   const events: readonly EventBinding[] = bindings.get(componentId)?.events?.press ?? [];
   for (const { target } of events) {
+    if (!isBindingInvocation(target)) throw new Error('Expected a capability invocation.');
     await executeRuntimeBindingInvocation(target, {
       stateAdapter: createStateAdapter(state),
       executeCapability: () => Promise.resolve({ ok: true, data: { data: [] } }),

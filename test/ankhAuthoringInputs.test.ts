@@ -5,6 +5,8 @@ import { readOwnProperty } from '@ankhorage/utility/object';
 
 import { createAnkhAuthoringConfiguration } from '../src/authoring';
 
+import { isBindingInvocation, isBindingInvocationEvent } from './fixtures/isBindingInvocation.js';
+
 type Input = Parameters<typeof createAnkhAuthoringConfiguration>[0];
 
 const literal = <TValue>(value: TValue) => ({ kind: 'literal', value }) as const;
@@ -119,11 +121,15 @@ test('routes draft edits only to the host draft capability with canonical identi
   expect(draftTargets.length).toBeGreaterThan(0);
   expect(
     draftTargets.every(
-      ({ target }) => target.capability === 'host.draft.apply' || target.capability === 'state.set',
+      ({ target }) =>
+        isBindingInvocation(target) &&
+        (target.capability === 'host.draft.apply' || target.capability === 'state.set'),
     ),
   ).toBe(true);
   expect(
-    draftTargets.find(({ target }) => target.capability === 'host.draft.apply')?.target.input,
+    draftTargets
+      .filter(isBindingInvocationEvent)
+      .find(({ target }) => target.capability === 'host.draft.apply')?.target.input,
   ).toMatchObject(identity);
 });
 
@@ -140,7 +146,10 @@ test('keeps existing actions in order with adjacent moves only', () => {
     ['bindingEventRemove', 1],
     ['bindingEventMove', 1],
   ]);
-  expect(targetOf(authored, 'ankh-input-event-move-cta-press-1-0')?.input).toMatchObject({
+  const target = targetOf(authored, 'ankh-input-event-move-cta-press-1-0');
+  expect(
+    target !== undefined && isBindingInvocation(target) ? target.input : undefined,
+  ).toMatchObject({
     destinationIndex: literal(0),
     sourceIndex: literal(1),
   });
