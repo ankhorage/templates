@@ -16,8 +16,12 @@ function calendarEvent(id: string, title: string, publicationStatus: string) {
     title,
     status: 'confirmed',
     range: { allDay: false, start: '2026-12-30T09:00:00.000Z', timeZone: 'Etc/UTC' },
-    metadata: { provider: 'instagram', mediaIds: ['media-1'], publicationStatus },
-    media: { url: `blob:${id}` },
+    metadata: {
+      provider: 'instagram',
+      mediaIds: ['media-1'],
+      publicationStatus,
+      media: { url: `blob:${id}` },
+    },
   };
 }
 
