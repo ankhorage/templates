@@ -14,11 +14,10 @@ function findNode(node: UiNode, id: string): UiNode | undefined {
   return undefined;
 }
 
-/*** Assert Calendar retains only the publication regions without dedicated workspace routes. */
+/*** Assert Calendar retains publication regions beside its calendar and queue. */
 function expectCalendarOwnedRegions(root: UiNode): void {
   expect(findNode(root, 'calendar-dashboard-calendar-column')?.props).toMatchObject({ flex: 65 });
   expect(findNode(root, 'calendar-history-column')).toBeDefined();
-  expect(findNode(root, 'composer-title-input')).toBeUndefined();
   expect(findNode(root, 'calendar-connected-channels')).toBeUndefined();
   expect(findNode(root, 'calendar-media-grid')).toBeUndefined();
 }

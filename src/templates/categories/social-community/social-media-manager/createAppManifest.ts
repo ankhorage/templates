@@ -4694,9 +4694,7 @@ function calendarPublicationDetails(): UiNode {
       view(
         'calendar-publication-detail-header',
         { direction: 'row', align: 'center', justify: 'space-between', gap: 's' },
-        [
-          createHeadingNode('calendar-publication-title', 'Selected publication', 2),
-        ],
+        [createHeadingNode('calendar-publication-title', 'Selected publication', 2)],
       ),
       {
         id: 'calendar-publication-record',

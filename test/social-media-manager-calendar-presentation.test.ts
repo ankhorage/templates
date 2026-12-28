@@ -4,12 +4,12 @@ import type { UiNode } from '@ankhorage/contracts';
 
 import { resolveTemplate } from '../src/index';
 
-/*** Find the Calendar node while preserving the manifest's stable component identities. */
-function findCalendar(node: UiNode): UiNode | undefined {
-  if (node.id === 'calendar-schedule') return node;
+/*** Find a node by its stable component identity. */
+function findNode(node: UiNode, id: string): UiNode | undefined {
+  if (node.id === id) return node;
   for (const child of node.children ?? []) {
-    const calendar = findCalendar(child);
-    if (calendar !== undefined) return calendar;
+    const found = findNode(child, id);
+    if (found !== undefined) return found;
   }
   return undefined;
 }
@@ -41,5 +41,24 @@ test('Social Media Manager uses released Calendar scheduling presentation', () =
   const { calendar } = manifest.screens;
   if (calendar === undefined) throw new Error('Missing Social Media Manager calendar screen.');
 
-  expectCalendarPresentation(findCalendar(calendar.root));
+  expectCalendarPresentation(findNode(calendar.root, 'calendar-schedule'));
+});
+
+test('Calendar places the shared composer beside its queue and preserves read-only details', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  const root = manifest.screens.calendar?.root;
+  if (root === undefined) throw new Error('Missing Social Media Manager calendar screen.');
+  const side = findNode(root, 'calendar-history-column');
+  if (side === undefined) throw new Error('Missing Calendar side panel.');
+
+  for (const id of [
+    'calendar-composer-pane',
+    'composer-title-input',
+    'calendar-composer-schedule-note',
+    'calendar-publication-details',
+    'calendar-publication-clear-selection',
+  ])
+    expect(findNode(side, id)).toBeDefined();
+  expect(manifest.dataBindings?.['calendar-composer-pane']?.props).toHaveProperty('when');
+  expect(manifest.dataBindings?.['calendar-composer-schedule-note']?.props).toHaveProperty('text');
 });
