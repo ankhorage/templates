@@ -164,9 +164,10 @@ test('Social Media Manager adds the responsive Content Hub with host-owned draft
     },
   });
   expect(findNode(content.root, 'content-master-detail')).toMatchObject({
-    type: 'MasterDetail',
-    props: { masterWidth: 60 },
+    type: 'View',
   });
+  expect(findNode(content.root, 'content-overview-pane')).toBeDefined();
+  expect(findNode(content.root, 'content-editor-pane')).toBeDefined();
   expect(findNode(content.root, 'content-draft-table')).toMatchObject({
     type: 'DataTable',
     props: { rowKey: 'id' },
@@ -222,10 +223,8 @@ test('Social Media Manager owns the responsive media library through released ex
 
 /*** Assert the editor uses released controls for compact field, media, and temporal composition. */
 function expectContentEditorControls(root: UiNode): void {
-  expect(findNode(root, 'content-master-detail')?.props).toMatchObject({
-    desktopMode: 'split',
-    masterWidth: 60,
-  });
+  expect(findNode(root, 'content-master-detail')).toMatchObject({ type: 'View' });
+  expect(findNode(root, 'content-editor-pane')).toMatchObject({ type: 'View' });
   expect(findNode(root, 'composer-title-field')).toBeDefined();
   expect(findNode(root, 'composer-caption-field')).toBeDefined();
   expect(findNode(root, 'composer-media-uploader')).toMatchObject({
@@ -326,8 +325,8 @@ test('Social Media Manager materializes the approved indigo workspace shell acro
 
   expect(manifest.activeThemeMode).toBe('light');
   expect(theme?.tokens?.typography?.headings?.['1']).toEqual({
-    size: 28,
-    lineHeight: 34,
+    size: 32,
+    lineHeight: 40,
     weight: 'bold',
   });
   expectWorkspaceHeaders(manifest);

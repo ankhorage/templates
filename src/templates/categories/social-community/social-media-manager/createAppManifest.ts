@@ -3602,6 +3602,16 @@ function composerModeIs(
   };
 }
 
+/*** Resolve one of the existing Content Hub panes without asking MasterDetail to project it on desktop. */
+function contentActivePaneIs(pane: 'master' | 'detail'): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: sessionValue('content.activePane', 'master'),
+    cases: [{ key: pane, value: literal(true) }],
+    fallback: literal(false),
+  };
+}
+
 /*** Resolve whether the saved-draft composer is valid for the current Content Hub selection. */
 function composerVisibility(): BindingExpression {
   return {
@@ -5859,11 +5869,8 @@ const bindings: ComponentDataBindingRegistry = {
   'analytics-back': navigateBack('analytics-back', '/more'),
   'audit-back': navigateBack('audit-back', '/more'),
   'automation-back': navigateBack('automation-back', '/more'),
-  'content-master-detail': {
-    componentId: 'content-master-detail',
-    componentType: 'MasterDetail',
-    props: { activePane: { value: sessionValue('content.activePane', 'master') } },
-  },
+  'content-overview-pane': visibleWhen('content-overview-pane', contentActivePaneIs('master')),
+  'content-editor-pane': visibleWhen('content-editor-pane', contentActivePaneIs('detail')),
   'content-search': setSessionValue(
     'content-search',
     'SearchInput',
@@ -6986,12 +6993,8 @@ function contentScreen(): ScreenSpec {
       workspaceAppBar('content-workspace-header'),
       { scroll: false, width: 'wide' },
       [
-        {
-          id: 'content-master-detail',
-          type: 'MasterDetail',
-          props: { activePane: 'master', desktopMode: 'master', masterWidth: 60 },
-          children: [
-            view('content-master-pane', { flex: 1, gap: 'm', p: 'm' }, [
+        view('content-master-detail', { flex: 1, minHeight: 0 }, [
+          view('content-overview-pane', { flex: 1, gap: 'm', p: 'm' }, [
               view(
                 'content-heading-row',
                 {
@@ -7122,17 +7125,16 @@ function contentScreen(): ScreenSpec {
                 ],
                 'thumbnail',
               ),
+          ]),
+          view('content-editor-pane', { flex: 1, gap: 'm', p: 'm' }, [
+            view('content-back-to-list-wide', { align: 'flex-start' }, [
+              action('content-back-to-list', 'Back to content', { variant: 'ghost' }),
             ]),
-            view('content-detail-pane', { flex: 1, gap: 'm', p: 'm' }, [
-              view('content-back-to-list-compact', { when: { base: true, xl: false } }, [
-                action('content-back-to-list', 'Back to content', { variant: 'ghost' }),
-              ]),
-              view('content-composer-pane', { gap: 'm' }, [composerColumn()]),
-              publicationDetailsColumn(),
-              postPublicationHistory(),
-            ]),
-          ],
-        },
+            view('content-composer-pane', { gap: 'm' }, [composerColumn()]),
+            publicationDetailsColumn(),
+            postPublicationHistory(),
+          ]),
+        ]),
       ],
     ),
   };
