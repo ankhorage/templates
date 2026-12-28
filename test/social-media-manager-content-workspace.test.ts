@@ -34,6 +34,10 @@ test('Social Media Manager composes the Content Hub from the authoritative owner
   expect(findNode(content.root, 'content-master-detail')).toMatchObject({ type: 'View' });
   expect(findNode(content.root, 'content-overview-pane')).toMatchObject({ type: 'View' });
   expect(findNode(content.root, 'content-editor-pane')).toMatchObject({ type: 'View' });
+  expect(findNode(content.root, 'content-library-card')).toMatchObject({
+    type: 'Card',
+    props: { tone: 'subtle' },
+  });
   expect(findNode(content.root, 'content-draft-table')).toMatchObject({
     type: 'DataTable',
     props: { rowKey: 'id' },
@@ -68,4 +72,20 @@ test('Social Media Manager uses the compiled indigo workspace theme and an edge-
   expect(findNode(onboarding.root, 'onboarding-workspace-header')).toMatchObject({
     type: 'AppBar',
   });
+});
+
+test('Social Media Manager uses released reference-specific workspace surfaces', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+
+  expect(
+    findNode(manifest.screens.analytics?.root ?? { id: '', type: '' }, 'analytics-workspace')
+      ?.props,
+  ).toMatchObject({ p: 'm' });
+  expect(
+    findNode(manifest.screens.library?.root ?? { id: '', type: '' }, 'library-workspace')?.props,
+  ).toMatchObject({ p: 'm' });
+  expect(
+    findNode(manifest.screens.approvals?.root ?? { id: '', type: '' }, 'approvals-master-detail')
+      ?.props,
+  ).toMatchObject({ masterWidth: 60 });
 });
