@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.56.1
+
+### Patch Changes
+
+- 2e878a5: Connect Urban Water Monitor sign-in and sign-out to confirmed Supabase Auth results, and remove demonstration identity claims from More.
+- da337ca: Update dependencies: `@ankhorage/contracts`.
+
 ## 13.56.0
 
 ### Minor Changes
