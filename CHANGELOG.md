@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.58.0
+
+### Minor Changes
+
+- 1a5ad9b: Show authenticated Urban Water Monitor project, environment and authorized roles from the published Projects host context during onboarding and in profile access. Keep More and Activity in the adaptive navigation at their generated Expo Router paths.
+
 ## 13.57.0
 
 ### Minor Changes
