@@ -180,6 +180,41 @@ test('Acquisition creates no active Call or Email link for missing contact value
   }
 });
 
+/** Resolve one bound prop of the persisted list screen for a confirmed company record. */
+function resolveListProp(
+  componentId: string,
+  prop: 'children' | 'items' | 'text',
+  resultSlots: Record<string, SerializableValue>,
+): unknown {
+  const props = Object.entries(createManifest().dataBindings ?? {}).find(
+    ([id]) => id === componentId,
+  )?.[1].props;
+  const binding = Object.entries(props ?? {}).find(([name]) => name === prop)?.[1];
+  if (binding === undefined) throw new Error(`Missing ${prop} binding on ${componentId}.`);
+  return resolveRuntimeBindingExpressionSync(binding.value, { resultSlots });
+}
+
+test('Acquisition labels persisted company basics, status and count from confirmed records', () => {
+  const data = { legal_seat: 'Wetzikon', name: 'Example AG', status: 'follow-up', uid: 'CHE-1' };
+  const record = { 'acquisition.list.company': { data } };
+
+  expect(resolveListProp('list-company-status', 'children', record)).toBe('Follow-up');
+  expect(resolveListProp('list-company-basics', 'items', record)).toMatchObject([
+    { label: 'Company name', value: 'Example AG' },
+    { label: 'UID', value: 'CHE-1' },
+    { label: 'Location', value: 'Wetzikon' },
+    { label: 'Legal form', value: 'Legal form unavailable.' },
+    { label: 'Website', value: 'No website' },
+    { label: 'Status', value: 'Follow-up' },
+  ]);
+  expect(
+    resolveListProp('list-count', 'text', { 'acquisition.list.companies': { data: [data] } }),
+  ).toBe('1 company');
+  expect(
+    resolveListProp('list-count', 'text', { 'acquisition.list.companies': { data: [data, data] } }),
+  ).toBe('2 companies');
+});
+
 test('Acquisition publishes its Website link and shows the neutral image in every persisted row', () => {
   const manifest = createManifest();
   const list = manifest.screens['acquisition-list'];
