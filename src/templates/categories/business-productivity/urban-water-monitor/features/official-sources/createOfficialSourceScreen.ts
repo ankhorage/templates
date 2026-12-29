@@ -7,7 +7,7 @@ import { createPressAction } from '../../utils/createPressAction.js';
 import { createSetStateAction } from '../../utils/createSetStateAction.js';
 import { literal } from '../../utils/literal.js';
 import { SOURCE_RETRIEVE } from './constants/operations.js';
-import { createNawaRecording } from './createNawaRecording.js';
+import { createSourceRecording } from './createSourceRecording.js';
 import { createSourceFields } from './createSourceFields.js';
 import { createSourceResultFields } from './createSourceResultFields.js';
 import { createSourceResults } from './createSourceResults.js';
@@ -25,10 +25,15 @@ export function createOfficialSourceScreen(operation: OfficialSourceOperation) {
     `${id}.selection.values.`,
   );
   const results = createSourceResults(id, operation);
-  const recording =
-    operation.source === 'bafu-nawa-trend' && operation.operation === 'measurements.list'
-      ? createNawaRecording(id)
-      : { nodes: [], dataBindings: {} };
+  const recordable =
+    (operation.source === 'bafu-nawa-trend' && operation.operation === 'measurements.list') ||
+    (operation.source === 'bafu-hydrology' &&
+      ['live', 'data_10min_mean'].includes(operation.operation)) ||
+    (operation.source === 'meteoswiss-stac' && operation.operation === 'smn-readings') ||
+    (operation.source === 'datalakes' && operation.operation === 'file.get-recent-json');
+  const recording = recordable
+    ? createSourceRecording(id, operation.source, operation.operation, operation.fields)
+    : { nodes: [], dataBindings: {} };
   const retrieve = createPressAction({
     type: 'Button',
     id: `${id}-retrieve`,

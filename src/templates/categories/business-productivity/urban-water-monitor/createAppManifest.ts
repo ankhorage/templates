@@ -22,6 +22,7 @@ import createLaboratoryFeature from './laboratory/createLaboratoryFeature.js';
 
 const PROJECTS_UWM_CAPABILITIES = [
   'projects.uwm.sources.retrieve',
+  'projects.uwm.sources.record',
   'projects.uwm.nawa-trend.record',
   'projects.uwm.events.candidates',
   'projects.uwm.events.evidence',

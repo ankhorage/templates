@@ -17,6 +17,13 @@ operation. Catalogue and spatial context remain source metadata, while Datalakes
 targets `model_estimate` separately from measurements. No binding invents an endpoint, credential,
 freshness value, or live result.
 
+The official-source screens use the published Projects host to record explicitly confirmed BAFU
+Hydrology, SwissMetNet, and uniquely identified flat Datalakes observations. Confirmation uses the
+last retrieved selection; the host re-fetches and validates it before reconciliation. Catalogue
+data, ambiguous series, and model results without a published model version cannot be recorded.
+The screen reports host status, recorded count, and reconciliation outcomes without inferring
+success from an attempted request.
+
 ## Collections
 
 All names carry the `uwm_` prefix. "Append-only" means `list`, `get` and `create`.
