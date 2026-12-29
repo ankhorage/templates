@@ -139,6 +139,9 @@ const media = Object.fromEntries(
     ...['home', 'map', 'report', 'profile'].map((name) =>
       bundledAsset(`uwm-nav-${name}`, `${name} navigation icon`, `assets/images/svg/${name}.svg`),
     ),
+    bundledAsset('uwm-brand-logo', 'Urban Water Monitor logo', 'assets/images/uwm-brand-logo.png'),
+    bundledAsset('uwm-brand-mark', 'Urban Water Monitor mark', 'assets/images/uwm-brand-mark.png'),
+    bundledAsset('uwm-app-icon', 'Urban Water Monitor app icon', 'assets/images/uwm-app-icon.png'),
   ].map((asset) => [asset.id, asset]),
 );
 
@@ -154,8 +157,8 @@ const manifest = {
     'urban-water-monitor': {
       id: 'urban-water-monitor',
       name: 'Urban Water Monitor',
-      light: { primaryColor: '#0A72E8', harmony: 'analogous' },
-      dark: { primaryColor: '#52A7FF', harmony: 'analogous' },
+      light: { primaryColor: '#0b78a3', harmony: 'analogous' },
+      dark: { primaryColor: '#13a8b7', harmony: 'analogous' },
       tokens: {
         spacing: { none: 0, xs: 4, s: 8, m: 16, l: 24, xl: 32, xxl: 48 },
         radii: { none: 0, s: 8, m: 16, l: 24, full: 9999 },
@@ -205,7 +208,21 @@ const manifest = {
         navigator: {
           type: 'tabs',
           implementation: 'headless',
-          presentation: 'bottom',
+          presentation: 'responsive',
+          responsive: { compact: 'bottom', medium: 'rail', expanded: 'sidebar' },
+          appearance: {
+            background: { themeRole: 'navigation.background' },
+            foreground: { themeRole: 'navigation.foreground' },
+            divider: { themeRole: 'navigation.divider' },
+            branding: { logo: { mediaId: 'uwm-brand-logo' } },
+            interaction: {
+              selected: { themeRole: 'navigation.selected' },
+              hover: { themeRole: 'navigation.hover' },
+              pressed: { themeRole: 'navigation.pressed' },
+              disabled: { themeRole: 'navigation.disabled' },
+              focus: { themeRole: 'navigation.focus' },
+            },
+          },
           initialRouteName: 'dashboard',
           routes: [
             {
