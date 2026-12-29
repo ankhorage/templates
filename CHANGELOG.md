@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.52.0
+
+### Minor Changes
+
+- 2ecc2c3: Connect Urban Water Monitor to the published radar retrieval and recording capabilities, display spatially sampled precipitation with provenance and status, and classify STAC radar discovery as metadata.
+
 ## 13.51.2
 
 ### Patch Changes

@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.51.2",
+      "value": "v13.52.0",
       "color": "cb3837"
     },
     {
@@ -1957,6 +1957,7 @@
         "src/templates/categories/business-productivity/urban-water-monitor/features/createEventsFeature.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/features/createProfileFeature.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/features/createResultsFeature.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/features/createSiteDetailFeature.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/features/scientific-sampling/createScientificSamplingFeature.ts",
@@ -2757,6 +2758,7 @@
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createHeader.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createLookup.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createNavigateAction.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createPage.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createPressAction.ts",
@@ -2790,6 +2792,25 @@
       ],
       "exports": [
         "createProfileFeature"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createControl.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createLookup.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createNavigateAction.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createPage.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createPressAction.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createSetStateAction.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts"
+      ],
+      "exports": [
+        "createRadarFeature"
       ]
     },
     {
@@ -15028,7 +15049,7 @@
       "description": "Return the complete portable Urban Water Monitor demonstration manifest.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
-        "line": 32,
+        "line": 35,
         "column": 1
       }
     },
@@ -15037,7 +15058,7 @@
       "description": "Register one bundled template image or SVG icon.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
-        "line": 69,
+        "line": 74,
         "column": 1
       }
     },
@@ -16225,7 +16246,7 @@
       "description": "Read configured location rows while keeping the explicit map demonstration separate.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 38,
+        "line": 39,
         "column": 1
       }
     },
@@ -16234,7 +16255,7 @@
       "description": "Build the searchable, filterable monitoring map with its selected-site card.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 51,
+        "line": 52,
         "column": 1
       }
     },
@@ -16243,7 +16264,7 @@
       "description": "Let the map screen use the wide content width on large viewports.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 228,
+        "line": 245,
         "column": 1
       }
     },
@@ -16252,7 +16273,7 @@
       "description": "Read the selected site id.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 233,
+        "line": 250,
         "column": 1
       }
     },
@@ -16261,7 +16282,7 @@
       "description": "Ask the mounted map to recenter; each press adds one request.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 238,
+        "line": 255,
         "column": 1
       }
     },
@@ -16270,7 +16291,7 @@
       "description": "Match one site against the local query.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 251,
+        "line": 268,
         "column": 1
       }
     },
@@ -16279,7 +16300,7 @@
       "description": "Keep only the markers matching both the query and the selected filter.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 263,
+        "line": 280,
         "column": 1
       }
     },
@@ -16288,7 +16309,7 @@
       "description": "Bind markers, selection and the recenter camera target of the map.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 292,
+        "line": 309,
         "column": 1
       }
     },
@@ -16297,7 +16318,7 @@
       "description": "Bind the search field, the filter chips and the empty-result notice.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 339,
+        "line": 356,
         "column": 1
       }
     },
@@ -16306,7 +16327,7 @@
       "description": "List the matching sites as an alternative way to select a marker.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 377,
+        "line": 394,
         "column": 1
       }
     },
@@ -16315,7 +16336,7 @@
       "description": "Resolve one field of the selected site.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 428,
+        "line": 445,
         "column": 1
       }
     },
@@ -16324,7 +16345,7 @@
       "description": "Show one reading of the selected site without its unit, or a dash when none exists.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 437,
+        "line": 454,
         "column": 1
       }
     },
@@ -16333,7 +16354,7 @@
       "description": "Create the selected-site evidence card shown over the bottom of the map.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 442,
+        "line": 459,
         "column": 1
       }
     },
@@ -16415,6 +16436,78 @@
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createProfileFeature.ts",
         "line": 435,
+        "column": 1
+      }
+    },
+    {
+      "name": "sample",
+      "description": "Read one result field from the actual spatially sampled radar host response.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "line": 20,
+        "column": 1
+      }
+    },
+    {
+      "name": "radarDatasets",
+      "description": "Read only visible, verified source datasets for explicit radar recording.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "line": 25,
+        "column": 1
+      }
+    },
+    {
+      "name": "timeField",
+      "description": "Build a controlled UTC time field with its label.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "line": 42,
+        "column": 1
+      }
+    },
+    {
+      "name": "requestFields",
+      "description": "Compose the selected visible monitoring location, product and bounded UTC request.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "line": 70,
+        "column": 1
+      }
+    },
+    {
+      "name": "operationStatus",
+      "description": "Report the last radar action, including the host's distinct availability and coverage errors.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "line": 83,
+        "column": 1
+      }
+    },
+    {
+      "name": "operation",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "line": 84,
+        "column": 9
+      }
+    },
+    {
+      "name": "reading",
+      "description": "Show a sampled cell with its status, original unit, grid, provenance and quality.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "line": 155,
+        "column": 1
+      }
+    },
+    {
+      "name": "createRadarFeature",
+      "description": "Provide actual radar samples and an explicit, separately authorized recording action.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "line": 184,
         "column": 1
       }
     },
@@ -23064,6 +23157,11 @@
       },
       {
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
         "toPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createResultsFeature.ts",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
       },
@@ -23779,6 +23877,11 @@
       },
       {
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createNavigateAction.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
         "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts"
       },
@@ -23881,6 +23984,56 @@
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createProfileFeature.ts",
         "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createProfileFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createControl.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createLookup.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createNavigateAction.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createPage.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createPressAction.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createSetStateAction.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
       },
       {
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createResultsFeature.ts",
@@ -31703,6 +31856,12 @@
         "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
         "toSymbol": "createMapFeature",
         "callExpression": "createMapFeature",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
+        "toSymbol": "createRadarFeature",
+        "callExpression": "createRadarFeature",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
       },
       {
@@ -40514,6 +40673,12 @@
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts"
       },
       {
+        "fromSymbol": "createMapFeature",
+        "toSymbol": "createNavigateAction",
+        "callExpression": "createNavigateAction",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts"
+      },
+      {
         "fromSymbol": "selectedSite",
         "toSymbol": "readState",
         "callExpression": "readState",
@@ -41088,6 +41253,174 @@
         "toSymbol": "createPage",
         "callExpression": "createPage",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createProfileFeature.ts"
+      },
+      {
+        "fromSymbol": "radarDatasets",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "timeField",
+        "toSymbol": "createNode",
+        "callExpression": "createNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "timeField",
+        "toSymbol": "createBinding",
+        "callExpression": "createBinding",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "timeField",
+        "toSymbol": "readState",
+        "callExpression": "readState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "timeField",
+        "toSymbol": "createSetStateAction",
+        "callExpression": "createSetStateAction",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "requestFields",
+        "toSymbol": "readState",
+        "callExpression": "readState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "operationStatus",
+        "toSymbol": "operation",
+        "callExpression": "operation",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "operationStatus",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "operationStatus",
+        "toSymbol": "createLookup",
+        "callExpression": "createLookup",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "reading",
+        "toSymbol": "createNode",
+        "callExpression": "createNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "reading",
+        "toSymbol": "sample",
+        "callExpression": "sample",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "timeField",
+        "callExpression": "timeField",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "createControl",
+        "callExpression": "createControl",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "createPressAction",
+        "callExpression": "createPressAction",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "requestFields",
+        "callExpression": "requestFields",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "readState",
+        "callExpression": "readState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "createNavigateAction",
+        "callExpression": "createNavigateAction",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "createPage",
+        "callExpression": "createPage",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "createNode",
+        "callExpression": "createNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "reading",
+        "callExpression": "reading",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "radarDatasets",
+        "callExpression": "radarDatasets",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toSymbol": "sample",
+        "callExpression": "sample",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "createBinding",
+        "callExpression": "createBinding",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "sample",
+        "callExpression": "sample",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "createLookup",
+        "callExpression": "createLookup",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "operationStatus",
+        "callExpression": "operationStatus",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
       },
       {
         "fromSymbol": "liveObservations",
