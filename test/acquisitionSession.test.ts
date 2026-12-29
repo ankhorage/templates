@@ -17,10 +17,12 @@ test('Acquisition signs out through the Auth capability on both workspace screen
     ['acquisition', 'acquisition-sign-out'],
     ['acquisition-list', 'acquisition-list-sign-out'],
   ] as const) {
-    const appBar = manifest.screens[screenId]?.root.children?.[0];
+    const screen = new Map(Object.entries(manifest.screens)).get(screenId);
+    const appBar = screen?.root.children?.[0];
 
     expect(appBar?.slots?.actions?.map(({ id }) => id)).toEqual([componentId]);
-    expect(manifest.dataBindings?.[componentId]?.events?.press).toMatchObject([
+    const binding = new Map(Object.entries(manifest.dataBindings ?? {})).get(componentId);
+    expect(binding?.events?.press).toMatchObject([
       { target: { capability: 'auth.signOut' } },
       {
         target: {
