@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.59.1
+
+### Patch Changes
+
+- f94e531: Materialize Urban Water Monitor More destinations at their declared Expo Router paths.
+- 3c95781: Persist and edit multiple Social Media Manager publication destinations, and route preview, publication, and scheduling to the selected destination.
+
 ## 13.59.0
 
 ### Minor Changes
