@@ -92,7 +92,7 @@ for (const operation of ['media.read', 'media.content']) {
 
 test('assigns the selected asset to the originally open draft and autosaves its revision', async () => {
   const content = {
-    destinations: [channel],
+    destinations: [{ ...channel, text: 'Caption', mediaIds: ['media-1'] }],
     mediaIds: ['media-1'],
     text: 'Caption',
     title: 'Title',
@@ -123,7 +123,7 @@ test('assigns the selected asset to the originally open draft and autosaves its 
   expect(writes[1]?.input).toMatchObject({
     body: {
       content: {
-        destinations: [channel],
+        destinations: [{ ...channel, text: 'Caption', mediaIds: ['media-2'] }],
         mediaIds: ['media-2'],
         text: 'Caption',
         title: 'Title',

@@ -29,7 +29,21 @@ function savedDraft(): Record<string, BindingValue> {
   const signature = [draft.title, draft.text, '', destination]
     .map((part) => `${part}\u001f`)
     .join('');
-  return { ...draft, id: 'draft-1', revision: 3, savedSignature: signature };
+  return {
+    ...draft,
+    id: 'draft-1',
+    revision: 3,
+    selectedIndex: 0,
+    selectedDestinations: [
+      {
+        connectionId: draft.connectionId,
+        targetId: draft.targetId,
+        text: draft.text,
+        mediaIds: [],
+      },
+    ],
+    savedSignature: `${signature}1`,
+  };
 }
 
 const GENERIC_FAILURE = 'The operation could not be completed. Please try again.';
