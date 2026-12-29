@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.53.1
+
+### Patch Changes
+
+- b9d0608: Update dependencies: `@ankhorage/data-sources`.
+
 ## 13.53.0
 
 ### Minor Changes
