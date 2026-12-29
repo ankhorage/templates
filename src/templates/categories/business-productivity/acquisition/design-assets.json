@@ -7,7 +7,8 @@
       "targetPath": "assets/images/svg/acquisition-target.svg",
       "contentType": "image/svg+xml",
       "usages": [
-        "/screens/acquisition/root/children/0/children/1/children/0/children/0/props/source"
+        "/screens/acquisition/root/children/1/children/0/children/0/props/source",
+        "/screens/acquisition-list/root/children/1/children/0/props/source"
       ]
     },
     {
@@ -17,7 +18,9 @@
       "targetPath": "assets/images/svg/company-placeholder.svg",
       "contentType": "image/svg+xml",
       "usages": [
-        "/screens/acquisition/root/children/0/children/1/children/1/children/1/children/1/children/0/props/source"
+        "/screens/acquisition/root/children/3/children/1/children/1/children/0/props/source",
+        "/screens/acquisition-list/root/children/2/children/0/children/1/children/0/children/0/children/0/children/0/props/source",
+        "/screens/acquisition-list/root/children/2/children/1/children/1/children/0/props/source"
       ]
     },
     {

@@ -503,11 +503,7 @@ function companyDetailNodes(): UiNode[] {
               type: 'Card',
               props: { title: 'Company Basics', tone: 'default' },
               children: [
-                createTextNode('company-name-field', 'No company selected.'),
-                createTextNode('company-uid-field', 'UID unavailable.'),
-                createTextNode('company-location-field', 'Legal seat unavailable.'),
-                createTextNode('company-legal-form-field', 'Legal form unavailable.'),
-                createTextNode('company-status-field', 'Status unavailable.'),
+                { id: 'company-basics-list', type: 'DescriptionList', props: { items: [] } },
               ],
             },
           ],
@@ -592,6 +588,71 @@ function createSelectedCompanyTextBinding(
         },
       },
     },
+  };
+}
+
+/*** Describe one Company Basics entry of the selected Zefix result. */
+function selectedCompanyBasicsItem(
+  id: string,
+  label: string,
+  icon: string,
+  path: string,
+  fallback: string,
+): BindingExpression {
+  return {
+    kind: 'object',
+    fields: {
+      id: { kind: 'literal', value: id },
+      label: { kind: 'literal', value: label },
+      icon: { kind: 'literal', value: { name: icon, provider: 'Ionicons' } },
+      value: {
+        kind: 'fallback',
+        value: {
+          kind: 'transform',
+          value: { capability: 'state.acquisition', path: `selectedCompany.${path}` },
+          transforms: ['string'],
+        },
+        fallback: { kind: 'literal', value: fallback },
+      },
+    },
+  };
+}
+
+/*** Project the selected Zefix result into the Company Basics entries. */
+function selectedCompanyBasicsItems(): BindingExpression {
+  return {
+    kind: 'array',
+    items: [
+      selectedCompanyBasicsItem(
+        'name',
+        'Company name',
+        'person-outline',
+        'name',
+        'No company selected.',
+      ),
+      selectedCompanyBasicsItem('uid', 'UID', 'business-outline', 'uid', 'UID unavailable.'),
+      selectedCompanyBasicsItem(
+        'location',
+        'Location',
+        'location-outline',
+        'legalSeat',
+        'Legal seat unavailable.',
+      ),
+      selectedCompanyBasicsItem(
+        'legal-form',
+        'Legal form',
+        'layers-outline',
+        'legalForm.uid',
+        'Legal form unavailable.',
+      ),
+      selectedCompanyBasicsItem(
+        'status',
+        'Status',
+        'pulse-outline',
+        'status',
+        'Status unavailable.',
+      ),
+    ],
   };
 }
 
@@ -945,31 +1006,11 @@ const bindings: ComponentDataBindingRegistry = {
     },
   },
   'company-uid': createSelectedCompanyTextBinding('company-uid', 'uid', 'UID unavailable.'),
-  'company-name-field': createSelectedCompanyTextBinding(
-    'company-name-field',
-    'name',
-    'No company selected.',
-  ),
-  'company-uid-field': createSelectedCompanyTextBinding(
-    'company-uid-field',
-    'uid',
-    'UID unavailable.',
-  ),
-  'company-location-field': createSelectedCompanyTextBinding(
-    'company-location-field',
-    'legalSeat',
-    'Legal seat unavailable.',
-  ),
-  'company-legal-form-field': createSelectedCompanyTextBinding(
-    'company-legal-form-field',
-    'legalForm.uid',
-    'Legal form unavailable.',
-  ),
-  'company-status-field': createSelectedCompanyTextBinding(
-    'company-status-field',
-    'status',
-    'Status unavailable.',
-  ),
+  'company-basics-list': {
+    componentId: 'company-basics-list',
+    componentType: 'DescriptionList',
+    props: { items: { value: selectedCompanyBasicsItems() } },
+  },
   'company-back': {
     componentId: 'company-back',
     componentType: 'Button',
@@ -1187,48 +1228,122 @@ const manifest = {
             props: { p: 'm', gap: 's', accessibilityLabel: 'Company discovery controls' },
             children: [
               {
-                id: 'acquisition-mark',
-                type: 'Icon',
-                props: {
-                  source: { mediaId: 'acquisition-target' },
-                  accessibilityLabel: 'Acquisition',
-                },
-              },
-              createHeadingNode('acquisition-title', 'Acquisition', 1),
-              createTextNode(
-                'acquisition-lead',
-                'Find companies in Zefix and add them to your Acquisition list.',
-                'lead',
-              ),
-              {
-                id: 'company-search-controls',
+                id: 'acquisition-title-row',
                 type: 'View',
-                props: { direction: 'row', wrap: 'wrap', gap: 's' },
+                props: { direction: 'row', align: 'center', gap: 'm' },
                 children: [
                   {
-                    id: 'search-mode',
-                    type: 'Select',
+                    id: 'acquisition-mark',
+                    type: 'Icon',
                     props: {
-                      label: 'Search by',
-                      options: [
-                        { value: 'name', label: 'Company name' },
-                        { value: 'uid', label: 'UID' },
-                      ],
+                      source: { mediaId: 'acquisition-target' },
+                      accessibilityLabel: 'Acquisition',
+                      color: 'primary',
+                      size: 40,
                     },
                   },
                   {
-                    id: 'company-search',
-                    type: 'SearchInput',
-                    props: {
-                      value: '',
-                      placeholder: 'Enter a company name or UID',
-                      clearable: true,
-                    },
+                    id: 'acquisition-heading',
+                    type: 'View',
+                    props: { flex: 1, gap: 'xxs' },
+                    children: [
+                      createHeadingNode('acquisition-title', 'Acquisition', 1),
+                      createTextNode(
+                        'acquisition-lead',
+                        'Find companies in Zefix and add them to your Acquisition list.',
+                        'lead',
+                      ),
+                    ],
+                  },
+                ],
+              },
+              {
+                id: 'company-filter-bar',
+                type: 'Card',
+                props: { compact: true },
+                children: [
+                  {
+                    id: 'company-search-controls',
+                    type: 'View',
+                    props: { direction: 'row', wrap: 'wrap', gap: 's' },
+                    children: [
+                      {
+                        id: 'search-mode',
+                        type: 'Select',
+                        props: {
+                          label: 'Search by',
+                          options: [
+                            { value: 'name', label: 'Company name' },
+                            { value: 'uid', label: 'UID' },
+                          ],
+                        },
+                      },
+                      {
+                        id: 'company-search',
+                        type: 'SearchInput',
+                        props: {
+                          value: '',
+                          placeholder: 'Enter a company name or UID',
+                          clearable: true,
+                        },
+                      },
+                      {
+                        id: 'company-search-submit',
+                        type: 'Button',
+                        props: { children: 'Search', variant: 'solid' },
+                      },
+                    ],
                   },
                   {
-                    id: 'company-search-submit',
-                    type: 'Button',
-                    props: { children: 'Search', variant: 'solid' },
+                    id: 'company-filters',
+                    type: 'View',
+                    props: {
+                      direction: 'row',
+                      wrap: 'wrap',
+                      gap: 's',
+                      accessibilityLabel: 'Company filters',
+                    },
+                    children: [
+                      {
+                        id: 'filter-canton',
+                        type: 'Select',
+                        props: {
+                          label: 'Canton',
+                          options: [
+                            { value: '', label: 'All cantons' },
+                            ...'AG AI AR BE BL BS FR GE GL GR JU LU NE NW OW SG SH SO SZ TG TI UR VD VS ZG ZH'
+                              .split(' ')
+                              .map((value) => ({ value, label: value })),
+                          ],
+                        },
+                      },
+                      {
+                        id: 'filter-legal-form',
+                        type: 'Select',
+                        props: {
+                          label: 'Legal form',
+                          placeholder: 'All legal forms',
+                          searchable: true,
+                          options: [],
+                        },
+                      },
+                      {
+                        id: 'filter-legal-form-clear',
+                        type: 'Button',
+                        props: { children: 'Clear legal form', variant: 'ghost' },
+                      },
+                      {
+                        id: 'filter-status',
+                        type: 'Select',
+                        props: {
+                          label: 'Status',
+                          options: [
+                            { value: 'active', label: 'Active' },
+                            { value: 'all', label: 'All statuses' },
+                          ],
+                        },
+                      },
+                    ],
                   },
                 ],
               },
@@ -1309,57 +1424,6 @@ const manifest = {
                     ],
                   },
                 ],
-              },
-            ],
-          },
-          {
-            id: 'company-filters',
-            type: 'View',
-            props: {
-              direction: 'row',
-              wrap: 'wrap',
-              gap: 's',
-              accessibilityLabel: 'Company filters',
-            },
-            children: [
-              {
-                id: 'filter-canton',
-                type: 'Select',
-                props: {
-                  label: 'Canton',
-                  options: [
-                    { value: '', label: 'All cantons' },
-                    ...'AG AI AR BE BL BS FR GE GL GR JU LU NE NW OW SG SH SO SZ TG TI UR VD VS ZG ZH'
-                      .split(' ')
-                      .map((value) => ({ value, label: value })),
-                  ],
-                },
-              },
-              {
-                id: 'filter-legal-form',
-                type: 'Select',
-                props: {
-                  label: 'Legal form',
-                  placeholder: 'All legal forms',
-                  searchable: true,
-                  options: [],
-                },
-              },
-              {
-                id: 'filter-legal-form-clear',
-                type: 'Button',
-                props: { children: 'Clear legal form', variant: 'ghost' },
-              },
-              {
-                id: 'filter-status',
-                type: 'Select',
-                props: {
-                  label: 'Status',
-                  options: [
-                    { value: 'active', label: 'Active' },
-                    { value: 'all', label: 'All statuses' },
-                  ],
-                },
               },
             ],
           },

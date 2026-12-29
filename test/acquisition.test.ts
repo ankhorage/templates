@@ -294,7 +294,8 @@ test('Acquisition wraps search controls and filters through the published View c
   const root = resolveTemplate('business_productivity', 'acquisition').createAppManifest().screens
     .acquisition?.root;
   const header = findNode(root, 'acquisition-header');
-  const searchControls = header?.children?.find(({ id }) => id === 'company-search-controls');
+  const filterBar = findNode(header, 'company-filter-bar');
+  const searchControls = filterBar?.children?.find(({ id }) => id === 'company-search-controls');
   const filters = findNode(root, 'company-filters');
 
   expect(searchControls?.props?.wrap).toBe('wrap');
