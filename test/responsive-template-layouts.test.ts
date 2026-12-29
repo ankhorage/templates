@@ -183,6 +183,8 @@ const expectedWidths = {
     direct: 'default',
   },
   'social_community/social-media-manager': {
+    'sign-in': 'narrow',
+    'sign-up': 'narrow',
     channels: 'wide',
     onboarding: 'narrow',
     calendar: 'wide',

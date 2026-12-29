@@ -1,5 +1,23 @@
 # @ankhorage/templates
 
+## 13.59.8
+
+### Patch Changes
+
+- aa9caaf: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/navigator`, `@ankhorage/runtime`, `@ankhorage/utility`, `@ankhorage/zora`.
+
+## 13.59.7
+
+### Patch Changes
+
+- 7d67b87: Update dependencies: `@ankhorage/contracts`, `@ankhorage/runtime`.
+
+## 13.59.6
+
+### Patch Changes
+
+- 20fa621: Update dependencies: `@ankhorage/contracts`.
+
 ## 13.59.5
 
 ### Patch Changes
