@@ -43,10 +43,16 @@ export function createOfficialSourcesFeature(): DataExchangeFeature {
       ...Object.fromEntries(screens.map(({ screen }) => [screen.id, screen])),
     },
     routes: [
-      { name: 'official-sources', path: '/data/official', screenId: 'official-sources' },
+      {
+        name: 'official-sources',
+        path: '/data/official',
+        expoRouterPath: 'data/official',
+        screenId: 'official-sources',
+      },
       ...screens.map(({ screen }) => ({
         name: screen.id,
         path: `/data/official/${screen.id}`,
+        expoRouterPath: `data/official/${screen.id}`,
         screenId: screen.id,
       })),
     ],

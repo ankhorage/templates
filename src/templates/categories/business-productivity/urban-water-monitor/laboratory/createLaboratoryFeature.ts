@@ -27,7 +27,12 @@ export default function createLaboratoryFeature(): {
   ];
   return {
     screens: Object.fromEntries(parts.map(({ screen }) => [screen.id, screen])),
-    routes: parts.map(({ screen, path }) => ({ name: screen.id, path, screenId: screen.id })),
+    routes: parts.map(({ screen, path }) => ({
+      name: screen.id,
+      path,
+      expoRouterPath: path.slice(1),
+      screenId: screen.id,
+    })),
     dataBindings: Object.assign({}, ...parts.map(({ bindings }) => bindings)),
   };
 }

@@ -19,7 +19,12 @@ const source = (path: string): BindingExpression => ({ capability: CONTEXT, resu
 export function createMonitoringContextFeature(): {
   readonly screens: ScreenRegistry;
   readonly bindings: ComponentDataBindingRegistry;
-  readonly routes: readonly { name: string; path: string; screenId: string }[];
+  readonly routes: readonly {
+    name: string;
+    path: string;
+    expoRouterPath?: string;
+    screenId: string;
+  }[];
 } {
   const continueAction = createPressAction({
     type: 'Button',
@@ -144,7 +149,12 @@ export function createMonitoringContextFeature(): {
     },
     routes: [
       { name: 'monitoring-context', path: '/monitoring-context', screenId: 'monitoring-context' },
-      { name: 'project-access', path: '/profile/project-access', screenId: 'project-access' },
+      {
+        name: 'project-access',
+        path: '/profile/project-access',
+        expoRouterPath: 'profile/project-access',
+        screenId: 'project-access',
+      },
     ],
   };
 }
