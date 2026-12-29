@@ -13,6 +13,7 @@ import type { DemoSite } from '../types/demoSite.js';
 import { createBinding } from '../utils/createBinding.js';
 import { createHeader } from '../utils/createHeader.js';
 import { createLookup } from '../utils/createLookup.js';
+import { createNavigateAction } from '../utils/createNavigateAction.js';
 import { createNode } from '../utils/createNode.js';
 import { createPage } from '../utils/createPage.js';
 import { createPressAction } from '../utils/createPressAction.js';
@@ -122,6 +123,11 @@ export function createMapFeature(): {
                   },
                   [createNode('Text', 'map-live-location-name', { text: '' })],
                 ),
+                createNode('Button', 'map-live-location-radar', {
+                  children: 'Radar precipitation',
+                  variant: 'soft',
+                  size: 's',
+                }),
               ]),
               repeat: { source: loadedLocations(), itemAlias: 'location', keyPath: 'id' },
             },
@@ -217,6 +223,17 @@ export function createMapFeature(): {
               capability: 'context.location',
               path: 'id',
             }),
+          ],
+        },
+      }),
+      ...createBinding('map-live-location-radar', 'Button', {
+        events: {
+          press: [
+            createSetStateAction('radar.locationId', {
+              capability: 'context.location',
+              path: 'id',
+            }),
+            createNavigateAction('/map/radar'),
           ],
         },
       }),

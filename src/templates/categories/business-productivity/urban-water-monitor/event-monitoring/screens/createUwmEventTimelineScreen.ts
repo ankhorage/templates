@@ -69,6 +69,11 @@ export default function createUwmEventTimelineScreen(): UwmFeatureScreen {
             'bodySmall',
           ),
           {
+            id: 'uwm-event-radar-open',
+            type: 'Button',
+            props: { children: 'Radar precipitation at a monitoring location', variant: 'soft' },
+          },
+          {
             id: 'uwm-event-kind',
             type: 'ChipGroup',
             props: {
@@ -89,6 +94,20 @@ export default function createUwmEventTimelineScreen(): UwmFeatureScreen {
       },
     },
     dataBindings: {
+      'uwm-event-radar-open': {
+        componentId: 'uwm-event-radar-open',
+        componentType: 'Button',
+        events: {
+          press: [
+            {
+              target: {
+                capability: 'navigator.navigate',
+                input: { route: literal('/map/radar') },
+              },
+            },
+          ],
+        },
+      },
       ...events.dataBindings,
       ...candidates.dataBindings,
       'uwm-event-kind': {

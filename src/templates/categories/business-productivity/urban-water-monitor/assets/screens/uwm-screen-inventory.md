@@ -41,7 +41,7 @@ the runtime authority.
 | 11           | Model and effect comparison          | #1707 pending; never shown as measured or available                                                                                                                                                                                                                                 | `uwm-reference-20-model-comparison.svg`          |
 | 12           | Scientific metadata and provenance   | Metadata profile merged by #1716; composition remains pending                                                                                                                                                                                                                       | `uwm-reference-21-scientific-metadata.svg`       |
 | 13           | Quality assurance and control        | Pending quality-review workflow                                                                                                                                                                                                                                                     | `uwm-reference-22-quality-assurance.svg`         |
-| 14           | Official sources and integrations    | Official environmental-source feature; radar readings pending #1708                                                                                                                                                                                                                 | `uwm-reference-23-official-sources.svg`          |
+| 14           | Official sources and integrations    | Official environmental-source feature; actual radar readings are available at `/map/radar` from a selected monitoring location                                                                                                                                                      | `uwm-reference-23-official-sources.svg`          |
 | 15           | Import, export and sharing           | Pending trusted-host composition; no false completed transfer                                                                                                                                                                                                                       | `uwm-reference-24-import-export-sharing.svg`     |
 | 16           | Reports and scientific publications  | Profile reports and scientific publication metadata                                                                                                                                                                                                                                 | `uwm-reference-25-reports-publications.svg`      |
 | 17           | Projects, teams and permissions      | Role-aware project administration                                                                                                                                                                                                                                                   | `uwm-reference-26-project-team-permissions.svg`  |
@@ -63,9 +63,9 @@ the runtime authority.
 
 - Scenario/model UI is marked pending because #1707 requires published owner
   operations before it can operate on authenticated stored records.
-- Radar reading UI is marked pending because #1708 requires its published
-  trusted radar operation; STAC discovery alone is metadata, not precipitation
-  evidence.
+- The approved official-source reference marks STAC discovery as metadata. The
+  connected `/map/radar` screen retrieves actual spatial samples from the
+  published trusted host operation.
 - Import/export/sharing is shown as a controlled workflow, not a completed
   transfer: draft PR #1703 documents that Projects has not yet materialized the
   required `createTrustedUwmHost` operation (Projects #131).
