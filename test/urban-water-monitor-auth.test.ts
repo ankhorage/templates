@@ -13,7 +13,7 @@ test('UWM auth routes follow confirmed Supabase capability results', () => {
   expect(flow).toEqual({
     signInRoute: 'sign-in',
     signOutRoute: 'sign-in',
-    postSignInRoute: '/',
+    postSignInRoute: '/monitoring-context',
     unauthorizedRoute: 'sign-in',
   });
   expect(routes).toContain('"name":"sign-in","path":"/sign-in","screenId":"sign-in"');
@@ -70,4 +70,40 @@ test('UWM More does not present demonstration records as an authenticated identi
   expect(JSON.stringify(manifest.screens.profile)).not.toContain('City Volunteer');
   expect(JSON.stringify(manifest.screens.profile)).not.toContain('profile-counters');
   expect(JSON.stringify(manifest)).not.toContain('uwm-profile-taylor');
+});
+
+test('UWM monitoring context displays only host-provided project, environment and roles', () => {
+  const manifest = createAppManifest();
+  const capability = 'api.urban-water-monitor.projects.uwm.context.read';
+  const context = manifest.screens['monitoring-context'];
+  const projectAccess = manifest.screens['project-access'];
+
+  expect(manifest.requires?.capabilities).toContainEqual({
+    capability: 'projects.uwm.context.read',
+    provider: { packageName: '@ankhorage/projects' },
+  });
+  expect(context?.dataLoaders).toContainEqual({ capability, result: 'uwmMonitoring.context' });
+  expect(projectAccess?.dataLoaders).toContainEqual({
+    capability,
+    result: 'uwmMonitoring.context',
+  });
+  for (const prefix of ['onboarding', 'project-access']) {
+    expect(manifest.dataBindings?.[`${prefix}-project`]?.props?.text?.value).toEqual({
+      capability,
+      result: 'uwmMonitoring.context',
+      path: 'data.projectId',
+    });
+    expect(manifest.dataBindings?.[`${prefix}-environment`]?.props?.text?.value).toEqual({
+      capability,
+      result: 'uwmMonitoring.context',
+      path: 'data.environmentId',
+    });
+    expect(
+      JSON.stringify(
+        manifest.screens[prefix === 'onboarding' ? 'monitoring-context' : 'project-access'],
+      ),
+    ).toContain('data.roles');
+  }
+  expect(JSON.stringify([context, projectAccess])).not.toContain('Select');
+  expect(JSON.stringify([context, projectAccess])).not.toContain('member permissions');
 });
