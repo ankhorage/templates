@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.60.1
+
+### Patch Changes
+
+- 30815ae: Configure Acquisition navigation colors for light and dark modes with canonical theme swatch references.
+
 ## 13.60.0
 
 ### Minor Changes
