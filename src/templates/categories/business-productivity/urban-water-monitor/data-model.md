@@ -93,6 +93,14 @@ not make a field mandatory at storage time: omitted values remain missing, `valu
 remains unknown, and a context may document non-applicability in its additional information. This
 avoids fabricating scientific metadata while keeping exchange consumers able to distinguish state.
 
+The Metadata screen imports an external UTF-8 JSON profile envelope through the published
+`projects.uwm.scientific-metadata.import` upload operation. The trusted host checks the profile and
+reconciles up to 200 records; the template does not parse or validate the file. Confirmed outcomes
+come from the response, while incomplete imports show the typed per-row outcomes in
+`runtime.eventOperation.failureDetail`. A failed import can already have created earlier records,
+so every reported created, reconciled, conflict, unresolved, incomplete, unknown or unattempted
+outcome must be reviewed before retrying.
+
 ## Starter substance evidence
 
 Each starter substance preserves its reviewed name/CAS identity record in `identity_source`. This
