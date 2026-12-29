@@ -1375,7 +1375,14 @@ function workspaceAppBar(
     },
     slots: {
       branding: [inverted ? brandMark(`${id}-brand-mark`) : workspaceIcon(`${id}-icon`)],
-      ...(actions.length === 0 ? {} : { actions: [...actions] }),
+      actions: [
+        ...actions,
+        {
+          id: 'social-manager-sign-out',
+          type: 'Button',
+          props: { children: 'Sign out', variant: 'ghost' },
+        },
+      ],
     },
   };
 }
@@ -6231,6 +6238,90 @@ function publishedRows(): BindingExpression {
 
 /*** Bind every workspace control to released Runtime events and trusted-host operations. */
 const bindings: ComponentDataBindingRegistry = {
+  'sign-in-form': {
+    componentId: 'sign-in-form',
+    componentType: 'SignInForm',
+    events: {
+      signUp: [
+        { target: { capability: 'navigator.navigate', input: { route: literal('/sign-up') } } },
+      ],
+      submit: [
+        {
+          target: {
+            capability: 'auth.signIn',
+            input: {
+              identifier: {
+                kind: 'object',
+                fields: {
+                  kind: { capability: 'signInForm.submit', path: 'payload.identifierKind' },
+                  value: { capability: 'signInForm.submit', path: 'payload.identifier' },
+                },
+              },
+              password: { capability: 'signInForm.submit', path: 'payload.secret' },
+            },
+            result: 'social-manager.auth.signIn',
+          },
+        },
+        {
+          target: { capability: 'navigator.navigate', input: { route: literal('/onboarding') } },
+          when: {
+            source: { capability: 'auth.signIn', result: 'social-manager.auth.signIn' },
+            operator: 'exists',
+          },
+        },
+      ],
+    },
+  },
+  'sign-up-form': {
+    componentId: 'sign-up-form',
+    componentType: 'SignUpForm',
+    events: {
+      signIn: [
+        { target: { capability: 'navigator.navigate', input: { route: literal('/sign-in') } } },
+      ],
+      submit: [
+        {
+          target: {
+            capability: 'auth.signUp',
+            input: {
+              identifier: {
+                kind: 'object',
+                fields: {
+                  kind: literal('email'),
+                  value: { capability: 'signUpForm.submit', path: 'payload.values.email' },
+                },
+              },
+              password: { capability: 'signUpForm.submit', path: 'payload.values.password' },
+            },
+            result: 'social-manager.auth.signUp',
+          },
+        },
+        {
+          target: { capability: 'navigator.navigate', input: { route: literal('/onboarding') } },
+          when: {
+            source: { capability: 'auth.signUp', result: 'social-manager.auth.signUp' },
+            operator: 'exists',
+          },
+        },
+      ],
+    },
+  },
+  'social-manager-sign-out': {
+    componentId: 'social-manager-sign-out',
+    componentType: 'Button',
+    events: {
+      press: [
+        { target: { capability: 'auth.signOut', result: 'social-manager.auth.signOut' } },
+        {
+          target: { capability: 'navigator.navigate', input: { route: literal('/sign-in') } },
+          when: {
+            source: { capability: 'auth.signOut', result: 'social-manager.auth.signOut' },
+            operator: 'exists',
+          },
+        },
+      ],
+    },
+  },
   ...connectionControlBindings('channels', 'channels-connect', 'channels.provider'),
   ...channelManagementBindings(),
   'onboarding-continue': navigate('onboarding-continue', 'Button', '/calendar'),
@@ -8174,9 +8265,10 @@ const manifest = {
   splashScreen: { backgroundColor: '#F7F4FF', dark: { backgroundColor: '#241334' } },
   infra: {
     ...createLocalInfra({
-      signInRoute: '/onboarding',
-      signUpRoute: '/onboarding',
-      postSignInRoute: '/calendar',
+      signInRoute: '/sign-in',
+      signUpRoute: '/sign-up',
+      signOutRoute: '/sign-in',
+      postSignInRoute: '/onboarding',
     }),
     apis: { 'social-manager': createSocialManagerApi() },
   },
@@ -8186,11 +8278,12 @@ const manifest = {
     type: 'stack',
     implementation: 'native',
     options: { headerShown: false },
-    initialRouteName: 'onboarding',
+    initialRouteName: '(workspace)',
     routes: [
-      { name: 'onboarding', path: '/onboarding', screenId: 'onboarding' },
+      { name: 'sign-in', path: '/sign-in', screenId: 'sign-in' },
       {
         name: '(workspace)',
+        guards: ['authenticated'],
         navigator: {
           type: 'tabs',
           implementation: 'headless',
@@ -8293,9 +8386,67 @@ const manifest = {
         screenId: 'automation',
         stackOptions: { headerShown: false, title: 'Automation' },
       },
+      { name: 'sign-up', path: '/sign-up', screenId: 'sign-up' },
+      {
+        name: 'onboarding',
+        path: '/onboarding',
+        screenId: 'onboarding',
+        guards: ['authenticated'],
+      },
     ],
   },
   screens: {
+    'sign-in': {
+      id: 'sign-in',
+      name: 'Sign in',
+      title: 'Sign in',
+      description: 'Sign in to Social Media Manager.',
+      root: {
+        id: 'sign-in-root',
+        type: 'Screen',
+        props: { width: 'narrow', scroll: true },
+        children: [
+          createHeadingNode('sign-in-title', 'Welcome back', 1),
+          {
+            id: 'sign-in-form',
+            type: 'SignInForm',
+            props: {
+              identifiers: ['email'],
+              identifierLabel: 'Email',
+              secretLabel: 'Password',
+              submitLabel: 'Sign in',
+              signUpLabel: 'Create account',
+            },
+          },
+        ],
+      },
+    },
+    'sign-up': {
+      id: 'sign-up',
+      name: 'Create account',
+      title: 'Create account',
+      description: 'Create a Social Media Manager account.',
+      root: {
+        id: 'sign-up-root',
+        type: 'Screen',
+        props: { width: 'narrow', scroll: true },
+        children: [
+          createHeadingNode('sign-up-title', 'Create your account', 1),
+          {
+            id: 'sign-up-form',
+            type: 'SignUpForm',
+            props: {
+              fields: [
+                { name: 'email', label: 'Email', type: 'email', required: true },
+                { name: 'password', label: 'Password', type: 'password', required: true },
+              ],
+              submitLabel: 'Create account',
+              signInLabel: 'Sign in',
+            },
+          },
+        ],
+      },
+    },
     channels: channelsScreen(),
     onboarding: {
       id: 'onboarding',
