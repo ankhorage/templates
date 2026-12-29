@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.55.0
+
+### Minor Changes
+
+- 1a633cc: Connect confirmed BAFU Hydrology, SwissMetNet, and supported Datalakes observation selections to the published Projects source recording operation.
+
 ## 13.54.2
 
 ### Patch Changes

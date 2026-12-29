@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.54.2",
+      "value": "v13.55.0",
       "color": "cb3837"
     },
     {
@@ -2865,24 +2865,8 @@
       "exports": [
         "NAWA_RECORD",
         "OFFICIAL_SOURCE_OPERATIONS",
+        "SOURCE_RECORD",
         "SOURCE_RETRIEVE"
-      ]
-    },
-    {
-      "path": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts",
-      "isEntrypoint": false,
-      "dependencies": [
-        "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/constants/operations.ts",
-        "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceResultFields.ts",
-        "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceStatus.ts",
-        "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
-        "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
-        "src/templates/categories/business-productivity/urban-water-monitor/utils/createSetStateAction.ts",
-        "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
-        "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts"
-      ],
-      "exports": [
-        "createNawaRecording"
       ]
     },
     {
@@ -2890,8 +2874,8 @@
       "isEntrypoint": false,
       "dependencies": [
         "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/constants/operations.ts",
-        "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceFields.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceResultFields.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceResults.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceStatus.ts",
@@ -2939,6 +2923,23 @@
       ],
       "exports": [
         "createSourceFields"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/constants/operations.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceResultFields.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceStatus.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createSetStateAction.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts"
+      ],
+      "exports": [
+        "createSourceRecording"
       ]
     },
     {
@@ -15218,7 +15219,7 @@
       "description": "Return the complete portable Urban Water Monitor demonstration manifest.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
-        "line": 39,
+        "line": 40,
         "column": 1
       }
     },
@@ -15227,7 +15228,7 @@
       "description": "Register one bundled template image or SVG icon.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
-        "line": 80,
+        "line": 81,
         "column": 1
       }
     },
@@ -16753,15 +16754,6 @@
       }
     },
     {
-      "name": "createNawaRecording",
-      "description": "Require explicit consent to re-fetch and record the last retrieved NAWA selection, never edited drafts.",
-      "sourceLocation": {
-        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts",
-        "line": 13,
-        "column": 1
-      }
-    },
-    {
       "name": "createOfficialSourceScreen",
       "description": "Bind one published operation to a bounded form and the existing Projects host transport.",
       "sourceLocation": {
@@ -16812,6 +16804,15 @@
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceFields.ts",
         "line": 53,
+        "column": 1
+      }
+    },
+    {
+      "name": "createSourceRecording",
+      "description": "Require explicit consent to re-fetch and record the reviewed source selection, never edited drafts.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts",
+        "line": 13,
         "column": 1
       }
     },
@@ -25919,46 +25920,6 @@
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/utils/writeDraft.ts"
       },
       {
-        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts",
-        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
-        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts"
-      },
-      {
-        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts",
-        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
-        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts"
-      },
-      {
-        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts",
-        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createSetStateAction.ts",
-        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts"
-      },
-      {
-        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts",
-        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
-        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts"
-      },
-      {
-        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts",
-        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts",
-        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts"
-      },
-      {
-        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts",
-        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/constants/operations.ts",
-        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts"
-      },
-      {
-        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts",
-        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceResultFields.ts",
-        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts"
-      },
-      {
-        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts",
-        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceStatus.ts",
-        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts"
-      },
-      {
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createOfficialSourceScreen.ts",
         "toPath": "src/templates/categories/business-productivity/urban-water-monitor/types/officialSources.ts",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createOfficialSourceScreen.ts"
@@ -26005,7 +25966,7 @@
       },
       {
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createOfficialSourceScreen.ts",
-        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createOfficialSourceScreen.ts"
       },
       {
@@ -26102,6 +26063,46 @@
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceFields.ts",
         "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceFields.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createSetStateAction.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/constants/operations.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceResultFields.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceStatus.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts"
       },
       {
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceResultFields.ts",
@@ -44055,48 +44056,6 @@
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/event-monitoring/utils/writeDraft.ts"
       },
       {
-        "fromSymbol": "createNawaRecording",
-        "toSymbol": "readState",
-        "callExpression": "readState",
-        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts"
-      },
-      {
-        "fromSymbol": "createNawaRecording",
-        "toSymbol": "literal",
-        "callExpression": "literal",
-        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts"
-      },
-      {
-        "fromSymbol": "createNawaRecording",
-        "toSymbol": "createSourceResultFields",
-        "callExpression": "createSourceResultFields",
-        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts"
-      },
-      {
-        "fromSymbol": "createNawaRecording",
-        "toSymbol": "createNode",
-        "callExpression": "createNode",
-        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts"
-      },
-      {
-        "fromSymbol": "createNawaRecording",
-        "toSymbol": "createBinding",
-        "callExpression": "createBinding",
-        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts"
-      },
-      {
-        "fromSymbol": "createNawaRecording",
-        "toSymbol": "createSetStateAction",
-        "callExpression": "createSetStateAction",
-        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts"
-      },
-      {
-        "fromSymbol": "createNawaRecording",
-        "toSymbol": "createSourceStatus",
-        "callExpression": "createSourceStatus",
-        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createNawaRecording.ts"
-      },
-      {
         "fromSymbol": "createOfficialSourceScreen",
         "toSymbol": "createDetailHeader",
         "callExpression": "createDetailHeader",
@@ -44122,8 +44081,8 @@
       },
       {
         "fromSymbol": "createOfficialSourceScreen",
-        "toSymbol": "createNawaRecording",
-        "callExpression": "createNawaRecording",
+        "toSymbol": "createSourceRecording",
+        "callExpression": "createSourceRecording",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createOfficialSourceScreen.ts"
       },
       {
@@ -44269,6 +44228,48 @@
         "toSymbol": "createSetStateAction",
         "callExpression": "createSetStateAction",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceFields.ts"
+      },
+      {
+        "fromSymbol": "createSourceRecording",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts"
+      },
+      {
+        "fromSymbol": "createSourceRecording",
+        "toSymbol": "readState",
+        "callExpression": "readState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts"
+      },
+      {
+        "fromSymbol": "createSourceRecording",
+        "toSymbol": "createSourceResultFields",
+        "callExpression": "createSourceResultFields",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts"
+      },
+      {
+        "fromSymbol": "createSourceRecording",
+        "toSymbol": "createNode",
+        "callExpression": "createNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts"
+      },
+      {
+        "fromSymbol": "createSourceRecording",
+        "toSymbol": "createBinding",
+        "callExpression": "createBinding",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts"
+      },
+      {
+        "fromSymbol": "createSourceRecording",
+        "toSymbol": "createSetStateAction",
+        "callExpression": "createSetStateAction",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts"
+      },
+      {
+        "fromSymbol": "createSourceRecording",
+        "toSymbol": "createSourceStatus",
+        "callExpression": "createSourceStatus",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceRecording.ts"
       },
       {
         "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createSourceResultFields.ts",
