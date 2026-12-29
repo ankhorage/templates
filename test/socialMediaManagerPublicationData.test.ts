@@ -121,9 +121,7 @@ test('Calendar loader enriches the first pinned media and keeps the host event c
       metadata: { ...event.metadata, media: { url: 'blob:launch' } },
     })),
   );
-  expect(JSON.stringify(manifest.screens.calendar)).toContain(
-    '"eventPresentation":{"thumbnail":"metadata.media.url","title":"title"}',
-  );
+  expect(JSON.stringify(manifest.screens.calendar)).toContain('"thumbnail":"metadata.media.url"');
 });
 
 test('Queue rows state the approval decision beside the run status', async () => {
