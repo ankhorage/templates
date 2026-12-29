@@ -285,11 +285,11 @@
     "@ankhorage/color-theory": "^0.5.0",
     "@ankhorage/contracts": "^31.11.0",
     "@ankhorage/data-sources": "^2.17.3",
-    "@ankhorage/navigator": "^3.17.7",
+    "@ankhorage/navigator": "^3.17.8",
     "@ankhorage/runtime": "^6.14.2",
     "@ankhorage/structure": "^0.5.1",
     "@ankhorage/utility": "^1.15.0",
-    "@ankhorage/zora": "^36.11.3"
+    "@ankhorage/zora": "^36.11.4"
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.61",
