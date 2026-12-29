@@ -30,6 +30,14 @@
       "targetPath": "assets/images/svg/acquisition-flow-mark.svg",
       "contentType": "image/svg+xml",
       "usages": ["/navigator/routes/1/navigator/appearance/branding/logo"]
+    },
+    {
+      "mediaId": "acquisition-sidebar-wave",
+      "role": "image",
+      "sourcePath": "assets/images/svg/acquisition-sidebar-wave.svg",
+      "targetPath": "assets/images/svg/acquisition-sidebar-wave.svg",
+      "contentType": "image/svg+xml",
+      "usages": ["/navigator/routes/1/navigator/appearance/sidebarBackground"]
     }
   ],
   "screens": [
