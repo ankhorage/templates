@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.54.0
+
+### Minor Changes
+
+- 8d8ec70: Connect Urban Water Monitor official-source screens to the published Projects retrieval and NAWA Trend recording capabilities. Add bounded provider selections, classified results with provenance, and explicit confirmation for recording the reviewed NAWA selection through the existing host transport.
+
 ## 13.53.1
 
 ### Patch Changes
