@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.56.0
+
+### Minor Changes
+
+- cedb3bd: Apply the approved Urban Water Monitor branding and responsive navigation to its app manifest.
+
 ## 13.55.0
 
 ### Minor Changes
