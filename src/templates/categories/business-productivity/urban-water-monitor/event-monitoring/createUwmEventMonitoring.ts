@@ -27,6 +27,7 @@ export default function createUwmEventMonitoring(): {
     routes: features.map(([path, { screen }]) => ({
       name: screen.id,
       path,
+      expoRouterPath: path.slice(1),
       screenId: screen.id,
     })),
   };

@@ -59,7 +59,12 @@ const ENTRIES = [
 export function createProfileFeature(flow: AuthFlowConfig): {
   readonly screens: ScreenRegistry;
   readonly bindings: ComponentDataBindingRegistry;
-  readonly routes: readonly { name: string; path: string; screenId: string }[];
+  readonly routes: readonly {
+    name: string;
+    path: string;
+    expoRouterPath: string;
+    screenId: string;
+  }[];
 } {
   const settings = createPressAction({
     type: 'IconButton',
@@ -190,6 +195,7 @@ export function createProfileFeature(flow: AuthFlowConfig): {
     ].map(([segment = '', screenId = '']) => ({
       name: screenId,
       path: `/profile/${segment}`,
+      expoRouterPath: `profile/${segment}`,
       screenId,
     })),
   };
