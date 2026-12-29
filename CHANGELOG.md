@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.60.0
+
+### Minor Changes
+
+- c0d8f32: Declare the Acquisition local environment's Neon connection credential (`neon-database-url-development`) so Infra can provision its development tables.
+
 ## 13.59.8
 
 ### Patch Changes
