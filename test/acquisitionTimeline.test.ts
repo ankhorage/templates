@@ -27,10 +27,10 @@ test('Acquisition composes responsive live-result detail and lifecycle bindings'
   expect(serializedScreen).toContain('"id":"zefix-result-count"');
   expect(serializedScreen).toContain('"type":"Grid"');
   expect(serializedListScreen).toContain('"type":"Timeline"');
-  expect(serializedListScreen).toContain('"title":"Overview"');
-  expect(serializedListScreen).toContain('"title":"Contacts"');
-  expect(serializedListScreen).toContain('"title":"History"');
-  expect(serializedListScreen).toContain('"title":"Next step"');
+  expect(serializedListScreen).toContain('"title":"Company Basics"');
+  expect(serializedListScreen).toContain('"text":"Contacts"');
+  expect(serializedListScreen).toContain('"text":"History"');
+  expect(serializedListScreen).toContain('"text":"Next Step"');
   expect(serializedScreen).toContain('"id":"company-add-to-list"');
   expect(serializedScreen).toContain('"cols":2');
   expect(serializedScreen).toContain('"emptyTitle":"No companies found"');

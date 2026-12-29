@@ -199,6 +199,43 @@ test('Social Media Manager uses Navigator’s approved responsive plum sidebar a
   });
 });
 
+test('Social Media Manager restores and guards sessions across signup, workspace, and sign-out', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  expect(manifest.navigator.initialRouteName).toBe('(workspace)');
+  expect(manifest.navigator.routes.map(({ name }) => name)).toContain('sign-up');
+  expect(manifest.navigator.routes.find(({ name }) => name === '(workspace)')?.guards).toEqual([
+    'authenticated',
+  ]);
+  expect(manifest.navigator.routes.find(({ name }) => name === 'onboarding')?.guards).toEqual([
+    'authenticated',
+  ]);
+  expect(manifest.infra.environments.local.auth?.flow).toMatchObject({
+    signInRoute: '/sign-in',
+    signUpRoute: '/sign-up',
+    signOutRoute: '/sign-in',
+    postSignInRoute: '/onboarding',
+  });
+});
+
+test('Social Media Manager binds authentication forms and sign-out actions', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  expect(manifest.dataBindings?.['sign-in-form']?.events?.submit?.[0]?.target).toMatchObject({
+    capability: 'auth.signIn',
+  });
+  expect(manifest.dataBindings?.['sign-up-form']?.events?.submit?.[0]?.target).toMatchObject({
+    capability: 'auth.signUp',
+  });
+});
+
+test('Social Media Manager signs out from its workspace header', () => {
+  const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
+  expect(
+    manifest.dataBindings?.['social-manager-sign-out']?.events?.press?.[0]?.target,
+  ).toMatchObject({ capability: 'auth.signOut' });
+  const { calendar } = manifest.screens;
+  expect(JSON.stringify(calendar?.root)).toContain('social-manager-sign-out');
+});
+
 test('Social Media Manager inventories every bundled runtime image with a supported asset role', () => {
   const manifest = resolveTemplate('social_community', 'social-media-manager').createAppManifest();
   const assets = manifest.media?.assets;

@@ -81,6 +81,8 @@ test('Social Media Manager is a release-valid portable social community template
     diagnostics: [],
   });
   expect(Object.keys(manifest.screens)).toEqual([
+    'sign-in',
+    'sign-up',
     'channels',
     'onboarding',
     'calendar',
@@ -186,8 +188,9 @@ test('Social Media Manager creates, updates, previews, and publishes exact host-
     },
   });
   expect(createDraft?.input).toMatchObject({
-    body: { fields: { destinations: { kind: 'filter' } } },
+    body: { fields: { destinations: { kind: 'fallback' } } },
   });
+  expect(JSON.stringify(createDraft?.input)).toContain('draft.selectedDestinations');
   expect(JSON.stringify(createDraft?.input)).toContain('draft.text');
   expect(JSON.stringify(createDraft?.input)).toContain('draft.title');
   const requestInput = (componentId: string, operation: string) =>
@@ -196,6 +199,7 @@ test('Social Media Manager creates, updates, previews, and publishes exact host-
   expect(requestInput('composer-preview-draft', 'preview.prepare')).toMatchObject({
     draftId: { capability: 'state.social-media-manager', path: 'draft.id' },
     revision: { capability: 'state.social-media-manager', path: 'draft.revision' },
+    destinationIndex: { capability: 'state.social-media-manager', path: 'draft.selectedIndex' },
   });
   expect(manifest.dataBindings?.['composer-preview-text']?.props?.text?.value).toMatchObject({
     value: { capability: 'state.social-media-manager', path: 'preview.text' },
@@ -203,6 +207,7 @@ test('Social Media Manager creates, updates, previews, and publishes exact host-
   expect(requestInput('composer-publish-now', 'publications.publish')).toMatchObject({
     draftId: { capability: 'state.social-media-manager', path: 'draft.id' },
     revision: { capability: 'state.social-media-manager', path: 'draft.revision' },
+    destinationIndex: { capability: 'state.social-media-manager', path: 'draft.selectedIndex' },
   });
 });
 

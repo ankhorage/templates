@@ -8,6 +8,7 @@ import createOperationError from './createOperationError.js';
 import createRecordTable from './createRecordTable.js';
 import createRecordPicker from './createRecordPicker.js';
 import { createSetStateAction } from './createSetStateAction.js';
+import createMetadataImport from './createMetadataImport.js';
 import createTextField from './createTextField.js';
 import { literal } from './literal.js';
 import { readState } from './readState.js';
@@ -182,6 +183,7 @@ export default function createMetadataExchange(
     })),
   );
   const failure = createOperationError('metadata-error');
+  const metadataImport = createMetadataImport();
   return {
     nodes: [
       createNode('Heading', 'metadata-scope-title', { text: 'Scientific metadata', level: 2 }),
@@ -210,6 +212,7 @@ export default function createMetadataExchange(
         level: 2,
       }),
       ...recordTables.map(({ node }) => node),
+      ...metadataImport.nodes,
       ...failure.nodes,
     ],
     dataBindings: {
@@ -237,6 +240,7 @@ export default function createMetadataExchange(
         ),
       ),
       ...failure.dataBindings,
+      ...metadataImport.dataBindings,
     },
   };
 }

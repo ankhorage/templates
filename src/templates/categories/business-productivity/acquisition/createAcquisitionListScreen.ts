@@ -10,6 +10,10 @@ import type {
 } from '@ankhorage/contracts';
 import { createHeadingNode } from '../../../../internal/createHeadingNode.js';
 import { createTextNode } from '../../../../internal/createTextNode.js';
+import createAcquisitionIconNode from './createAcquisitionIconNode.js';
+import createAcquisitionSectionHeading from './createAcquisitionSectionHeading.js';
+import createAcquisitionSignOutBinding from './createAcquisitionSignOutBinding.js';
+import createAcquisitionSignOutNode from './createAcquisitionSignOutNode.js';
 
 /** Result slots that retain confirmed operation results for the Acquisition List screen. */
 const SLOT = {
@@ -33,6 +37,11 @@ const OPERATION = {
   activityCreate: 'api.acquisition.activity.create',
 } as const;
 
+/*** Reference one published Ionicons glyph as portable icon data. */
+function ionicon(name: string) {
+  return { name, provider: 'Ionicons' } as const;
+}
+
 /** Statuses a company can hold while it moves through the acquisition workflow. */
 const COMPANY_STATUS_OPTIONS = [
   { value: 'new', label: 'New' },
@@ -44,10 +53,10 @@ const COMPANY_STATUS_OPTIONS = [
 
 /** Conversation outcomes a user can record after contacting a company. */
 const CALL_OUTCOME_OPTIONS = [
-  { value: 'not-reached', label: 'Not reached' },
-  { value: 'interested', label: 'Interested' },
-  { value: 'follow-up', label: 'Follow-up' },
-  { value: 'no-need', label: 'No need' },
+  { value: 'not-reached', label: 'Not reached', icon: ionicon('call-outline') },
+  { value: 'interested', label: 'Interested', icon: ionicon('checkmark-outline') },
+  { value: 'follow-up', label: 'Follow-up', icon: ionicon('calendar-outline') },
+  { value: 'no-need', label: 'No need', icon: ionicon('close-outline') },
 ] as const;
 
 /** Activity kinds a user can log against a company. */
@@ -111,12 +120,25 @@ function storedText(value: BindingExpression): BindingExpression {
 }
 
 /*** Bind a Link to a stored value, prefixed by an optional URL scheme; a blank value yields no active link. */
-function linkBinding(id: string, value: BindingExpression, scheme = ''): ComponentDataBinding {
+function linkBinding(
+  id: string,
+  value: BindingExpression,
+  missingLabel: string,
+  scheme = '',
+): ComponentDataBinding {
   const stored = storedText(value);
   return {
     componentId: id,
     componentType: 'Link',
     props: {
+      children: {
+        value: {
+          kind: 'lookup',
+          source: stored,
+          cases: [{ key: '', value: literal(missingLabel) }],
+          fallback: stored,
+        },
+      },
       href: {
         value: {
           kind: 'lookup',
@@ -269,6 +291,80 @@ function statusBinding(
   });
 }
 
+/*** Resolve one stored value for display, using a visible fallback when it is missing. */
+function displayText(value: BindingExpression, missing: string): BindingExpression {
+  return { kind: 'fallback', value, fallback: literal(missing) };
+}
+
+/*** Resolve the label of the stored company status, keeping unknown stored values visible. */
+function companyStatusLabel(value: BindingExpression): BindingExpression {
+  return {
+    kind: 'lookup',
+    source: value,
+    cases: COMPANY_STATUS_OPTIONS.map((option) => ({
+      key: option.value,
+      value: literal(option.label),
+    })),
+    fallback: displayText(value, 'No status'),
+  };
+}
+
+/*** Describe one Company Basics entry with its icon and resolved value. */
+function basicsItem(
+  id: string,
+  label: string,
+  icon: string,
+  value: BindingExpression,
+): BindingExpression {
+  return fields({
+    id: literal(id),
+    label: literal(label),
+    icon: literal(ionicon(icon)),
+    value,
+  });
+}
+
+/*** Project the persisted record into the Company Basics entries. */
+function companyBasicsItems(): BindingExpression {
+  const website: BindingExpression = {
+    kind: 'lookup',
+    source: storedText(recordField('website')),
+    cases: [{ key: '', value: literal('No website') }],
+    fallback: storedText(recordField('website')),
+  };
+  return {
+    kind: 'array',
+    items: [
+      basicsItem(
+        'name',
+        'Company name',
+        'person-outline',
+        displayText(recordField('name'), 'Company name unavailable.'),
+      ),
+      basicsItem(
+        'uid',
+        'UID',
+        'business-outline',
+        displayText(recordField('uid'), 'UID unavailable.'),
+      ),
+      basicsItem(
+        'location',
+        'Location',
+        'location-outline',
+        displayText(recordField('legal_seat'), 'Legal seat unavailable.'),
+      ),
+      basicsItem(
+        'legal-form',
+        'Legal form',
+        'layers-outline',
+        displayText(recordField('legal_form'), 'Legal form unavailable.'),
+      ),
+      basicsItem('website', 'Website', 'link-outline', website),
+      basicsItem('status', 'Status', 'pulse-outline', companyStatusLabel(recordField('status'))),
+    ],
+  };
+}
+
 /*** Disable an action until every named draft holds a non-blank value. */
 function disabledUnlessFilled(...drafts: readonly string[]): BindingExpression {
   return drafts.reduceRight<BindingExpression>(
@@ -319,7 +415,7 @@ function draftInput(id: string, draftPath: string, persisted?: string): Componen
 /*** Bind a choice component to one draft value, falling back to the persisted value. */
 function draftChoice(
   id: string,
-  type: 'DatePicker' | 'RadioGroup' | 'Select',
+  type: 'DatePicker' | 'SegmentedControl' | 'Select',
   draftPath: string,
   eventCapability: `${string}.${string}`,
   persisted?: string,
@@ -390,8 +486,9 @@ function contactsCard(): UiNode {
   return {
     id: 'list-contacts',
     type: 'Card',
-    props: { title: 'Contacts', description: 'People to reach at this company.' },
+    props: {},
     children: [
+      createAcquisitionSectionHeading('list-contacts-heading', 'Contacts', 'people-outline'),
       recordList(
         'list-contact-items',
         'Contact persons',
@@ -402,19 +499,25 @@ function contactsCard(): UiNode {
         {
           id: 'list-contact-item',
           type: 'View',
-          props: { gap: 'xs' },
+          props: { direction: 'row', wrap: 'wrap', align: 'center', gap: 'm', py: 's' },
           children: [
-            { id: 'list-contact-name', type: 'Text', props: { text: '', weight: 'bold' } },
-            createTextNode('list-contact-role', '', 'bodySmall'),
-            createTextNode('list-contact-email', '', 'bodySmall'),
-            createTextNode('list-contact-phone', '', 'bodySmall'),
+            createAcquisitionIconNode('list-contact-avatar', 'person-outline'),
+            {
+              id: 'list-contact-identity',
+              type: 'View',
+              props: { flex: 1, minWidth: 120, gap: 'xxs' },
+              children: [
+                { id: 'list-contact-name', type: 'Text', props: { text: '', weight: 'bold' } },
+                createTextNode('list-contact-role', '', 'bodySmall'),
+              ],
+            },
             {
               id: 'list-contact-actions',
               type: 'View',
-              props: { direction: 'row', wrap: 'wrap', gap: 's' },
+              props: { flex: 1, minWidth: 180, gap: 'xs' },
               children: [
-                { id: 'list-contact-call', type: 'Link', props: { children: 'Call', href: '' } },
-                { id: 'list-contact-mail', type: 'Link', props: { children: 'Email', href: '' } },
+                contactLink('list-contact-mail', 'mail-outline'),
+                contactLink('list-contact-call', 'call-outline'),
               ],
             },
           ],
@@ -441,13 +544,24 @@ function contactsCard(): UiNode {
   };
 }
 
+/*** Create a contact Link whose label and target are bound to the stored contact value. */
+function contactLink(id: string, icon: string): UiNode {
+  return {
+    id,
+    type: 'Link',
+    props: { children: '', href: '' },
+    slots: { leading: [createAcquisitionIconNode(`${id}-icon`, icon)] },
+  };
+}
+
 /*** Build the chronological activity card: confirmed list plus an append-only log form. */
 function activitiesCard(): UiNode {
   return {
     id: 'list-activities',
     type: 'Card',
-    props: { title: 'History', description: 'Chronological log, newest first.' },
+    props: {},
     children: [
+      createAcquisitionSectionHeading('list-activities-heading', 'History', 'time-outline'),
       { id: 'list-activity-timeline', type: 'Timeline', props: { items: [], compact: true } },
       {
         id: 'list-activity-form',
@@ -473,39 +587,118 @@ function activitiesCard(): UiNode {
   };
 }
 
-/*** Build the persisted company workflow card: status, follow-up, outcome, website and notes. */
+/*** Build the persisted company workflow card: follow-up, call result, status, website and notes. */
 function workflowCard(): UiNode {
   return {
     id: 'list-workflow',
     type: 'Card',
-    props: {
-      title: 'Next step',
-      description: 'Status, follow-up, conversation outcome and notes.',
-    },
+    props: {},
     children: [
+      createAcquisitionSectionHeading('list-workflow-heading', 'Next Step', 'flag-outline'),
+      { id: 'list-follow-up-date', type: 'DatePicker', props: { label: 'Follow-up date' } },
+      createTextNode('list-call-outcome-label', 'Call result', 'bodySmall'),
+      {
+        id: 'list-call-outcome-scroll',
+        type: 'ScrollView',
+        props: { horizontal: true },
+        children: [
+          {
+            id: 'list-call-outcome',
+            type: 'SegmentedControl',
+            props: { items: CALL_OUTCOME_OPTIONS, presentation: 'icon-text', size: 's' },
+          },
+        ],
+      },
       {
         id: 'list-status-select',
         type: 'Select',
         props: { label: 'Status', options: COMPANY_STATUS_OPTIONS },
-      },
-      { id: 'list-follow-up-date', type: 'DatePicker', props: { label: 'Follow-up date' } },
-      {
-        id: 'list-call-outcome',
-        type: 'RadioGroup',
-        props: {
-          orientation: 'horizontal',
-          presentation: 'card',
-          options: CALL_OUTCOME_OPTIONS,
-        },
       },
       input('list-website-input', 'Company website'),
       input('list-notes-input', 'Notes', true),
       {
         id: 'list-save',
         type: 'Button',
-        props: { children: 'Save changes', variant: 'solid' },
+        props: {
+          children: 'Save changes',
+          variant: 'solid',
+          leadingIcon: ionicon('save-outline'),
+        },
       },
       createTextNode('list-save-status', '', 'bodySmall'),
+    ],
+  };
+}
+
+/*** Build the selected company header: image, identity, metadata and the list action. */
+function companyHeader(): UiNode {
+  return {
+    id: 'list-company-header',
+    type: 'View',
+    props: { direction: 'row', wrap: 'wrap', align: 'flex-start', gap: 'm' },
+    children: [
+      {
+        id: 'list-company-mark',
+        type: 'Image',
+        props: {
+          source: { mediaId: 'company-placeholder' },
+          alt: 'Neutral company placeholder',
+          width: 64,
+          height: 64,
+          radius: 'm',
+        },
+      },
+      {
+        id: 'list-company-identity',
+        type: 'View',
+        props: { flex: 1, minWidth: 240, gap: 'xs' },
+        children: [
+          createHeadingNode('list-company-title', 'Select a company', 2),
+          {
+            id: 'list-company-meta',
+            type: 'View',
+            props: { direction: 'row', wrap: 'wrap', align: 'center', gap: 'm' },
+            children: [
+              createTextNode(
+                'list-company-uid',
+                'Select a company from the Acquisition list.',
+                'bodySmall',
+              ),
+              createTextNode('list-company-seat', '', 'bodySmall'),
+              {
+                id: 'list-website-link',
+                type: 'Link',
+                props: { children: '', href: '' },
+                slots: {
+                  trailing: [createAcquisitionIconNode('list-website-link-icon', 'open-outline')],
+                },
+              },
+              {
+                id: 'list-company-status',
+                type: 'Badge',
+                props: { children: 'No status', color: 'primary', variant: 'soft' },
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'list-company-actions',
+        type: 'View',
+        props: { gap: 'xs', accessibilityLabel: 'Company actions' },
+        children: [
+          {
+            id: 'list-remove',
+            type: 'Button',
+            props: {
+              children: 'Remove from list',
+              variant: 'outline',
+              leadingIcon: ionicon('trash-outline'),
+            },
+          },
+          createTextNode('list-remove-status', '', 'bodySmall'),
+        ],
+      },
     ],
   };
 }
@@ -518,50 +711,36 @@ function detailPane(): UiNode {
     props: { flex: 1, p: 'm', gap: 'm', accessibilityLabel: 'Acquisition company detail' },
     children: [
       { id: 'list-back', type: 'Button', props: { children: 'Back to list', variant: 'ghost' } },
-      createHeadingNode('list-company-title', 'Select a company', 2),
-      createTextNode(
-        'list-company-uid',
-        'Select a company from the Acquisition list.',
-        'bodySmall',
-      ),
+      companyHeader(),
       {
-        id: 'list-company-overview',
-        type: 'Card',
-        props: { title: 'Overview', description: 'Persisted company master data.' },
+        id: 'list-detail-grid',
+        type: 'Grid',
+        props: { cols: 2, minItemWidth: 320, gap: 'm' },
         children: [
           {
-            id: 'list-company-mark',
-            type: 'Image',
-            props: {
-              source: { mediaId: 'company-placeholder' },
-              alt: 'Neutral company placeholder',
-              width: 48,
-              height: 48,
-              radius: 'm',
-            },
+            id: 'list-detail-left',
+            type: 'View',
+            props: { gap: 'm' },
+            children: [
+              {
+                id: 'list-company-overview',
+                type: 'Card',
+                props: { title: 'Company Basics' },
+                children: [
+                  { id: 'list-company-basics', type: 'DescriptionList', props: { items: [] } },
+                ],
+              },
+              contactsCard(),
+            ],
           },
-          createTextNode('list-company-name', '', 'body'),
-          createTextNode('list-company-seat', '', 'bodySmall'),
-          createTextNode('list-company-legal-form', '', 'bodySmall'),
-        ],
-      },
-      {
-        id: 'list-company-actions',
-        type: 'View',
-        props: { direction: 'row', wrap: 'wrap', gap: 's', accessibilityLabel: 'Company actions' },
-        children: [
-          { id: 'list-website-link', type: 'Link', props: { children: 'Website', href: '' } },
           {
-            id: 'list-remove',
-            type: 'Button',
-            props: { children: 'Remove from list', variant: 'outline' },
+            id: 'list-detail-right',
+            type: 'View',
+            props: { gap: 'm' },
+            children: [activitiesCard(), workflowCard()],
           },
-          createTextNode('list-remove-status', '', 'bodySmall'),
         ],
       },
-      workflowCard(),
-      contactsCard(),
-      activitiesCard(),
     ],
   };
 }
@@ -621,7 +800,14 @@ function companyRow(): UiNode {
       },
       createTextNode('list-company-row-status', '', 'bodySmall'),
       createTextNode('list-company-row-follow-up', '', 'bodySmall'),
-      { id: 'list-company-row-website', type: 'Link', props: { children: 'Website', href: '' } },
+      {
+        id: 'list-company-row-website',
+        type: 'Link',
+        props: { children: '', href: '' },
+        slots: {
+          trailing: [createAcquisitionIconNode('list-company-row-website-icon', 'open-outline')],
+        },
+      },
     ],
   };
 }
@@ -638,7 +824,7 @@ function masterPane(): UiNode {
         type: 'View',
         props: { direction: 'row', justify: 'space-between', align: 'baseline' },
         children: [
-          createHeadingNode('list-heading', 'Acquisition list', 2),
+          createHeadingNode('list-heading', 'Acquisition List', 2),
           createTextNode('list-count', '0', 'bodySmall'),
         ],
       },
@@ -670,6 +856,24 @@ function listRows(): BindingExpression {
   return { capability: OPERATION.companyList, result: SLOT.companies, path: 'data' };
 }
 
+/*** Label the number of persisted companies. */
+function companyCountLabel(): BindingExpression {
+  const count: BindingExpression = { kind: 'transform', value: listRows(), transforms: ['length'] };
+  return {
+    kind: 'fallback',
+    value: {
+      kind: 'lookup',
+      source: count,
+      cases: [{ key: 1, value: literal('1 company') }],
+      fallback: {
+        kind: 'string',
+        parts: [{ kind: 'transform', value: count, transforms: ['string'] }, literal(' companies')],
+      },
+    },
+    fallback: literal('0 companies'),
+  };
+}
+
 /*** Create the Acquisition List screen. */
 function createScreen(): ScreenSpec {
   return {
@@ -695,7 +899,38 @@ function createScreen(): ScreenSpec {
           type: 'AppBar',
           slots: {
             branding: [createHeadingNode('acquisition-list-app-bar-brand', 'Ankhorage Flow', 2)],
+            actions: [createAcquisitionSignOutNode('acquisition-list-sign-out')],
           },
+        },
+        {
+          id: 'list-page-header',
+          type: 'View',
+          props: { direction: 'row', align: 'center', gap: 'm', p: 'm' },
+          children: [
+            {
+              id: 'list-page-mark',
+              type: 'Icon',
+              props: {
+                source: { mediaId: 'acquisition-target' },
+                accessibilityLabel: 'Acquisition',
+                color: 'primary',
+                size: 40,
+              },
+            },
+            {
+              id: 'list-page-heading',
+              type: 'View',
+              props: { flex: 1, gap: 'xxs' },
+              children: [
+                createHeadingNode('list-page-title', 'Acquisition', 1),
+                createTextNode(
+                  'list-page-lead',
+                  'Manage your acquisition list and record call results.',
+                  'lead',
+                ),
+              ],
+            },
+          ],
         },
         {
           id: 'acquisition-list-master-detail',
@@ -720,11 +955,7 @@ function createCompanyBindings(): ComponentDataBindingRegistry {
   ];
 
   return {
-    'list-count': textBinding('list-count', 'Text', {
-      kind: 'fallback',
-      value: { kind: 'transform', value: listRows(), transforms: ['length'] },
-      fallback: literal('0'),
-    }),
+    'list-count': textBinding('list-count', 'Text', companyCountLabel()),
     'list-company-row': {
       componentId: 'list-company-row',
       componentType: 'View',
@@ -755,6 +986,7 @@ function createCompanyBindings(): ComponentDataBindingRegistry {
     'list-company-row-website': linkBinding(
       'list-company-row-website',
       itemField('company', 'website'),
+      'No website',
     ),
     'acquisition-list-master-detail': {
       componentId: 'acquisition-list-master-detail',
@@ -773,25 +1005,25 @@ function createCompanyBindings(): ComponentDataBindingRegistry {
     }),
     'list-company-uid': textBinding('list-company-uid', 'Text', {
       kind: 'fallback',
-      value: recordField('uid'),
+      value: { kind: 'string', parts: [literal('UID: '), recordField('uid')] },
       fallback: literal('Select a company from the Acquisition list.'),
     }),
-    'list-company-name': textBinding('list-company-name', 'Text', {
-      kind: 'fallback',
-      value: recordField('name'),
-      fallback: literal('Company name unavailable.'),
-    }),
-    'list-company-seat': textBinding('list-company-seat', 'Text', {
-      kind: 'fallback',
-      value: recordField('legal_seat'),
-      fallback: literal('Legal seat unavailable.'),
-    }),
-    'list-company-legal-form': textBinding('list-company-legal-form', 'Text', {
-      kind: 'fallback',
-      value: recordField('legal_form'),
-      fallback: literal('Legal form unavailable.'),
-    }),
-    'list-website-link': linkBinding('list-website-link', recordField('website')),
+    'list-company-seat': textBinding(
+      'list-company-seat',
+      'Text',
+      displayText(recordField('legal_seat'), 'Legal seat unavailable.'),
+    ),
+    'list-company-status': {
+      componentId: 'list-company-status',
+      componentType: 'Badge',
+      props: { children: { value: companyStatusLabel(recordField('status')) } },
+    },
+    'list-company-basics': {
+      componentId: 'list-company-basics',
+      componentType: 'DescriptionList',
+      props: { items: { value: companyBasicsItems() } },
+    },
+    'list-website-link': linkBinding('list-website-link', recordField('website'), 'No website'),
     'list-status-select': draftChoice(
       'list-status-select',
       'Select',
@@ -809,9 +1041,9 @@ function createCompanyBindings(): ComponentDataBindingRegistry {
     ),
     'list-call-outcome': draftChoice(
       'list-call-outcome',
-      'RadioGroup',
+      'SegmentedControl',
       'draft.callOutcome',
-      'radioGroup.valueChange',
+      'segmentedControl.valueChange',
       'call_outcome',
     ),
     'list-website-input': draftInput('list-website-input', 'draft.website', 'website'),
@@ -880,10 +1112,18 @@ function createRecordBindings(): ComponentDataBindingRegistry {
   return {
     'list-contact-name': itemText('list-contact-name', 'contact', 'name'),
     'list-contact-role': itemText('list-contact-role', 'contact', 'role'),
-    'list-contact-email': itemText('list-contact-email', 'contact', 'email'),
-    'list-contact-phone': itemText('list-contact-phone', 'contact', 'phone'),
-    'list-contact-call': linkBinding('list-contact-call', itemField('contact', 'phone'), 'tel:'),
-    'list-contact-mail': linkBinding('list-contact-mail', itemField('contact', 'email'), 'mailto:'),
+    'list-contact-call': linkBinding(
+      'list-contact-call',
+      itemField('contact', 'phone'),
+      'No phone',
+      'tel:',
+    ),
+    'list-contact-mail': linkBinding(
+      'list-contact-mail',
+      itemField('contact', 'email'),
+      'No email',
+      'mailto:',
+    ),
     'list-contact-name-input': draftInput('list-contact-name-input', 'contactDraft.name'),
     'list-contact-role-input': draftInput('list-contact-role-input', 'contactDraft.role'),
     'list-contact-email-input': draftInput('list-contact-email-input', 'contactDraft.email'),
@@ -1034,6 +1274,7 @@ export default function createAcquisitionListScreen(): {
 } {
   return {
     bindings: {
+      'acquisition-list-sign-out': createAcquisitionSignOutBinding('acquisition-list-sign-out'),
       ...createCompanyBindings(),
       ...createRecordBindings(),
       ...createZefixAddBindings(),

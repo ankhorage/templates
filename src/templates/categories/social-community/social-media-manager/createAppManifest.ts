@@ -1111,7 +1111,7 @@ const UNKNOWN_PROVENANCE_DESCRIPTION =
 /** The released trusted-host protocol of local development fixtures. */
 const LOCAL_FIXTURE_AUTHORIZATION_URL = 'local-fixture://social-manager/authorize/';
 const SIGNATURE_SEPARATOR = '\u001f';
-const EMPTY_SIGNATURE = SIGNATURE_SEPARATOR.repeat(4);
+const EMPTY_SIGNATURE = `${SIGNATURE_SEPARATOR.repeat(4)}0`;
 const DRAFT_WRITES = ['projects.social.drafts.create', 'projects.social.drafts.update'] as const;
 
 /*** Name the Runtime result slots that connect host responses to later workspace actions. */
@@ -1375,7 +1375,14 @@ function workspaceAppBar(
     },
     slots: {
       branding: [inverted ? brandMark(`${id}-brand-mark`) : workspaceIcon(`${id}-icon`)],
-      ...(actions.length === 0 ? {} : { actions: [...actions] }),
+      actions: [
+        ...actions,
+        {
+          id: 'social-manager-sign-out',
+          type: 'Button',
+          props: { children: 'Sign out', variant: 'ghost' },
+        },
+      ],
     },
   };
 }
@@ -1907,30 +1914,136 @@ function draftContentInput(): BindingExpression {
       title: sessionValue('draft.title', ''),
       text: sessionValue('draft.text', ''),
       mediaIds,
-      destinations: {
-        kind: 'filter',
-        source: {
-          kind: 'array',
-          items: [
-            {
-              kind: 'object',
-              fields: {
-                connectionId: stateValue('draft.connectionId'),
-                targetId: stateValue('draft.targetId'),
-                text: sessionValue('draft.text', ''),
-                mediaIds,
-              },
-            },
-          ],
-        },
-        rules: [],
-        existence: [
-          { operator: 'exists', path: 'connectionId' },
-          { operator: 'exists', path: 'targetId' },
-        ],
-      },
+      destinations: sessionValue('draft.selectedDestinations', []),
     },
   };
+}
+
+/*** Read the persisted destination records in their publication order. */
+function selectedDestinations(): BindingExpression {
+  return sessionValue('draft.selectedDestinations', []);
+}
+
+/*** Read the index of the repeated destination control. */
+function repeatedIndex(): BindingExpression {
+  return { capability: 'context.runtime.repeat.index' as Capability['id'] };
+}
+
+/*** Apply a released indexed operation without changing other destination records. */
+function destinationAt(
+  operation: 'edit' | 'remove' | 'select',
+  index: BindingExpression,
+  fields?: Record<string, BindingExpression>,
+): BindingExpression {
+  return {
+    kind: 'arrayItem',
+    source: selectedDestinations(),
+    index,
+    operation,
+    ...(fields === undefined ? {} : { fields }),
+  };
+}
+
+/*** Append one destination through Runtime's atomic state update. */
+function appendDestination(value: BindingExpression, when?: BindingCondition): EventBinding {
+  return {
+    target: {
+      capability: 'state.update',
+      input: {
+        path: literal(`${STATE_PREFIX}.draft.selectedDestinations`),
+        update: { kind: 'object', fields: { kind: literal('append'), value } },
+      },
+    },
+    ...(when === undefined ? {} : { when }),
+  };
+}
+
+/*** Replace fields only on the destination currently open in the editor. */
+function editActiveDestination(fields: Record<string, BindingExpression>): EventBinding {
+  return setState(
+    'draft.selectedDestinations',
+    destinationAt('edit', stateValue('draft.selectedIndex'), fields),
+    { source: stateValue('draft.selectedIndex'), operator: 'exists' },
+  );
+}
+
+/*** Add a distinct host destination and make its new index the editor selection. */
+function addDestination(
+  connectionId: BindingExpression,
+  targetId: BindingExpression,
+  when: BindingCondition,
+): readonly EventBinding[] {
+  return [
+    setState('draft.selectedIndex', countOf(selectedDestinations()), when),
+    setState('draft.connectionId', connectionId, when),
+    setState('draft.targetId', targetId, when),
+    deleteState('draft.savedSignature', when),
+    appendDestination(
+      {
+        kind: 'object',
+        fields: {
+          connectionId,
+          targetId,
+          text: sessionValue('draft.text', ''),
+          mediaIds: { kind: 'array', items: [stateValue('draft.mediaId')] },
+        },
+      },
+      when,
+    ),
+    ...autosaveDraft(),
+  ];
+}
+
+/*** Select the indexed saved destination without changing any other destination. */
+function selectDestination(): readonly EventBinding[] {
+  const mediaId = itemValue('mediaIds.0');
+  const mediaUrl = slotValue('projects.social.media.content', SLOTS.selectedMediaContent, 'url');
+  return afterDraftSaved([
+    setState('draft.selectedIndex', repeatedIndex()),
+    setState('draft.connectionId', itemValue('connectionId')),
+    setState('draft.targetId', itemValue('targetId')),
+    setState('draft.text', itemValue('text')),
+    deleteState('draft.mediaId'),
+    setState('draft.mediaId', mediaId, { source: mediaId, operator: 'exists' }),
+    deleteState('content.selected-media'),
+    setState('draft.savedSignature', composerSignature()),
+    invoke(
+      'projects.social.media.content',
+      { mediaId },
+      {
+        result: SLOTS.selectedMediaContent,
+        when: { source: mediaId, operator: 'exists' },
+      },
+    ),
+    setState('content.selected-media', mediaUrl, whenAll({ mediaId, mediaUrl })),
+  ]);
+}
+
+/*** Remove one indexed destination and open the first survivor, if any. */
+function removeDestination(): readonly EventBinding[] {
+  const first = (path: string) => stateValue(`draft.selectedDestinations.0.${path}`);
+  const hasFirst: BindingCondition = { source: first('connectionId'), operator: 'exists' };
+  const noFirst: BindingCondition = { source: first('connectionId'), operator: 'notExists' };
+  return [
+    ...afterDraftSaved([
+      setState('draft.selectedDestinations', destinationAt('remove', repeatedIndex())),
+      deleteState('draft.savedSignature'),
+      setState('draft.selectedIndex', literal(0), hasFirst),
+      deleteState('draft.selectedIndex', noFirst),
+      setState('draft.connectionId', first('connectionId'), hasFirst),
+      deleteState('draft.connectionId', noFirst),
+      setState('draft.targetId', first('targetId'), hasFirst),
+      deleteState('draft.targetId', noFirst),
+      setState('draft.text', first('text'), hasFirst),
+      deleteState('draft.mediaId'),
+      setState('draft.mediaId', first('mediaIds.0'), {
+        source: first('mediaIds.0'),
+        operator: 'exists',
+      }),
+      deleteState('content.selected-media'),
+    ]),
+    ...autosaveDraft(),
+  ];
 }
 
 /*** Keep one record only while every named value exists and every expected value matches exactly. */
@@ -1995,13 +2108,19 @@ function draftSignature(fields: {
 
 /*** Serialize the editable composer content so unsaved changes are detected from any screen. */
 function composerSignature(): BindingExpression {
-  return draftSignature({
-    title: stateValue('draft.title'),
-    text: stateValue('draft.text'),
-    mediaId: stateValue('draft.mediaId'),
-    connectionId: stateValue('draft.connectionId'),
-    targetId: stateValue('draft.targetId'),
-  });
+  return {
+    kind: 'string',
+    parts: [
+      draftSignature({
+        title: stateValue('draft.title'),
+        text: stateValue('draft.text'),
+        mediaId: stateValue('draft.mediaId'),
+        connectionId: stateValue('draft.connectionId'),
+        targetId: stateValue('draft.targetId'),
+      }),
+      countOf(sessionValue('draft.selectedDestinations', [])),
+    ],
+  };
 }
 
 /*** Read the draft identity of the current editor, empty before its first save. */
@@ -2013,7 +2132,13 @@ function currentDraftId(): BindingExpression {
 function revisionKey(): BindingExpression {
   return {
     kind: 'string',
-    parts: [stateValue('draft.id'), literal('@'), stateValue('draft.revision')],
+    parts: [
+      stateValue('draft.id'),
+      literal('@'),
+      stateValue('draft.revision'),
+      literal('@'),
+      stateValue('draft.selectedIndex'),
+    ],
   };
 }
 
@@ -2041,6 +2166,7 @@ function requestPrerequisites(mode?: 'later' | 'now'): {
     values: {
       connectionId: stateValue('draft.connectionId'),
       targetId: stateValue('draft.targetId'),
+      destinationIndex: stateValue('draft.selectedIndex'),
       ...(mode === undefined ? {} : { mode: sessionValue('publish.mode', 'later') }),
       ...(mode === 'later' ? localSchedule() : {}),
     },
@@ -2283,6 +2409,10 @@ function resetComposer(): readonly EventBinding[] {
     deleteState('draft.mediaId'),
     deleteState('draft.connectionId'),
     deleteState('draft.targetId'),
+    deleteState('draft.browseConnectionId'),
+    deleteState('draft.selectedDestinations'),
+    deleteState('draft.selectedIndex'),
+    deleteState('draft.activeDestination'),
     deleteState('draft.destinations'),
     deleteState('content.selected-media'),
     deleteState('schedule.date'),
@@ -2348,16 +2478,42 @@ function commitDraftWrite(
     operator: 'eq',
     value: literal(true),
   };
-  const signature = draftSignature({
-    title: read('content.title'),
-    text: read('content.text'),
-    mediaId: read('content.mediaIds.0'),
-    connectionId: read('content.destinations.0.connectionId'),
-    targetId: read('content.destinations.0.targetId'),
-  });
+  const signature: BindingExpression = {
+    kind: 'string',
+    parts: [
+      draftSignature({
+        title: read('content.title'),
+        text: read('content.text'),
+        mediaId: read('content.mediaIds.0'),
+        connectionId: stateValue('draft.connectionId'),
+        targetId: stateValue('draft.targetId'),
+      }),
+      countOf(read('content.destinations')),
+    ],
+  };
+  const selectionInResponse: BindingExpression = {
+    kind: 'lookup',
+    source: countOf(selectedDestinations()),
+    cases: [{ key: 0, value: literal(true) }],
+    fallback: hasRecords({
+      kind: 'filter',
+      source: read('content.destinations'),
+      rules: [
+        { path: 'connectionId', value: stateValue('draft.connectionId') },
+        { path: 'targetId', value: stateValue('draft.targetId') },
+      ],
+    }),
+  };
   return [
     setState('draft.commit', literal(true), owned),
-    setState('draft.savedSignature', signature, when),
+    setState(
+      'draft.savedSignature',
+      signature,
+      whenAll(
+        { committed: stateValue('draft.commit'), selected: selectionInResponse },
+        { committed: literal(true), selected: literal(true) },
+      ),
+    ),
     setState('draft.revision', read('revision'), when),
     ...(creates
       ? [setState('content.editorMode', literal('draft'), when), setState('draft.id', id, when)]
@@ -2561,6 +2717,10 @@ function clearDeletedDraft(when: BindingCondition): readonly EventBinding[] {
       'draft.mediaId',
       'draft.connectionId',
       'draft.targetId',
+      'draft.browseConnectionId',
+      'draft.selectedDestinations',
+      'draft.selectedIndex',
+      'draft.activeDestination',
       'draft.destinations',
       'draft.deleteRequestId',
       'content.selected-media',
@@ -2607,7 +2767,7 @@ function savedDraftSelection(): Record<string, BindingExpression | BindingValue>
   return {
     draftId: stateValue('draft.id'),
     revision: stateValue('draft.revision'),
-    destinationIndex: 0,
+    destinationIndex: stateValue('draft.selectedIndex'),
   };
 }
 
@@ -3429,6 +3589,9 @@ function openComposerWithSelectedMedia(): readonly EventBinding[] {
   return [
     deleteState('content.selected-media'),
     setState('draft.mediaId', stateValue('library.selectedMediaId')),
+    editActiveDestination({
+      mediaIds: { kind: 'array', items: [stateValue('library.selectedMediaId')] },
+    }),
     setState('content.selected-media', stateValue('library.previewUrl')),
     setState('content.activePane', literal('detail')),
     navigateTo('/content'),
@@ -3747,7 +3910,7 @@ function selectCalendarPost(runId: BindingExpression): readonly EventBinding[] {
       { draftId: stateValue('content.pendingRow.0.draftId') },
       { result: SLOTS.draft, when: editable },
     ),
-    ...restoreDraft(readDraft),
+    ...restoreDraft(readDraft, stateValue('content.pendingRow.0.destinationIndex')),
     setState('calendar.editorRunId', runId, readDraft),
     setState('publication.runId', runId, readDraft),
     setState('publication.status', stateValue('content.pendingRow.0.status'), readDraft),
@@ -3841,6 +4004,10 @@ function clearDraftValues(when: BindingCondition): readonly EventBinding[] {
     'draft.mediaId',
     'draft.connectionId',
     'draft.targetId',
+    'draft.browseConnectionId',
+    'draft.selectedDestinations',
+    'draft.selectedIndex',
+    'draft.activeDestination',
     'draft.destinations',
     'content.selected-media',
     'schedule.date',
@@ -3850,14 +4017,33 @@ function clearDraftValues(when: BindingCondition): readonly EventBinding[] {
 }
 
 /*** Restore the fields, media, and destination of one successfully read draft revision. */
-function restoreDraft(readDraft: BindingCondition): readonly EventBinding[] {
+function restoreDraft(
+  readDraft: BindingCondition,
+  destinationIndex: BindingExpression = literal(0),
+): readonly EventBinding[] {
   const read = (path: string): BindingExpression =>
     slotValue('projects.social.drafts.read', SLOTS.draft, path);
   const id = read('id');
   const restore = (statePath: string, path: string): EventBinding =>
     setState(statePath, read(path), whenAll({ id, value: read(path) }));
-  const hasMedia = whenAll({ id, mediaId: read('content.mediaIds.0') });
   const mediaUrl = slotValue('projects.social.media.content', SLOTS.selectedMediaContent, 'url');
+  const destination: BindingExpression = {
+    kind: 'arrayItem',
+    source: read('content.destinations'),
+    index: destinationIndex,
+    operation: 'select',
+  };
+  const text: BindingExpression = {
+    kind: 'fallback',
+    value: stateValue('draft.activeDestination.text'),
+    fallback: read('content.text'),
+  };
+  const mediaId: BindingExpression = {
+    kind: 'fallback',
+    value: stateValue('draft.activeDestination.mediaIds.0'),
+    fallback: read('content.mediaIds.0'),
+  };
+  const hasMedia = whenAll({ id, mediaId });
   return [
     ...clearDraftValues(readDraft),
     deleteState('calendar.editorRunId', readDraft),
@@ -3866,19 +4052,39 @@ function restoreDraft(readDraft: BindingCondition): readonly EventBinding[] {
     setState('content.editorMode', literal('draft'), readDraft),
     restore('draft.revision', 'revision'),
     restore('draft.title', 'content.title'),
-    restore('draft.text', 'content.text'),
-    restore('draft.mediaId', 'content.mediaIds.0'),
-    restore('draft.connectionId', 'content.destinations.0.connectionId'),
-    restore('draft.targetId', 'content.destinations.0.targetId'),
+    restore('draft.selectedDestinations', 'content.destinations'),
+    setState('draft.activeDestination', destination, whenAll({ id, destination })),
+    setState('draft.text', text, whenAll({ id, text })),
+    setState('draft.mediaId', mediaId, whenAll({ id, mediaId })),
+    setState(
+      'draft.connectionId',
+      stateValue('draft.activeDestination.connectionId'),
+      whenAll({ id, connectionId: stateValue('draft.activeDestination.connectionId') }),
+    ),
+    setState(
+      'draft.targetId',
+      stateValue('draft.activeDestination.targetId'),
+      whenAll({ id, targetId: stateValue('draft.activeDestination.targetId') }),
+    ),
+    setState(
+      'draft.browseConnectionId',
+      stateValue('draft.activeDestination.connectionId'),
+      whenAll({ id, connectionId: stateValue('draft.activeDestination.connectionId') }),
+    ),
+    setState(
+      'draft.selectedIndex',
+      destinationIndex,
+      whenAll({ id, destination: stateValue('draft.activeDestination') }),
+    ),
     setState('draft.savedSignature', composerSignature(), readDraft),
     setState('content.activePane', literal('detail'), readDraft),
     ...loadDestinations(
-      read('content.destinations.0.connectionId'),
-      whenAll({ id, connectionId: read('content.destinations.0.connectionId') }),
+      stateValue('draft.activeDestination.connectionId'),
+      whenAll({ id, connectionId: stateValue('draft.activeDestination.connectionId') }),
     ),
     invoke(
       'projects.social.media.content',
-      { mediaId: read('content.mediaIds.0') },
+      { mediaId },
       { result: SLOTS.selectedMediaContent, when: hasMedia },
     ),
     setState(
@@ -4455,12 +4661,29 @@ function composerColumn(): UiNode {
               source: {
                 kind: 'filter',
                 source: withFallback(stateValue('draft.destinations'), []),
-                rules: [{ path: 'target.connectionId', value: stateValue('draft.connectionId') }],
+                rules: [
+                  { path: 'target.connectionId', value: stateValue('draft.browseConnectionId') },
+                ],
               },
               itemAlias: 'item',
               keyPath: 'target.targetId',
             },
             children: [composerChoice('composer-destination-choice', 'Destination')],
+          },
+        ]),
+        field('composer-selected-destinations-field', 'Selected destinations', [
+          {
+            id: 'composer-selected-destinations',
+            type: 'FlatList',
+            props: { horizontal: true, emptyText: 'No destinations selected yet.' },
+            repeat: {
+              source: selectedDestinations(),
+              itemAlias: 'item',
+            },
+            children: [
+              composerChoice('composer-selected-destination-choice', 'Destination'),
+              action('composer-remove-destination', 'Remove', { variant: 'ghost' }),
+            ],
           },
         ]),
       ]),
@@ -4943,6 +5166,7 @@ function composerUpload(): readonly EventBinding[] {
       { result: SLOTS.upload },
     ),
     setState('draft.mediaId', mediaId, uploaded),
+    editActiveDestination({ mediaIds: { kind: 'array', items: [mediaId] } }),
     deleteState('content.selected-media', uploaded),
     ...refreshMedia().map((event) => ({ ...event, when: uploaded })),
     invoke(
@@ -6014,6 +6238,90 @@ function publishedRows(): BindingExpression {
 
 /*** Bind every workspace control to released Runtime events and trusted-host operations. */
 const bindings: ComponentDataBindingRegistry = {
+  'sign-in-form': {
+    componentId: 'sign-in-form',
+    componentType: 'SignInForm',
+    events: {
+      signUp: [
+        { target: { capability: 'navigator.navigate', input: { route: literal('/sign-up') } } },
+      ],
+      submit: [
+        {
+          target: {
+            capability: 'auth.signIn',
+            input: {
+              identifier: {
+                kind: 'object',
+                fields: {
+                  kind: { capability: 'signInForm.submit', path: 'payload.identifierKind' },
+                  value: { capability: 'signInForm.submit', path: 'payload.identifier' },
+                },
+              },
+              password: { capability: 'signInForm.submit', path: 'payload.secret' },
+            },
+            result: 'social-manager.auth.signIn',
+          },
+        },
+        {
+          target: { capability: 'navigator.navigate', input: { route: literal('/onboarding') } },
+          when: {
+            source: { capability: 'auth.signIn', result: 'social-manager.auth.signIn' },
+            operator: 'exists',
+          },
+        },
+      ],
+    },
+  },
+  'sign-up-form': {
+    componentId: 'sign-up-form',
+    componentType: 'SignUpForm',
+    events: {
+      signIn: [
+        { target: { capability: 'navigator.navigate', input: { route: literal('/sign-in') } } },
+      ],
+      submit: [
+        {
+          target: {
+            capability: 'auth.signUp',
+            input: {
+              identifier: {
+                kind: 'object',
+                fields: {
+                  kind: literal('email'),
+                  value: { capability: 'signUpForm.submit', path: 'payload.values.email' },
+                },
+              },
+              password: { capability: 'signUpForm.submit', path: 'payload.values.password' },
+            },
+            result: 'social-manager.auth.signUp',
+          },
+        },
+        {
+          target: { capability: 'navigator.navigate', input: { route: literal('/onboarding') } },
+          when: {
+            source: { capability: 'auth.signUp', result: 'social-manager.auth.signUp' },
+            operator: 'exists',
+          },
+        },
+      ],
+    },
+  },
+  'social-manager-sign-out': {
+    componentId: 'social-manager-sign-out',
+    componentType: 'Button',
+    events: {
+      press: [
+        { target: { capability: 'auth.signOut', result: 'social-manager.auth.signOut' } },
+        {
+          target: { capability: 'navigator.navigate', input: { route: literal('/sign-in') } },
+          when: {
+            source: { capability: 'auth.signOut', result: 'social-manager.auth.signOut' },
+            operator: 'exists',
+          },
+        },
+      ],
+    },
+  },
   ...connectionControlBindings('channels', 'channels-connect', 'channels.provider'),
   ...channelManagementBindings(),
   'onboarding-continue': navigate('onboarding-continue', 'Button', '/calendar'),
@@ -6554,8 +6862,8 @@ const bindings: ComponentDataBindingRegistry = {
       '',
     ),
   ),
-  'composer-caption': withAutosave(
-    setSessionValue(
+  'composer-caption': withAutosave({
+    ...setSessionValue(
       'composer-caption',
       'TextInput',
       'changeText',
@@ -6564,7 +6872,18 @@ const bindings: ComponentDataBindingRegistry = {
       'draft.text',
       '',
     ),
-  ),
+    events: {
+      changeText: [
+        setState('draft.text', {
+          capability: 'textInput.changeText' as Capability['id'],
+          path: 'payload.value',
+        }),
+        editActiveDestination({
+          text: { capability: 'textInput.changeText' as Capability['id'], path: 'payload.value' },
+        }),
+      ],
+    },
+  }),
   'schedule-date': setSessionValue(
     'schedule-date',
     'DatePicker',
@@ -6599,29 +6918,31 @@ const bindings: ComponentDataBindingRegistry = {
     props: {
       children: { value: connectionChoiceLabel() },
       leadingIcon: { value: providerButtonIcon(itemValue('provider')) },
-      variant: { value: choiceVariant(isSelected('connectionId', `draft.connectionId`)) },
+      variant: { value: choiceVariant(isSelected('connectionId', 'draft.browseConnectionId')) },
     },
     events: {
       press: [
-        setState('draft.connectionId', itemValue('connectionId')),
-        deleteState('draft.targetId'),
+        setState('draft.browseConnectionId', itemValue('connectionId')),
         ...loadDestinations(itemValue('connectionId')),
-        setState(
-          'draft.targetId',
+        ...addDestination(
+          itemValue('connectionId'),
           slotValue(
             'projects.social.connections.destinations.list',
             SLOTS.destinations,
             '0.target.targetId',
           ),
-          whenAll({
-            targetId: slotValue(
-              'projects.social.connections.destinations.list',
-              SLOTS.destinations,
-              '0.target.targetId',
-            ),
-          }),
+          whenAll(
+            {
+              first: slotValue(
+                'projects.social.connections.destinations.list',
+                SLOTS.destinations,
+                '0.target.targetId',
+              ),
+              count: countOf(selectedDestinations()),
+            },
+            { count: literal(0) },
+          ),
         ),
-        ...autosaveDraft(),
       ],
     },
   },
@@ -6630,12 +6951,65 @@ const bindings: ComponentDataBindingRegistry = {
     componentType: 'Button',
     props: {
       children: { value: itemValue('target.accountId') },
-      variant: { value: choiceVariant(isSelected('target.targetId', 'draft.targetId')) },
+      variant: {
+        value: choiceVariant(
+          matched(
+            matchingRecords(
+              {
+                connectionId: itemValue('target.connectionId'),
+                targetId: itemValue('target.targetId'),
+              },
+              {
+                connectionId: stateValue('draft.connectionId'),
+                targetId: stateValue('draft.targetId'),
+              },
+            ),
+            literal(true),
+            literal(false),
+          ),
+        ),
+      },
     },
     events: {
-      press: [setState('draft.targetId', itemValue('target.targetId')), ...autosaveDraft()],
+      press: addDestination(itemValue('target.connectionId'), itemValue('target.targetId'), {
+        source: countOf({
+          kind: 'filter',
+          source: selectedDestinations(),
+          rules: [
+            { path: 'connectionId', value: itemValue('target.connectionId') },
+            { path: 'targetId', value: itemValue('target.targetId') },
+          ],
+        }),
+        operator: 'eq',
+        value: literal(0),
+      }),
     },
   },
+  'composer-selected-destination-choice': {
+    componentId: 'composer-selected-destination-choice',
+    componentType: 'Button',
+    props: {
+      children: { value: itemValue('targetId') },
+      variant: {
+        value: choiceVariant(
+          matched(
+            matchingRecords(
+              { index: repeatedIndex() },
+              { index: stateValue('draft.selectedIndex') },
+            ),
+            literal(true),
+            literal(false),
+          ),
+        ),
+      },
+    },
+    events: { press: selectDestination() },
+  },
+  'composer-remove-destination': pressBinding(
+    'composer-remove-destination',
+    'Button',
+    removeDestination(),
+  ),
   'composer-draft-status': {
     componentId: 'composer-draft-status',
     componentType: 'Badge',
@@ -6715,6 +7089,7 @@ const bindings: ComponentDataBindingRegistry = {
   'composer-choose-media': navigate('composer-choose-media', 'Button', '/library'),
   'composer-remove-media': pressBinding('composer-remove-media', 'Button', [
     deleteState('draft.mediaId'),
+    editActiveDestination({ mediaIds: literal([]) }),
     deleteState('content.selected-media'),
     ...autosaveDraft(),
   ]),
@@ -7890,9 +8265,10 @@ const manifest = {
   splashScreen: { backgroundColor: '#F7F4FF', dark: { backgroundColor: '#241334' } },
   infra: {
     ...createLocalInfra({
-      signInRoute: '/onboarding',
-      signUpRoute: '/onboarding',
-      postSignInRoute: '/calendar',
+      signInRoute: '/sign-in',
+      signUpRoute: '/sign-up',
+      signOutRoute: '/sign-in',
+      postSignInRoute: '/onboarding',
     }),
     apis: { 'social-manager': createSocialManagerApi() },
   },
@@ -7902,11 +8278,12 @@ const manifest = {
     type: 'stack',
     implementation: 'native',
     options: { headerShown: false },
-    initialRouteName: 'onboarding',
+    initialRouteName: '(workspace)',
     routes: [
-      { name: 'onboarding', path: '/onboarding', screenId: 'onboarding' },
+      { name: 'sign-in', path: '/sign-in', screenId: 'sign-in' },
       {
         name: '(workspace)',
+        guards: ['authenticated'],
         navigator: {
           type: 'tabs',
           implementation: 'headless',
@@ -8009,9 +8386,67 @@ const manifest = {
         screenId: 'automation',
         stackOptions: { headerShown: false, title: 'Automation' },
       },
+      { name: 'sign-up', path: '/sign-up', screenId: 'sign-up' },
+      {
+        name: 'onboarding',
+        path: '/onboarding',
+        screenId: 'onboarding',
+        guards: ['authenticated'],
+      },
     ],
   },
   screens: {
+    'sign-in': {
+      id: 'sign-in',
+      name: 'Sign in',
+      title: 'Sign in',
+      description: 'Sign in to Social Media Manager.',
+      root: {
+        id: 'sign-in-root',
+        type: 'Screen',
+        props: { width: 'narrow', scroll: true },
+        children: [
+          createHeadingNode('sign-in-title', 'Welcome back', 1),
+          {
+            id: 'sign-in-form',
+            type: 'SignInForm',
+            props: {
+              identifiers: ['email'],
+              identifierLabel: 'Email',
+              secretLabel: 'Password',
+              submitLabel: 'Sign in',
+              signUpLabel: 'Create account',
+            },
+          },
+        ],
+      },
+    },
+    'sign-up': {
+      id: 'sign-up',
+      name: 'Create account',
+      title: 'Create account',
+      description: 'Create a Social Media Manager account.',
+      root: {
+        id: 'sign-up-root',
+        type: 'Screen',
+        props: { width: 'narrow', scroll: true },
+        children: [
+          createHeadingNode('sign-up-title', 'Create your account', 1),
+          {
+            id: 'sign-up-form',
+            type: 'SignUpForm',
+            props: {
+              fields: [
+                { name: 'email', label: 'Email', type: 'email', required: true },
+                { name: 'password', label: 'Password', type: 'password', required: true },
+              ],
+              submitLabel: 'Create account',
+              signInLabel: 'Sign in',
+            },
+          },
+        ],
+      },
+    },
     channels: channelsScreen(),
     onboarding: {
       id: 'onboarding',

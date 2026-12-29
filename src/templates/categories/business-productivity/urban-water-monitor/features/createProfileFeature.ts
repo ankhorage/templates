@@ -4,6 +4,7 @@ import type {
   ScreenRegistry,
   UiNode,
 } from '@ankhorage/contracts';
+import type { AuthFlowConfig } from '@ankhorage/contracts/auth';
 
 import { createBinding } from '../utils/createBinding.js';
 import { createDetailHeader } from '../utils/createDetailHeader.js';
@@ -19,14 +20,20 @@ import { readState } from '../utils/readState.js';
 
 const ENTRIES = [
   {
+    id: 'profile-project-access',
+    label: 'Project access',
+    icon: 'reports',
+    route: '/profile/project-access',
+  },
+  {
     id: 'profile-official-sources',
     label: 'Official data sources',
     icon: 'reports',
     route: '/data/official',
   },
-  { id: 'profile-reports', label: 'My Reports', icon: 'reports', route: '/profile/reports' },
-  { id: 'profile-saved', label: 'Saved Locations', icon: 'pin', route: '/profile/locations' },
-  { id: 'profile-events', label: 'My Events', icon: 'calendar', route: '/events' },
+  { id: 'profile-reports', label: 'Reports', icon: 'reports', route: '/profile/reports' },
+  { id: 'profile-saved', label: 'Demo Locations', icon: 'pin', route: '/profile/locations' },
+  { id: 'profile-events', label: 'Events', icon: 'calendar', route: '/events' },
   { id: 'profile-campaigns', label: 'Campaigns', icon: 'campaigns', route: '/campaigns' },
   { id: 'profile-data', label: 'Data sources', icon: 'reports', route: '/data' },
   { id: 'profile-monitoring', label: 'Event monitoring', icon: 'calendar', route: '/monitoring' },
@@ -48,17 +55,16 @@ const ENTRIES = [
   { id: 'profile-about', label: 'About', icon: 'about', route: '/profile/about' },
 ] as const;
 
-const COUNTERS = [
-  { id: 'profile-reports-summary', value: '12', label: 'Reports' },
-  { id: 'profile-events-summary', value: '8', label: 'Events' },
-  { id: 'profile-campaigns-summary', value: '3', label: 'Campaigns' },
-] as const;
-
 /*** Build the profile, its settings list and every destination that list opens. */
-export function createProfileFeature(): {
+export function createProfileFeature(flow: AuthFlowConfig): {
   readonly screens: ScreenRegistry;
   readonly bindings: ComponentDataBindingRegistry;
-  readonly routes: readonly { name: string; path: string; screenId: string }[];
+  readonly routes: readonly {
+    name: string;
+    path: string;
+    expoRouterPath: string;
+    screenId: string;
+  }[];
 } {
   const settings = createPressAction({
     type: 'IconButton',
@@ -66,29 +72,22 @@ export function createProfileFeature(): {
     props: { iconName: 'settings-outline', label: 'Open preferences', variant: 'ghost' },
     actions: [createNavigateAction('/profile/preferences')],
   });
-  const identity = createPressAction({
-    type: 'Pressable',
-    id: 'profile-identity',
-    props: { accessibilityLabel: 'Open preferences for Taylor Kim' },
-    actions: [createNavigateAction('/profile/preferences')],
-    children: [
-      createNode('View', 'profile-identity-row', { direction: 'row', align: 'center', gap: 'm' }, [
-        createNode('Avatar', 'profile-avatar', {
-          source: { mediaId: 'uwm-profile-taylor' },
-          name: 'Taylor Kim',
-          size: 'xl',
-          shape: 'circle',
-        }),
-        createNode('View', 'profile-identity-copy', { flex: 1 }, [
-          createNode('Heading', 'profile-name', { text: 'Taylor Kim', level: 2, size: 'h5' }),
-          createNode('Text', 'profile-role', {
-            text: 'City Volunteer · demo profile',
-            variant: 'bodySmall',
-            emphasis: 'muted',
-          }),
-        ]),
-        createChevron('profile-identity-chevron'),
-      ]),
+  const signOut = createPressAction({
+    type: 'Button',
+    id: 'profile-sign-out',
+    props: { children: 'Sign out', variant: 'outline' },
+    actions: [
+      { target: { capability: 'auth.signOut', result: 'uwm.auth.signOut' } },
+      {
+        target: {
+          capability: 'navigator.navigate',
+          input: { route: literal(`/${flow.signOutRoute}`) },
+        },
+        when: {
+          source: { capability: 'auth.signOut', result: 'uwm.auth.signOut' },
+          operator: 'exists',
+        },
+      },
     ],
   });
   const entries = ENTRIES.map((entry) =>
@@ -111,27 +110,20 @@ export function createProfileFeature(): {
   return {
     screens: {
       profile: createPage(
-        { id: 'profile', title: 'Profile', description: 'Identity, activity and settings.' },
+        { id: 'profile', title: 'More', description: 'Navigation and account actions.' },
         [
-          createHeader('profile', 'Profile', settings.node),
+          createHeader('profile', 'More', settings.node),
           createNode('Grid', 'profile-layout', { minItemWidth: 300, gap: 'm' }, [
             createNode('View', 'profile-overview', { gap: 'm' }, [
-              identity.node,
-              createNode('Grid', 'profile-counters', { cols: 3, gap: 's' }, [
-                ...COUNTERS.map((counter) =>
-                  createNode('View', counter.id, { align: 'center' }, [
-                    createNode('Heading', `${counter.id}-value`, {
-                      text: counter.value,
-                      level: 3,
-                      size: 'h4',
-                    }),
-                    createNode('Text', `${counter.id}-label`, {
-                      text: counter.label,
-                      variant: 'caption',
-                    }),
-                  ]),
-                ),
-              ]),
+              createNode('Text', 'profile-account-note', {
+                text: 'Account access is managed by your organisation.',
+                variant: 'bodySmall',
+              }),
+              signOut.node,
+              createNode('Text', 'profile-sign-out-status', {
+                text: 'Use Sign out to end your session.',
+                variant: 'caption',
+              }),
               createNode('Card', 'profile-callout', { tone: 'subtle', compact: true }, [
                 createNode(
                   'View',
@@ -167,7 +159,29 @@ export function createProfileFeature(): {
     bindings: Object.assign(
       {},
       settings.bindings,
-      identity.bindings,
+      signOut.bindings,
+      {
+        'profile-sign-out-status': {
+          componentId: 'profile-sign-out-status',
+          componentType: 'Text',
+          props: {
+            text: {
+              value: {
+                kind: 'lookup',
+                source: {
+                  capability: 'auth.signOut',
+                  result: 'uwm.auth.signOut',
+                  path: 'authenticated',
+                },
+                cases: [{ key: false, value: literal('Signed out.') }],
+                fallback: literal('Use Sign out to end your session.'),
+              },
+              loading: { state: 'loading', value: literal('Signing out…') },
+              error: { state: 'error', value: literal('Sign-out failed. Please try again.') },
+            },
+          },
+        },
+      },
       ...entries.map((entry) => entry.bindings),
       ...pages.map((page) => page.bindings),
     ),
@@ -181,6 +195,7 @@ export function createProfileFeature(): {
     ].map(([segment = '', screenId = '']) => ({
       name: screenId,
       path: `/profile/${segment}`,
+      expoRouterPath: `profile/${segment}`,
       screenId,
     })),
   };
@@ -219,7 +234,7 @@ function createListEntry(id: string, label: string, icon: string, route: string)
 
 /*** List reports returned by the declared internal report operation. */
 function createReportsPage() {
-  const header = createDetailHeader('profile-reports-page', 'My Reports', '/profile');
+  const header = createDetailHeader('profile-reports-page', 'Reports', '/profile');
   const results = createPressAction({
     type: 'Button',
     id: 'profile-reports-results',
@@ -240,7 +255,7 @@ function createReportsPage() {
       ...createPage(
         {
           id: 'profile-reports-page',
-          title: 'My Reports',
+          title: 'Reports',
           description: 'Reports returned by the configured internal data operation.',
         },
         [
@@ -316,7 +331,7 @@ function createReportsPage() {
 
 /*** Offer the saved demo sites as explicitly labelled demonstration shortcuts. */
 function createLocationsPage() {
-  const header = createDetailHeader('profile-locations', 'Saved Locations', '/profile');
+  const header = createDetailHeader('profile-locations', 'Demo Locations', '/profile');
   const sites = [
     ['riverside-park', 'Riverside Park'],
     ['canal-lock', 'Canal Lock'],
@@ -335,7 +350,7 @@ function createLocationsPage() {
     screen: createPage(
       {
         id: 'profile-locations',
-        title: 'Saved Locations',
+        title: 'Demo Locations',
         description: 'Explicit demonstration monitoring sites.',
       },
       [header.node, ...sites.map((site) => site.node)],

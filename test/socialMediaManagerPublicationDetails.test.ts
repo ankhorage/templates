@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 
 import type { BindingValue, UiNode } from '@ankhorage/contracts';
 
-import { createHost, draft, manifest, type } from './socialMediaManagerComposerHost';
+import { channel, createHost, draft, manifest, type } from './socialMediaManagerComposerHost';
 
 const runtime = await import('@ankhorage/runtime');
 const CALENDAR_SLOT = 'social-manager.projects.social.publications.calendar.list';
@@ -48,6 +48,7 @@ function calendarContentRow(status: string, approvalStatus = 'pending') {
     runId: 'run-2',
     draftId: 'draft-1',
     revision: 3,
+    destinationIndex: 0,
     status,
     approvalStatus,
     title: 'Pinned title',
@@ -207,18 +208,22 @@ test('Calendar publications can be explicitly deselected', async () => {
 });
 
 test.each([
-  ['calendar-schedule', 'pending', 'approved'],
-  ['scheduled-queue', 'waiting_for_approval', 'pending'],
+  ['calendar-schedule', 'pending', 'approved', 0],
+  ['scheduled-queue', 'waiting_for_approval', 'pending', 0],
+  ['calendar-schedule', 'pending', 'approved', 1],
 ] as const)(
   '%s opens an eligible host post in the shared autosaved composer',
-  async (componentId, status, approval) => {
-    const row = calendarContentRow(status, approval);
+  async (componentId, status, approval, destinationIndex) => {
+    const row = { ...calendarContentRow(status, approval), destinationIndex };
     const host = createHost({
       'drafts.read': draft({
         title: 'Pinned title',
         text: 'Original',
         mediaIds: [],
-        destinations: [],
+        destinations: [
+          { ...channel, text: 'Original', mediaIds: [] },
+          { ...channel, targetId: 'target-2', text: 'Second', mediaIds: [] },
+        ],
       }),
       'content.list': [row],
     });
@@ -235,7 +240,8 @@ test.each([
 
     expect(host.calls).toContainEqual({ operation: 'drafts.read', input: { draftId: 'draft-1' } });
     expect(host.read('draft.title')).toBe('Pinned title');
-    expect(host.read('draft.text')).toBe('Original');
+    expect(host.read('draft.text')).toBe(destinationIndex === 0 ? 'Original' : 'Second');
+    expect(host.read('draft.selectedIndex')).toBe(destinationIndex);
     expect(host.read('content.editorMode')).toBe('draft');
     expect(host.read('calendar.editorRunId')).toBe('run-2');
     expect(host.read('publication.status')).toBe(status);

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="900" viewBox="0 0 280 900" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Decorative violet sidebar waves">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#23194b"/>
+      <stop offset="0.45" stop-color="#261b4f"/>
+      <stop offset="0.66" stop-color="#32216f"/>
+      <stop offset="1" stop-color="#3a2580"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="290" cy="520" r="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7b3fca" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#7b3fca" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="upper" x1="90" y1="580" x2="200" y2="790" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8442e6"/>
+      <stop offset="0.18" stop-color="#592da6"/>
+      <stop offset="0.6" stop-color="#372278"/>
+      <stop offset="1" stop-color="#1b1145"/>
+    </linearGradient>
+    <linearGradient id="lower" x1="90" y1="715" x2="130" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8f4cf5"/>
+      <stop offset="0.14" stop-color="#7337d9"/>
+      <stop offset="0.55" stop-color="#3d2585"/>
+      <stop offset="1" stop-color="#1f1748"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h280v900H0Z"/>
+  <path fill="url(#glow)" d="M0 0h280v900H0Z"/>
+  <path fill="url(#upper)" d="M0 668C62 588 150 540 280 520v380H0Z"/>
+  <path fill="none" stroke="#a25bff" stroke-opacity="0.55" stroke-width="2" d="M0 668C62 588 150 540 280 520"/>
+  <path fill="url(#lower)" d="M0 718C92 708 196 726 280 768v132H0Z"/>
+  <path fill="none" stroke="#a866ff" stroke-opacity="0.6" stroke-width="2" d="M0 718C92 708 196 726 280 768"/>
+</svg>

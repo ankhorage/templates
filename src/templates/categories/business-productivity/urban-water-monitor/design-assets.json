@@ -293,16 +293,6 @@
       ]
     },
     {
-      "mediaId": "uwm-profile-taylor",
-      "role": "image",
-      "sourcePath": "assets/images/profile-taylor.png",
-      "targetPath": "assets/images/profile-taylor.png",
-      "contentType": "image/png",
-      "usages": [
-        "/screens/profile/root/children/1/children/0/children/0/children/0/children/0/props/source"
-      ]
-    },
-    {
       "mediaId": "uwm-icon-reports",
       "role": "icon",
       "sourcePath": "assets/images/svg/reports.svg",

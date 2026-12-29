@@ -40,6 +40,7 @@ export interface ScienceScreen {
 export interface ScienceRoute {
   readonly name: string;
   readonly path: string;
+  readonly expoRouterPath: string;
   readonly label: string;
   readonly screenId: string;
 }

@@ -52,7 +52,8 @@ test('Acquisition registers one portable draft manifest with its bundled design 
   expect(serializedAssets).toContain('"mediaId":"acquisition-target"');
   expect(serializedAssets).toContain('"mediaId":"company-placeholder"');
   expect(serializedAssets).toContain('"mediaId":"acquisition-flow-mark"');
-  expect(artifact.assets).toHaveLength(3);
+  expect(serializedAssets).toContain('"mediaId":"acquisition-sidebar-wave"');
+  expect(artifact.assets).toHaveLength(4);
   expect(artifact.assets.every((asset) => existsSync(asset.sourcePath))).toBe(true);
   expect(JSON.parse(JSON.stringify(manifest))).toEqual(manifest);
 });
@@ -82,7 +83,7 @@ test('Acquisition uses separate Neon development and production databases and Ne
       forgotPasswordRoute: 'forgot-password',
       postSignInRoute: '/',
       signInRoute: 'sign-in',
-      signOutRoute: 'sign-out',
+      signOutRoute: 'sign-in',
       unauthorizedRoute: 'sign-in',
     },
     signIn: { identifiers: ['email'] },
@@ -159,6 +160,7 @@ test('Acquisition declares a Workers and Neon production environment with creden
       provider: 'workers',
       credentials: { name: 'cloudflare', source: 'control-plane' },
       compatibilityDate: '2026-11-01',
+      domain: 'acquisition.ankhorage.com',
       assets: { directory: 'dist/web' },
       apiRoutes: ['/api/*'],
       secrets: {
@@ -294,18 +296,19 @@ test('Acquisition wraps search controls and filters through the published View c
   const root = resolveTemplate('business_productivity', 'acquisition').createAppManifest().screens
     .acquisition?.root;
   const header = findNode(root, 'acquisition-header');
-  const searchControls = header?.children?.find(({ id }) => id === 'company-search-controls');
+  const filterBar = findNode(header, 'company-filter-bar');
+  const searchControls = filterBar?.children?.find(({ id }) => id === 'company-search-controls');
   const filters = findNode(root, 'company-filters');
 
   expect(searchControls?.props?.wrap).toBe('wrap');
   expect(filters?.props?.wrap).toBe('wrap');
 });
 
-test('Acquisition composes the AppBar branding through the declarative slot without inventing other regions', () => {
+test('Acquisition composes only branding and sign-out into the AppBar slots', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
   const appBar = manifest.screens.acquisition?.root.children?.[0];
 
   expect(appBar?.type).toBe('AppBar');
-  expect(Object.keys(appBar?.slots ?? {})).toEqual(['branding']);
+  expect(Object.keys(appBar?.slots ?? {})).toEqual(['branding', 'actions']);
   expect(appBar?.slots?.branding?.map(({ type }) => type)).toEqual(['Heading']);
 });

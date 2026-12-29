@@ -204,13 +204,13 @@ One host capability and the request context it requires beside the composed inpu
 
 Kind: `value`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:119:22`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:136:22`
 
 ## AppCategory
 
 Kind: `unknown`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:120:1`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:137:1`
 
 ## appendBindingEvent
 
@@ -1567,13 +1567,13 @@ Search the canonical template catalog by published metadata.
 
 Kind: `unknown`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:203:1`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:220:1`
 
 ## SplashScreenSpec
 
 Kind: `type`
 Module: `node_modules/@ankhorage/contracts/dist/types.d.ts`
-Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:208:1`
+Source: `node_modules/@ankhorage/contracts/dist/types.d.ts:225:1`
 
 ### Members
 

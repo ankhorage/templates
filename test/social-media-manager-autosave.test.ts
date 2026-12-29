@@ -18,6 +18,10 @@ const publicationResponses = {
   'publications.history.list': [],
   'publications.receipts.list': [],
 };
+const selected = {
+  selectedIndex: 0,
+  selectedDestinations: [{ ...channel, text: '', mediaIds: [] }],
+};
 
 /*** Keep only the draft writes of the recorded calls. */
 function writes(host: ComposerHost): string[] {
@@ -112,7 +116,10 @@ test('Edits during a running create or update follow it with the stored revision
 }, 15_000);
 
 test('Publish waits for the pending first save and for a pending update', async () => {
-  const host = createHost(publicationResponses, { draft: channel, publish: { mode: 'now' } });
+  const host = createHost(publicationResponses, {
+    draft: { ...channel, ...selected },
+    publish: { mode: 'now' },
+  });
 
   const first = type(host, 'composer-title-input', 'Launch');
   await tick();
@@ -133,7 +140,10 @@ test('Publish waits for the pending first save and for a pending update', async 
 });
 
 test('A failed first save blocks preview, publication, and New post until a later save', async () => {
-  const host = createHost(publicationResponses, { draft: channel, publish: { mode: 'now' } });
+  const host = createHost(publicationResponses, {
+    draft: { ...channel, ...selected },
+    publish: { mode: 'now' },
+  });
   host.failing.add('drafts.create');
 
   await type(host, 'composer-title-input', 'Launch');

@@ -52,6 +52,21 @@ function resolveSelectedCompanyDetailBinding(
   return [componentId, resolveRuntimeBindingExpressionSync(expression, { stateAdapter })];
 }
 
+/** Resolve the Company Basics entries as label and value pairs. */
+function resolveSelectedCompanyBasics(
+  binding: ComponentDataBindingRegistry[string] | undefined,
+  stateAdapter: StateAdapter,
+): readonly [string, unknown] {
+  const expression = binding?.props?.items?.value;
+  if (expression === undefined) throw new Error('company-basics-list must bind its items.');
+  const items = resolveRuntimeBindingExpressionSync(expression, { stateAdapter });
+  if (!Array.isArray(items)) throw new Error('company-basics-list must resolve to entries.');
+  return [
+    'company-basics-list',
+    items.map((item: unknown) => (isRecord(item) ? [item.label, item.value] : item)),
+  ];
+}
+
 function resolveSelectedCompanyDetailBindings(): Record<string, unknown> {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
   const stateAdapter = createRuntimeMemoryStateAdapter({
@@ -72,31 +87,7 @@ function resolveSelectedCompanyDetailBindings(): Record<string, unknown> {
       stateAdapter,
     ),
     resolveSelectedCompanyDetailBinding('company-uid', detailBindings['company-uid'], stateAdapter),
-    resolveSelectedCompanyDetailBinding(
-      'company-name-field',
-      detailBindings['company-name-field'],
-      stateAdapter,
-    ),
-    resolveSelectedCompanyDetailBinding(
-      'company-uid-field',
-      detailBindings['company-uid-field'],
-      stateAdapter,
-    ),
-    resolveSelectedCompanyDetailBinding(
-      'company-location-field',
-      detailBindings['company-location-field'],
-      stateAdapter,
-    ),
-    resolveSelectedCompanyDetailBinding(
-      'company-legal-form-field',
-      detailBindings['company-legal-form-field'],
-      stateAdapter,
-    ),
-    resolveSelectedCompanyDetailBinding(
-      'company-status-field',
-      detailBindings['company-status-field'],
-      stateAdapter,
-    ),
+    resolveSelectedCompanyBasics(detailBindings['company-basics-list'], stateAdapter),
   ]);
 }
 
@@ -219,11 +210,13 @@ test('Acquisition resolves detail projections from the selected company object',
   expect(resolveSelectedCompanyDetailBindings()).toEqual({
     'company-title': 'Example AG',
     'company-uid': 'CHE-123.456.789',
-    'company-name-field': 'Example AG',
-    'company-uid-field': 'CHE-123.456.789',
-    'company-location-field': 'Zurich',
-    'company-legal-form-field': 'CH-020.3.000.000-0',
-    'company-status-field': 'ACTIVE',
+    'company-basics-list': [
+      ['Company name', 'Example AG'],
+      ['UID', 'CHE-123.456.789'],
+      ['Location', 'Zurich'],
+      ['Legal form', 'CH-020.3.000.000-0'],
+      ['Status', 'ACTIVE'],
+    ],
   });
 });
 

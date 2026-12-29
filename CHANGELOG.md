@@ -1,5 +1,87 @@
 # @ankhorage/templates
 
+## 13.59.3
+
+### Patch Changes
+
+- 62e4865: Update dependencies: `@ankhorage/navigator`, `@ankhorage/zora`.
+
+## 13.59.2
+
+### Patch Changes
+
+- d76ac0d: Update dependencies: `@ankhorage/runtime`, `@ankhorage/zora`.
+
+## 13.59.1
+
+### Patch Changes
+
+- f94e531: Materialize Urban Water Monitor More destinations at their declared Expo Router paths.
+- 3c95781: Persist and edit multiple Social Media Manager publication destinations, and route preview, publication, and scheduling to the selected destination.
+
+## 13.59.0
+
+### Minor Changes
+
+- 9075936: Acquisition: guard the workspace behind sign-in, add sign-out, declare the production domain acquisition.ankhorage.com and add the violet sidebar artwork.
+
+## 13.58.5
+
+### Patch Changes
+
+- 0a7b683: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/doctor`, `@ankhorage/navigator`, `@ankhorage/runtime`.
+
+## 13.58.4
+
+### Patch Changes
+
+- 9f8cda0: Update dependencies: `@ankhorage/data-sources`.
+
+## 13.58.3
+
+### Patch Changes
+
+- 60a23d6: Update dependencies: `@ankhorage/contracts`, `@ankhorage/doctor`, `@ankhorage/navigator`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
+## 13.58.2
+
+### Patch Changes
+
+- 6296af8: Update dependencies: `@ankhorage/data-sources`.
+
+## 13.58.1
+
+### Patch Changes
+
+- d35d569: Compose the Acquisition screens closer to the approved workspace reference: page header, grouped
+  filter bar, company header, Company Basics description list, two-column detail, icon contact links and
+  a segmented call result, using published ZORA components.
+
+## 13.58.0
+
+### Minor Changes
+
+- 1a5ad9b: Show authenticated Urban Water Monitor project, environment and authorized roles from the published Projects host context during onboarding and in profile access. Keep More and Activity in the adaptive navigation at their generated Expo Router paths.
+
+## 13.57.0
+
+### Minor Changes
+
+- 421439f: Connect the Urban Water Monitor scientific metadata screen to the published external JSON import operation and show per-record reconciliation outcomes.
+
+## 13.56.2
+
+### Patch Changes
+
+- ec32026: Update dependencies: `@ankhorage/runtime`.
+
+## 13.56.1
+
+### Patch Changes
+
+- 2e878a5: Connect Urban Water Monitor sign-in and sign-out to confirmed Supabase Auth results, and remove demonstration identity claims from More.
+- da337ca: Update dependencies: `@ankhorage/contracts`.
+
 ## 13.56.0
 
 ### Minor Changes

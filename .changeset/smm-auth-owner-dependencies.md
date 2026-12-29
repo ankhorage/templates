@@ -2,4 +2,4 @@
 '@ankhorage/templates': patch
 ---
 
-Update the published Contracts, Navigator, and Runtime dependencies needed for Social Media Manager authentication work.
+Add Social Media Manager sign-in, signup, sign-out, and session-guarded workspace navigation using the published Auth and Navigator capabilities.

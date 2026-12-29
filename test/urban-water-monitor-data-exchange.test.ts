@@ -71,6 +71,7 @@ test('every data capability targets the one database API or a published host ope
     'api.urban-water-monitor.projects.uwm.files.upload',
     'api.urban-water-monitor.projects.uwm.science.export',
     'api.urban-water-monitor.projects.uwm.scientific-metadata.exchange',
+    'api.urban-water-monitor.projects.uwm.scientific-metadata.import',
   ]);
 });
 
