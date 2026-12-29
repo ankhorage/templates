@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.56.2
+
+### Patch Changes
+
+- ec32026: Update dependencies: `@ankhorage/runtime`.
+
 ## 13.56.1
 
 ### Patch Changes
