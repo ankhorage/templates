@@ -1051,6 +1051,38 @@ const manifest = {
       name: 'Acquisition',
       light: { primaryColor: '#7C3AED', harmony: 'analogous' },
       dark: { primaryColor: '#A78BFA', harmony: 'analogous' },
+      colors: {
+        definitions: {
+          'sidebar-light': '#23194B',
+          'sidebar-dark': '#1B1145',
+          'sidebar-text': '#F8F7FF',
+          'sidebar-selected-light': '#8442E6',
+          'sidebar-selected-dark': '#A855F7',
+        },
+        mapping: { light: { strategy: 'generated' }, dark: { strategy: 'generated' } },
+      },
+      navigation: {
+        light: {
+          background: { color: 'sidebar-light', step: 500 },
+          foreground: { color: 'sidebar-text', step: 500 },
+          divider: { color: 'sidebar-text', step: 500, alpha: 0.18 },
+          selected: { color: 'sidebar-selected-light', step: 500 },
+          hover: { color: 'sidebar-text', step: 500, alpha: 0.14 },
+          pressed: { color: 'sidebar-text', step: 500, alpha: 0.22 },
+          disabled: { color: 'sidebar-text', step: 500, alpha: 0.42 },
+          focus: { color: 'sidebar-selected-light', step: 500 },
+        },
+        dark: {
+          background: { color: 'sidebar-dark', step: 500 },
+          foreground: { color: 'sidebar-text', step: 500 },
+          divider: { color: 'sidebar-text', step: 500, alpha: 0.18 },
+          selected: { color: 'sidebar-selected-dark', step: 500 },
+          hover: { color: 'sidebar-text', step: 500, alpha: 0.14 },
+          pressed: { color: 'sidebar-text', step: 500, alpha: 0.22 },
+          disabled: { color: 'sidebar-text', step: 500, alpha: 0.42 },
+          focus: { color: 'sidebar-selected-dark', step: 500 },
+        },
+      },
       tokens: {
         spacing: { none: 0, xs: 4, s: 8, m: 16, l: 24, xl: 32, xxl: 48 },
         radii: { none: 0, s: 8, m: 16, l: 24, full: 9999 },
