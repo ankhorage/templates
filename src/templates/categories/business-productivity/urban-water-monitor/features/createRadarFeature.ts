@@ -187,6 +187,7 @@ export function createRadarFeature(): {
   readonly routes: readonly {
     readonly name: string;
     readonly path: string;
+    readonly expoRouterPath: string;
     readonly screenId: string;
   }[];
 } {
@@ -303,7 +304,7 @@ export function createRadarFeature(): {
         ],
       },
     },
-    routes: [{ name: 'radar', path: '/map/radar', screenId: 'radar' }],
+    routes: [{ name: 'radar', path: '/map/radar', expoRouterPath: 'map/radar', screenId: 'radar' }],
     bindings: {
       ...location.bindings,
       ...product.bindings,
