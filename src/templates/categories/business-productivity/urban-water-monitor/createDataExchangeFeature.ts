@@ -28,7 +28,12 @@ export default function createDataExchangeFeature(): DataExchangeFeature {
 
   return {
     screens: Object.fromEntries(screens.map(({ screen }) => [screen.id, screen])),
-    routes: PAGES.map(({ screenId, path }) => ({ name: screenId, path, screenId })),
+    routes: PAGES.map(({ screenId, path }) => ({
+      name: screenId,
+      path,
+      ...(path === '/data' ? {} : { expoRouterPath: path.slice(1) }),
+      screenId,
+    })),
     dataBindings: Object.assign({}, ...screens.map(({ dataBindings }) => dataBindings)),
   };
 }

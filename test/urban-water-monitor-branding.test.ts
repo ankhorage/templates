@@ -92,7 +92,7 @@ test('Urban Water Monitor generates More and Activity inside the adaptive tabs',
   }
 });
 
-test('Urban Water Monitor materializes More destinations at their navigation paths', () => {
+test('Urban Water Monitor materializes More and dataset destinations at their navigation paths', () => {
   const manifest = resolveTemplate(
     'business_productivity',
     'urban-water-monitor',
@@ -131,6 +131,7 @@ test('Urban Water Monitor materializes More destinations at their navigation pat
     'profile/help',
     'profile/about',
     'data/official',
+    ...['values', 'export', 'sharing', 'metadata'].map((page) => `data/${page}`),
     'monitoring',
     'science',
   ]) {
