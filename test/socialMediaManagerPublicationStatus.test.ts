@@ -11,6 +11,10 @@ import {
 } from './socialMediaManagerComposerHost';
 
 const RUN = 'run-7';
+const selected = {
+  selectedIndex: 0,
+  selectedDestinations: [{ ...channel, text: 'Caption', mediaIds: [] }],
+};
 
 /*** Describe the run status the host reports for the accepted publication. */
 function execution(status: string): BindingValue {
@@ -44,7 +48,7 @@ async function publish(
     },
     {
       content: { activePane: 'detail', editorMode: 'draft' },
-      draft: { text: 'Caption', ...channel },
+      draft: { text: 'Caption', ...channel, ...selected },
       publish: { mode: 'now' },
       schedule: { date: '2026-12-28', time: '09:30' },
     },
@@ -134,7 +138,7 @@ test('A failed request retains the active editor and its saved draft', async () 
     { 'publications.schedule': { run: { id: RUN, status: 'pending' } } },
     {
       content: { activePane: 'detail', editorMode: 'draft' },
-      draft: { id: 'draft-1', revision: 1, text: 'Caption', ...channel },
+      draft: { id: 'draft-1', revision: 1, text: 'Caption', ...channel, ...selected },
       publish: { mode: 'later' },
       schedule: { date: '2026-12-29', time: '08:00' },
     },
@@ -176,7 +180,7 @@ test('A scheduled post updates Calendar in the workspace time zone without a vie
     },
     {
       content: { activePane: 'detail', editorMode: 'draft' },
-      draft: { id: 'draft-1', revision: 1, text: 'Caption', ...channel },
+      draft: { id: 'draft-1', revision: 1, text: 'Caption', ...channel, ...selected },
       publish: { mode: 'later' },
       schedule: { date: '2026-12-29', time: '08:00' },
       workspace: { timeZone: 'Europe/Zurich' },
@@ -226,7 +230,7 @@ test('A recorded decision closes only the editor that tracks its publication run
     {
       approval: { runId: RUN },
       content: { activePane: 'detail', editorMode: 'draft' },
-      draft: { id: 'draft-1', revision: 1, text: 'Caption', ...channel },
+      draft: { id: 'draft-1', revision: 1, text: 'Caption', ...channel, ...selected },
       publication: { runId: RUN },
     },
   );

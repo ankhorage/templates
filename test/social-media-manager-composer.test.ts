@@ -6,12 +6,23 @@ const SELECTED_ASSET = {
   previewUrl: 'https://media.example.test/9',
   selectedMediaId: 'media-9',
 };
+const selected = {
+  selectedIndex: 0,
+  selectedDestinations: [{ ...channel, text: 'Caption', mediaIds: [] }],
+};
 
 test('Attaching an asset updates only the image of the named saved draft', async () => {
   const host = createHost(
     {},
     {
-      draft: { id: 'draft-7', revision: 4, title: 'Launch', text: 'Caption', ...channel },
+      draft: {
+        id: 'draft-7',
+        revision: 4,
+        title: 'Launch',
+        text: 'Caption',
+        ...channel,
+        ...selected,
+      },
       library: SELECTED_ASSET,
     },
   );
@@ -56,7 +67,14 @@ test('A new post from an asset leaves the previously open draft unchanged', asyn
   const host = createHost(
     {},
     {
-      draft: { id: 'draft-7', revision: 4, title: 'Launch', text: 'Caption', ...channel },
+      draft: {
+        id: 'draft-7',
+        revision: 4,
+        title: 'Launch',
+        text: 'Caption',
+        ...channel,
+        ...selected,
+      },
       library: SELECTED_ASSET,
     },
   );
@@ -114,6 +132,7 @@ test('A draft without media or destination is saved with empty arrays', async ()
     operation: 'drafts.create',
     input: { body: { destinations: [], mediaIds: [], text: '', title: 'Idea' } },
   });
+  expect(host.read('draft.savedSignature')).toBe(`Idea${'\u001f'.repeat(4)}0`);
   expect(host.prop('composer-draft-status', 'children')).toBe('Draft · Saved');
 });
 
@@ -172,7 +191,7 @@ test('Publication sends the autosaved revision and reports approval instead of s
       'publications.history.list': [],
       'publications.receipts.list': [],
     },
-    { draft: { text: 'Caption', ...channel }, publish: { mode: 'now' } },
+    { draft: { text: 'Caption', ...channel, ...selected }, publish: { mode: 'now' } },
   );
 
   await type(host, 'composer-title-input', 'Launch');

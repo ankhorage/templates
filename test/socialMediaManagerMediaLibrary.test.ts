@@ -37,9 +37,18 @@ function expectLibraryBindings(manifest: AppManifest): void {
   expect(bindings).toContain('"path":"name"');
   expect(bindings).toContain('thumbnailUri');
   expect(bindings).toContain('content.url');
-  expect(bindings).not.toContain('0.mediaId');
+  expect(libraryBindingsText(manifest)).not.toContain('0.mediaId');
   expect(bindings).not.toContain('library-detail-dimensions');
   expect(bindings).not.toContain('library-detail-duration');
+}
+
+/*** Inspect only the media-library controls when checking their indexing behavior. */
+function libraryBindingsText(manifest: AppManifest): string {
+  return JSON.stringify(
+    Object.fromEntries(
+      Object.entries(manifest.dataBindings ?? {}).filter(([id]) => id.startsWith('library-')),
+    ),
+  );
 }
 
 /*** Assert uploader transport, reloading, and Runtime-owned feedback remain declarative. */
