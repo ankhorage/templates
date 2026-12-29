@@ -43,7 +43,7 @@ test('Urban Water Monitor loads its community surfaces from declared records and
   ]);
   const capabilities = manifest.requires?.capabilities ?? [];
   expect(capabilities.map(({ capability }) => capability).join()).toBe(
-    'projects.uwm.sources.retrieve,projects.uwm.sources.record,projects.uwm.nawa-trend.record,projects.uwm.events.candidates,projects.uwm.events.evidence,projects.uwm.files.download,projects.uwm.files.upload,projects.uwm.lab.import,projects.uwm.measurements.compare,projects.uwm.radar.retrieve,projects.uwm.radar.record,projects.uwm.scientific-metadata.exchange,projects.uwm.science.export',
+    'projects.uwm.sources.retrieve,projects.uwm.sources.record,projects.uwm.nawa-trend.record,projects.uwm.events.candidates,projects.uwm.events.evidence,projects.uwm.files.download,projects.uwm.files.upload,projects.uwm.lab.import,projects.uwm.measurements.compare,projects.uwm.radar.retrieve,projects.uwm.radar.record,projects.uwm.scientific-metadata.exchange,projects.uwm.scientific-metadata.import,projects.uwm.science.export',
   );
   expect(
     capabilities.every(({ provider }) => provider?.packageName === '@ankhorage/projects'),

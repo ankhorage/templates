@@ -47,3 +47,46 @@ test('scientific metadata inspection uses the published profile and scoped owner
     expect(nodes.map(({ id }) => id)).toContain(`metadata-${category}-title`);
   }
 });
+
+test('external JSON import sends the published upload body and reports every host outcome', () => {
+  expect(nodes.find(({ id }) => id === 'metadata-import-file')).toMatchObject({
+    type: 'Uploader',
+    props: { accept: 'application/json', type: 'file', maxSizeBytes: 10 * 1024 * 1024 },
+  });
+  expect(feature.dataBindings['metadata-import-file']?.events?.valueChange?.[0]).toMatchObject({
+    target: {
+      capability: 'state.set',
+      input: {
+        path: { kind: 'literal', value: 'urbanWater.metadata.importFile' },
+        value: { capability: 'uploader.valueChange', path: 'payload.value' },
+      },
+    },
+  });
+  expect(feature.dataBindings['metadata-import-submit']?.events?.press?.[0]).toMatchObject({
+    target: {
+      capability: 'api.urban-water-monitor.projects.uwm.scientific-metadata.import',
+      input: {
+        body: {
+          kind: 'fallback',
+          value: { capability: 'state.urbanWater', path: 'metadata.importFile' },
+          fallback: { kind: 'literal', value: null },
+        },
+      },
+      result: 'metadata.import',
+    },
+  });
+  expect(nodes.find(({ id }) => id === 'metadata-import-outcomes')?.repeat?.source).toMatchObject({
+    kind: 'fallback',
+    value: {
+      capability: 'api.urban-water-monitor.projects.uwm.scientific-metadata.import',
+      path: 'data.outcomes',
+      result: 'metadata.import',
+    },
+    fallback: {
+      value: { capability: 'runtime.eventOperation', path: 'failureDetail.outcomes' },
+    },
+  });
+  expect(feature.dataBindings['metadata-import-outcome-row']?.props?.text?.value).toMatchObject({
+    kind: 'string',
+  });
+});
