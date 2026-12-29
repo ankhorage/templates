@@ -149,6 +149,12 @@ test('Acquisition local and production environments share no data, authenticatio
   expect(local.auth).not.toBe(production?.auth);
   expect(local.auth?.flow).not.toBe(production?.auth?.flow);
   expect(local.database).not.toBe(production?.database);
+  expect(local.database).toMatchObject({
+    connection: {
+      credentials: { name: 'neon-database-url-development', source: 'control-plane' },
+    },
+  });
+  expect(production?.database).not.toHaveProperty('connection');
 });
 
 test('Acquisition declares a Workers and Neon production environment with credential references only', () => {

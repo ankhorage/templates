@@ -1069,7 +1069,13 @@ const manifest = {
           runtime: { provider: 'minikube' },
         },
         // Development uses its own Neon branch database and Neon Auth environment; Zefix results are never persisted.
-        database: neonDatabase('development'),
+        database: {
+          ...neonDatabase('development'),
+          // Infra provisions the declared collections through this development-only reference.
+          connection: {
+            credentials: { source: 'control-plane', name: 'neon-database-url-development' },
+          },
+        },
         auth: createAcquisitionAuth(),
       },
       // Compute-free Cloudflare Workers hosting; Neon owns PostgreSQL and Auth. Secret values are
