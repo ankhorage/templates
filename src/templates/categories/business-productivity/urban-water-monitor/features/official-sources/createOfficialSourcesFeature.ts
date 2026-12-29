@@ -30,7 +30,7 @@ export function createOfficialSourcesFeature(): DataExchangeFeature {
         [
           header.node,
           createNode('Text', 'official-sources-description', {
-            text: 'Retrieve bounded source details through the configured host. No source is assumed connected until it responds. Measurements, models, site and dataset metadata, and geodata remain distinct. Only confirmed NAWA Trend selections support storage.',
+            text: 'Retrieve bounded source details through the configured host. No source is assumed connected until it responds. Measurements, models, site and dataset metadata, and geodata remain distinct. Supported NAWA Trend, BAFU Hydrology, SwissMetNet and uniquely identified Datalakes observations require explicit confirmation before storage.',
           }),
           createNode(
             'Grid',

@@ -2,6 +2,7 @@ import type { OfficialSourceOperation } from '../../../types/officialSources.js'
 
 export const SOURCE_RETRIEVE = 'api.urban-water-monitor.projects.uwm.sources.retrieve';
 export const NAWA_RECORD = 'api.urban-water-monitor.projects.uwm.nawa-trend.record';
+export const SOURCE_RECORD = 'api.urban-water-monitor.projects.uwm.sources.record';
 
 /** Operation inputs and result paths verified against the published Projects 2.11.0 artifact. */
 export const OFFICIAL_SOURCE_OPERATIONS: readonly OfficialSourceOperation[] = [
@@ -29,7 +30,7 @@ export const OFFICIAL_SOURCE_OPERATIONS: readonly OfficialSourceOperation[] = [
     operation,
     title: `BAFU Hydrology · ${operation}`,
     description:
-      'One four-digit station number; UTC interval up to seven days. Live data requires a host-configured freshness threshold. Read only.',
+      'One four-digit station number; UTC interval up to seven days. Live data requires a host-configured freshness threshold. Supported measured rows can be recorded after confirmation.',
     fields: ['stationNo', 'from', 'to'],
     collection: 'observations',
     columns: [
@@ -127,7 +128,7 @@ export const OFFICIAL_SOURCE_OPERATIONS: readonly OfficialSourceOperation[] = [
     operation: 'smn-readings',
     title: 'SwissMetNet · readings',
     description:
-      'One discovered lowercase station ID and CSV asset ID (ogd-smn_….csv); UTC interval up to one day. The host caps CSV downloads at 8 MiB. Read only.',
+      'One discovered lowercase station ID and CSV asset ID (ogd-smn_….csv); UTC interval up to one day. The host caps CSV downloads at 8 MiB. Supported measured rows can be recorded after confirmation.',
     fields: ['stationId', 'assetId', 'from', 'to'],
     collection: 'readings',
     columns: ['stationAbbreviation', 'referenceTime', 'freshness'],
@@ -193,7 +194,7 @@ export const OFFICIAL_SOURCE_OPERATIONS: readonly OfficialSourceOperation[] = [
     operation,
     title: `Eawag Datalakes · ${operation}`,
     description:
-      'One dataset ID (integer 0–1000000000). Latest values require a published axis. Recent JSON is capped at 8 MiB; multidimensional series are not normalized observations. No recording or model-version inference.',
+      'One dataset ID (integer 0–1000000000). Latest values require a published axis. Recent JSON is capped at 8 MiB; only complete, uniquely identified flat observations can be recorded after confirmation. Multidimensional series and model results without a published model version cannot be recorded.',
     fields: operation === 'value.get-latest' ? ['dataset_id', 'axis'] : ['dataset_id'],
     single: true,
     columns: [

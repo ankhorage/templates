@@ -16,6 +16,7 @@ import { resolveTemplate, validateTemplateManifest } from '../src/index.js';
 import {
   NAWA_RECORD,
   OFFICIAL_SOURCE_OPERATIONS,
+  SOURCE_RECORD,
   SOURCE_RETRIEVE,
 } from '../src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/constants/operations.js';
 import { createOfficialSourcesFeature } from '../src/templates/categories/business-productivity/urban-water-monitor/features/official-sources/createOfficialSourcesFeature.js';
@@ -116,6 +117,10 @@ test('the portable manifest adds host requirements and reachable source screens 
     provider: { packageName: '@ankhorage/projects' },
   });
   expect(manifest.requires?.capabilities).toContainEqual({
+    capability: 'projects.uwm.sources.record',
+    provider: { packageName: '@ankhorage/projects' },
+  });
+  expect(manifest.requires?.capabilities).toContainEqual({
     capability: 'projects.uwm.nawa-trend.record',
     provider: { packageName: '@ankhorage/projects' },
   });
@@ -123,6 +128,66 @@ test('the portable manifest adds host requirements and reachable source screens 
   expect(JSON.stringify(createOfficialSourcesFeature())).not.toMatch(
     /https?:|credential|api\.bafu/,
   );
+});
+
+test('only supported measured-source screens expose the authorized record action', () => {
+  const supported =
+    'official-bafu-hydrology-live official-bafu-hydrology-data_10min_mean official-meteoswiss-stac-smn-readings official-datalakes-file-get-recent-json'.split(
+      ' ',
+    );
+  const feature = createOfficialSourcesFeature();
+  for (const id of supported) expect(feature.dataBindings[`${id}-record`]).toBeDefined();
+  for (const operation of OFFICIAL_SOURCE_OPERATIONS) {
+    const id = `official-${operation.source}-${operation.operation.replaceAll('.', '-')}`;
+    if (supported.includes(id) || id === nawa) continue;
+    expect(feature.dataBindings[`${id}-record`]).toBeUndefined();
+  }
+});
+
+test('source recording requires confirmation and sends the reviewed selection, not edited inputs', async () => {
+  const current = session();
+  const id = 'official-meteoswiss-stac-smn-readings';
+  current.set(`${id}.draft.stationId`, 'abo');
+  current.set(`${id}.draft.assetId`, 'ogd-smn_abo.csv');
+  current.set(`${id}.draft.from`, '2026-12-01T00:00:00Z');
+  current.set(`${id}.draft.to`, '2026-12-02T00:00:00Z');
+  await current.emit(`${id}-record`);
+  expect(current.calls).toHaveLength(0);
+  await current.emit(`${id}-retrieve`);
+  expect(current.read(`${id}-record`, 'disabled')).toBe(true);
+  await current.emit(`${id}-confirm`, 'checkedChange', 'Switch', { checked: true });
+  current.set(`${id}.draft.stationId`, 'unreviewed');
+  expect(current.read(`${id}-record`, 'disabled')).toBe(false);
+  await current.emit(`${id}-record`);
+  expect(current.calls[1]).toEqual({ capability: SOURCE_RECORD, input: current.calls[0]?.input });
+  expect(current.read(`${id}-record-summary`, 'text')).toContain('unconfirmed');
+  current.replies.set(SOURCE_RECORD, 'metadata_import_incomplete');
+  await current.emit(`${id}-record`);
+  expect(current.read(`${id}-record-status`, 'text')).toContain('partial writes may exist');
+  current.replies.set(SOURCE_RECORD, { data: { status: 'recorded', recorded: 2, outcomes: [] } });
+  await current.emit(`${id}-record`);
+  expect(current.read(`${id}-record-summary`, 'text')).toBe(
+    'Last confirmed host response status: recorded; recorded: 2',
+  );
+});
+
+test('Datalakes recording stays disabled for model and ambiguous projections', async () => {
+  const current = session();
+  const id = 'official-datalakes-file-get-recent-json';
+  current.set(`${id}.draft.dataset_id`, '42');
+  for (const data of [
+    { dataset: { dataKind: 'model' }, projection: { status: 'complete' } },
+    { dataset: { dataKind: 'observation' }, projection: { status: 'ambiguous' } },
+  ]) {
+    current.replies.set(SOURCE_RETRIEVE, {
+      data: { status: 'retrieved', results: [{ kind: 'dataset-series', data }] },
+    });
+    await current.emit(`${id}-retrieve`);
+    await current.emit(`${id}-confirm`, 'checkedChange', 'Switch', { checked: true });
+    expect(current.read(`${id}-record`, 'disabled')).toBe(true);
+    await current.emit(`${id}-record`);
+  }
+  expect(current.calls.every(({ capability }) => capability === SOURCE_RETRIEVE)).toBe(true);
 });
 
 test('every supported operation sends its exact source, operation and bounded parameter shape', async () => {
