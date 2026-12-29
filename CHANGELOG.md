@@ -1,5 +1,15 @@
 # @ankhorage/templates
 
+## 13.53.0
+
+### Minor Changes
+
+- 9813b40: Expose the published scientific metadata exchange in the Urban Water Monitor Data exchange workflow, including scoped selection, owner completeness results, and linked record views.
+
+### Patch Changes
+
+- 826c776: Apply the approved Social Media Manager workspace composition, including released Calendar presentation controls and responsive queue/detail placement.
+
 ## 13.52.0
 
 ### Minor Changes
