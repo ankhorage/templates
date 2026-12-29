@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.59.4
+
+### Patch Changes
+
+- 45d8bb9: Add Social Media Manager sign-in, signup, sign-out, and session-guarded workspace navigation using the published Auth and Navigator capabilities.
+
 ## 13.59.3
 
 ### Patch Changes
