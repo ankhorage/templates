@@ -303,7 +303,9 @@ function expectWorkspaceHeaders(manifest: AppManifest): void {
       `${screenId}-workspace-header`,
     );
     expect((header?.slots?.actions ?? []).map(({ id }) => id)).toEqual(
-      screenId === 'calendar' ? ['calendar-new-post'] : [],
+      screenId === 'calendar'
+        ? ['calendar-new-post', 'social-manager-sign-out']
+        : ['social-manager-sign-out'],
     );
     expect(JSON.stringify(header)).not.toMatch(/notifications-outline|person-circle-outline/);
   }
