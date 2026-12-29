@@ -1,4 +1,5 @@
 import type { AppManifest, ComponentDataBindingRegistry } from '@ankhorage/contracts';
+import type { AuthFlowConfig } from '@ankhorage/contracts/auth';
 
 import { BASE_INFRA } from '../../../../internal/defaults.js';
 import { createValidatedManifest } from '../../../../internal/createValidatedManifest.js';
@@ -7,6 +8,7 @@ import { createUrbanWaterMonitorOfficialEnvironmentalDataSources } from './creat
 import createUrbanWaterMonitorDatabase from './createUrbanWaterMonitorDatabase.js';
 import createUwmEventMonitoring from './event-monitoring/createUwmEventMonitoring.js';
 import { createCampaignsFeature } from './features/createCampaignsFeature.js';
+import { createAuthFeature } from './features/createAuthFeature.js';
 import { createCaptureFeature } from './features/createCaptureFeature.js';
 import { createCatchmentInfrastructureFeature } from './features/createCatchmentInfrastructureFeature.js';
 import { createDashboardFeature } from './features/createDashboardFeature.js';
@@ -36,6 +38,13 @@ const PROJECTS_UWM_CAPABILITIES = [
   'projects.uwm.science.export',
 ] as const;
 
+const AUTH_FLOW = {
+  signInRoute: 'sign-in',
+  signOutRoute: 'sign-in',
+  postSignInRoute: '/',
+  unauthorizedRoute: 'sign-in',
+} satisfies AuthFlowConfig;
+
 /*** Return the complete portable Urban Water Monitor demonstration manifest. */
 export default function createAppManifest(): AppManifest {
   return createValidatedManifest(manifest);
@@ -49,7 +58,8 @@ const events = createEventsFeature();
 const campaigns = createCampaignsFeature();
 const capture = createCaptureFeature();
 const results = createResultsFeature();
-const profile = createProfileFeature();
+const auth = createAuthFeature(AUTH_FLOW);
+const profile = createProfileFeature(AUTH_FLOW);
 const database = createUrbanWaterMonitorDatabase();
 const officialEnvironmentalDataSources = createUrbanWaterMonitorOfficialEnvironmentalDataSources();
 const dataExchange = createDataExchangeFeature();
@@ -69,6 +79,7 @@ const bindings: ComponentDataBindingRegistry = {
   ...capture.bindings,
   ...results.bindings,
   ...profile.bindings,
+  ...auth.bindings,
   ...dataExchange.dataBindings,
   ...eventMonitoring.dataBindings,
   ...catchmentInfrastructure.bindings,
@@ -132,7 +143,6 @@ const media = Object.fromEntries(
   [
     ...PHOTOS.map((name) => bundledAsset(`uwm-${name}`, name, `assets/images/${name}.jpg`)),
     ...MARKERS.map((name) => bundledAsset(`uwm-${name}`, name, `assets/images/${name}.png`)),
-    bundledAsset('uwm-profile-taylor', 'Profile avatar', 'assets/images/profile-taylor.png'),
     ...ICONS.map((name) =>
       bundledAsset(`uwm-icon-${name}`, `${name} icon`, `assets/images/svg/${name}.svg`),
     ),
@@ -180,6 +190,12 @@ const manifest = {
     environments: {
       local: {
         ...structuredClone(BASE_INFRA.environments.local),
+        auth: {
+          provider: 'supabase',
+          scope: 'global',
+          flow: { ...AUTH_FLOW },
+          signIn: { identifiers: ['email'] },
+        },
         objectStorage: {
           provider: 'supabase',
           buckets: { media: true, 'uwm-report-evidence': true },
@@ -294,6 +310,7 @@ const manifest = {
       ...events.routes,
       ...campaigns.routes,
       ...profile.routes,
+      ...auth.routes,
       ...dataExchange.routes,
       ...eventMonitoring.routes,
       ...catchmentInfrastructure.routes,
@@ -312,6 +329,7 @@ const manifest = {
     ...capture.screens,
     ...results.screens,
     ...profile.screens,
+    ...auth.screens,
     ...siteDetails.screens,
     ...dataExchange.screens,
     ...eventMonitoring.screens,

@@ -81,6 +81,7 @@ const expectedWidths = {
     'capture-confirmed': 'default',
     results: 'default',
     profile: 'default',
+    'sign-in': 'default',
     'profile-reports-page': 'default',
     'profile-locations': 'default',
     'profile-notifications': 'default',
