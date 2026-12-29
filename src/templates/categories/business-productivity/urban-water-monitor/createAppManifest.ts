@@ -275,13 +275,19 @@ const manifest = {
               icon: { source: { mediaId: 'uwm-icon-reports' } },
             },
             {
-              name: 'more',
+              name: 'profile',
               path: '/profile',
               label: 'More',
               screenId: 'profile',
               icon: { source: { mediaId: 'uwm-nav-profile' } },
             },
             // Reachable first-class routes that keep the bottom navigation visible.
+            ...dashboard.routes.map((route) => ({
+              ...route,
+              label: 'Recent Activity',
+              showInPrimaryNavigation: false,
+              primaryNavigation: { activeRouteName: 'dashboard' },
+            })),
             {
               name: 'events',
               path: '/events',
@@ -296,7 +302,7 @@ const manifest = {
               label: 'Campaigns',
               screenId: 'campaigns',
               showInPrimaryNavigation: false,
-              primaryNavigation: { activeRouteName: 'more' },
+              primaryNavigation: { activeRouteName: 'profile' },
             },
             {
               name: 'results',
@@ -309,7 +315,6 @@ const manifest = {
           ],
         },
       },
-      ...dashboard.routes,
       ...siteDetails.routes,
       ...radar.routes,
       ...events.routes,
