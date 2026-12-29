@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.58.3
+
+### Patch Changes
+
+- 60a23d6: Update dependencies: `@ankhorage/contracts`, `@ankhorage/doctor`, `@ankhorage/navigator`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
 ## 13.58.2
 
 ### Patch Changes

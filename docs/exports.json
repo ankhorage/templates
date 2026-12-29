@@ -527,7 +527,7 @@
     "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
     "sourceLocation": {
       "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-      "line": 119,
+      "line": 136,
       "column": 22
     },
     "exportPaths": [
@@ -547,7 +547,7 @@
     "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
     "sourceLocation": {
       "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-      "line": 120,
+      "line": 137,
       "column": 1
     },
     "exportPaths": [
@@ -4601,7 +4601,7 @@
     "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
     "sourceLocation": {
       "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-      "line": 203,
+      "line": 220,
       "column": 1
     },
     "exportPaths": [
@@ -4621,7 +4621,7 @@
     "modulePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
     "sourceLocation": {
       "filePath": "node_modules/@ankhorage/contracts/dist/types.d.ts",
-      "line": 208,
+      "line": 225,
       "column": 1
     },
     "exportPaths": [
