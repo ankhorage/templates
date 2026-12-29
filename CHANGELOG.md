@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.59.0
+
+### Minor Changes
+
+- 9075936: Acquisition: guard the workspace behind sign-in, add sign-out, declare the production domain acquisition.ankhorage.com and add the violet sidebar artwork.
+
 ## 13.58.5
 
 ### Patch Changes
