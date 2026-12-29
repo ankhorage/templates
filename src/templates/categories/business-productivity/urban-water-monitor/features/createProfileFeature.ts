@@ -20,6 +20,12 @@ import { readState } from '../utils/readState.js';
 
 const ENTRIES = [
   {
+    id: 'profile-project-access',
+    label: 'Project access',
+    icon: 'reports',
+    route: '/profile/project-access',
+  },
+  {
     id: 'profile-official-sources',
     label: 'Official data sources',
     icon: 'reports',

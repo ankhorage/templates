@@ -14,6 +14,7 @@ import { createCatchmentInfrastructureFeature } from './features/createCatchment
 import { createDashboardFeature } from './features/createDashboardFeature.js';
 import { createEventsFeature } from './features/createEventsFeature.js';
 import { createMapFeature } from './features/createMapFeature.js';
+import { createMonitoringContextFeature } from './features/createMonitoringContextFeature.js';
 import { createProfileFeature } from './features/createProfileFeature.js';
 import { createRadarFeature } from './features/createRadarFeature.js';
 import { createResultsFeature } from './features/createResultsFeature.js';
@@ -23,6 +24,7 @@ import { createOfficialSourcesFeature } from './features/official-sources/create
 import createLaboratoryFeature from './laboratory/createLaboratoryFeature.js';
 
 const PROJECTS_UWM_CAPABILITIES = [
+  'projects.uwm.context.read',
   'projects.uwm.sources.retrieve',
   'projects.uwm.sources.record',
   'projects.uwm.nawa-trend.record',
@@ -42,7 +44,7 @@ const PROJECTS_UWM_CAPABILITIES = [
 const AUTH_FLOW = {
   signInRoute: 'sign-in',
   signOutRoute: 'sign-in',
-  postSignInRoute: '/',
+  postSignInRoute: '/monitoring-context',
   unauthorizedRoute: 'sign-in',
 } satisfies AuthFlowConfig;
 
@@ -61,6 +63,7 @@ const capture = createCaptureFeature();
 const results = createResultsFeature();
 const auth = createAuthFeature(AUTH_FLOW);
 const profile = createProfileFeature(AUTH_FLOW);
+const monitoringContext = createMonitoringContextFeature();
 const database = createUrbanWaterMonitorDatabase();
 const officialEnvironmentalDataSources = createUrbanWaterMonitorOfficialEnvironmentalDataSources();
 const dataExchange = createDataExchangeFeature();
@@ -80,6 +83,7 @@ const bindings: ComponentDataBindingRegistry = {
   ...capture.bindings,
   ...results.bindings,
   ...profile.bindings,
+  ...monitoringContext.bindings,
   ...auth.bindings,
   ...dataExchange.dataBindings,
   ...eventMonitoring.dataBindings,
@@ -271,13 +275,19 @@ const manifest = {
               icon: { source: { mediaId: 'uwm-icon-reports' } },
             },
             {
-              name: 'more',
+              name: 'profile',
               path: '/profile',
               label: 'More',
               screenId: 'profile',
               icon: { source: { mediaId: 'uwm-nav-profile' } },
             },
             // Reachable first-class routes that keep the bottom navigation visible.
+            ...dashboard.routes.map((route) => ({
+              ...route,
+              label: 'Recent Activity',
+              showInPrimaryNavigation: false,
+              primaryNavigation: { activeRouteName: 'dashboard' },
+            })),
             {
               name: 'events',
               path: '/events',
@@ -292,7 +302,7 @@ const manifest = {
               label: 'Campaigns',
               screenId: 'campaigns',
               showInPrimaryNavigation: false,
-              primaryNavigation: { activeRouteName: 'more' },
+              primaryNavigation: { activeRouteName: 'profile' },
             },
             {
               name: 'results',
@@ -305,12 +315,12 @@ const manifest = {
           ],
         },
       },
-      ...dashboard.routes,
       ...siteDetails.routes,
       ...radar.routes,
       ...events.routes,
       ...campaigns.routes,
       ...profile.routes,
+      ...monitoringContext.routes,
       ...auth.routes,
       ...dataExchange.routes,
       ...eventMonitoring.routes,
@@ -330,6 +340,7 @@ const manifest = {
     ...capture.screens,
     ...results.screens,
     ...profile.screens,
+    ...monitoringContext.screens,
     ...auth.screens,
     ...siteDetails.screens,
     ...dataExchange.screens,

@@ -41,11 +41,11 @@ test('Urban Water Monitor composes community and scientific screens with five pr
     primaryRoutes
       .filter((route) => route.showInPrimaryNavigation !== false)
       .map((route) => route.name),
-  ).toEqual(['dashboard', 'map', 'capture', 'data', 'more']);
+  ).toEqual(['dashboard', 'map', 'capture', 'data', 'profile']);
   const hiddenRouteNames = primaryRoutes
     .filter((route) => route.showInPrimaryNavigation === false)
     .map((route) => route.name);
-  expect(hiddenRouteNames).toEqual(['events', 'campaigns', 'results']);
+  expect(hiddenRouteNames).toEqual(['activity', 'events', 'campaigns', 'results']);
   expect(validateTemplateManifest(manifest, 'release')).toMatchObject({
     status: 'ready',
     diagnostics: [],
