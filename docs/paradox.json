@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.51.1",
+      "value": "v13.52.0",
       "color": "cb3837"
     },
     {
@@ -1957,6 +1957,7 @@
         "src/templates/categories/business-productivity/urban-water-monitor/features/createEventsFeature.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/features/createProfileFeature.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/features/createResultsFeature.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/features/createSiteDetailFeature.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/features/scientific-sampling/createScientificSamplingFeature.ts",
@@ -2757,6 +2758,7 @@
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createHeader.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createLookup.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createNavigateAction.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createPage.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createPressAction.ts",
@@ -2790,6 +2792,25 @@
       ],
       "exports": [
         "createProfileFeature"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createControl.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createLookup.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createNavigateAction.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createPage.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createPressAction.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createSetStateAction.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts"
+      ],
+      "exports": [
+        "createRadarFeature"
       ]
     },
     {
@@ -15028,7 +15049,7 @@
       "description": "Return the complete portable Urban Water Monitor demonstration manifest.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
-        "line": 32,
+        "line": 35,
         "column": 1
       }
     },
@@ -15037,7 +15058,7 @@
       "description": "Register one bundled template image or SVG icon.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
-        "line": 69,
+        "line": 74,
         "column": 1
       }
     },
@@ -16225,7 +16246,7 @@
       "description": "Read configured location rows while keeping the explicit map demonstration separate.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 38,
+        "line": 39,
         "column": 1
       }
     },
@@ -16234,7 +16255,7 @@
       "description": "Build the searchable, filterable monitoring map with its selected-site card.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 51,
+        "line": 52,
         "column": 1
       }
     },
@@ -16243,7 +16264,7 @@
       "description": "Let the map screen use the wide content width on large viewports.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 228,
+        "line": 245,
         "column": 1
       }
     },
@@ -16252,7 +16273,7 @@
       "description": "Read the selected site id.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 233,
+        "line": 250,
         "column": 1
       }
     },
@@ -16261,7 +16282,7 @@
       "description": "Ask the mounted map to recenter; each press adds one request.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 238,
+        "line": 255,
         "column": 1
       }
     },
@@ -16270,7 +16291,7 @@
       "description": "Match one site against the local query.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 251,
+        "line": 268,
         "column": 1
       }
     },
@@ -16279,7 +16300,7 @@
       "description": "Keep only the markers matching both the query and the selected filter.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 263,
+        "line": 280,
         "column": 1
       }
     },
@@ -16288,7 +16309,7 @@
       "description": "Bind markers, selection and the recenter camera target of the map.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 292,
+        "line": 309,
         "column": 1
       }
     },
@@ -16297,7 +16318,7 @@
       "description": "Bind the search field, the filter chips and the empty-result notice.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 339,
+        "line": 356,
         "column": 1
       }
     },
@@ -16306,7 +16327,7 @@
       "description": "List the matching sites as an alternative way to select a marker.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 377,
+        "line": 394,
         "column": 1
       }
     },
@@ -16315,7 +16336,7 @@
       "description": "Resolve one field of the selected site.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 428,
+        "line": 445,
         "column": 1
       }
     },
@@ -16324,7 +16345,7 @@
       "description": "Show one reading of the selected site without its unit, or a dash when none exists.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 437,
+        "line": 454,
         "column": 1
       }
     },
@@ -16333,7 +16354,7 @@
       "description": "Create the selected-site evidence card shown over the bottom of the map.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
-        "line": 442,
+        "line": 459,
         "column": 1
       }
     },
@@ -16415,6 +16436,78 @@
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createProfileFeature.ts",
         "line": 435,
+        "column": 1
+      }
+    },
+    {
+      "name": "sample",
+      "description": "Read one result field from the actual spatially sampled radar host response.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "line": 20,
+        "column": 1
+      }
+    },
+    {
+      "name": "radarDatasets",
+      "description": "Read only visible, verified source datasets for explicit radar recording.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "line": 25,
+        "column": 1
+      }
+    },
+    {
+      "name": "timeField",
+      "description": "Build a controlled UTC time field with its label.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "line": 42,
+        "column": 1
+      }
+    },
+    {
+      "name": "requestFields",
+      "description": "Compose the selected visible monitoring location, product and bounded UTC request.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "line": 70,
+        "column": 1
+      }
+    },
+    {
+      "name": "operationStatus",
+      "description": "Report the last radar action, including the host's distinct availability and coverage errors.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "line": 83,
+        "column": 1
+      }
+    },
+    {
+      "name": "operation",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "line": 84,
+        "column": 9
+      }
+    },
+    {
+      "name": "reading",
+      "description": "Show a sampled cell with its status, original unit, grid, provenance and quality.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "line": 155,
+        "column": 1
+      }
+    },
+    {
+      "name": "createRadarFeature",
+      "description": "Provide actual radar samples and an explicit, separately authorized recording action.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "line": 184,
         "column": 1
       }
     },
@@ -17845,7 +17938,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 432,
+        "line": 433,
         "column": 9
       }
     },
@@ -17854,7 +17947,7 @@
       "description": "Enrich the first attached media item for each Content Hub row with its authenticated URI.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 469,
+        "line": 470,
         "column": 1
       }
     },
@@ -17863,7 +17956,7 @@
       "description": "Attach the first pinned media item of each Calendar event without touching its host metadata.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 483,
+        "line": 484,
         "column": 1
       }
     },
@@ -17872,7 +17965,7 @@
       "description": "Read the host Calendar events with their authenticated media attached to each record.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 500,
+        "line": 502,
         "column": 1
       }
     },
@@ -17881,7 +17974,7 @@
       "description": "Read the authoritative Content Hub rows with their first pinned media.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 509,
+        "line": 511,
         "column": 1
       }
     },
@@ -17890,7 +17983,7 @@
       "description": "Keep only the runs whose approval the host still reports as pending, due or not.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 518,
+        "line": 520,
         "column": 1
       }
     },
@@ -17899,7 +17992,7 @@
       "description": "Resolve the selected request only while it is still pending.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 527,
+        "line": 529,
         "column": 1
       }
     },
@@ -17908,16 +18001,16 @@
       "description": "Resolve the content row that pins the draft revision and destination of one run.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 536,
+        "line": 538,
         "column": 1
       }
     },
     {
       "name": "calendarPublicationEvents",
-      "description": "Project Projects' publication events for presentation only: Calendar reads media from `metadata`,\nso the enriched media takes that place here while the result slot keeps the complete host event.",
+      "description": "Project host Calendar events without discarding their lifecycle metadata or enriched media.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 548,
+        "line": 547,
         "column": 1
       }
     },
@@ -17926,7 +18019,7 @@
       "description": "Declare one caller-owned connection projection without authorization material.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 565,
+        "line": 569,
         "column": 1
       }
     },
@@ -17935,7 +18028,7 @@
       "description": "Declare the host list response for authorized account selection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 593,
+        "line": 597,
         "column": 1
       }
     },
@@ -17944,7 +18037,7 @@
       "description": "Declare one discovered target that remains scoped below its selected connection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 598,
+        "line": 602,
         "column": 1
       }
     },
@@ -17953,7 +18046,7 @@
       "description": "Declare the temporary authorization attempt returned before fixture completion.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 622,
+        "line": 626,
         "column": 1
       }
     },
@@ -17962,7 +18055,7 @@
       "description": "Declare one immutable destination payload accepted by draft create and update.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 635,
+        "line": 639,
         "column": 1
       }
     },
@@ -17971,7 +18064,7 @@
       "description": "Declare exact draft content accepted by the server-owned draft store.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 650,
+        "line": 654,
         "column": 1
       }
     },
@@ -17980,7 +18073,7 @@
       "description": "Declare the optimistic-revision update accepted by the server-owned draft store.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 668,
+        "line": 672,
         "column": 1
       }
     },
@@ -17989,7 +18082,7 @@
       "description": "Declare the immutable draft revision returned by the trusted host.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 684,
+        "line": 688,
         "column": 1
       }
     },
@@ -17998,7 +18091,7 @@
       "description": "Declare the caller-scoped draft listing with the publication attempts the host attaches.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 699,
+        "line": 703,
         "column": 1
       }
     },
@@ -18007,7 +18100,7 @@
       "description": "Declare one immutable publication attempt of a listed draft.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 714,
+        "line": 718,
         "column": 1
       }
     },
@@ -18016,7 +18109,7 @@
       "description": "Declare an operation request containing precisely one required opaque path identifier.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 737,
+        "line": 741,
         "column": 1
       }
     },
@@ -18025,7 +18118,7 @@
       "description": "Declare the immutable draft revision and destination index accepted by host capability reads.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 742,
+        "line": 746,
         "column": 1
       }
     },
@@ -18034,7 +18127,7 @@
       "description": "Declare the host-owned publication request without a browser-supplied actor or target identity.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 751,
+        "line": 755,
         "column": 1
       }
     },
@@ -18043,7 +18136,7 @@
       "description": "Declare the host's local civil schedule request; the host alone resolves it to an instant.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 770,
+        "line": 774,
         "column": 1
       }
     },
@@ -18052,7 +18145,7 @@
       "description": "Allow only the local-schedule rejection codes declared by the Projects host to become bindable.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 788,
+        "line": 792,
         "column": 1
       }
     },
@@ -18061,7 +18154,7 @@
       "description": "Declare the fields of the two exclusive Projects analytics selections: account or publication.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 802,
+        "line": 806,
         "column": 1
       }
     },
@@ -18070,7 +18163,7 @@
       "description": "Declare the capability query; the host requires exactly one selection and native metric names.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 814,
+        "line": 818,
         "column": 1
       }
     },
@@ -18079,7 +18172,7 @@
       "description": "Declare the retrieval body with its freshness policy and optional reporting window.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 833,
+        "line": 837,
         "column": 1
       }
     },
@@ -18088,7 +18181,7 @@
       "description": "Declare Social capability entries, or the observations that add window and freshness.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 857,
+        "line": 861,
         "column": 1
       }
     },
@@ -18097,7 +18190,7 @@
       "description": "Make only the host's rejected-selection code bindable; other failures stay redacted.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 915,
+        "line": 919,
         "column": 1
       }
     },
@@ -18106,7 +18199,7 @@
       "description": "Declare the connection target selected only from one caller-owned connection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 920,
+        "line": 924,
         "column": 1
       }
     },
@@ -18115,7 +18208,7 @@
       "description": "Declare the complete portable operation surface implemented only by the trusted Projects host.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 933,
+        "line": 937,
         "column": 1
       }
     },
@@ -18124,7 +18217,7 @@
       "description": "Convert serializable operation input into Runtime's portable binding input map.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 966,
+        "line": 970,
         "column": 1
       }
     },
@@ -18133,7 +18226,7 @@
       "description": "Identify the portable expression shapes accepted by a Runtime operation input.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 976,
+        "line": 980,
         "column": 1
       }
     },
@@ -18142,7 +18235,7 @@
       "description": "Address one declared Projects operation through the generated Runtime capability namespace.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1152,
+        "line": 1156,
         "column": 1
       }
     },
@@ -18151,7 +18244,7 @@
       "description": "Read one value from a host response retained under a named Runtime result slot.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1157,
+        "line": 1161,
         "column": 1
       }
     },
@@ -18160,7 +18253,7 @@
       "description": "Read a controlled session value without a first-render fallback.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1166,
+        "line": 1170,
         "column": 1
       }
     },
@@ -18169,7 +18262,7 @@
       "description": "Read a field of the current repeated host response item.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1171,
+        "line": 1175,
         "column": 1
       }
     },
@@ -18178,7 +18271,7 @@
       "description": "Read a controlled session value while preserving an explicit first-render sample.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1179,
+        "line": 1183,
         "column": 1
       }
     },
@@ -18187,7 +18280,7 @@
       "description": "Read an optional expression and fall back to authored copy before the host responds.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1188,
+        "line": 1192,
         "column": 1
       }
     },
@@ -18196,7 +18289,7 @@
       "description": "Build one literal expression.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1193,
+        "line": 1197,
         "column": 1
       }
     },
@@ -18205,7 +18298,7 @@
       "description": "Address one thumbnail held in session state by its immutable media identity.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1198,
+        "line": 1202,
         "column": 1
       }
     },
@@ -18214,7 +18307,7 @@
       "description": "Match the selected session identity against the current repeated host response item.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1203,
+        "line": 1207,
         "column": 1
       }
     },
@@ -18223,7 +18316,7 @@
       "description": "Fill the button of the selected choice and outline every other one.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1221,
+        "line": 1225,
         "column": 1
       }
     },
@@ -18232,7 +18325,7 @@
       "description": "Translate one raw publication value for text components, keeping the raw value untouched.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1231,
+        "line": 1235,
         "column": 1
       }
     },
@@ -18241,7 +18334,7 @@
       "description": "Map the released provider identity of a repeated host item to its operator-facing channel name.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1245,
+        "line": 1249,
         "column": 1
       }
     },
@@ -18250,7 +18343,7 @@
       "description": "Resolve the platform symbol name of a connection or publication provider.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1250,
+        "line": 1254,
         "column": 1
       }
     },
@@ -18259,7 +18352,7 @@
       "description": "Resolve the Button icon of a connection provider.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1259,
+        "line": 1263,
         "column": 1
       }
     },
@@ -18268,7 +18361,7 @@
       "description": "Colour a status by its meaning; unknown values stay neutral.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1272,
+        "line": 1276,
         "column": 1
       }
     },
@@ -18277,7 +18370,7 @@
       "description": "Create explanatory copy, including explicit provider and runtime limitations.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1280,
+        "line": 1284,
         "column": 1
       }
     },
@@ -18286,7 +18379,7 @@
       "description": "Create a touch-sized action without inventing a provider-backed result.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1290,
+        "line": 1294,
         "column": 1
       }
     },
@@ -18295,7 +18388,7 @@
       "description": "Create one compact elevated surface for the light lavender workspace shell.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1318,
+        "line": 1322,
         "column": 1
       }
     },
@@ -18304,7 +18397,7 @@
       "description": "Create one vertical or horizontal layout region.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1332,
+        "line": 1336,
         "column": 1
       }
     },
@@ -18313,7 +18406,7 @@
       "description": "Create a workspace card header: title and optional trailing content.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1342,
+        "line": 1346,
         "column": 1
       }
     },
@@ -18322,7 +18415,7 @@
       "description": "Create one labelled group inside the composer.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1351,
+        "line": 1355,
         "column": 1
       }
     },
@@ -18331,7 +18424,7 @@
       "description": "Create the shared owner-rendered workspace header without adding application-specific navigation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1356,
+        "line": 1360,
         "column": 1
       }
     },
@@ -18340,7 +18433,7 @@
       "description": "Create the product mark shown beside the inverted compact More header.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1380,
+        "line": 1384,
         "column": 1
       }
     },
@@ -18349,7 +18442,7 @@
       "description": "Create the layered workspace symbol that leads the light workspace header.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1395,
+        "line": 1399,
         "column": 1
       }
     },
@@ -18358,7 +18451,7 @@
       "description": "Reference one bundled SVG symbol with a theme-owned color.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1400,
+        "line": 1404,
         "column": 1
       }
     },
@@ -18367,7 +18460,7 @@
       "description": "Create one More destination whose whole surface navigates to its canonical route.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1405,
+        "line": 1409,
         "column": 1
       }
     },
@@ -18376,7 +18469,7 @@
       "description": "Keep the workspace header edge to edge above the padded, width-constrained screen content.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1434,
+        "line": 1438,
         "column": 1
       }
     },
@@ -18385,7 +18478,7 @@
       "description": "Head a More child with a way back on the widths where primary navigation only offers More.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1452,
+        "line": 1456,
         "column": 1
       }
     },
@@ -18394,7 +18487,7 @@
       "description": "Show a table's columns from medium widths up and the same rows as one stacked column below, so\nnarrow screens never scroll sideways. The narrow copy shares the bindings of the wide table.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1490,
+        "line": 1494,
         "column": 1
       }
     },
@@ -18403,7 +18496,7 @@
       "description": "Describe one stacked text line of a narrow table row.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1520,
+        "line": 1524,
         "column": 1
       }
     },
@@ -18412,7 +18505,7 @@
       "description": "Describe one stacked timestamp of a narrow table row.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1530,
+        "line": 1534,
         "column": 1
       }
     },
@@ -18421,7 +18514,7 @@
       "description": "Describe one stacked status badge of a narrow table row.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1535,
+        "line": 1539,
         "column": 1
       }
     },
@@ -18430,7 +18523,7 @@
       "description": "Describe a platform cell through ZORA's value-keyed icon presentation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1540,
+        "line": 1544,
         "column": 1
       }
     },
@@ -18439,7 +18532,7 @@
       "description": "Draw one platform symbol; the name follows the bound provider.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1545,
+        "line": 1549,
         "column": 1
       }
     },
@@ -18448,7 +18541,7 @@
       "description": "Lead an availability card with its symbol and state.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1554,
+        "line": 1558,
         "column": 1
       }
     },
@@ -18457,7 +18550,7 @@
       "description": "Create the released Navigator invocation for one canonical workspace path.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1566,
+        "line": 1570,
         "column": 1
       }
     },
@@ -18466,7 +18559,7 @@
       "description": "Return through host history, falling back to the authored route when there is none.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1576,
+        "line": 1580,
         "column": 1
       }
     },
@@ -18475,7 +18568,7 @@
       "description": "Bind a released Button or Card event to an authored Navigator route.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1597,
+        "line": 1601,
         "column": 1
       }
     },
@@ -18484,7 +18577,7 @@
       "description": "Create one portable state mutation invocation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1612,
+        "line": 1616,
         "column": 1
       }
     },
@@ -18493,7 +18586,7 @@
       "description": "Create one portable state deletion invocation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1627,
+        "line": 1631,
         "column": 1
       }
     },
@@ -18502,7 +18595,7 @@
       "description": "Invoke one declared Projects operation and retain only the host's response in a named slot.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1635,
+        "line": 1639,
         "column": 1
       }
     },
@@ -18511,7 +18604,7 @@
       "description": "Bind a Button to an ordered list of invocations.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1656,
+        "line": 1660,
         "column": 1
       }
     },
@@ -18520,7 +18613,7 @@
       "description": "Bind a text component's content to one expression.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1665,
+        "line": 1669,
         "column": 1
       }
     },
@@ -18529,7 +18622,7 @@
       "description": "Record the optional AI provider selection as session metadata without accepting credentials.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1675,
+        "line": 1679,
         "column": 1
       }
     },
@@ -18538,7 +18631,7 @@
       "description": "Keep one user-authored input in the active Runtime session without treating it as a draft.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1703,
+        "line": 1707,
         "column": 1
       }
     },
@@ -18547,7 +18640,7 @@
       "description": "Select the released delegated-authorization scopes for the chosen provider.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1725,
+        "line": 1729,
         "column": 1
       }
     },
@@ -18556,7 +18649,7 @@
       "description": "Start one provider-owned authorization. Completing it belongs to the provider and the trusted\nhost, so nothing here completes or confirms the connection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1749,
+        "line": 1753,
         "column": 1
       }
     },
@@ -18565,7 +18658,7 @@
       "description": "Read one field of the latest authorization attempt returned by the host.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1761,
+        "line": 1765,
         "column": 1
       }
     },
@@ -18574,7 +18667,7 @@
       "description": "Compose the only authorization URL the local fixture host issues for this attempt.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1766,
+        "line": 1770,
         "column": 1
       }
     },
@@ -18583,7 +18676,7 @@
       "description": "Report whether the host issued a local fixture attempt rather than a provider authorization.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1777,
+        "line": 1781,
         "column": 1
       }
     },
@@ -18592,7 +18685,7 @@
       "description": "Report whether the latest local fixture attempt still waits for its in-app completion.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1792,
+        "line": 1796,
         "column": 1
       }
     },
@@ -18601,7 +18694,7 @@
       "description": "Complete a local fixture attempt through the trusted host. Each step runs only for the exact\nfixture URL of its platform, so a provider authorization is never completed here.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1815,
+        "line": 1819,
         "column": 1
       }
     },
@@ -18610,7 +18703,7 @@
       "description": "Name a connection's platform, marking accounts that are not provider-authorized.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1850,
+        "line": 1854,
         "column": 1
       }
     },
@@ -18619,7 +18712,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1852,
+        "line": 1856,
         "column": 9
       }
     },
@@ -18628,7 +18721,7 @@
       "description": "Count connected accounts separately by how the host recorded their authorization.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1868,
+        "line": 1872,
         "column": 1
       }
     },
@@ -18637,7 +18730,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1869,
+        "line": 1873,
         "column": 9
       }
     },
@@ -18646,7 +18739,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1891,
+        "line": 1895,
         "column": 1
       }
     },
@@ -18655,7 +18748,7 @@
       "description": "Keep one record only while every named value exists and every expected value matches exactly.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1929,
+        "line": 1933,
         "column": 1
       }
     },
@@ -18664,7 +18757,7 @@
       "description": "Require all named values and expected matches before an invocation runs.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1946,
+        "line": 1950,
         "column": 1
       }
     },
@@ -18673,7 +18766,7 @@
       "description": "Choose between two presentations from the same requirements that guard an invocation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1954,
+        "line": 1958,
         "column": 1
       }
     },
@@ -18682,7 +18775,7 @@
       "description": "Report whether a session value currently holds a non-empty string.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1963,
+        "line": 1967,
         "column": 1
       }
     },
@@ -18691,7 +18784,7 @@
       "description": "Serialize persisted draft fields; a channel counts only together with its destination.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1968,
+        "line": 1972,
         "column": 1
       }
     },
@@ -18700,7 +18793,7 @@
       "description": "Serialize the editable composer content so unsaved changes are detected from any screen.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 1989,
+        "line": 1993,
         "column": 1
       }
     },
@@ -18709,7 +18802,7 @@
       "description": "Read the draft identity of the current editor, empty before its first save.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2000,
+        "line": 2004,
         "column": 1
       }
     },
@@ -18718,7 +18811,7 @@
       "description": "Identify the saved revision a host preview or publication response belongs to.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2005,
+        "line": 2009,
         "column": 1
       }
     },
@@ -18727,7 +18820,7 @@
       "description": "Name the values proving that the composer equals its last authoritative saved revision.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2013,
+        "line": 2017,
         "column": 1
       }
     },
@@ -18736,7 +18829,7 @@
       "description": "Name the user choices needed before preview, publication, or scheduling; saving is awaited.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2028,
+        "line": 2032,
         "column": 1
       }
     },
@@ -18745,7 +18838,7 @@
       "description": "Require the user choices and an unchanged authoritative saved revision before dispatch.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2044,
+        "line": 2048,
         "column": 1
       }
     },
@@ -18754,7 +18847,7 @@
       "description": "Show a retained host response only while it still describes the unchanged saved revision.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2057,
+        "line": 2061,
         "column": 1
       }
     },
@@ -18763,7 +18856,7 @@
       "description": "Explain the first missing requirement of the selected composer action.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2074,
+        "line": 2078,
         "column": 1
       }
     },
@@ -18772,7 +18865,7 @@
       "description": "Name the publication phase from the host's run status and exact approval decision.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2102,
+        "line": 2106,
         "column": 1
       }
     },
@@ -18781,7 +18874,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2103,
+        "line": 2107,
         "column": 9
       }
     },
@@ -18790,7 +18883,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2105,
+        "line": 2109,
         "column": 9
       }
     },
@@ -18799,7 +18892,7 @@
       "description": "Show whether the accepted request of the unchanged revision is in one of the named phases.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2145,
+        "line": 2149,
         "column": 1
       }
     },
@@ -18808,7 +18901,7 @@
       "description": "Show whether the unchanged revision has a run that can still publish it.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2159,
+        "line": 2163,
         "column": 1
       }
     },
@@ -18817,7 +18910,7 @@
       "description": "Describe pending, failed, and accepted requests without claiming an unconfirmed publication.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2164,
+        "line": 2168,
         "column": 1
       }
     },
@@ -18826,7 +18919,7 @@
       "description": "Choose a presentation while the latest reported operation is a draft write.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2201,
+        "line": 2205,
         "column": 1
       }
     },
@@ -18835,7 +18928,7 @@
       "description": "Report whether the composer draft is new, saving, saved, unsaved, or failed to save.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2220,
+        "line": 2224,
         "column": 1
       }
     },
@@ -18844,7 +18937,7 @@
       "description": "Read the released Runtime lifecycle of the latest component-triggered operation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2256,
+        "line": 2260,
         "column": 1
       }
     },
@@ -18853,7 +18946,16 @@
       "description": "Clear every editor value so only a deliberate new post starts from a blank composer.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2263,
+        "line": 2267,
+        "column": 1
+      }
+    },
+    {
+      "name": "closeContentEditor",
+      "description": "Close a successfully completed Content editor without discarding its saved draft state.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 2293,
         "column": 1
       }
     },
@@ -18862,7 +18964,7 @@
       "description": "Load the publishing destinations of one channel into session state that survives navigation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2287,
+        "line": 2303,
         "column": 1
       }
     },
@@ -18871,7 +18973,7 @@
       "description": "Store one successful write. A member whose write was skipped still reaches these steps while its\nresult slot keeps an earlier response, so each slot acknowledges its own stored response. The\nfirst step admits only an unstored response of the current editor and the last one closes it.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2308,
+        "line": 2324,
         "column": 1
       }
     },
@@ -18880,7 +18982,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2312,
+        "line": 2328,
         "column": 9
       }
     },
@@ -18889,7 +18991,7 @@
       "description": "Create only for an editor without a draft that holds content, after any required value.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2351,
+        "line": 2367,
         "column": 1
       }
     },
@@ -18898,7 +19000,7 @@
       "description": "Update only a changed, existing draft. Both sides are missing without a draft or a required\nvalue, which makes them equal and skips the write.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2374,
+        "line": 2390,
         "column": 1
       }
     },
@@ -18907,7 +19009,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2375,
+        "line": 2391,
         "column": 9
       }
     },
@@ -18916,7 +19018,7 @@
       "description": "Persist the composer after an edit. Both writes join the one editor sequence, so pending edits\ncoalesce, writes never overlap, and inputs resolve against the last stored revision. The update\nstays last: it may replace a newer pending member, so it must persist the whole current editor.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2391,
+        "line": 2407,
         "column": 1
       }
     },
@@ -18925,7 +19027,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2392,
+        "line": 2408,
         "column": 9
       }
     },
@@ -18934,7 +19036,7 @@
       "description": "Re-read the Content list once the writes of this edit succeeded; a failed or replaced write ends\nthe event before it. The read runs in its own sequence, so it neither rejects nor is rejected by\na concurrent operation such as the next keystroke, and the previous rows stay until it answers.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2436,
+        "line": 2452,
         "column": 1
       }
     },
@@ -18943,7 +19045,7 @@
       "description": "Run actions only after pending draft writes succeeded; a failed write blocks them visibly.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2453,
+        "line": 2469,
         "column": 1
       }
     },
@@ -18952,7 +19054,7 @@
       "description": "Append autosave to the authored edit actions of one component event.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2461,
+        "line": 2477,
         "column": 1
       }
     },
@@ -18961,7 +19063,7 @@
       "description": "Offer deletion only for an opened draft that the host already stores.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2476,
+        "line": 2492,
         "column": 1
       }
     },
@@ -18970,7 +19072,7 @@
       "description": "Report whether the shown draft is waiting for the user to confirm its deletion.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2488,
+        "line": 2504,
         "column": 1
       }
     },
@@ -18979,7 +19081,7 @@
       "description": "Delete the confirmed draft after its pending saves. Only the host's empty success answer clears\nthe editor and re-reads the projections; any refusal leaves the draft and selection unchanged.\nPublications are never cancelled here: the host refuses a draft that still has an active one.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2501,
+        "line": 2517,
         "column": 1
       }
     },
@@ -18988,7 +19090,7 @@
       "description": "Empty the editor that still shows the deleted draft. Every guard reads the draft identity, so\nthat identity is removed last.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2530,
+        "line": 2546,
         "column": 1
       }
     },
@@ -18997,7 +19099,7 @@
       "description": "Explain a failed deletion, naming a reason only for a conflict code the operation declares.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2558,
+        "line": 2574,
         "column": 1
       }
     },
@@ -19006,7 +19108,7 @@
       "description": "Identify the exact saved draft revision selected for preview, publication, and scheduling.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2586,
+        "line": 2602,
         "column": 1
       }
     },
@@ -19015,7 +19117,7 @@
       "description": "Re-read the publication projections after a host mutation so every bound region shows durable truth.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2595,
+        "line": 2611,
         "column": 1
       }
     },
@@ -19024,7 +19126,7 @@
       "description": "Re-read the connected provider accounts after authorization completes.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2610,
+        "line": 2626,
         "column": 1
       }
     },
@@ -19033,7 +19135,7 @@
       "description": "Read the selected host connection identity without substituting an invented account.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2615,
+        "line": 2631,
         "column": 1
       }
     },
@@ -19042,7 +19144,7 @@
       "description": "Read the selected host destination identity required by the destructive disconnect operation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2620,
+        "line": 2636,
         "column": 1
       }
     },
@@ -19051,7 +19153,7 @@
       "description": "Read the caller's host connections, the only authority on connection status.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2625,
+        "line": 2641,
         "column": 1
       }
     },
@@ -19060,7 +19162,7 @@
       "description": "Keep the host connections matching one field; missing while the host list is unavailable.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2630,
+        "line": 2646,
         "column": 1
       }
     },
@@ -19069,7 +19171,7 @@
       "description": "Count the records of one collection; missing while the collection is unavailable.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2635,
+        "line": 2651,
         "column": 1
       }
     },
@@ -19078,7 +19180,7 @@
       "description": "Report whether a collection holds records, treating an unavailable one as empty.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2640,
+        "line": 2656,
         "column": 1
       }
     },
@@ -19087,7 +19189,7 @@
       "description": "Report whether the host connection list has arrived, so absence can be stated truthfully.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2650,
+        "line": 2666,
         "column": 1
       }
     },
@@ -19096,7 +19198,7 @@
       "description": "List only the platforms for which the host holds no connection record.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2660,
+        "line": 2676,
         "column": 1
       }
     },
@@ -19105,7 +19207,7 @@
       "description": "Read the selected account from the current host list, so a removed one is no longer selected.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2682,
+        "line": 2698,
         "column": 1
       }
     },
@@ -19114,7 +19216,7 @@
       "description": "Compose the connection choice, authorization handoff, and feedback shared by both screens.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2687,
+        "line": 2703,
         "column": 1
       }
     },
@@ -19123,7 +19225,7 @@
       "description": "Describe the current connection operation, or the confirmed outcome of the previous one.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2732,
+        "line": 2748,
         "column": 1
       }
     },
@@ -19132,7 +19234,7 @@
       "description": "Keep one choice or entry in the active session and show it in its control.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2746,
+        "line": 2762,
         "column": 1
       }
     },
@@ -19141,7 +19243,7 @@
       "description": "Bind the shared connection controls of one screen to published host operations.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2771,
+        "line": 2787,
         "column": 1
       }
     },
@@ -19150,7 +19252,7 @@
       "description": "Select a host-owned connection, then read its health and publishing destinations.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2838,
+        "line": 2854,
         "column": 1
       }
     },
@@ -19159,7 +19261,7 @@
       "description": "Restrict a host operation to a real selected connection rather than an authored fallback.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2860,
+        "line": 2876,
         "column": 1
       }
     },
@@ -19168,7 +19270,7 @@
       "description": "Restrict disconnection to a destination returned by the selected host connection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2865,
+        "line": 2881,
         "column": 1
       }
     },
@@ -19177,7 +19279,7 @@
       "description": "Refresh the selected connection and report only what the host confirmed.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2870,
+        "line": 2886,
         "column": 1
       }
     },
@@ -19186,7 +19288,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2871,
+        "line": 2887,
         "column": 9
       }
     },
@@ -19195,7 +19297,7 @@
       "description": "Disconnect the selected destination, keeping the selection until revocation is confirmed.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2904,
+        "line": 2920,
         "column": 1
       }
     },
@@ -19204,7 +19306,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2906,
+        "line": 2922,
         "column": 9
       }
     },
@@ -19213,7 +19315,7 @@
       "description": "Bind account selection, availability, details, and lifecycle actions on Channels.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2937,
+        "line": 2953,
         "column": 1
       }
     },
@@ -19222,7 +19324,7 @@
       "description": "Bind one MetricCard to the number of matching host records. The figure stays a dash until the\nhost list itself has arrived, so an unread or failed list is never reported as zero.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2962,
+        "line": 2978,
         "column": 1
       }
     },
@@ -19231,7 +19333,7 @@
       "description": "Bind the account list and the platforms without a connection to the host list.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 2986,
+        "line": 3002,
         "column": 1
       }
     },
@@ -19240,7 +19342,7 @@
       "description": "Bind the selected account details to the current host record and its reads.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3027,
+        "line": 3043,
         "column": 1
       }
     },
@@ -19249,7 +19351,7 @@
       "description": "Compose the responsive host-backed Channels screen without placing credentials in the manifest.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3099,
+        "line": 3115,
         "column": 1
       }
     },
@@ -19258,7 +19360,7 @@
       "description": "Create one host-counted summary figure.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3127,
+        "line": 3143,
         "column": 1
       }
     },
@@ -19267,7 +19369,7 @@
       "description": "Compose the connected accounts and the platforms that can still be connected.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3138,
+        "line": 3154,
         "column": 1
       }
     },
@@ -19276,7 +19378,7 @@
       "description": "Compose the selected account details; actions exist only for a selected account.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3261,
+        "line": 3277,
         "column": 1
       }
     },
@@ -19285,7 +19387,7 @@
       "description": "Compose one selected account: identity, host-read facts, and its available actions.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3288,
+        "line": 3304,
         "column": 1
       }
     },
@@ -19294,7 +19396,7 @@
       "description": "Enrich every host media record with its authenticated content URL without replacing host metadata.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3333,
+        "line": 3349,
         "column": 1
       }
     },
@@ -19303,7 +19405,7 @@
       "description": "Read the host media collection with its authenticated thumbnail content attached to each record.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3347,
+        "line": 3363,
         "column": 1
       }
     },
@@ -19312,7 +19414,7 @@
       "description": "Re-read and re-enrich the persisted media listing after an upload or delete completes.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3356,
+        "line": 3372,
         "column": 1
       }
     },
@@ -19321,7 +19423,7 @@
       "description": "Upload to the library without touching any draft. The refresh runs only after a stored result,\nso a failed upload stays the last reported operation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3364,
+        "line": 3380,
         "column": 1
       }
     },
@@ -19330,7 +19432,7 @@
       "description": "Start a new post from the selected asset after pending edits of the open draft are saved.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3379,
+        "line": 3395,
         "column": 1
       }
     },
@@ -19339,7 +19441,7 @@
       "description": "Attach the selected asset to the saved draft the button names, leaving its other values.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3394,
+        "line": 3410,
         "column": 1
       }
     },
@@ -19348,7 +19450,7 @@
       "description": "Put the selected host media and its authenticated preview into the composer and show it.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3404,
+        "line": 3420,
         "column": 1
       }
     },
@@ -19357,7 +19459,7 @@
       "description": "Name the exact draft that attaching an asset changes.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3415,
+        "line": 3431,
         "column": 1
       }
     },
@@ -19366,7 +19468,7 @@
       "description": "Bind the two explicit asset usages of one library layout.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3426,
+        "line": 3442,
         "column": 1
       }
     },
@@ -19375,7 +19477,7 @@
       "description": "Offer a new post and, only with a saved draft open, attaching to that named draft.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3438,
+        "line": 3454,
         "column": 1
       }
     },
@@ -19384,7 +19486,7 @@
       "description": "Remove the selected host media and clear only dependent local selection state.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3455,
+        "line": 3471,
         "column": 1
       }
     },
@@ -19393,7 +19495,7 @@
       "description": "Refresh the Content Hub after a host action can change its authoritative projection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3467,
+        "line": 3483,
         "column": 1
       }
     },
@@ -19402,7 +19504,7 @@
       "description": "Clear a publication selection only after its authoritative record is no longer available. Each\nguard is re-evaluated against current state, so the identity it depends on is removed last.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3483,
+        "line": 3499,
         "column": 1
       }
     },
@@ -19411,7 +19513,7 @@
       "description": "Resolve the Content Hub row activated in the current table event.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3507,
+        "line": 3523,
         "column": 1
       }
     },
@@ -19420,7 +19522,7 @@
       "description": "Resolve the current authoritative Content Hub record for the selected stable identity.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3521,
+        "line": 3537,
         "column": 1
       }
     },
@@ -19429,7 +19531,7 @@
       "description": "Keep only the selected publication as it currently exists in the host projection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3530,
+        "line": 3546,
         "column": 1
       }
     },
@@ -19438,7 +19540,7 @@
       "description": "Determine whether the activated Content Hub row is an editable current draft.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3539,
+        "line": 3555,
         "column": 1
       }
     },
@@ -19447,7 +19549,7 @@
       "description": "Determine whether the activated Content Hub row is a read-only publication.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3548,
+        "line": 3564,
         "column": 1
       }
     },
@@ -19456,7 +19558,7 @@
       "description": "Require both the operation guard and a newly materialized host draft result before state changes.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3559,
+        "line": 3575,
         "column": 1
       }
     },
@@ -19465,7 +19567,7 @@
       "description": "Restrict composer mutations to the session explicitly established by selection or New post.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3591,
+        "line": 3610,
         "column": 1
       }
     },
@@ -19474,7 +19576,7 @@
       "description": "Resolve whether the saved-draft composer is valid for the current Content Hub selection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3602,
+        "line": 3621,
         "column": 1
       }
     },
@@ -19483,7 +19585,7 @@
       "description": "Resolve whether an authoritative publication is selected for read-only details.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3615,
+        "line": 3634,
         "column": 1
       }
     },
@@ -19492,7 +19594,7 @@
       "description": "Identify the draft whose post is shown: the pinned one of a publication, else the edited one.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3625,
+        "line": 3644,
         "column": 1
       }
     },
@@ -19501,7 +19603,70 @@
       "description": "Read one activated current draft into the shared composer without dereferencing publication rows.\nThe activated row stays pending until it can be shown: a publication at once, a draft only after a\nsuccessful read, so a failed read leaves the previous selection in place.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3639,
+        "line": 3658,
+        "column": 1
+      }
+    },
+    {
+      "name": "calendarContentRow",
+      "description": "Resolve the authoritative Content publication for a Calendar or queue activation.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 3686,
+        "column": 1
+      }
+    },
+    {
+      "name": "pendingCalendarRowIsEditable",
+      "description": "Only pending host runs can open a new editable draft revision.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 3698,
+        "column": 1
+      }
+    },
+    {
+      "name": "selectCalendarPost",
+      "description": "Open the selected host post in the shared composer without changing its pinned run.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 3719,
+        "column": 1
+      }
+    },
+    {
+      "name": "calendarComposerVisibility",
+      "description": "Show the Calendar editor only for its still-selected active host publication.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 3750,
+        "column": 1
+      }
+    },
+    {
+      "name": "calendarRunEditable",
+      "description": "Follow the current host status when deciding whether a selected run remains editable.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 3773,
+        "column": 1
+      }
+    },
+    {
+      "name": "count",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 3775,
+        "column": 9
+      }
+    },
+    {
+      "name": "calendarTrackedPublicationActive",
+      "description": "Keep an opened draft from requesting another run while its pinned run is active.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "line": 3791,
         "column": 1
       }
     },
@@ -19510,7 +19675,7 @@
       "description": "Keep only the stable identity of the pending Content Hub row, never its displayed fields.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3667,
+        "line": 3800,
         "column": 1
       }
     },
@@ -19519,7 +19684,7 @@
       "description": "Remove every value owned by the previously opened draft.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3683,
+        "line": 3816,
         "column": 1
       }
     },
@@ -19528,7 +19693,7 @@
       "description": "Restore the fields, media, and destination of one successfully read draft revision.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3702,
+        "line": 3835,
         "column": 1
       }
     },
@@ -19537,7 +19702,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3703,
+        "line": 3836,
         "column": 9
       }
     },
@@ -19546,7 +19711,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3706,
+        "line": 3839,
         "column": 9
       }
     },
@@ -19555,7 +19720,7 @@
       "description": "Project host metadata and Runtime-enriched authenticated URLs into released MediaExplorer items.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3741,
+        "line": 3875,
         "column": 1
       }
     },
@@ -19564,7 +19729,7 @@
       "description": "Read the persisted media listing, empty until the host has responded.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3756,
+        "line": 3890,
         "column": 1
       }
     },
@@ -19573,7 +19738,7 @@
       "description": "Select the requested host-backed media kind before presenting it through MediaExplorer.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3765,
+        "line": 3899,
         "column": 1
       }
     },
@@ -19582,7 +19747,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3767,
+        "line": 3901,
         "column": 9
       }
     },
@@ -19591,7 +19756,7 @@
       "description": "Resolve the selected asset from the listing, so a removed asset is no longer selected.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3791,
+        "line": 3925,
         "column": 1
       }
     },
@@ -19600,7 +19765,7 @@
       "description": "Choose between the selected-asset presentation and the empty state.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3800,
+        "line": 3934,
         "column": 1
       }
     },
@@ -19609,7 +19774,7 @@
       "description": "Label one kind filter, adding the host's count only once the listing has loaded.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3810,
+        "line": 3944,
         "column": 1
       }
     },
@@ -19618,7 +19783,7 @@
       "description": "Name the stored content type in readable form, keeping unknown types verbatim.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3834,
+        "line": 3968,
         "column": 1
       }
     },
@@ -19627,7 +19792,7 @@
       "description": "Read one lifecycle value of the named library controls only; other operations on the screen\nleave it unresolved so the authored default applies.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3856,
+        "line": 3990,
         "column": 1
       }
     },
@@ -19636,7 +19801,7 @@
       "description": "Show one loading or error line while either media grid owns that selection operation state.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3879,
+        "line": 4013,
         "column": 1
       }
     },
@@ -19645,7 +19810,7 @@
       "description": "Load details and the authenticated preview from the selection event alone. MediaExplorer emits\nactivation in the same tick, and Runtime's single-flight would reject one of two bound chains.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3898,
+        "line": 4032,
         "column": 1
       }
     },
@@ -19654,7 +19819,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3899,
+        "line": 4033,
         "column": 9
       }
     },
@@ -19663,7 +19828,7 @@
       "description": "Present the selected asset through the owner tile, which formats its stored size.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3937,
+        "line": 4071,
         "column": 1
       }
     },
@@ -19672,7 +19837,7 @@
       "description": "Report a blocked asset usage next to the buttons of the layout that requested it.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3949,
+        "line": 4083,
         "column": 1
       }
     },
@@ -19681,7 +19846,7 @@
       "description": "Show or hide one library region through a boolean Runtime binding.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3962,
+        "line": 4096,
         "column": 1
       }
     },
@@ -19690,7 +19855,7 @@
       "description": "Describe a compact post preview column for publication tables.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3970,
+        "line": 4104,
         "column": 1
       }
     },
@@ -19699,7 +19864,7 @@
       "description": "Give the Calendar the dominant wide column, preserve its host events, and place the queue beneath it.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 3989,
+        "line": 4123,
         "column": 1
       }
     },
@@ -19708,7 +19873,7 @@
       "description": "Keep publication history and provider receipts on Calendar until a dedicated released destination owns them.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4080,
+        "line": 4214,
         "column": 1
       }
     },
@@ -19717,7 +19882,7 @@
       "description": "Separate the composer's field groups more clearly than the fields inside one group.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4209,
+        "line": 4343,
         "column": 1
       }
     },
@@ -19726,7 +19891,7 @@
       "description": "Present one channel or destination as a spaced button that shows whether it is selected.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4214,
+        "line": 4348,
         "column": 1
       }
     },
@@ -19735,7 +19900,7 @@
       "description": "Compose the integrated composer that creates drafts, previews channels, and requests publication.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4219,
+        "line": 4353,
         "column": 1
       }
     },
@@ -19744,7 +19909,7 @@
       "description": "Offer draft deletion behind an explicit confirmation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4424,
+        "line": 4558,
         "column": 1
       }
     },
@@ -19753,7 +19918,7 @@
       "description": "Render the selected authoritative publication without exposing draft mutations.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4445,
+        "line": 4579,
         "column": 1
       }
     },
@@ -19762,7 +19927,7 @@
       "description": "Compose the read-only title, channel, planned time, and status of one publication.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4483,
+        "line": 4617,
         "column": 1
       }
     },
@@ -19771,7 +19936,7 @@
       "description": "Show the publication activated on the Calendar or in the queue, read live from the host events.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4516,
+        "line": 4650,
         "column": 1
       }
     },
@@ -19780,7 +19945,7 @@
       "description": "Keep only the host event of the activated run that still carries its pinned publication data.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4564,
+        "line": 4698,
         "column": 1
       }
     },
@@ -19789,7 +19954,7 @@
       "description": "Confirm that the cancellation response belongs to the selected publication.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4574,
+        "line": 4708,
         "column": 1
       }
     },
@@ -19798,7 +19963,7 @@
       "description": "List every publication attempt of the shown post from the owner's draft listing.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4585,
+        "line": 4719,
         "column": 1
       }
     },
@@ -19807,7 +19972,7 @@
       "description": "Read the one workspace time zone shared by the zone selection, the Calendar, and scheduling.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4693,
+        "line": 4827,
         "column": 1
       }
     },
@@ -19816,7 +19981,7 @@
       "description": "Send the selected civil date and time with their zone, leaving instant resolution to the host.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4698,
+        "line": 4832,
         "column": 1
       }
     },
@@ -19825,7 +19990,7 @@
       "description": "Explain a declared schedule rejection; every other failure keeps Runtime's generic message.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4707,
+        "line": 4841,
         "column": 1
       }
     },
@@ -19834,7 +19999,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4708,
+        "line": 4842,
         "column": 9
       }
     },
@@ -19843,7 +20008,7 @@
       "description": "Explain a failed composer upload; other states keep the Uploader's own validation message.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4747,
+        "line": 4881,
         "column": 1
       }
     },
@@ -19852,7 +20017,7 @@
       "description": "Upload one image and attach it to the current draft only after the host accepted it.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4767,
+        "line": 4901,
         "column": 1
       }
     },
@@ -19861,7 +20026,7 @@
       "description": "Prepare a host preview of the saved revision and retain it under that revision.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4791,
+        "line": 4925,
         "column": 1
       }
     },
@@ -19870,7 +20035,7 @@
       "description": "Store the run status and approval decision the host reports for the tracked run.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4815,
+        "line": 4949,
         "column": 1
       }
     },
@@ -19879,7 +20044,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4817,
+        "line": 4951,
         "column": 9
       }
     },
@@ -19888,7 +20053,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4819,
+        "line": 4953,
         "column": 9
       }
     },
@@ -19897,7 +20062,7 @@
       "description": "Keep a resolved decision on the composer when it belongs to the tracked run.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4846,
+        "line": 4980,
         "column": 1
       }
     },
@@ -19906,7 +20071,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4847,
+        "line": 4981,
         "column": 9
       }
     },
@@ -19915,7 +20080,7 @@
       "description": "Request publication of the saved revision and refresh projections once after acceptance.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4858,
+        "line": 4992,
         "column": 1
       }
     },
@@ -19924,7 +20089,7 @@
       "description": "Disable an action until all of its requirements hold.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4894,
+        "line": 5033,
         "column": 1
       }
     },
@@ -19933,7 +20098,7 @@
       "description": "Disable a publication request that lacks requirements or would repeat an outstanding run.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4906,
+        "line": 5045,
         "column": 1
       }
     },
@@ -19942,7 +20107,7 @@
       "description": "Show one publishing choice's controls only while it is selected.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4916,
+        "line": 5060,
         "column": 1
       }
     },
@@ -19951,7 +20116,7 @@
       "description": "Show a region only while no approval is outstanding for the unchanged revision.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4926,
+        "line": 5070,
         "column": 1
       }
     },
@@ -19960,7 +20125,7 @@
       "description": "Show a region only while its bound text has content, so empty text takes no space.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4936,
+        "line": 5080,
         "column": 1
       }
     },
@@ -19969,7 +20134,7 @@
       "description": "Toggle one authored region from a bound condition.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4946,
+        "line": 5090,
         "column": 1
       }
     },
@@ -19978,7 +20143,7 @@
       "description": "A state entry that is never written, used where a requirement must count as missing.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4992,
+        "line": 5136,
         "column": 1
       }
     },
@@ -19987,7 +20152,7 @@
       "description": "Read whether account totals or one published post is being measured.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 4997,
+        "line": 5141,
         "column": 1
       }
     },
@@ -19996,7 +20161,7 @@
       "description": "Name the measured content; a publication source without a chosen post has none.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5002,
+        "line": 5146,
         "column": 1
       }
     },
@@ -20005,7 +20170,7 @@
       "description": "Identify the measured source so that a response is never shown under another selection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5012,
+        "line": 5156,
         "column": 1
       }
     },
@@ -20014,7 +20179,7 @@
       "description": "Identify one retrieval by its measured source and requested reporting window.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5026,
+        "line": 5170,
         "column": 1
       }
     },
@@ -20023,7 +20188,7 @@
       "description": "Read the metric names applicable to the chosen provider and source.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5040,
+        "line": 5184,
         "column": 1
       }
     },
@@ -20032,7 +20197,7 @@
       "description": "Read the chosen metric names; an empty choice counts as missing.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5056,
+        "line": 5200,
         "column": 1
       }
     },
@@ -20041,7 +20206,7 @@
       "description": "Name the two exclusive host selections: an owned destination or a receipted publication.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5067,
+        "line": 5211,
         "column": 1
       }
     },
@@ -20050,7 +20215,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5070,
+        "line": 5214,
         "column": 9
       }
     },
@@ -20059,7 +20224,7 @@
       "description": "Ask the host which of the applicable metric names it supports for the selected source.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5087,
+        "line": 5231,
         "column": 1
       }
     },
@@ -20068,7 +20233,7 @@
       "description": "Require a chosen source, supported metrics and both window dates before retrieval.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5112,
+        "line": 5256,
         "column": 1
       }
     },
@@ -20077,7 +20242,7 @@
       "description": "Retrieve observations for the selected source over the chosen whole UTC days.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5125,
+        "line": 5269,
         "column": 1
       }
     },
@@ -20086,7 +20251,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5129,
+        "line": 5273,
         "column": 9
       }
     },
@@ -20095,7 +20260,7 @@
       "description": "Forget every choice that depends on a changed part of the selection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5172,
+        "line": 5316,
         "column": 1
       }
     },
@@ -20104,7 +20269,7 @@
       "description": "Keep the capability entries of one support kind while they describe the current selection.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5179,
+        "line": 5323,
         "column": 1
       }
     },
@@ -20113,7 +20278,7 @@
       "description": "Read the observations of the current selection with the requested availability.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5206,
+        "line": 5350,
         "column": 1
       }
     },
@@ -20122,7 +20287,7 @@
       "description": "Flatten observations into table rows without converting units, values or windows.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5220,
+        "line": 5364,
         "column": 1
       }
     },
@@ -20131,7 +20296,7 @@
       "description": "Show a retrieved region only while it describes the current selection and window.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5254,
+        "line": 5398,
         "column": 1
       }
     },
@@ -20140,7 +20305,7 @@
       "description": "Report the latest analytics request truthfully while it runs or after it failed.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5263,
+        "line": 5407,
         "column": 1
       }
     },
@@ -20149,7 +20314,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5264,
+        "line": 5408,
         "column": 9
       }
     },
@@ -20158,7 +20323,7 @@
       "description": "Explain the first missing choice before analytics can be loaded.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5314,
+        "line": 5458,
         "column": 1
       }
     },
@@ -20167,7 +20332,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5315,
+        "line": 5459,
         "column": 9
       }
     },
@@ -20176,7 +20341,7 @@
       "description": "Offer host records as Select options.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5348,
+        "line": 5492,
         "column": 1
       }
     },
@@ -20185,7 +20350,7 @@
       "description": "Bind one Analytics Select to session state and reset what depends on it.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5357,
+        "line": 5501,
         "column": 1
       }
     },
@@ -20194,7 +20359,7 @@
       "description": "Bind one reporting window boundary.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5384,
+        "line": 5528,
         "column": 1
       }
     },
@@ -20203,7 +20368,7 @@
       "description": "Bind the text of one repeated observation card.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5397,
+        "line": 5541,
         "column": 1
       }
     },
@@ -20212,7 +20377,7 @@
       "description": "Bind the Analytics workspace to the published Projects analytics operations.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5430,
+        "line": 5574,
         "column": 1
       }
     },
@@ -20221,7 +20386,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5448,
+        "line": 5592,
         "column": 9
       }
     },
@@ -20230,7 +20395,7 @@
       "description": "Select one pending request and prepare the preview of exactly the revision it pins.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5669,
+        "line": 5813,
         "column": 1
       }
     },
@@ -20239,7 +20404,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5674,
+        "line": 5818,
         "column": 9
       }
     },
@@ -20248,7 +20413,7 @@
       "description": "Show the previewed caption only when it belongs to the listed row's exact revision.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5693,
+        "line": 5837,
         "column": 1
       }
     },
@@ -20257,7 +20422,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5694,
+        "line": 5838,
         "column": 9
       }
     },
@@ -20266,7 +20431,7 @@
       "description": "Resolve the selected pending run once. Only the host's answer for that run clears the selection\nand re-reads the projections; a decision is never treated as a publication.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5718,
+        "line": 5862,
         "column": 1
       }
     },
@@ -20275,7 +20440,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5722,
+        "line": 5866,
         "column": 9
       }
     },
@@ -20284,7 +20449,7 @@
       "description": "Report whether a decision is still on its way to the host.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5757,
+        "line": 5910,
         "column": 1
       }
     },
@@ -20293,7 +20458,7 @@
       "description": "Confirm a recorded decision, or explain why none was recorded.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5775,
+        "line": 5928,
         "column": 1
       }
     },
@@ -20302,7 +20467,7 @@
       "description": "List only the publications the host confirms as succeeded.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 5801,
+        "line": 5954,
         "column": 1
       }
     },
@@ -20311,7 +20476,7 @@
       "description": "Give every narrow table copy exactly the bindings of its wide table.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 6633,
+        "line": 6794,
         "column": 1
       }
     },
@@ -20320,7 +20485,7 @@
       "description": "Describe one text column of an Analytics table.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 6642,
+        "line": 6803,
         "column": 1
       }
     },
@@ -20329,7 +20494,7 @@
       "description": "Describe one timestamp column of an Analytics table.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 6657,
+        "line": 6818,
         "column": 1
       }
     },
@@ -20338,7 +20503,7 @@
       "description": "Describe one Analytics table; rows arrive only from host responses.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 6662,
+        "line": 6823,
         "column": 1
       }
     },
@@ -20347,7 +20512,7 @@
       "description": "Describe the availability columns shared by capability and observation gaps.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 6685,
+        "line": 6846,
         "column": 1
       }
     },
@@ -20356,7 +20521,7 @@
       "description": "Create the Analytics selection controls in the order in which they depend on each other.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 6703,
+        "line": 6864,
         "column": 1
       }
     },
@@ -20365,7 +20530,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 6704,
+        "line": 6865,
         "column": 9
       }
     },
@@ -20374,7 +20539,7 @@
       "description": "Create the choice of one receipted publication of the selected destination.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 6726,
+        "line": 6887,
         "column": 1
       }
     },
@@ -20383,7 +20548,7 @@
       "description": "Create the provider-native metric choice from the host's capability response.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 6778,
+        "line": 6939,
         "column": 1
       }
     },
@@ -20392,7 +20557,7 @@
       "description": "Create the reporting window and the retrieval action.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 6806,
+        "line": 6967,
         "column": 1
       }
     },
@@ -20401,7 +20566,7 @@
       "description": null,
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 6807,
+        "line": 6968,
         "column": 9
       }
     },
@@ -20410,7 +20575,7 @@
       "description": "Create the retrieved observations and every gap among them.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 6830,
+        "line": 6991,
         "column": 1
       }
     },
@@ -20419,7 +20584,7 @@
       "description": "Create the responsive Analytics workspace; every figure comes from a host observation.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 6890,
+        "line": 7051,
         "column": 1
       }
     },
@@ -20428,7 +20593,7 @@
       "description": "Create the Calendar page with the durable publication information that has no dedicated route.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 6922,
+        "line": 7083,
         "column": 1
       }
     },
@@ -20437,7 +20602,7 @@
       "description": "Create the responsive Content Hub that reads immutable drafts and opens the shared post editor.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 6964,
+        "line": 7125,
         "column": 1
       }
     },
@@ -20446,7 +20611,7 @@
       "description": "Create the compact-only destination for primary routes that remain visible in the desktop sidebar.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7138,
+        "line": 7299,
         "column": 1
       }
     },
@@ -20455,7 +20620,7 @@
       "description": "Summarize the workspace with its artwork and host-counted figures only.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7179,
+        "line": 7340,
         "column": 1
       }
     },
@@ -20464,7 +20629,7 @@
       "description": "Draw the workspace landscape banner.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7191,
+        "line": 7352,
         "column": 1
       }
     },
@@ -20473,7 +20638,7 @@
       "description": "Load the persisted media listing with the same thumbnail enrichment used by refresh actions.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7207,
+        "line": 7368,
         "column": 1
       }
     },
@@ -20482,7 +20647,7 @@
       "description": "Describe one media grid sized for its column count; host items arrive through bindings.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7212,
+        "line": 7373,
         "column": 1
       }
     },
@@ -20491,7 +20656,7 @@
       "description": "Describe the single tile that presents the selected asset at a fixed measured size.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7228,
+        "line": 7389,
         "column": 1
       }
     },
@@ -20500,7 +20665,7 @@
       "description": "Compose the library heading, upload action, filters, search and media grid.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7244,
+        "line": 7405,
         "column": 1
       }
     },
@@ -20509,7 +20674,7 @@
       "description": "Report a running or failed detail and preview read for one selected asset.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7330,
+        "line": 7491,
         "column": 1
       }
     },
@@ -20518,7 +20683,7 @@
       "description": "Compose the wide-layout detail panel; actions exist only while an asset is selected.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7342,
+        "line": 7503,
         "column": 1
       }
     },
@@ -20527,7 +20692,7 @@
       "description": "Create the dedicated asset screen with its own draft-independent upload binding.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7366,
+        "line": 7527,
         "column": 1
       }
     },
@@ -20536,7 +20701,7 @@
       "description": "Create the approval inbox backed by the host's pending publication approvals.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7383,
+        "line": 7544,
         "column": 1
       }
     },
@@ -20545,7 +20710,7 @@
       "description": "List the requests that still need a decision.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7407,
+        "line": 7568,
         "column": 1
       }
     },
@@ -20554,7 +20719,7 @@
       "description": "Present the selected pending post and the only two decisions it accepts.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7473,
+        "line": 7634,
         "column": 1
       }
     },
@@ -20563,7 +20728,7 @@
       "description": "Lead the selected request with its pinned media.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7494,
+        "line": 7655,
         "column": 1
       }
     },
@@ -20572,7 +20737,7 @@
       "description": "Show what the pending run itself states: title, channel, planned time, and decision.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7517,
+        "line": 7678,
         "column": 1
       }
     },
@@ -20581,7 +20746,7 @@
       "description": "Show the pinned caption, media, destination, and revision of the selected pending run.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7533,
+        "line": 7694,
         "column": 1
       }
     },
@@ -20590,7 +20755,7 @@
       "description": "Register one bundled vector illustration.",
       "sourceLocation": {
         "filePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "line": 7564,
+        "line": 7725,
         "column": 1
       }
     },
@@ -22992,6 +23157,11 @@
       },
       {
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
         "toPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createResultsFeature.ts",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
       },
@@ -23707,6 +23877,11 @@
       },
       {
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createNavigateAction.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts",
         "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts"
       },
@@ -23809,6 +23984,56 @@
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createProfileFeature.ts",
         "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createProfileFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createControl.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createLookup.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createNavigateAction.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createPage.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createPressAction.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createSetStateAction.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
       },
       {
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/features/createResultsFeature.ts",
@@ -31635,6 +31860,12 @@
       },
       {
         "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
+        "toSymbol": "createRadarFeature",
+        "callExpression": "createRadarFeature",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
         "toSymbol": "createSiteDetailFeature",
         "callExpression": "createSiteDetailFeature",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts"
@@ -33512,6 +33743,24 @@
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
+        "fromSymbol": "closeContentEditor",
+        "toSymbol": "deleteState",
+        "callExpression": "deleteState",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "closeContentEditor",
+        "toSymbol": "setState",
+        "callExpression": "setState",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "closeContentEditor",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
         "fromSymbol": "loadDestinations",
         "toSymbol": "slotValue",
         "callExpression": "slotValue",
@@ -35097,6 +35346,12 @@
       },
       {
         "fromSymbol": "successfulDraftOperation",
+        "toSymbol": "stateValue",
+        "callExpression": "stateValue",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "successfulDraftOperation",
         "toSymbol": "literal",
         "callExpression": "literal",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
@@ -35222,6 +35477,198 @@
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
+        "fromSymbol": "calendarContentRow",
+        "toSymbol": "slotValue",
+        "callExpression": "slotValue",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "calendarContentRow",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "pendingCalendarRowIsEditable",
+        "toSymbol": "stateValue",
+        "callExpression": "stateValue",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "pendingCalendarRowIsEditable",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "pendingCalendarRowIsEditable",
+        "toSymbol": "matchingRecords",
+        "callExpression": "matchingRecords",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectCalendarPost",
+        "toSymbol": "pendingCalendarRowIsEditable",
+        "callExpression": "pendingCalendarRowIsEditable",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectCalendarPost",
+        "toSymbol": "successfulDraftOperation",
+        "callExpression": "successfulDraftOperation",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectCalendarPost",
+        "toSymbol": "afterDraftSaved",
+        "callExpression": "afterDraftSaved",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectCalendarPost",
+        "toSymbol": "setState",
+        "callExpression": "setState",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectCalendarPost",
+        "toSymbol": "contentInvocation",
+        "callExpression": "contentInvocation",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectCalendarPost",
+        "toSymbol": "calendarContentRow",
+        "callExpression": "calendarContentRow",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectCalendarPost",
+        "toSymbol": "stateValue",
+        "callExpression": "stateValue",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectCalendarPost",
+        "toSymbol": "invoke",
+        "callExpression": "invoke",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectCalendarPost",
+        "toSymbol": "restoreDraft",
+        "callExpression": "restoreDraft",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectCalendarPost",
+        "toSymbol": "deleteState",
+        "callExpression": "deleteState",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectCalendarPost",
+        "toSymbol": "whenAll",
+        "callExpression": "whenAll",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectCalendarPost",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "selectCalendarPost",
+        "toSymbol": "revisionKey",
+        "callExpression": "revisionKey",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "calendarComposerVisibility",
+        "toSymbol": "matched",
+        "callExpression": "matched",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "calendarComposerVisibility",
+        "toSymbol": "matchingRecords",
+        "callExpression": "matchingRecords",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "calendarComposerVisibility",
+        "toSymbol": "stateValue",
+        "callExpression": "stateValue",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "calendarComposerVisibility",
+        "toSymbol": "composerVisibility",
+        "callExpression": "composerVisibility",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "calendarComposerVisibility",
+        "toSymbol": "calendarRunEditable",
+        "callExpression": "calendarRunEditable",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "calendarComposerVisibility",
+        "toSymbol": "countOf",
+        "callExpression": "countOf",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "calendarComposerVisibility",
+        "toSymbol": "selectedScheduledPublication",
+        "callExpression": "selectedScheduledPublication",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "calendarComposerVisibility",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "calendarRunEditable",
+        "toSymbol": "calendarContentRow",
+        "callExpression": "calendarContentRow",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "calendarRunEditable",
+        "toSymbol": "count",
+        "callExpression": "count",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "calendarRunEditable",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "calendarTrackedPublicationActive",
+        "toSymbol": "hasRecords",
+        "callExpression": "hasRecords",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "calendarTrackedPublicationActive",
+        "toSymbol": "scheduledPublicationRows",
+        "callExpression": "scheduledPublicationRows",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "calendarTrackedPublicationActive",
+        "toSymbol": "stateValue",
+        "callExpression": "stateValue",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
         "fromSymbol": "commitContentSelection",
         "toSymbol": "setState",
         "callExpression": "setState",
@@ -35273,6 +35720,12 @@
         "fromSymbol": "restoreDraft",
         "toSymbol": "clearDraftValues",
         "callExpression": "clearDraftValues",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "restoreDraft",
+        "toSymbol": "deleteState",
+        "callExpression": "deleteState",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -36291,6 +36744,12 @@
       },
       {
         "fromSymbol": "publicationRequestEvents",
+        "toSymbol": "calendarTrackedPublicationActive",
+        "callExpression": "calendarTrackedPublicationActive",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "publicationRequestEvents",
         "toSymbol": "literal",
         "callExpression": "literal",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
@@ -36374,6 +36833,12 @@
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
+        "fromSymbol": "publicationRequestEvents",
+        "toSymbol": "closeContentEditor",
+        "callExpression": "closeContentEditor",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
         "fromSymbol": "unavailable",
         "toSymbol": "matched",
         "callExpression": "matched",
@@ -36393,14 +36858,20 @@
       },
       {
         "fromSymbol": "publicationUnavailable",
-        "toSymbol": "publicationOutstanding",
-        "callExpression": "publicationOutstanding",
+        "toSymbol": "calendarTrackedPublicationActive",
+        "callExpression": "calendarTrackedPublicationActive",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
         "fromSymbol": "publicationUnavailable",
         "toSymbol": "literal",
         "callExpression": "literal",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "publicationUnavailable",
+        "toSymbol": "publicationOutstanding",
+        "callExpression": "publicationOutstanding",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -37280,6 +37751,12 @@
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
+        "fromSymbol": "approvalDecision",
+        "toSymbol": "closeContentEditor",
+        "callExpression": "closeContentEditor",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
         "fromSymbol": "decisionInFlight",
         "toSymbol": "eventOperationValue",
         "callExpression": "eventOperationValue",
@@ -37491,6 +37968,18 @@
       },
       {
         "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "visibleWhen",
+        "callExpression": "visibleWhen",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "calendarComposerVisibility",
+        "callExpression": "calendarComposerVisibility",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
         "toSymbol": "pressBinding",
         "callExpression": "pressBinding",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
@@ -37623,6 +38112,12 @@
       },
       {
         "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
+        "toSymbol": "selectCalendarPost",
+        "callExpression": "selectCalendarPost",
+        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
         "toSymbol": "scheduledPublicationRows",
         "callExpression": "scheduledPublicationRows",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
@@ -37649,12 +38144,6 @@
         "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
         "toSymbol": "approvalFeedback",
         "callExpression": "approvalFeedback",
-        "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
-      },
-      {
-        "fromSymbol": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts",
-        "toSymbol": "visibleWhen",
-        "callExpression": "visibleWhen",
         "sourcePath": "src/templates/categories/social-community/social-media-manager/createAppManifest.ts"
       },
       {
@@ -40184,6 +40673,12 @@
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts"
       },
       {
+        "fromSymbol": "createMapFeature",
+        "toSymbol": "createNavigateAction",
+        "callExpression": "createNavigateAction",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createMapFeature.ts"
+      },
+      {
         "fromSymbol": "selectedSite",
         "toSymbol": "readState",
         "callExpression": "readState",
@@ -40758,6 +41253,174 @@
         "toSymbol": "createPage",
         "callExpression": "createPage",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createProfileFeature.ts"
+      },
+      {
+        "fromSymbol": "radarDatasets",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "timeField",
+        "toSymbol": "createNode",
+        "callExpression": "createNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "timeField",
+        "toSymbol": "createBinding",
+        "callExpression": "createBinding",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "timeField",
+        "toSymbol": "readState",
+        "callExpression": "readState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "timeField",
+        "toSymbol": "createSetStateAction",
+        "callExpression": "createSetStateAction",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "requestFields",
+        "toSymbol": "readState",
+        "callExpression": "readState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "operationStatus",
+        "toSymbol": "operation",
+        "callExpression": "operation",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "operationStatus",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "operationStatus",
+        "toSymbol": "createLookup",
+        "callExpression": "createLookup",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "reading",
+        "toSymbol": "createNode",
+        "callExpression": "createNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "reading",
+        "toSymbol": "sample",
+        "callExpression": "sample",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "timeField",
+        "callExpression": "timeField",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "createControl",
+        "callExpression": "createControl",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "createPressAction",
+        "callExpression": "createPressAction",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "requestFields",
+        "callExpression": "requestFields",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "readState",
+        "callExpression": "readState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "createNavigateAction",
+        "callExpression": "createNavigateAction",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "createPage",
+        "callExpression": "createPage",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "createNode",
+        "callExpression": "createNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "reading",
+        "callExpression": "reading",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "radarDatasets",
+        "callExpression": "radarDatasets",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts",
+        "toSymbol": "sample",
+        "callExpression": "sample",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "createBinding",
+        "callExpression": "createBinding",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "sample",
+        "callExpression": "sample",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "createLookup",
+        "callExpression": "createLookup",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
+      },
+      {
+        "fromSymbol": "createRadarFeature",
+        "toSymbol": "operationStatus",
+        "callExpression": "operationStatus",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/features/createRadarFeature.ts"
       },
       {
         "fromSymbol": "liveObservations",

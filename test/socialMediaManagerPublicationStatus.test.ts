@@ -43,6 +43,7 @@ async function publish(
       'publications.receipts.list': [],
     },
     {
+      content: { activePane: 'detail', editorMode: 'draft' },
       draft: { text: 'Caption', ...channel },
       publish: { mode: 'now' },
       schedule: { date: '2026-12-28', time: '09:30' },
@@ -71,6 +72,8 @@ test('An accepted run awaiting approval offers one explicit review action', asyn
   expect(host.prop('composer-schedule-action', 'when')).toBe(false);
   expect(host.prop('composer-publish-mode-field', 'when')).toBe(false);
   expect(host.read('draft')).toMatchObject({ id: 'draft-1', revision: 1 });
+  expect(host.read('content.activePane')).toBe('master');
+  expect(host.read('content.selection')).toBeUndefined();
 });
 
 test('Review approval selects the accepted run without sending or approving', async () => {
@@ -126,6 +129,79 @@ test('A status that cannot be read stays an unconfirmed accepted request', async
   expect(host.prop('composer-check-status-action', 'when')).toBe(true);
 });
 
+test('A failed request retains the active editor and its saved draft', async () => {
+  const host = createHost(
+    { 'publications.schedule': { run: { id: RUN, status: 'pending' } } },
+    {
+      content: { activePane: 'detail', editorMode: 'draft' },
+      draft: { id: 'draft-1', revision: 1, text: 'Caption', ...channel },
+      publish: { mode: 'later' },
+      schedule: { date: '2026-12-29', time: '08:00' },
+    },
+  );
+  host.failing.add('publications.schedule');
+
+  await type(host, 'composer-title-input', 'Launch');
+  await host.dispatch('schedule-confirm');
+
+  expect(host.operations()).toContain('publications.schedule');
+  expect(host.read('content.activePane')).toBe('detail');
+  expect(host.read('draft')).toMatchObject({ id: 'draft-1', revision: 2, text: 'Caption' });
+});
+
+test('A scheduled post updates Calendar in the workspace time zone without a view change', async () => {
+  const event = {
+    id: RUN,
+    title: 'Launch',
+    range: {
+      allDay: false,
+      duration: 'PT1M',
+      start: '2026-12-29T07:00:00.000Z',
+      timeZone: 'Europe/Zurich',
+    },
+    metadata: {
+      approvalStatus: 'pending',
+      mediaIds: ['media-1'],
+    },
+  };
+  const host = createHost(
+    {
+      'publications.schedule': { run: { id: RUN, status: 'pending' } },
+      'publications.calendar.list': [event],
+      'publications.scheduled.list': [],
+      'publications.history.list': [],
+      'publications.receipts.list': [],
+      'media.content': { url: 'blob:launch' },
+      'drafts.list': [],
+    },
+    {
+      content: { activePane: 'detail', editorMode: 'draft' },
+      draft: { id: 'draft-1', revision: 1, text: 'Caption', ...channel },
+      publish: { mode: 'later' },
+      schedule: { date: '2026-12-29', time: '08:00' },
+      workspace: { timeZone: 'Europe/Zurich' },
+    },
+  );
+
+  await type(host, 'composer-title-input', 'Launch');
+  await host.dispatch('schedule-confirm');
+
+  expect(
+    host.calls.find(({ operation }) => operation === 'publications.schedule')?.input,
+  ).toMatchObject({
+    localDate: '2026-12-29',
+    localTime: '08:00',
+    timeZone: 'Europe/Zurich',
+  });
+  expect(host.prop('calendar-schedule', 'timeZone')).toBe('Europe/Zurich');
+  expect(host.prop('calendar-schedule', 'view')).toBe('week');
+  expect(host.prop('calendar-schedule', 'events')).toEqual([
+    { ...event, metadata: { ...event.metadata, media: { url: 'blob:launch' } } },
+  ]);
+  expect(host.read('content.activePane')).toBe('master');
+  expect(host.read('draft')).toMatchObject({ id: 'draft-1', revision: 2 });
+});
+
 test('A decision taken in Approvals updates the tracked run shown in the composer', async () => {
   const host = await publish();
   await host.dispatch('composer-review-approval');
@@ -138,6 +214,31 @@ test('A decision taken in Approvals updates the tracked run shown in the compose
 
   expect(host.read('publication.approval')).toBe('approved');
   expect(shown(host)).toEqual(['Approved. Not published yet.', 'Approved']);
+});
+
+test('A recorded decision closes only the editor that tracks its publication run', async () => {
+  const host = createHost(
+    {
+      'content.list': [],
+      'publications.approval.resolve': approval('approved'),
+      'publications.calendar.list': [],
+    },
+    {
+      approval: { runId: RUN },
+      content: { activePane: 'detail', editorMode: 'draft' },
+      draft: { id: 'draft-1', revision: 1, text: 'Caption', ...channel },
+      publication: { runId: RUN },
+    },
+  );
+  host.seed('social-manager.projects.social.publications.calendar.list', [
+    { id: RUN, metadata: { approvalStatus: 'pending' } },
+  ]);
+
+  await host.dispatch('approvals-approve');
+
+  expect(host.read('content.activePane')).toBe('master');
+  expect(host.read('content.selection')).toBeUndefined();
+  expect(host.read('draft')).toMatchObject({ id: 'draft-1', revision: 1, text: 'Caption' });
 });
 
 /*** Press both request actions, switching the publishing choice without editing the draft. */

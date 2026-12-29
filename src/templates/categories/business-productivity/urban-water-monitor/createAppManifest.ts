@@ -13,6 +13,7 @@ import { createDashboardFeature } from './features/createDashboardFeature.js';
 import { createEventsFeature } from './features/createEventsFeature.js';
 import { createMapFeature } from './features/createMapFeature.js';
 import { createProfileFeature } from './features/createProfileFeature.js';
+import { createRadarFeature } from './features/createRadarFeature.js';
 import { createResultsFeature } from './features/createResultsFeature.js';
 import { createSiteDetailFeature } from './features/createSiteDetailFeature.js';
 import createScientificSamplingFeature from './features/scientific-sampling/createScientificSamplingFeature.js';
@@ -25,8 +26,9 @@ const PROJECTS_UWM_CAPABILITIES = [
   'projects.uwm.files.upload',
   'projects.uwm.lab.import',
   'projects.uwm.measurements.compare',
+  'projects.uwm.radar.retrieve',
+  'projects.uwm.radar.record',
   'projects.uwm.scientific-metadata.exchange',
-  'projects.uwm.scientific-metadata.import',
   'projects.uwm.science.export',
 ] as const;
 
@@ -37,6 +39,7 @@ export default function createAppManifest(): AppManifest {
 
 const dashboard = createDashboardFeature();
 const map = createMapFeature();
+const radar = createRadarFeature();
 const siteDetails = createSiteDetailFeature();
 const events = createEventsFeature();
 const campaigns = createCampaignsFeature();
@@ -54,6 +57,7 @@ const laboratory = createLaboratoryFeature();
 const bindings: ComponentDataBindingRegistry = {
   ...dashboard.bindings,
   ...map.bindings,
+  ...radar.bindings,
   ...siteDetails.bindings,
   ...events.bindings,
   ...campaigns.bindings,
@@ -263,6 +267,7 @@ const manifest = {
       },
       ...dashboard.routes,
       ...siteDetails.routes,
+      ...radar.routes,
       ...events.routes,
       ...campaigns.routes,
       ...profile.routes,
@@ -286,6 +291,7 @@ const manifest = {
     ...siteDetails.screens,
     ...dataExchange.screens,
     ...eventMonitoring.screens,
+    ...radar.screens,
     ...catchmentInfrastructure.screens,
     ...scientificSampling.screens,
     ...laboratory.screens,

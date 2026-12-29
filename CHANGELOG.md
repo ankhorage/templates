@@ -1,5 +1,17 @@
 # @ankhorage/templates
 
+## 13.52.0
+
+### Minor Changes
+
+- 2ecc2c3: Connect Urban Water Monitor to the published radar retrieval and recording capabilities, display spatially sampled precipitation with provenance and status, and classify STAC radar discovery as metadata.
+
+## 13.51.2
+
+### Patch Changes
+
+- 3967483: Keep Social Media Manager publication projections and editor lifecycle consistent after scheduling and approval. Open eligible Calendar and queue selections in the shared autosaved composer while retaining the immutable scheduled revision and host-owned approval rules.
+
 ## 13.51.1
 
 ### Patch Changes

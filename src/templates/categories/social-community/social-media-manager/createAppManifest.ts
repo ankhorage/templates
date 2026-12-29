@@ -395,7 +395,7 @@ function scheduledPublicationRows(): BindingExpression {
         plannedAt: 'range.start',
         provider: 'metadata.provider',
         status: 'metadata.publicationStatus',
-        thumbnail: 'media.url',
+        thumbnail: 'metadata.media.url',
         title: 'title',
       },
     },
@@ -416,6 +416,7 @@ function contentRows(): BindingExpression {
     source: slotValue('projects.social.content.list', SLOTS.content),
     fields: {
       channel: 'channel',
+      approvalStatus: 'approvalStatus',
       draftId: 'draftId',
       id: 'id',
       kind: 'kind',
@@ -483,6 +484,7 @@ function contentListEnrichment(): BindingCollectionItemEnrichment {
 function calendarListEnrichment(): BindingCollectionItemEnrichment {
   return {
     path: '',
+    targetPath: 'metadata.media',
     item: {
       capability: apiCapability('projects.social.media.content'),
       input: {
@@ -541,10 +543,7 @@ function publicationContentRows(runId: BindingExpression): BindingExpression {
   };
 }
 
-/***
- * Project Projects' publication events for presentation only: Calendar reads media from `metadata`,
- * so the enriched media takes that place here while the result slot keeps the complete host event.
- */
+/*** Project host Calendar events without discarding their lifecycle metadata or enriched media. */
 function calendarPublicationEvents(): BindingExpression {
   return {
     kind: 'fallback',
@@ -554,8 +553,13 @@ function calendarPublicationEvents(): BindingExpression {
         capability: 'api.social-manager.projects.social.publications.calendar.list',
         result: 'social-manager.projects.social.publications.calendar.list',
       },
-      fields: { id: 'id', metadata: 'media', range: 'range', status: 'status', title: 'title' },
-      fallbacks: { metadata: ['metadata'] },
+      fields: {
+        id: 'id',
+        metadata: 'metadata',
+        range: 'range',
+        status: 'status',
+        title: 'title',
+      },
     },
     fallback: { kind: 'literal', value: [] },
   };
@@ -2264,6 +2268,8 @@ function resetComposer(): readonly EventBinding[] {
   return [
     deleteState('content.selectedRowId'),
     deleteState('content.selection'),
+    deleteState('calendar.editorRunId'),
+    deleteState('queue.selectedPublicationId'),
     setState('content.editorMode', literal('new')),
     deleteState('draft.id'),
     deleteState('draft.revision'),
@@ -2280,6 +2286,16 @@ function resetComposer(): readonly EventBinding[] {
     deleteState('publish.mode'),
     deleteState('preview.key'),
     deleteState('publication.key'),
+  ];
+}
+
+/*** Close a successfully completed Content editor without discarding its saved draft state. */
+function closeContentEditor(when: BindingCondition): readonly EventBinding[] {
+  return [
+    deleteState('content.selectedRowId', when),
+    deleteState('content.selection', when),
+    setState('content.editorMode', literal('new'), when),
+    setState('content.activePane', literal('master'), when),
   ];
 }
 
@@ -3577,7 +3593,10 @@ function successfulDraftOperation(
             },
           ],
         },
-        rules: [{ path: 'guard', value: guard.value }],
+        rules: [
+          { path: 'guard', value: guard.value },
+          { path: 'id', value: stateValue('content.pendingRow.0.draftId') },
+        ],
         existence: [{ operator: 'exists', path: 'id' }],
       },
       transforms: ['length'],
@@ -3663,6 +3682,120 @@ function selectContentDraft(): readonly EventBinding[] {
   ]);
 }
 
+/*** Resolve the authoritative Content publication for a Calendar or queue activation. */
+function calendarContentRow(runId: BindingExpression): BindingExpression {
+  return {
+    kind: 'filter',
+    source: slotValue('projects.social.content.list', SLOTS.content),
+    rules: [
+      { path: 'runId', value: runId },
+      { path: 'kind', value: literal('publication') },
+    ],
+  };
+}
+
+/*** Only pending host runs can open a new editable draft revision. */
+function pendingCalendarRowIsEditable(): BindingCondition & { readonly value: BindingExpression } {
+  const status: BindingExpression = {
+    kind: 'lookup',
+    source: stateValue('content.pendingRow.0.status'),
+    cases: [
+      { key: 'pending', value: literal(true) },
+      { key: 'waiting_for_approval', value: literal(true) },
+    ],
+    fallback: literal(false),
+  };
+  return {
+    source: matchingRecords(
+      { kind: stateValue('content.pendingRow.0.kind'), status },
+      { kind: literal('publication'), status: literal(true) },
+    ),
+    operator: 'eq',
+    value: literal(1),
+  };
+}
+
+/*** Open the selected host post in the shared composer without changing its pinned run. */
+function selectCalendarPost(runId: BindingExpression): readonly EventBinding[] {
+  const editable = pendingCalendarRowIsEditable();
+  const readDraft = successfulDraftOperation('projects.social.drafts.read', editable);
+  return afterDraftSaved([
+    setState('queue.selectedPublicationId', runId),
+    { target: contentInvocation() },
+    setState('content.pendingRow', calendarContentRow(runId)),
+    setState('content.pendingRowId', stateValue('content.pendingRow.0.id')),
+    invoke(
+      'projects.social.drafts.read',
+      { draftId: stateValue('content.pendingRow.0.draftId') },
+      { result: SLOTS.draft, when: editable },
+    ),
+    ...restoreDraft(readDraft),
+    setState('calendar.editorRunId', runId, readDraft),
+    setState('publication.runId', runId, readDraft),
+    setState('publication.status', stateValue('content.pendingRow.0.status'), readDraft),
+    deleteState('publication.approval', readDraft),
+    setState(
+      'publication.approval',
+      stateValue('content.pendingRow.0.approvalStatus'),
+      whenAll(
+        { read: readDraft.source, approval: stateValue('content.pendingRow.0.approvalStatus') },
+        { read: literal(1) },
+      ),
+    ),
+    setState('publication.key', revisionKey(), readDraft),
+  ]);
+}
+
+/*** Show the Calendar editor only for its still-selected active host publication. */
+function calendarComposerVisibility(): BindingExpression {
+  return matched(
+    matchingRecords(
+      {
+        editorRunId: stateValue('calendar.editorRunId'),
+        selectedRunId: stateValue('queue.selectedPublicationId'),
+        editable: composerVisibility(),
+        allowed: calendarRunEditable(stateValue('queue.selectedPublicationId')),
+        active: countOf(selectedScheduledPublication()),
+      },
+      {
+        selectedRunId: stateValue('calendar.editorRunId'),
+        editable: literal(true),
+        allowed: literal(true),
+        active: literal(1),
+      },
+    ),
+    literal(true),
+    literal(false),
+  );
+}
+
+/*** Follow the current host status when deciding whether a selected run remains editable. */
+function calendarRunEditable(runId: BindingExpression): BindingExpression {
+  const rows = calendarContentRow(runId);
+  const count = (status: string): BindingExpression =>
+    countOf({ kind: 'filter', source: rows, rules: [{ path: 'status', value: literal(status) }] });
+  return {
+    kind: 'lookup',
+    source: count('pending'),
+    cases: [{ key: 1, value: literal(true) }],
+    fallback: {
+      kind: 'lookup',
+      source: count('waiting_for_approval'),
+      cases: [{ key: 1, value: literal(true) }],
+      fallback: literal(false),
+    },
+  };
+}
+
+/*** Keep an opened draft from requesting another run while its pinned run is active. */
+function calendarTrackedPublicationActive(): BindingExpression {
+  return hasRecords({
+    kind: 'filter',
+    source: scheduledPublicationRows(),
+    rules: [{ path: 'id', value: stateValue('calendar.editorRunId') }],
+  });
+}
+
 /*** Keep only the stable identity of the pending Content Hub row, never its displayed fields. */
 function commitContentSelection(when: BindingCondition): readonly EventBinding[] {
   return [
@@ -3709,6 +3842,7 @@ function restoreDraft(readDraft: BindingCondition): readonly EventBinding[] {
   const mediaUrl = slotValue('projects.social.media.content', SLOTS.selectedMediaContent, 'url');
   return [
     ...clearDraftValues(readDraft),
+    deleteState('calendar.editorRunId', readDraft),
     ...commitContentSelection(readDraft),
     restore('draft.id', 'id'),
     setState('content.editorMode', literal('draft'), readDraft),
@@ -3998,7 +4132,7 @@ function calendarColumn(): UiNode {
         props: {
           view: 'week',
           density: 'compact',
-          eventPresentation: { thumbnail: 'metadata.url', title: 'title' },
+          eventPresentation: { thumbnail: 'metadata.media.url', title: 'title' },
           timeZone: 'Europe/Zurich',
           weekLayout: 'fit',
           weekStartsOn: 1,
@@ -4861,8 +4995,12 @@ function publicationRequestEvents(
 ): readonly EventBinding[] {
   const requirements = requestRequirements(mode);
   const ready = whenAll(
-    { ...requirements.values, outstanding: publicationOutstanding() },
-    { ...requirements.expected, outstanding: literal(false) },
+    {
+      ...requirements.values,
+      outstanding: publicationOutstanding(),
+      calendarActive: calendarTrackedPublicationActive(),
+    },
+    { ...requirements.expected, outstanding: literal(false), calendarActive: literal(false) },
   );
   const requested = whenAll({ requested: stateValue('publication.requested') });
   const runId = slotValue(operationId, SLOTS.publication, 'run.id');
@@ -4887,6 +5025,7 @@ function publicationRequestEvents(
     setState('publication.key', stateValue('publication.requested'), accepted),
     ...refreshPublications(accepted),
     ...refreshContent(accepted),
+    ...closeContentEditor(accepted),
   ]);
 }
 
@@ -4906,9 +5045,14 @@ function unavailable(requirements: {
 function publicationUnavailable(mode: 'later' | 'now'): BindingExpression {
   return {
     kind: 'lookup',
-    source: publicationOutstanding(),
+    source: calendarTrackedPublicationActive(),
     cases: [{ key: true, value: literal(true) }],
-    fallback: unavailable(requestPrerequisites(mode)),
+    fallback: {
+      kind: 'lookup',
+      source: publicationOutstanding(),
+      cases: [{ key: true, value: literal(true) }],
+      fallback: unavailable(requestPrerequisites(mode)),
+    },
   };
 }
 
@@ -5731,6 +5875,14 @@ function approvalDecision(
     { id: response('runId'), runId, status: response('status') },
     { id: runId },
   );
+  const decidedTrackedPublication = whenAll(
+    {
+      resolvedRunId: response('runId'),
+      publicationRunId: stateValue('publication.runId'),
+      status: response('status'),
+    },
+    { resolvedRunId: stateValue('publication.runId') },
+  );
   return {
     componentId,
     componentType: 'Button',
@@ -5748,6 +5900,7 @@ function approvalDecision(
         ...refreshContent(decided),
         setState('approval.activePane', literal('master'), decided),
         deleteState('approval.runId', decided),
+        ...closeContentEditor(decidedTrackedPublication),
       ],
     },
   };
@@ -6016,6 +6169,13 @@ const bindings: ComponentDataBindingRegistry = {
     'calendar-publication-status-value',
     valueLabel(itemValue('status'), PUBLICATION_STATUS_LABELS, '—'),
   ),
+  'calendar-composer-pane': visibleWhen('calendar-composer-pane', calendarComposerVisibility()),
+  'calendar-composer-schedule-note': textBinding(
+    'calendar-composer-schedule-note',
+    literal(
+      'Edits save a new draft revision. The scheduled post stays unchanged until cancelled and scheduled again.',
+    ),
+  ),
   'content-new-post': pressBinding(
     'content-new-post',
     'Button',
@@ -6194,7 +6354,7 @@ const bindings: ComponentDataBindingRegistry = {
         setState('calendar.view', { capability: 'calendar.viewChange', path: 'payload.view' }),
       ],
       eventActivate: [
-        setState('queue.selectedPublicationId', {
+        ...selectCalendarPost({
           capability: 'calendar.eventActivate',
           path: 'payload.eventId',
         }),
@@ -6217,7 +6377,7 @@ const bindings: ComponentDataBindingRegistry = {
     },
     events: {
       rowActivate: [
-        setState('queue.selectedPublicationId', {
+        ...selectCalendarPost({
           capability: 'dataTable.rowActivate',
           path: 'payload.rowId',
         }),
@@ -6235,12 +6395,13 @@ const bindings: ComponentDataBindingRegistry = {
     ),
     ...refreshPublications(),
     ...refreshContent(cancelledSelectedPublication()),
+    deleteState('calendar.editorRunId', cancelledSelectedPublication()),
     deleteState('queue.selectedPublicationId', cancelledSelectedPublication()),
   ]),
   'calendar-publication-clear-selection': pressBinding(
     'calendar-publication-clear-selection',
     'IconButton',
-    [deleteState('queue.selectedPublicationId')],
+    afterDraftSaved([deleteState('queue.selectedPublicationId')]),
   ),
   'approvals-master-detail': {
     componentId: 'approvals-master-detail',
