@@ -28,6 +28,7 @@ const PROJECTS_UWM_CAPABILITIES = [
   'projects.uwm.measurements.compare',
   'projects.uwm.radar.retrieve',
   'projects.uwm.radar.record',
+  'projects.uwm.scientific-metadata.exchange',
   'projects.uwm.science.export',
 ] as const;
 

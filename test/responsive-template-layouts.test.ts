@@ -87,6 +87,7 @@ const expectedWidths = {
     'data-values': 'wide',
     'data-export': 'wide',
     'data-sharing': 'wide',
+    'data-metadata': 'wide',
     'monitoring-events': 'default',
     'monitoring-event-detail': 'default',
     'monitoring-event-risk': 'default',
