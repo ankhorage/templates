@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.51.2
+
+### Patch Changes
+
+- 3967483: Keep Social Media Manager publication projections and editor lifecycle consistent after scheduling and approval. Open eligible Calendar and queue selections in the shared autosaved composer while retaining the immutable scheduled revision and host-owned approval rules.
+
 ## 13.51.1
 
 ### Patch Changes
