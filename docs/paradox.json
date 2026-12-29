@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.59.4",
+      "value": "v13.59.5",
       "color": "cb3837"
     },
     {
@@ -15458,7 +15458,7 @@
       "description": "Create the source datasets, their preserved file versions and the form that adds one.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createDataExchangeFeature.ts",
-        "line": 45,
+        "line": 50,
         "column": 1
       }
     },
@@ -15467,7 +15467,7 @@
       "description": "Create the normalized value view with quality flags and sampling intervals and conditions.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createDataExchangeFeature.ts",
-        "line": 58,
+        "line": 63,
         "column": 1
       }
     },
@@ -15476,7 +15476,7 @@
       "description": "Create the record export, the file downloads and the standard exchange mapping.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createDataExchangeFeature.ts",
-        "line": 78,
+        "line": 83,
         "column": 1
       }
     },
@@ -15485,7 +15485,7 @@
       "description": "Create the share and publication view with creation, revocation and withdrawal.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createDataExchangeFeature.ts",
-        "line": 107,
+        "line": 112,
         "column": 1
       }
     },
@@ -15494,7 +15494,7 @@
       "description": "Create the scoped scientific metadata inspection within Data exchange.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createDataExchangeFeature.ts",
-        "line": 129,
+        "line": 134,
         "column": 1
       }
     },
@@ -15503,7 +15503,7 @@
       "description": "Compose one feature screen with navigation, introduction, record sections and extra content.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createDataExchangeFeature.ts",
-        "line": 141,
+        "line": 146,
         "column": 1
       }
     },
@@ -15512,7 +15512,7 @@
       "description": "Add a row action that deletes the record and reloads the list from the server. The button shows\nthe given record field, which names what is removed.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createDataExchangeFeature.ts",
-        "line": 198,
+        "line": 203,
         "column": 1
       }
     },
@@ -15521,7 +15521,7 @@
       "description": "Create the static WaterML 2.0 and SensorThings field mapping table.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createDataExchangeFeature.ts",
-        "line": 247,
+        "line": 252,
         "column": 1
       }
     },

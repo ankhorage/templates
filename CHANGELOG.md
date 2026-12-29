@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.59.5
+
+### Patch Changes
+
+- e34d674: Materialize the four Urban Water Monitor dataset destinations and the radar page at their navigation paths.
+
 ## 13.59.4
 
 ### Patch Changes
