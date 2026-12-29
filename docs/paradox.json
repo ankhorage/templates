@@ -12,7 +12,7 @@
     {
       "id": "npm",
       "label": "npm",
-      "value": "v13.56.2",
+      "value": "v13.57.0",
       "color": "cb3837"
     },
     {
@@ -3834,12 +3834,28 @@
         "src/templates/categories/business-productivity/urban-water-monitor/constants/scientificExchangeProfile.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/types/dataExchange.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createOperationError.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createRecordPicker.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createRecordTable.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createSetStateAction.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/createTextField.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts"
+      ],
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "path": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts",
+      "isEntrypoint": false,
+      "dependencies": [
+        "src/templates/categories/business-productivity/urban-water-monitor/types/dataExchange.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
+        "src/templates/categories/business-productivity/urban-water-monitor/utils/createSetStateAction.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
         "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts"
       ],
@@ -15232,7 +15248,7 @@
       "description": "Return the complete portable Urban Water Monitor demonstration manifest.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
-        "line": 49,
+        "line": 50,
         "column": 1
       }
     },
@@ -15241,7 +15257,7 @@
       "description": "Register one bundled template image or SVG icon.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/createAppManifest.ts",
-        "line": 92,
+        "line": 93,
         "column": 1
       }
     },
@@ -17590,8 +17606,35 @@
       "description": "Create a caller-scoped metadata inspection from the published host envelope.",
       "sourceLocation": {
         "filePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataExchange.ts",
-        "line": 55,
+        "line": 56,
         "column": 1
+      }
+    },
+    {
+      "name": "createMetadataImport",
+      "description": "Bind an external JSON upload to the trusted metadata reconciliation operation.",
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts",
+        "line": 16,
+        "column": 1
+      }
+    },
+    {
+      "name": "value",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts",
+        "line": 18,
+        "column": 9
+      }
+    },
+    {
+      "name": "optional",
+      "description": null,
+      "sourceLocation": {
+        "filePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts",
+        "line": 19,
+        "column": 9
       }
     },
     {
@@ -24838,6 +24881,11 @@
       },
       {
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataExchange.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataExchange.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataExchange.ts",
         "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createTextField.ts",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataExchange.ts"
       },
@@ -24850,6 +24898,36 @@
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataExchange.ts",
         "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataExchange.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/types/dataExchange.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createBinding.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createNode.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createSetStateAction.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/literal.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts"
+      },
+      {
+        "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts",
+        "toPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/readState.ts",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts"
       },
       {
         "fromPath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createNavigateAction.ts",
@@ -42749,9 +42827,69 @@
       },
       {
         "fromSymbol": "createMetadataExchange",
+        "toSymbol": "createMetadataImport",
+        "callExpression": "createMetadataImport",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataExchange.ts"
+      },
+      {
+        "fromSymbol": "createMetadataExchange",
         "toSymbol": "createBinding",
         "callExpression": "createBinding",
         "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataExchange.ts"
+      },
+      {
+        "fromSymbol": "optional",
+        "toSymbol": "value",
+        "callExpression": "value",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts"
+      },
+      {
+        "fromSymbol": "optional",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts"
+      },
+      {
+        "fromSymbol": "createMetadataImport",
+        "toSymbol": "literal",
+        "callExpression": "literal",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts"
+      },
+      {
+        "fromSymbol": "createMetadataImport",
+        "toSymbol": "createNode",
+        "callExpression": "createNode",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts"
+      },
+      {
+        "fromSymbol": "createMetadataImport",
+        "toSymbol": "createBinding",
+        "callExpression": "createBinding",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts"
+      },
+      {
+        "fromSymbol": "createMetadataImport",
+        "toSymbol": "readState",
+        "callExpression": "readState",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts"
+      },
+      {
+        "fromSymbol": "createMetadataImport",
+        "toSymbol": "createSetStateAction",
+        "callExpression": "createSetStateAction",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts"
+      },
+      {
+        "fromSymbol": "createMetadataImport",
+        "toSymbol": "value",
+        "callExpression": "value",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts"
+      },
+      {
+        "fromSymbol": "createMetadataImport",
+        "toSymbol": "optional",
+        "callExpression": "optional",
+        "sourcePath": "src/templates/categories/business-productivity/urban-water-monitor/utils/createMetadataImport.ts"
       },
       {
         "fromSymbol": "createNavigateAction",

@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.57.0
+
+### Minor Changes
+
+- 421439f: Connect the Urban Water Monitor scientific metadata screen to the published external JSON import operation and show per-record reconciliation outcomes.
+
 ## 13.56.2
 
 ### Patch Changes
