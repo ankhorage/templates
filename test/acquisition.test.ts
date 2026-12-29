@@ -151,7 +151,7 @@ test('Acquisition local and production environments share no data, authenticatio
   expect(local.database).not.toBe(production?.database);
   expect(local.database).toMatchObject({
     connection: {
-      credentials: { source: 'control-plane', name: 'neon-database-url-development' },
+      credentials: { name: 'neon-database-url-development', source: 'control-plane' },
     },
   });
   expect(production?.database).not.toHaveProperty('connection');
