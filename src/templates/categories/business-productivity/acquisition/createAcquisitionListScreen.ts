@@ -12,6 +12,8 @@ import { createHeadingNode } from '../../../../internal/createHeadingNode.js';
 import { createTextNode } from '../../../../internal/createTextNode.js';
 import createAcquisitionIconNode from './createAcquisitionIconNode.js';
 import createAcquisitionSectionHeading from './createAcquisitionSectionHeading.js';
+import createAcquisitionSignOutBinding from './createAcquisitionSignOutBinding.js';
+import createAcquisitionSignOutNode from './createAcquisitionSignOutNode.js';
 
 /** Result slots that retain confirmed operation results for the Acquisition List screen. */
 const SLOT = {
@@ -897,6 +899,7 @@ function createScreen(): ScreenSpec {
           type: 'AppBar',
           slots: {
             branding: [createHeadingNode('acquisition-list-app-bar-brand', 'Ankhorage Flow', 2)],
+            actions: [createAcquisitionSignOutNode('acquisition-list-sign-out')],
           },
         },
         {
@@ -1271,6 +1274,7 @@ export default function createAcquisitionListScreen(): {
 } {
   return {
     bindings: {
+      'acquisition-list-sign-out': createAcquisitionSignOutBinding('acquisition-list-sign-out'),
       ...createCompanyBindings(),
       ...createRecordBindings(),
       ...createZefixAddBindings(),

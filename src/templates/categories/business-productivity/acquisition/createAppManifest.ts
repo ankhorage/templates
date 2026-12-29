@@ -11,6 +11,8 @@ import { createLindasZefixOpenDataApi, createZefixPublicRestApi } from '@ankhora
 
 import createAcquisitionDatabase from './createAcquisitionDatabase.js';
 import createAcquisitionListScreen from './createAcquisitionListScreen.js';
+import createAcquisitionSignOutBinding from './createAcquisitionSignOutBinding.js';
+import createAcquisitionSignOutNode from './createAcquisitionSignOutNode.js';
 import { createHeadingNode } from '../../../../internal/createHeadingNode.js';
 import { createTextNode } from '../../../../internal/createTextNode.js';
 
@@ -21,7 +23,7 @@ function createAcquisitionAuth() {
     scope: 'global',
     flow: {
       signInRoute: DEFAULT_AUTH_FLOW.signInRoute,
-      signOutRoute: DEFAULT_AUTH_FLOW.signOutRoute,
+      signOutRoute: DEFAULT_AUTH_FLOW.signInRoute,
       forgotPasswordRoute: DEFAULT_AUTH_FLOW.forgotPasswordRoute,
       postSignInRoute: DEFAULT_AUTH_FLOW.postSignInRoute,
       unauthorizedRoute: DEFAULT_AUTH_FLOW.unauthorizedRoute,
@@ -685,6 +687,7 @@ function createCompanyResultTableBinding(
 
 const bindings: ComponentDataBindingRegistry = {
   'sign-in-form': signInBinding,
+  'acquisition-sign-out': createAcquisitionSignOutBinding('acquisition-sign-out'),
   'company-search': {
     componentId: 'company-search',
     componentType: 'SearchInput',
@@ -1077,6 +1080,7 @@ const manifest = {
             provider: 'workers',
             credentials: { source: 'control-plane', name: 'cloudflare' },
             compatibilityDate: '2026-11-01',
+            domain: 'acquisition.ankhorage.com',
             assets: { directory: 'dist/web' },
             apiRoutes: ['/api/*'],
             secrets: {
@@ -1124,6 +1128,13 @@ const manifest = {
         source: { kind: 'bundled', path: 'assets/images/svg/acquisition-flow-mark.svg' },
         contentType: 'image/svg+xml',
       },
+      'acquisition-sidebar-wave': {
+        id: 'acquisition-sidebar-wave',
+        name: 'Violet sidebar waves',
+        kind: 'image',
+        source: { kind: 'bundled', path: 'assets/images/svg/acquisition-sidebar-wave.svg' },
+        contentType: 'image/svg+xml',
+      },
     },
   },
   navigator: {
@@ -1140,6 +1151,7 @@ const manifest = {
       },
       {
         name: '(workspace)',
+        guards: ['authenticated'],
         navigator: {
           type: 'tabs',
           implementation: 'headless',
@@ -1150,6 +1162,7 @@ const manifest = {
             foreground: { themeRole: 'navigation.foreground' },
             divider: { themeRole: 'navigation.divider' },
             branding: { logo: { mediaId: 'acquisition-flow-mark' }, label: 'ankhorage/flow' },
+            sidebarBackground: { mediaId: 'acquisition-sidebar-wave' },
             interaction: {
               selected: { themeRole: 'navigation.selected' },
               hover: { themeRole: 'navigation.hover' },
@@ -1220,6 +1233,7 @@ const manifest = {
             type: 'AppBar',
             slots: {
               branding: [createHeadingNode('acquisition-app-bar-brand', 'Ankhorage Flow', 2)],
+              actions: [createAcquisitionSignOutNode('acquisition-sign-out')],
             },
           },
           {
