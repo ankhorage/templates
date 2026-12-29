@@ -1,6 +1,14 @@
 {
   "assets": [
     {
+      "mediaId": "uwm-brand-logo",
+      "role": "image",
+      "sourcePath": "assets/images/uwm-brand-logo.png",
+      "targetPath": "assets/images/uwm-brand-logo.png",
+      "contentType": "image/png",
+      "usages": ["/navigator/routes/0/navigator/appearance/branding/logo"]
+    },
+    {
       "mediaId": "uwm-campaign-cleaner-rivers",
       "role": "image",
       "sourcePath": "assets/images/campaign-cleaner-rivers.jpg",
