@@ -1,5 +1,13 @@
 # @ankhorage/templates
 
+## 13.58.1
+
+### Patch Changes
+
+- d35d569: Compose the Acquisition screens closer to the approved workspace reference: page header, grouped
+  filter bar, company header, Company Basics description list, two-column detail, icon contact links and
+  a segmented call result, using published ZORA components.
+
 ## 13.58.0
 
 ### Minor Changes
