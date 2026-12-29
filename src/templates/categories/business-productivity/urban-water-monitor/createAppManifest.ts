@@ -17,9 +17,12 @@ import { createRadarFeature } from './features/createRadarFeature.js';
 import { createResultsFeature } from './features/createResultsFeature.js';
 import { createSiteDetailFeature } from './features/createSiteDetailFeature.js';
 import createScientificSamplingFeature from './features/scientific-sampling/createScientificSamplingFeature.js';
+import { createOfficialSourcesFeature } from './features/official-sources/createOfficialSourcesFeature.js';
 import createLaboratoryFeature from './laboratory/createLaboratoryFeature.js';
 
 const PROJECTS_UWM_CAPABILITIES = [
+  'projects.uwm.sources.retrieve',
+  'projects.uwm.nawa-trend.record',
   'projects.uwm.events.candidates',
   'projects.uwm.events.evidence',
   'projects.uwm.files.download',
@@ -53,6 +56,7 @@ const eventMonitoring = createUwmEventMonitoring();
 const catchmentInfrastructure = createCatchmentInfrastructureFeature();
 const scientificSampling = createScientificSamplingFeature();
 const laboratory = createLaboratoryFeature();
+const officialSources = createOfficialSourcesFeature();
 
 const bindings: ComponentDataBindingRegistry = {
   ...dashboard.bindings,
@@ -69,6 +73,7 @@ const bindings: ComponentDataBindingRegistry = {
   ...catchmentInfrastructure.bindings,
   ...scientificSampling.dataBindings,
   ...laboratory.dataBindings,
+  ...officialSources.dataBindings,
 };
 
 /*** Register one bundled template image or SVG icon. */
@@ -276,6 +281,7 @@ const manifest = {
       ...catchmentInfrastructure.routes,
       ...scientificSampling.routes,
       ...laboratory.routes,
+      ...officialSources.routes,
       { name: 'capture-review', path: '/capture/review', screenId: 'capture-review' },
       { name: 'capture-confirmed', path: '/capture/confirmed', screenId: 'capture-confirmed' },
     ],
@@ -295,6 +301,7 @@ const manifest = {
     ...catchmentInfrastructure.screens,
     ...scientificSampling.screens,
     ...laboratory.screens,
+    ...officialSources.screens,
   },
   dataBindings: bindings,
 } satisfies AppManifest;

@@ -18,6 +18,12 @@ import { literal } from '../utils/literal.js';
 import { readState } from '../utils/readState.js';
 
 const ENTRIES = [
+  {
+    id: 'profile-official-sources',
+    label: 'Official data sources',
+    icon: 'reports',
+    route: '/data/official',
+  },
   { id: 'profile-reports', label: 'My Reports', icon: 'reports', route: '/profile/reports' },
   { id: 'profile-saved', label: 'Saved Locations', icon: 'pin', route: '/profile/locations' },
   { id: 'profile-events', label: 'My Events', icon: 'calendar', route: '/events' },
