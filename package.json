@@ -292,7 +292,7 @@
     "@ankhorage/zora": "^36.12.3"
   },
   "devDependencies": {
-    "@ankhorage/ankh": "^0.13.64",
+    "@ankhorage/ankh": "^0.13.65",
     "@ankhorage/devtools": "^4.0.53",
     "@ankhorage/doctor": "^0.16.72",
     "@ankhorage/paradox": "^0.7.8",
