@@ -293,7 +293,7 @@
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.63",
-    "@ankhorage/devtools": "^4.0.51",
+    "@ankhorage/devtools": "^4.0.52",
     "@ankhorage/doctor": "^0.16.71",
     "@ankhorage/paradox": "^0.7.8",
     "@types/bun": "^1.4.5",
