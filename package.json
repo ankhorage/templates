@@ -284,9 +284,9 @@
     "@ankhorage/capability": "^0.2.4",
     "@ankhorage/color-theory": "^0.5.0",
     "@ankhorage/contracts": "^31.14.0",
-    "@ankhorage/data-sources": "^2.17.4",
+    "@ankhorage/data-sources": "^2.17.5",
     "@ankhorage/navigator": "^3.17.10",
-    "@ankhorage/runtime": "^6.14.5",
+    "@ankhorage/runtime": "^6.14.6",
     "@ankhorage/structure": "^0.5.1",
     "@ankhorage/utility": "^1.15.1",
     "@ankhorage/zora": "^36.12.3"
@@ -294,7 +294,7 @@
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.64",
     "@ankhorage/devtools": "^4.0.53",
-    "@ankhorage/doctor": "^0.16.71",
+    "@ankhorage/doctor": "^0.16.72",
     "@ankhorage/paradox": "^0.7.8",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.12",
