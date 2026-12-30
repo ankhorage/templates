@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.60.13
+
+### Patch Changes
+
+- d406ba0: Update dependencies: `@ankhorage/contracts`, `@ankhorage/doctor`, `@ankhorage/navigator`, `@ankhorage/utility`.
+
 ## 13.60.12
 
 ### Patch Changes
