@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.60.6
+
+### Patch Changes
+
+- c02d321: Update dependencies: `@ankhorage/contracts`, `@ankhorage/data-sources`, `@ankhorage/doctor`, `@ankhorage/zora`.
+
 ## 13.60.5
 
 ### Patch Changes
