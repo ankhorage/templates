@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.60.9
+
+### Patch Changes
+
+- d509a99: Update dependencies: `@ankhorage/zora`.
+- e734900: Update dependencies: `@ankhorage/navigator`.
+
 ## 13.60.8
 
 ### Patch Changes
