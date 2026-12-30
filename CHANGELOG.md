@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.60.3
+
+### Patch Changes
+
+- a77084f: Declare the Acquisition Production external request budget of 30 requests per minute and API, spaced at least two seconds apart.
+
 ## 13.60.2
 
 ### Patch Changes
