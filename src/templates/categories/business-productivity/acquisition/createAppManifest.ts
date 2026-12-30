@@ -1133,6 +1133,8 @@ const manifest = {
         },
         database: neonDatabase('production'),
         auth: createAcquisitionAuth(),
+        // Paced budget for the external APIs, shared by all allowed users and kept per API.
+        requestBudget: { limit: 30, windowMs: 60_000, minIntervalMs: 2_000, timeoutMs: 15_000 },
       },
     },
     modules: {},
