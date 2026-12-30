@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.60.4
+
+### Patch Changes
+
+- 7c168e4: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/doctor`, `@ankhorage/runtime`.
+
 ## 13.60.3
 
 ### Patch Changes
