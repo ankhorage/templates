@@ -285,16 +285,16 @@
     "@ankhorage/color-theory": "^0.5.0",
     "@ankhorage/contracts": "^31.17.1",
     "@ankhorage/data-sources": "^2.19.0",
-    "@ankhorage/navigator": "^3.20.1",
-    "@ankhorage/runtime": "^6.15.8",
+    "@ankhorage/navigator": "^3.20.2",
+    "@ankhorage/runtime": "^6.15.9",
     "@ankhorage/structure": "^0.5.1",
     "@ankhorage/utility": "^1.15.3",
-    "@ankhorage/zora": "^36.15.4"
+    "@ankhorage/zora": "^36.15.5"
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.70",
     "@ankhorage/devtools": "^4.0.80",
-    "@ankhorage/doctor": "^0.16.79",
+    "@ankhorage/doctor": "^0.16.80",
     "@ankhorage/paradox": "^0.7.8",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.12",
