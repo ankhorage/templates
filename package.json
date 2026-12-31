@@ -1,6 +1,6 @@
 {
   "name": "@ankhorage/templates",
-  "version": "13.62.0",
+  "version": "13.62.3",
   "description": "Portable Ankhorage app templates, presets, and manifest authoring helpers.",
   "keywords": [
     "ankhorage",
@@ -285,15 +285,15 @@
     "@ankhorage/color-theory": "^0.5.0",
     "@ankhorage/contracts": "^31.17.0",
     "@ankhorage/data-sources": "^2.18.4",
-    "@ankhorage/navigator": "^3.19.0",
+    "@ankhorage/navigator": "^3.19.1",
     "@ankhorage/runtime": "^6.15.6",
     "@ankhorage/structure": "^0.5.1",
     "@ankhorage/utility": "^1.15.2",
-    "@ankhorage/zora": "^36.15.0"
+    "@ankhorage/zora": "^36.15.2"
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.69",
-    "@ankhorage/devtools": "^4.0.66",
+    "@ankhorage/devtools": "^4.0.72",
     "@ankhorage/doctor": "^0.16.78",
     "@ankhorage/paradox": "^0.7.8",
     "@types/bun": "^1.4.5",
