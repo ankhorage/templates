@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.64.7
+
+### Patch Changes
+
+- 61c8fc6: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/navigator`.
+
 ## 13.64.6
 
 ### Patch Changes
