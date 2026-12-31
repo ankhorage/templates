@@ -3,9 +3,12 @@ import type {
   ComponentDataBindingRegistry,
   ScreenRegistry,
   SerializableValue,
+  UiNode,
 } from '@ankhorage/contracts';
 
 import type { CatchmentGeometry } from '../types/catchmentGeometry.js';
+import createRecordTable from '../laboratory/utils/createRecordTable.js';
+import createBgiEffectSection from '../science/createBgiEffectSection.js';
 import { createBinding } from '../utils/createBinding.js';
 import { createCatchmentOverlays } from '../utils/createCatchmentOverlays.js';
 import { createDetailHeader } from '../utils/createDetailHeader.js';
@@ -180,13 +183,43 @@ export function createCatchmentInfrastructureFeature(
     'Meadow catchment evidence',
     '/catchments',
   );
+  const bgi = createBgiEffectSection();
+  const bgiSamples = createRecordTable(
+    'catchment-bgi-samples-table',
+    { resource: 'sample', slot: 'uwmBgi.samples' },
+    ['id', 'qr_code', 'interval_start', 'interval_end'],
+  );
+  const bgiBioassays = createRecordTable(
+    'catchment-bgi-bioassays-table',
+    { resource: 'bioassay_result', slot: 'uwmBgi.bioassays' },
+    [
+      'id',
+      'sample_id',
+      'assay_name',
+      'effect_endpoint',
+      'value_state',
+      'value',
+      'unit',
+      'uncertainty',
+      'uncertainty_basis',
+      'method',
+      'quality_status',
+    ],
+  );
   return {
     screens: {
       'catchment-infrastructure': createCatchmentScreen(geometries),
-      'catchment-infrastructure-detail': createDetailScreen(detailHeader.node),
+      'catchment-infrastructure-detail': createDetailScreen(detailHeader.node, [
+        bgiSamples.node,
+        bgiBioassays.node,
+        ...bgi.nodes,
+      ]),
     },
     bindings: {
       ...detailHeader.bindings,
+      ...bgi.bindings,
+      ...bgiSamples.bindings,
+      ...bgiBioassays.bindings,
       ...createCatchmentBindings(),
     },
     routes: [
@@ -286,57 +319,70 @@ function createGeometryLegend(geometries: readonly CatchmentGeometry[]) {
 }
 
 /*** Compose the BGI comparison detail without calculating a removal claim from incomplete evidence. */
-function createDetailScreen(header: ReturnType<typeof createDetailHeader>['node']) {
-  return createPage(
-    {
-      id: 'catchment-infrastructure-detail',
-      title: 'Meadow catchment evidence',
-      description: 'Measurement and intervention context for paired BGI sampling.',
-    },
-    [
-      header,
-      createNode('Card', 'catchment-intervention-context', {
-        title: 'Planted swale intervention',
-        eyebrow: 'Intervention context',
-        description:
-          'A blue-green infrastructure asset receiving road and roof runoff. The context does not prove treatment performance.',
-      }),
-      createNode('DescriptionList', 'catchment-paired-plan', {
-        dividers: true,
-        items: [
-          { id: 'inflow', label: 'Influent', value: 'Meadow BGI inflow location' },
-          { id: 'outflow', label: 'Effluent', value: 'Meadow BGI outflow location' },
-          {
-            id: 'coverage',
-            label: 'Required alignment',
-            value: 'Same analyte, valid units, flow basis and overlapping time coverage',
-          },
-          {
-            id: 'status',
-            label: 'Comparison status',
-            value: 'Not calculated until the required alignment is recorded',
-          },
-        ],
-      }),
-      createNode('LineChart', 'catchment-alignment-chart', {
-        data: [],
-        height: 180,
-        xAxisLabel: 'Sampling time',
-        yAxisLabel: 'No comparable concentration or load recorded',
-      }),
-      createNode('Text', 'catchment-alignment-chart-note', {
-        text: 'No values are plotted. This is not a concentration, load, removal or efficacy result.',
-        variant: 'caption',
-        emphasis: 'muted',
-      }),
-      createNode('Card', 'catchment-groundwater-caution', {
-        title: 'Groundwater displacement remains possible',
-        description:
-          'Infiltration can redirect water and contaminants toward groundwater. It must not be presented as pollutant removal without valid paired evidence and receptor context.',
-        tone: 'outline',
-      }),
+function createDetailScreen(
+  header: ReturnType<typeof createDetailHeader>['node'],
+  science: readonly UiNode[],
+) {
+  return {
+    ...createPage(
+      {
+        id: 'catchment-infrastructure-detail',
+        title: 'Meadow catchment evidence',
+        description: 'Measurement and intervention context for paired BGI sampling.',
+      },
+      [
+        header,
+        createNode('Card', 'catchment-intervention-context', {
+          title: 'Planted swale intervention',
+          eyebrow: 'Intervention context',
+          description:
+            'A blue-green infrastructure asset receiving road and roof runoff. The context does not prove treatment performance.',
+        }),
+        createNode('DescriptionList', 'catchment-paired-plan', {
+          dividers: true,
+          items: [
+            { id: 'inflow', label: 'Influent', value: 'Meadow BGI inflow location' },
+            { id: 'outflow', label: 'Effluent', value: 'Meadow BGI outflow location' },
+            {
+              id: 'coverage',
+              label: 'Required alignment',
+              value: 'Same analyte, valid units, flow basis and overlapping time coverage',
+            },
+            {
+              id: 'status',
+              label: 'Comparison status',
+              value: 'Not calculated until the required alignment is recorded',
+            },
+          ],
+        }),
+        createNode('LineChart', 'catchment-alignment-chart', {
+          data: [],
+          height: 180,
+          xAxisLabel: 'Sampling time',
+          yAxisLabel: 'No comparable concentration or load recorded',
+        }),
+        createNode('Text', 'catchment-alignment-chart-note', {
+          text: 'No values are plotted. This is not a concentration, load, removal or efficacy result.',
+          variant: 'caption',
+          emphasis: 'muted',
+        }),
+        createNode('Card', 'catchment-groundwater-caution', {
+          title: 'Groundwater displacement remains possible',
+          description:
+            'Infiltration can redirect water and contaminants toward groundwater. It must not be presented as pollutant removal without valid paired evidence and receptor context.',
+          tone: 'outline',
+        }),
+        ...science,
+      ],
+    ),
+    dataLoaders: [
+      { capability: 'api.urban-water-monitor.sample.list' as const, result: 'uwmBgi.samples' },
+      {
+        capability: 'api.urban-water-monitor.bioassay_result.list' as const,
+        result: 'uwmBgi.bioassays',
+      },
     ],
-  );
+  };
 }
 
 /*** Bind selected marker state, its caller-owned detail card and the released reactive camera target. */
