@@ -41,12 +41,13 @@ function collectInvokedCapabilities(): readonly string[] {
 /** Dispatch one authored event against a fake host that answers Acquisition API operations. */
 async function dispatchPress(args: {
   readonly componentId: string;
-  readonly state: Record<string, SerializableValue>;
+  readonly results?: Record<string, SerializableValue>;
+  readonly state?: Record<string, SerializableValue>;
   readonly api: (capability: string) => { readonly ok: boolean };
 }) {
   const manifest = createManifest();
   const stateAdapter: StateAdapter = createRuntimeMemoryStateAdapter({
-    initialState: { acquisition: args.state },
+    initialState: { acquisition: args.state ?? {} },
   });
   const calls: string[] = [];
   const executeCapability = composeRuntimeCapabilityExecutor({
@@ -65,7 +66,7 @@ async function dispatchPress(args: {
     sourceNodeId: args.componentId,
     payload: {},
   };
-  const resultSlots: Record<string, SerializableValue | undefined> = {};
+  const resultSlots: Record<string, SerializableValue | undefined> = { ...args.results };
   await dispatchRuntimeComponentEvent({
     dataBindings: manifest.dataBindings ?? {},
     event,
@@ -149,7 +150,7 @@ test('Acquisition invokes only declared database operations and keeps list and Z
     }),
   ]);
   expect(JSON.stringify(manifest.dataBindings?.['list-company-row-open'])).not.toContain('zefix');
-  expect(JSON.stringify(manifest.dataBindings?.['zefix-search-results'])).not.toContain(API_PREFIX);
+  expect(JSON.stringify(manifest.dataBindings?.['search-result-open'])).not.toContain(API_PREFIX);
 });
 
 /** Resolve one Link prop binding of a contact exactly as the Runtime does for a repeated item. */
@@ -225,7 +226,7 @@ test('Acquisition publishes its Website link and shows the neutral image in ever
   expect(serialized).toContain('"itemAlias":"company"');
   expect(serialized).toContain('"id":"list-company-row-mark"');
   expect(serialized).not.toContain('"type":"DataTable"');
-  expect(JSON.stringify(manifest.dataBindings?.['list-company-row-open'])).toContain(
+  expect(manifest.screens['acquisition-list-company']?.dataLoaders?.[0]?.capability).toBe(
     'api.acquisition.company.get',
   );
 });
@@ -233,7 +234,7 @@ test('Acquisition publishes its Website link and shows the neutral image in ever
 test('Acquisition shows saved only after the operation result is confirmed', async () => {
   const saved = await dispatchPress({
     componentId: 'company-add-to-list',
-    state: { selectedCompany: { name: 'Example AG', uid: 'CHE-123.456.789' } },
+    results: { 'acquisition.zefix.company': [{ name: 'Example AG', uid: 'CHE-123.456.789' }] },
     api: () => ({ ok: true }),
   });
 
@@ -244,7 +245,7 @@ test('Acquisition shows saved only after the operation result is confirmed', asy
 test('Acquisition shows a failed save and skips follow-up reloads when the operation is unconfirmed', async () => {
   const failed = await dispatchPress({
     componentId: 'company-add-to-list',
-    state: { selectedCompany: { name: 'Example AG', uid: 'CHE-123.456.789' } },
+    results: { 'acquisition.zefix.company': [{ name: 'Example AG', uid: 'CHE-123.456.789' }] },
     api: () => ({ ok: false }),
   });
 
@@ -255,12 +256,14 @@ test('Acquisition shows a failed save and skips follow-up reloads when the opera
 test('Acquisition persists a company update and reloads the record only after confirmation', async () => {
   const confirmed = await dispatchPress({
     componentId: 'list-save',
-    state: { list: { activeUid: 'CHE-123.456.789', dirty: true, draft: { status: 'contacted' } } },
+    state: { list: { dirty: true, draft: { status: 'contacted' } } },
+    results: { 'acquisition.list.company': { data: { uid: 'CHE-123.456.789' } } },
     api: () => ({ ok: true }),
   });
   const rejected = await dispatchPress({
     componentId: 'list-save',
-    state: { list: { activeUid: 'CHE-123.456.789', dirty: true, draft: { status: 'contacted' } } },
+    state: { list: { dirty: true, draft: { status: 'contacted' } } },
+    results: { 'acquisition.list.company': { data: { uid: 'CHE-123.456.789' } } },
     api: () => ({ ok: false }),
   });
 
@@ -274,19 +277,17 @@ test('Acquisition persists a company update and reloads the record only after co
   expect(rejected.status('company')).toBe('failed');
 });
 
-/** Resolve the border colour of one repeated company row for the given active company UID. */
-function resolveRowBorder(company: object, activeUid?: string): unknown {
+/** Resolve the border colour of one repeated company row for the given routed company UID. */
+function resolveRowBorder(company: object, uid?: string): unknown {
   const binding = createManifest().dataBindings?.['list-company-row']?.props?.borderColor;
   if (binding === undefined) throw new Error('Missing borderColor binding on list-company-row.');
   return resolveRuntimeBindingExpressionSync(binding.value, {
+    capabilityValues: uid === undefined ? {} : { 'navigator.route': { params: { uid } } },
     context: { company },
-    stateAdapter: createRuntimeMemoryStateAdapter({
-      initialState: { acquisition: { list: activeUid === undefined ? {} : { activeUid } } },
-    }),
   });
 }
 
-test('Acquisition highlights only the company row whose UID is the active company', () => {
+test('Acquisition highlights only the company row whose UID is the routed company', () => {
   const selected = { name: 'Example AG', uid: 'CHE-123.456.789' };
   const other = { name: 'Other AG', uid: 'CHE-987.654.321' };
 

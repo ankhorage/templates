@@ -44,48 +44,50 @@ config:
     value: analogous
     origin: derived
   navigator:
-    value: "Responsive MasterDetail with Runtime session state selecting the compact list or detail pane."
+    value: "One master-detail Stack per flow inside the responsive headless tabs: compact pushes the UID detail route, medium and expanded split list and detail."
     origin: derived
 derivation:
   provenance:
-    contracts: 31.9.0
-    navigator: 3.17.7
-    runtime: 6.13.0
-    expo-runtime: 11.9.2
-    zora: 36.11.1
-    data-sources: 2.17.1
+    contracts: 31.17.0
+    navigator: 3.19.1
+    runtime: 6.15.6
+    expo-runtime: 11.13.0
+    zora: 36.15.2
+    data-sources: 2.18.4
+    projects: 2.23.1
   diagnostics:
-    - "Published ZORA exposes Timeline, DataTable rich cells, controlled selection, and row activation."
-    - "Published ZORA exposes responsive Navigator headless tabs and MasterDetail as direct owner-supported composition boundaries."
+    - "Published ZORA exposes Timeline, the virtualized FlatList with endReached, the responsive Popover with a trigger icon, AppBar search and back slots, and clearable Select and SearchInput."
+    - "Published Navigator validates the master-detail relationship of a Stack; Companies and Acquisition list each declare exactly one master and one dynamic detail view."
     - "Acquisition declares Zefix PublicREST search/UID operations in infra.apis with Basic credential reference zefix-credentials; no credential values."
     - "Acquisition declares one PostgreSQL data source (acquisition-db, adapter @ankhorage/db-postgres createNeonPostgresAdapter without adapter configuration) with the collections acquisition_companies (primary key uid), acquisition_contacts and acquisition_activities, and the internal REST API acquisition whose operations are generic database operations (company.list/get/create/update/delete, contact.list/create, activity.list/create). The collections are provisioned separately through the generic administration contract; this template performs no provisioning."
     - "Call and Email: each contact row binds a ZORA Link whose href is the published BindingExpression string composition tel: or mailto: followed by the stored phone or email (Contracts 29.11.0, Runtime 6.4.2). A missing, null, empty or blank value resolves to an empty href and a disabled Link, so no active link exists. On web ZORA Link renders a browser anchor; on native it calls Linking.openURL with the same href because Runtime assigns no press handler."
-    - "Company image in the persisted list: DataTable image cells read only a row field, so the persisted list is a declarative repeat of Pressable rows over the confirmed company list result. Each row contains the Image with the neutral company-placeholder media reference, the stored name and UID, status, follow-up date and website Link; pressing the row opens the company detail through the existing get, contact list and activity list operations. ListItem is not a direct manifest node and is not used."
+    - "Company image in the persisted list: the persisted list is a virtualized FlatList repeat of Pressable rows over the confirmed company list result. Each row contains the Image with the neutral company-placeholder media reference, the stored name and UID, status, follow-up date and website Link; pressing the row opens the detail route, which loads the record through the existing get, contact list and activity list operations by the route UID. Confirmed writes publish the reloaded rows to session state for the mounted list. ListItem is not a direct manifest node and is not used."
     - "Timeline identity: ZORA includes the published correction (33.1.0) for repeated item ids, so several activities on the same day render with stable, distinct entries. The template keeps the existing occurred_on projection; no artificial identifier is introduced."
-    - "Selected company highlight: the persisted list row View binds borderColor to a published lookup over a filter of the repeated company against the existing list.activeUid Runtime state (length 1 resolves to the theme token primary, otherwise border). The row keeps a constant border width so the layout does not shift; no new state, handler or renderer is introduced."
-    - "The Acquisition list screen is separate from the Zefix search screen. Zefix results are never persisted until the user adds one to the list; the Zefix UID is the natural primary key of a list record."
+    - "Selected company highlight: the master row View binds borderColor to a lookup over a filter of the repeated company against navigator.route params.uid (primary for the routed company, otherwise border), so split view, deep links and history agree without a separate active-row state."
+    - "The Acquisition list flow is separate from the Companies search flow. Search results are never persisted until the user adds one to the list; the Zefix UID is the natural primary key of a list record."
     - "Every save status (saving, saved, failed) derives from the confirmed result slot of the executed operation: a status is written as saved only when the result exists and as failed when it does not. Dependent reloads run only after confirmation."
     - "Contacts and activities are append-only: the published database executor requires an identifier for update and delete, and neither Runtime nor the database declaration can generate one. Activity dates are entered by the user; the history is ordered newest first by that date."
-    - "ZORA publishes AppBar as a direct manifest node with branding, workspace, search, and actions slots; Contracts 29.6.1 UiNode.slots and Runtime 6.3.0 render them. The manifest assigns the branding slot and a sign-out button in the actions slot. Workspace selection, global search, Preview, Create, notifications, and the avatar from the desktop reference have no owner-backed behavior in this template and are not rendered, so no inert controls pretend to work."
-    - "The legal-form Select filters the api.zefix.legal-form.list result to published identities and English labels, then projects { value: uid, label: name.en } with the released language fallbacks. The selected UID is Runtime session state and is sent as legalFormUid in the name search only while a legal form is selected; the Clear legal form button deletes that state so the parameter is omitted."
-    - "Workspace composition: both screens carry the Acquisition page header; the Zefix search and its Canton, Legal form and Status filters form one Card. The persisted detail has a company header (image, name, UID, legal seat, website Link, status Badge, Remove action) and a two-column Grid with Company Basics and Contacts beside History and Next Step."
-    - "Company Basics is a published DescriptionList on both screens, bound through array and object BindingExpressions to the same record or Zefix fields as before. Call result is a published SegmentedControl over the same four stored values and draft state, inside a horizontal ScrollView because the group does not wrap."
+    - "AppBar: the Companies master assigns branding (Acquisition), the SearchInput search slot (collapsed to an icon on compact by ZORA) and the filter Popover plus sign-out actions. Detail screens bind showBack to navigator.route canGoBack and call navigator.back with their master route as fallback."
+    - "Federated search: one committed query is classified by manifest rules into UID (Zefix get-by-uid and LINDAS search-by-uid) or name (Zefix search and LINDAS search-by-text) providers, merged and deduplicated by normalized UID with Zefix first. Only submit, clear, filter changes, browse and endReached reach a provider."
+    - "LINDAS search-by-text and search-by-uid are the fixed-shape operations the Projects trusted host implements. @ankhorage/data-sources publishes only company.discover, so the template declares the two operations on the published descriptor."
+    - "Filters: canton maps to the Zefix code or the LINDAS FSO number; status maps to Zefix activeOnly (LINDAS holds only registered companies); legal form is a declared federated filter, so LINDAS is reported as skipped. A UID lookup hides a Zefix record outside the selected canton or status. Browse by location queries LINDAS company.discover for the selected canton and optional municipality; changing a filter while browsing clears those rows until Browse is pressed again."
+    - "The legal-form Select filters the api.zefix.legal-form.list result to published identities and English labels with the released language fallbacks, and uses the canonical Select clear action."
+    - "Only Zefix pages of one response exist for name searches; LINDAS continues by offset when the list end is reached. The persisted list loads through the existing unpaged company.list operation and is virtualized."
+    - "The persisted detail has a company header (image, name, UID, legal seat, website Link, status Badge, Remove action) and a Grid with Company Basics and Contacts beside History and Next Step inside one bounded ScrollView."
+    - "Company Basics is a published DescriptionList on both detail screens. The Companies detail loads Zefix by route UID and LINDAS as partial data, naming the source. Call result is a published SegmentedControl over the same four stored values and draft state, inside a horizontal ScrollView because the group does not wrap."
     - "Contact rows bind the Call and Email Link label to the stored phone or email (No phone, No email when missing); the tel: and mailto: href and disabled bindings are unchanged."
-    - "Section, row and Link icons are named Ionicons; the bundled artwork is four repository SVGs."
+    - "Section, row and Link icons are named Ionicons; the bundled artwork is three repository SVGs."
     - "Sidebar artwork: acquisition-sidebar-wave.svg was drawn by hand as vector paths and gradients from the sidebar area of the desktop reference. It is a re-creation, not the original artwork file, and is assigned to appearance.sidebarBackground, which only the expanded sidebar renders. It was compared as a standalone rendering only, not inside the running app."
     - "Session guard: the workspace route declares the authenticated guard and sign-in is the only public route; there is no sign-up route. Re-evaluating the guard after a session change needs Navigator 3.17.7 and holding content until the first session check needs Expo Runtime 11.9.2. Sign-out is a button in the AppBar actions slot of both workspace screens and returns to sign-in once auth.signOut succeeds. The guard protects navigation only; data access is authorized by the host."
+    - "Compact filter sheet: Expo Runtime 11.13.0 enables the ZORA bottom-sheet capability in the generated shell when the screens compose a responsive Popover, including one inside an AppBar slot."
     - "Production domain acquisition.ankhorage.com is declared on the Workers runtime; DNS and deployment are not performed by this template."
-    - "Visual comparison used the bundled desktop original only. The annotated mapping and the native mobile proposal were not accessible, so the compact layout follows Grid and wrap stacking and is not compared with that proposal. No browser or device rendering was performed."
+    - "This delivery performed no browser, device or live-provider run and claims no visual acceptance. The reference links for the annotated mapping and native mobile proposal are not accessible."
   assumptions:
-    - "Zefix result activation stores the released UID lookup result and switches the compact MasterDetail pane to detail."
     - "Production contains no fictional company, contact, or history records."
   ownerRuntimeDrift:
-    - owner: "@ankhorage/navigator"
-      path: "reactive current-route and breakpoint-aware detail projection"
-      decision: "No correction required: the released MasterDetail activePane binding accepts Runtime session state for compact list/detail navigation."
     - owner: "@ankhorage/data-sources"
-      path: "createZefixPublicRestApi"
-      decision: "Published @ankhorage/data-sources 2.5.0 exports the canonical descriptor, including the legal-form operation. The manifest consumes createZefixPublicRestApi directly and does not add a template-owned provider adapter."
+      path: "createLindasZefixOpenDataApi omits company.search-by-text and company.search-by-uid"
+      decision: "Not blocking: the template declares both operations as the Projects host expects them."
 tokens:
   light:
     source: "manifest acquisition theme; owner compilation required at downstream integration"
@@ -107,29 +109,36 @@ components:
     - Badge
     - Icon
     - ScrollView
-    - DataTable
+    - FlatList
+    - Popover
+    - AppBar
     - Pressable
     - Link
-    - MasterDetail
     - Timeline
-    - Navigator responsive headless tabs
+    - Navigator responsive headless tabs with master-detail Stacks
   gaps:
     - "Editing or removing a single contact or activity, and server-generated record identifiers or timestamps: DbFieldDefinition.defaultValue is a literal and @ankhorage/db-postgres emits it verbatim, so no generated uuid or insertion time exists. Owner: @ankhorage/contracts (db) with @ankhorage/db-postgres DDL and the @ankhorage/api executor."
     - "Phone numbers are passed to the tel: scheme exactly as stored (only trimmed); no published binding transform normalizes or strips visual separators, so the platform handler interprets them."
-    - "AppBar workspace and search: no owner-backed workspace, global-search, preview, create or notification behavior exists for this template; those regions stay unassigned and the actions slot holds only sign-out."
+    - "Workspace selection, Preview, Create, notifications and avatar from the desktop reference have no owner-backed behavior and are not rendered."
     - "Zefix company DTOs have no phone, email, or company website fields; contact values are entered by the user and persisted in the Acquisition collections."
-    - "Sidebar form and wordmark: the desktop original shows an icon-only rail with eight destinations and the AnkhorageStudio wordmark. The template keeps its two real routes, the labelled responsive sidebar (the published rail renders neither branding nor sidebar artwork) and its existing Ankhorage Flow branding."
+    - "Sidebar form and wordmark: the desktop original shows an icon-only rail with eight destinations and the AnkhorageStudio wordmark. The template keeps its two real routes, the labelled responsive sidebar (the published rail renders neither branding nor sidebar artwork) with the Acquisition wordmark and target mark."
     - "Detail tabs (Overview, Contacts, History, Next Step): no published in-page section navigation exists for these always-visible sections; no inert tabs are rendered."
-    - "Company-level Call, Email, Schedule follow-up and overflow menu, row checkboxes, the Autosaved indicator, the info action and a filter bar over the persisted list have no owner-backed data or behavior and are not rendered."
+    - "Company-level Call, Email, Schedule follow-up and overflow menu, the Autosaved indicator, the info action and a filter bar over the persisted list have no owner-backed data or behavior and are not rendered."
     - "History markers and kind labels: Timeline accepts icons, but project maps one path per field, so no per-kind icon or label can be derived from the stored activity kind."
-    - "List rows keep name, UID, status, follow-up and website with a selection border; the original's Company and Website column header and tinted selection fill are not composed."
+    - "List rows keep name, UID, status, follow-up and website with a selection border; the original's column header and tinted selection fill are not composed."
 screens:
   - id: acquisition
-    purpose: "Search a Zefix company by name or UID, filter supported fields, review its real detail result, and add it to the Acquisition list."
-    primaryAction: "Activate a Zefix result to open the responsive detail pane."
+    purpose: "Search companies by name, UID or location with filters in one virtualized list."
+    primaryAction: "Open a company detail route."
+  - id: acquisition-company
+    purpose: "Review the canonical company detail of one UID and add it to the Acquisition list."
+    primaryAction: "Add to Acquisition list."
   - id: acquisition-list
-    purpose: "Manage the persisted Acquisition list: company status, follow-up date, conversation outcome, website, notes, contact persons and chronological activities."
-    primaryAction: "Activate a list company to open its responsive detail pane."
+    purpose: "Browse the persisted Acquisition list."
+    primaryAction: "Open a list company detail route."
+  - id: acquisition-list-company
+    purpose: "Manage status, follow-up, conversation outcome, website, notes, contacts and activities of one company."
+    primaryAction: "Save the next step."
 assets:
   bundlePath: design-assets.json
   status: complete
@@ -139,7 +148,7 @@ assets:
       sourcePath: assets/images/svg/acquisition-target.svg
       provenance: "Repository-authored generic acquisition mark; no company logo is implied."
       usages:
-        - acquisition mark
+        - Navigator branding
     - mediaId: company-placeholder
       role: icon
       sourcePath: assets/images/svg/company-placeholder.svg
@@ -148,12 +157,6 @@ assets:
         - selected-company headers
         - persisted company rows
         - company detail overview
-    - mediaId: acquisition-flow-mark
-      role: icon
-      sourcePath: assets/images/svg/acquisition-flow-mark.svg
-      provenance: "Authorized Ankhorage Flow mark reused from the repository-owned Social Media Manager template."
-      usages:
-        - Navigator branding
     - mediaId: acquisition-sidebar-wave
       role: image
       sourcePath: assets/images/svg/acquisition-sidebar-wave.svg

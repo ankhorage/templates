@@ -10,6 +10,8 @@ import type {
 } from '@ankhorage/contracts';
 import { createHeadingNode } from '../../../../internal/createHeadingNode.js';
 import { createTextNode } from '../../../../internal/createTextNode.js';
+import createAcquisitionDetailAppBar from './createAcquisitionDetailAppBar.js';
+import createAcquisitionDetailAppBarBindings from './createAcquisitionDetailAppBarBindings.js';
 import createAcquisitionIconNode from './createAcquisitionIconNode.js';
 import createAcquisitionSectionHeading from './createAcquisitionSectionHeading.js';
 import createAcquisitionSignOutBinding from './createAcquisitionSignOutBinding.js';
@@ -92,7 +94,12 @@ function itemField(alias: string, field: string): BindingExpression {
   return { capability: `context.${alias}`, path: field };
 }
 
-/*** Resolve whether the repeated company is the one stored as the active company UID. */
+/*** Read the UID named by the company detail route. */
+function routeUid(): BindingExpression {
+  return { capability: 'navigator.route', path: 'params.uid' };
+}
+
+/*** Resolve whether the repeated company is the one named by the detail route. */
 function isActiveCompany(alias: string): BindingExpression {
   return {
     kind: 'lookup',
@@ -101,7 +108,7 @@ function isActiveCompany(alias: string): BindingExpression {
       value: {
         kind: 'filter',
         source: { kind: 'array', items: [{ capability: `context.${alias}` }] },
-        rules: [{ path: 'uid', value: listState('activeUid') }],
+        rules: [{ path: 'uid', value: routeUid() }],
       },
       transforms: ['length'],
     },
@@ -215,22 +222,21 @@ function unconfirmed(capability: `${string}.${string}`, result: string): Binding
   return { source: { capability, result }, operator: 'notExists' };
 }
 
-/*** Reload the persisted Acquisition List rows, ordered by company name. */
-function reloadCompanies(): EventBinding {
-  return invoke(
-    OPERATION.companyList,
-    { query: fields({ sort: literal('name') }) },
-    SLOT.companies,
-  );
+/*** Reload the persisted rows and publish them to the list screen, which owns separate result slots. */
+function reloadCompanies(): readonly EventBinding[] {
+  return [
+    invoke(OPERATION.companyList, { query: fields({ sort: literal('name') }) }, SLOT.companies),
+    setState('companies', {
+      capability: OPERATION.companyList,
+      result: SLOT.companies,
+      path: 'data',
+    }),
+  ];
 }
 
 /*** Reload the persisted record of the active company. */
 function reloadCompany(): EventBinding {
-  return invoke(
-    OPERATION.companyGet,
-    { params: fields({ id: listState('activeUid') }) },
-    SLOT.company,
-  );
+  return invoke(OPERATION.companyGet, { params: fields({ id: recordField('uid') }) }, SLOT.company);
 }
 
 /*** Reload the contact persons of the active company. */
@@ -653,17 +659,13 @@ function companyHeader(): UiNode {
         type: 'View',
         props: { flex: 1, minWidth: 240, gap: 'xs' },
         children: [
-          createHeadingNode('list-company-title', 'Select a company', 2),
+          createHeadingNode('list-company-title', 'Company', 2),
           {
             id: 'list-company-meta',
             type: 'View',
             props: { direction: 'row', wrap: 'wrap', align: 'center', gap: 'm' },
             children: [
-              createTextNode(
-                'list-company-uid',
-                'Select a company from the Acquisition list.',
-                'bodySmall',
-              ),
+              createTextNode('list-company-uid', 'Loading company…', 'bodySmall'),
               createTextNode('list-company-seat', '', 'bodySmall'),
               {
                 id: 'list-website-link',
@@ -703,14 +705,13 @@ function companyHeader(): UiNode {
   };
 }
 
-/*** Build the detail pane for the persisted company that is active in the Acquisition List. */
-function detailPane(): UiNode {
+/*** Build the detail content of one persisted company. */
+function detailContent(): UiNode {
   return {
-    id: 'list-detail-pane',
+    id: 'list-detail-content',
     type: 'View',
-    props: { flex: 1, p: 'm', gap: 'm', accessibilityLabel: 'Acquisition company detail' },
+    props: { p: 'm', gap: 'm', accessibilityLabel: 'Acquisition company detail' },
     children: [
-      { id: 'list-back', type: 'Button', props: { children: 'Back to list', variant: 'ghost' } },
       companyHeader(),
       {
         id: 'list-detail-grid',
@@ -812,48 +813,13 @@ function companyRow(): UiNode {
   };
 }
 
-/*** Build the master pane listing the persisted Acquisition List, separate from Zefix search results. */
-function masterPane(): UiNode {
-  return {
-    id: 'list-master-pane',
-    type: 'View',
-    props: { flex: 1, p: 'm', accessibilityLabel: 'Acquisition list' },
-    children: [
-      {
-        id: 'list-summary',
-        type: 'View',
-        props: { direction: 'row', justify: 'space-between', align: 'baseline' },
-        children: [
-          createHeadingNode('list-heading', 'Acquisition List', 2),
-          createTextNode('list-count', '0', 'bodySmall'),
-        ],
-      },
-      {
-        id: 'list-companies',
-        type: 'View',
-        props: { gap: 's', accessibilityLabel: 'Companies on the Acquisition list' },
-        repeat: {
-          source: { capability: OPERATION.companyList, result: SLOT.companies, path: 'data' },
-          itemAlias: 'company',
-          keyPath: 'uid',
-          empty: [
-            createHeadingNode('list-companies-empty-title', 'No companies on the list', 3),
-            createTextNode(
-              'list-companies-empty',
-              'Add a company from the Zefix search to start tracking it.',
-              'bodySmall',
-            ),
-          ],
-        },
-        children: [companyRow()],
-      },
-    ],
-  };
-}
-
-/*** Resolve the saved Acquisition List rows from the last confirmed list operation. */
+/*** Prefer rows a confirmed write published on a detail route over the rows this screen loaded. */
 function listRows(): BindingExpression {
-  return { capability: OPERATION.companyList, result: SLOT.companies, path: 'data' };
+  return {
+    kind: 'fallback',
+    value: listState('companies'),
+    fallback: { capability: OPERATION.companyList, result: SLOT.companies, path: 'data' },
+  };
 }
 
 /*** Label the number of persisted companies. */
@@ -874,14 +840,13 @@ function companyCountLabel(): BindingExpression {
   };
 }
 
-/*** Create the Acquisition List screen. */
-function createScreen(): ScreenSpec {
+/*** Create the Acquisition List master screen with one virtualized list of persisted companies. */
+function createListScreen(): ScreenSpec {
   return {
     id: 'acquisition-list',
     name: 'Acquisition list',
     title: 'Acquisition list',
-    description:
-      'Manage the persisted companies you are acquiring, separate from Zefix search results.',
+    description: 'Manage the persisted companies you are acquiring, separate from search results.',
     dataLoaders: [
       {
         capability: OPERATION.companyList,
@@ -898,46 +863,75 @@ function createScreen(): ScreenSpec {
           id: 'acquisition-list-app-bar',
           type: 'AppBar',
           slots: {
-            branding: [createHeadingNode('acquisition-list-app-bar-brand', 'Ankhorage Flow', 2)],
+            branding: [createHeadingNode('acquisition-list-app-bar-brand', 'Acquisition', 2)],
             actions: [createAcquisitionSignOutNode('acquisition-list-sign-out')],
           },
         },
         {
-          id: 'list-page-header',
+          id: 'list-content',
           type: 'View',
-          props: { direction: 'row', align: 'center', gap: 'm', p: 'm' },
+          props: { flex: 1, minHeight: 0, p: 'm', gap: 's' },
           children: [
+            createTextNode('list-count', '0 companies', 'bodySmall'),
             {
-              id: 'list-page-mark',
-              type: 'Icon',
-              props: {
-                source: { mediaId: 'acquisition-target' },
-                accessibilityLabel: 'Acquisition',
-                color: 'primary',
-                size: 40,
+              id: 'list-companies',
+              type: 'FlatList',
+              props: {},
+              repeat: {
+                source: listRows(),
+                itemAlias: 'company',
+                keyPath: 'uid',
+                empty: [
+                  createHeadingNode('list-companies-empty-title', 'No companies on the list', 3),
+                  createTextNode(
+                    'list-companies-empty',
+                    'Add a company from the Companies search to start tracking it.',
+                    'bodySmall',
+                  ),
+                ],
               },
-            },
-            {
-              id: 'list-page-heading',
-              type: 'View',
-              props: { flex: 1, gap: 'xxs' },
-              children: [
-                createHeadingNode('list-page-title', 'Acquisition', 1),
-                createTextNode(
-                  'list-page-lead',
-                  'Manage your acquisition list and record call results.',
-                  'lead',
-                ),
-              ],
+              children: [companyRow()],
             },
           ],
         },
-        {
-          id: 'acquisition-list-master-detail',
-          type: 'MasterDetail',
-          props: { activePane: 'master', desktopMode: 'split', masterWidth: 30 },
-          children: [masterPane(), detailPane()],
+      ],
+    },
+  };
+}
+
+/*** Create the persisted company detail screen that loads the routed record and its history. */
+function createListCompanyScreen(): ScreenSpec {
+  return {
+    id: 'acquisition-list-company',
+    name: 'Acquisition company',
+    title: 'Company',
+    description: 'Contacts, history and next step of one persisted company.',
+    dataLoaders: [
+      {
+        capability: OPERATION.companyGet,
+        input: { params: fields({ id: routeUid() }) },
+        result: SLOT.company,
+      },
+      {
+        capability: OPERATION.contactList,
+        input: { query: fields({ 'filter[company_uid]': routeUid() }) },
+        result: SLOT.contacts,
+      },
+      {
+        capability: OPERATION.activityList,
+        input: {
+          query: fields({ 'filter[company_uid]': routeUid(), sort: literal('-occurred_on') }),
         },
+        result: SLOT.activities,
+      },
+    ],
+    root: {
+      id: 'list-company-root',
+      type: 'Screen',
+      props: { width: 'wide', scroll: false },
+      children: [
+        createAcquisitionDetailAppBar('list-company', 'Company'),
+        { id: 'list-company-scroll', type: 'ScrollView', props: {}, children: [detailContent()] },
       ],
     },
   };
@@ -966,12 +960,13 @@ function createCompanyBindings(): ComponentDataBindingRegistry {
       componentType: 'Pressable',
       events: {
         press: [
-          setState('activeUid', rowId),
           ...clearSession,
-          invoke(OPERATION.companyGet, { params: fields({ id: rowId }) }, SLOT.company),
-          reloadContacts(rowId),
-          reloadActivities(rowId),
-          setState('activePane', literal('detail')),
+          {
+            target: {
+              capability: 'navigator.navigate',
+              input: { route: literal('list-company'), params: fields({ uid: rowId }) },
+            },
+          },
         ],
       },
     },
@@ -988,25 +983,15 @@ function createCompanyBindings(): ComponentDataBindingRegistry {
       itemField('company', 'website'),
       'No website',
     ),
-    'acquisition-list-master-detail': {
-      componentId: 'acquisition-list-master-detail',
-      componentType: 'MasterDetail',
-      props: { activePane: { value: listStateOr('activePane', 'master') } },
-    },
-    'list-back': {
-      componentId: 'list-back',
-      componentType: 'Button',
-      events: { press: [setState('activePane', literal('master'))] },
-    },
     'list-company-title': textBinding('list-company-title', 'Heading', {
       kind: 'fallback',
       value: recordField('name'),
-      fallback: literal('Select a company'),
+      fallback: literal('Company'),
     }),
     'list-company-uid': textBinding('list-company-uid', 'Text', {
       kind: 'fallback',
       value: { kind: 'string', parts: [literal('UID: '), recordField('uid')] },
-      fallback: literal('Select a company from the Acquisition list.'),
+      fallback: literal('Loading company…'),
     }),
     'list-company-seat': textBinding(
       'list-company-seat',
@@ -1066,7 +1051,7 @@ function createCompanyBindings(): ComponentDataBindingRegistry {
           statusPath: 'company',
           capability: OPERATION.companyUpdate,
           input: {
-            params: fields({ id: listState('activeUid') }),
+            params: fields({ id: recordField('uid') }),
             body: fields({
               status: listState('draft.status'),
               follow_up_date: listState('draft.followUpDate'),
@@ -1077,7 +1062,7 @@ function createCompanyBindings(): ComponentDataBindingRegistry {
           },
           onConfirmed: [
             reloadCompany(),
-            reloadCompanies(),
+            ...reloadCompanies(),
             deleteState('draft'),
             deleteState('dirty'),
           ],
@@ -1092,13 +1077,17 @@ function createCompanyBindings(): ComponentDataBindingRegistry {
         press: confirmedWrite({
           statusPath: 'remove',
           capability: OPERATION.companyDelete,
-          input: { params: fields({ id: listState('activeUid') }) },
+          input: { params: fields({ id: recordField('uid') }) },
           onConfirmed: [
-            reloadCompanies(),
-            deleteState('activeUid'),
+            ...reloadCompanies(),
             deleteState('draft'),
             deleteState('dirty'),
-            setState('activePane', literal('master')),
+            {
+              target: {
+                capability: 'navigator.back',
+                input: { fallback: fields({ route: literal('list-companies') }) },
+              },
+            },
           ],
         }),
       },
@@ -1138,14 +1127,14 @@ function createRecordBindings(): ComponentDataBindingRegistry {
           capability: OPERATION.contactCreate,
           input: {
             body: fields({
-              company_uid: listState('activeUid'),
+              company_uid: recordField('uid'),
               name: listState('contactDraft.name'),
               role: listState('contactDraft.role'),
               email: listState('contactDraft.email'),
               phone: listState('contactDraft.phone'),
             }),
           },
-          onConfirmed: [reloadContacts(listState('activeUid')), deleteState('contactDraft')],
+          onConfirmed: [reloadContacts(recordField('uid')), deleteState('contactDraft')],
         }),
       },
     },
@@ -1204,13 +1193,13 @@ function createRecordBindings(): ComponentDataBindingRegistry {
           capability: OPERATION.activityCreate,
           input: {
             body: fields({
-              company_uid: listState('activeUid'),
+              company_uid: recordField('uid'),
               kind: listStateOr('activityDraft.kind', 'call'),
               occurred_on: listState('activityDraft.occurredOn'),
               summary: listState('activityDraft.summary'),
             }),
           },
-          onConfirmed: [reloadActivities(listState('activeUid')), deleteState('activityDraft')],
+          onConfirmed: [reloadActivities(recordField('uid')), deleteState('activityDraft')],
         }),
       },
     },
@@ -1218,12 +1207,27 @@ function createRecordBindings(): ComponentDataBindingRegistry {
   };
 }
 
-/*** Create the bindings that add the active Zefix result to the persisted Acquisition List. */
+/*** Create the bindings that add the loaded company to the persisted Acquisition List. */
 function createZefixAddBindings(): ComponentDataBindingRegistry {
-  const selected = (path: string): BindingExpression => ({
-    capability: 'state.acquisition',
-    path: `selectedCompany.${path}`,
-  });
+  // Zefix is canonical; the LINDAS record of the same UID fills what Zefix does not publish.
+  const selected = (zefixPath: string, lindasPath?: string): BindingExpression => {
+    const zefix: BindingExpression = {
+      capability: 'api.zefix.company.get-by-uid',
+      result: 'acquisition.zefix.company',
+      path: `0.${zefixPath}`,
+    };
+    return lindasPath === undefined
+      ? zefix
+      : {
+          kind: 'fallback',
+          value: zefix,
+          fallback: {
+            capability: 'api.lindas-zefix.company.search-by-uid',
+            result: 'acquisition.lindas.company',
+            path: `0.${lindasPath}`,
+          },
+        };
+  };
   return {
     'company-add-to-list': {
       componentId: 'company-add-to-list',
@@ -1232,7 +1236,7 @@ function createZefixAddBindings(): ComponentDataBindingRegistry {
         disabled: {
           value: {
             kind: 'lookup',
-            source: { kind: 'fallback', value: selected('uid'), fallback: literal('') },
+            source: { kind: 'fallback', value: selected('uid', 'uid'), fallback: literal('') },
             cases: [{ key: '', value: literal(true) }],
             fallback: literal(false),
           },
@@ -1244,9 +1248,9 @@ function createZefixAddBindings(): ComponentDataBindingRegistry {
           capability: OPERATION.companyCreate,
           input: {
             body: fields({
-              uid: selected('uid'),
-              name: selected('name'),
-              legal_seat: selected('legalSeat'),
+              uid: selected('uid', 'uid'),
+              name: selected('name', 'legalName'),
+              legal_seat: selected('legalSeat', 'municipalityName'),
               legal_form: {
                 kind: 'transform',
                 value: selected('legalForm.uid'),
@@ -1254,7 +1258,7 @@ function createZefixAddBindings(): ComponentDataBindingRegistry {
               },
             }),
           },
-          onConfirmed: [reloadCompanies()],
+          onConfirmed: reloadCompanies(),
         }),
       },
     },
@@ -1267,18 +1271,21 @@ function createZefixAddBindings(): ComponentDataBindingRegistry {
   };
 }
 
-/*** Create the persisted Acquisition List screen and the declarative bindings that connect it to the Acquisition database operations. */
+/*** Create the Acquisition List screens and the declarative bindings that connect them to the database operations. */
 export default function createAcquisitionListScreen(): {
   readonly bindings: ComponentDataBindingRegistry;
+  readonly companyScreen: ScreenSpec;
   readonly screen: ScreenSpec;
 } {
   return {
     bindings: {
       'acquisition-list-sign-out': createAcquisitionSignOutBinding('acquisition-list-sign-out'),
+      ...createAcquisitionDetailAppBarBindings('list-company', 'list-companies'),
       ...createCompanyBindings(),
       ...createRecordBindings(),
       ...createZefixAddBindings(),
     },
-    screen: createScreen(),
+    companyScreen: createListCompanyScreen(),
+    screen: createListScreen(),
   };
 }
