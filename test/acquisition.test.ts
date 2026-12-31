@@ -146,7 +146,7 @@ test('Acquisition declares a Workers and Neon production environment with creden
     runtime: {
       provider: 'workers',
       credentials: { name: 'cloudflare', source: 'control-plane' },
-      compatibilityDate: '2026-11-01',
+      compatibilityDate: '2026-12-31',
       domain: 'acquisition.ankhorage.com',
       assets: { directory: 'dist/web' },
       apiRoutes: ['/api/*'],
