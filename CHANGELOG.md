@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.64.4
+
+### Patch Changes
+
+- bac6a78: Update dependencies: `@ankhorage/contracts`, `@ankhorage/runtime`.
+
 ## 13.64.3
 
 ### Patch Changes
