@@ -175,7 +175,7 @@ const manifest = {
           runtime: {
             provider: 'workers',
             credentials: { source: 'control-plane', name: 'cloudflare' },
-            compatibilityDate: '2026-11-01',
+            compatibilityDate: '2026-12-31',
             domain: 'acquisition.ankhorage.com',
             assets: { directory: 'dist/web' },
             apiRoutes: ['/api/*'],

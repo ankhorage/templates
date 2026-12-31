@@ -375,6 +375,13 @@ function createFilterBindings(): ComponentDataBindingRegistry {
   const selected: BindingExpression = { capability: 'select.valueChange', path: 'payload.value' };
   const identified: EventBinding['when'] = { source: selected, operator: 'exists' };
   const rerun = createAcquisitionSearchEvents('query');
+  // The "All cantons" value is blank and must leave no canton state, so that providers omit it.
+  const cantonSelected: EventBinding['when'] = {
+    source: selected,
+    operator: 'neq',
+    value: literal(''),
+  };
+  const allCantons: EventBinding['when'] = { source: selected, operator: 'eq', value: literal('') };
   const municipality: BindingExpression = {
     capability: 'textInput.changeText',
     path: 'payload.value',
@@ -387,13 +394,22 @@ function createFilterBindings(): ComponentDataBindingRegistry {
       props: { value: { value: sessionOr('filters.canton', '') } },
       events: {
         valueChange: [
-          setState('filters.canton', selected),
-          setState('filters.cantonId', {
-            kind: 'lookup',
-            source: selected,
-            cases: CANTONS.map(({ code, fsoNumber }) => ({ key: code, value: literal(fsoNumber) })),
-            fallback: literal(0),
-          }),
+          setState('filters.canton', selected, cantonSelected),
+          setState(
+            'filters.cantonId',
+            {
+              kind: 'lookup',
+              source: selected,
+              cases: CANTONS.map(({ code, fsoNumber }) => ({
+                key: code,
+                value: literal(fsoNumber),
+              })),
+              fallback: literal(0),
+            },
+            cantonSelected,
+          ),
+          deleteState('filters.canton', allCantons),
+          deleteState('filters.cantonId', allCantons),
           deleteState('filters.municipalityId'),
           ...rerun,
         ],

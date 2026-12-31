@@ -166,6 +166,28 @@ test('canton and status map to each provider vocabulary', async () => {
   ]);
 });
 
+test('no canton, All cantons and a cleared canton omit the canton from both providers', async () => {
+  const runtime = createAcquisitionRuntime(respond);
+  const unrestricted = [
+    { capability: 'api.zefix.company.search', input: { activeOnly: true, name: 'Example' } },
+    {
+      capability: 'api.lindas-zefix.company.search-by-text',
+      input: { limit: 25, offset: 0, text: 'Example' },
+    },
+  ];
+
+  await search(runtime, 'Example');
+  expect(runtime.calls.slice(-2)).toStrictEqual(unrestricted);
+
+  await runtime.dispatch('filter-canton', 'valueChange', 'select.valueChange', { value: 'BE' });
+  await runtime.dispatch('filter-canton', 'valueChange', 'select.valueChange', { value: '' });
+  expect(runtime.calls.slice(-2)).toStrictEqual(unrestricted);
+
+  await runtime.dispatch('filter-canton', 'valueChange', 'select.valueChange', { value: 'BE' });
+  await runtime.dispatch('filter-canton', 'clear', 'select.clear');
+  expect(runtime.calls.slice(-2)).toStrictEqual(unrestricted);
+});
+
 test('a UID result outside the selected canton is hidden without affecting name results', async () => {
   const runtime = createAcquisitionRuntime((call) =>
     call.capability.startsWith('api.zefix.')
