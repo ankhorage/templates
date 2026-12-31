@@ -1,7 +1,7 @@
 ---
 schema: zora-designer/v1
 documentKind: configuration
-status: blocked
+status: resolved-with-gaps
 language: en
 source:
   mode: template
@@ -49,10 +49,10 @@ config:
 derivation:
   provenance:
     contracts: 31.17.0
-    navigator: 3.19.0
+    navigator: 3.19.1
     runtime: 6.15.6
-    expo-runtime: 11.12.0
-    zora: 36.15.0
+    expo-runtime: 11.13.0
+    zora: 36.15.2
     data-sources: 2.18.4
     projects: 2.23.1
   diagnostics:
@@ -79,14 +79,12 @@ derivation:
     - "Section, row and Link icons are named Ionicons; the bundled artwork is three repository SVGs."
     - "Sidebar artwork: acquisition-sidebar-wave.svg was drawn by hand as vector paths and gradients from the sidebar area of the desktop reference. It is a re-creation, not the original artwork file, and is assigned to appearance.sidebarBackground, which only the expanded sidebar renders. It was compared as a standalone rendering only, not inside the running app."
     - "Session guard: the workspace route declares the authenticated guard and sign-in is the only public route; there is no sign-up route. Re-evaluating the guard after a session change needs Navigator 3.17.7 and holding content until the first session check needs Expo Runtime 11.9.2. Sign-out is a button in the AppBar actions slot of both workspace screens and returns to sign-in once auth.signOut succeeds. The guard protects navigation only; data access is authorized by the host."
+    - "Compact filter sheet: Expo Runtime 11.13.0 enables the ZORA bottom-sheet capability in the generated shell when the screens compose a responsive Popover, including one inside an AppBar slot."
     - "Production domain acquisition.ankhorage.com is declared on the Workers runtime; DNS and deployment are not performed by this template."
     - "This delivery performed no browser, device or live-provider run and claims no visual acceptance. The reference links for the annotated mapping and native mobile proposal are not accessible."
   assumptions:
     - "Production contains no fictional company, contact, or history records."
   ownerRuntimeDrift:
-    - owner: "@ankhorage/expo-runtime"
-      path: "generated app shell renders ZoraProvider without the bottomSheet capability"
-      decision: "Required correction. The responsive filter Popover mounts a sheet on compact and useBottomSheet throws without BottomSheetProvider. No template workaround is applied."
     - owner: "@ankhorage/data-sources"
       path: "createLindasZefixOpenDataApi omits company.search-by-text and company.search-by-uid"
       decision: "Not blocking: the template declares both operations as the Projects host expects them."
@@ -177,9 +175,8 @@ validation:
   gates:
     assetBundle: pass
     manifestDraft: pass
-    release: fail
-  blockers:
-    - "Compact filter sheet needs @ankhorage/expo-runtime to provide the ZORA bottom-sheet capability."
+    release: pass
+  blockers: []
 findings: []
 risks: []
 openDecisions: []
