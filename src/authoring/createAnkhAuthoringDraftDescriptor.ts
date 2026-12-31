@@ -108,7 +108,7 @@ function eventBindingDescriptor(
   if (!Object.hasOwn({ ...component?.events, ...component?.bindings?.events }, name)) {
     return rejected(`ZORA publishes no event "${name}" for "${target.node.type}".`);
   }
-  const event = createAnkhEventBindingDescriptor(target.bindingCapabilities, value);
+  const event = createAnkhEventBindingDescriptor(target, value);
   return event
     ? { ok: true, ...event }
     : rejected('The host has not supplied any bindable target capability.');

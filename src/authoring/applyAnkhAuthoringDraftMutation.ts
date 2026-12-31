@@ -67,12 +67,16 @@ export function applyAnkhAuthoringDraftMutation(
         )
       : described;
   if (!resulting.ok) return rejected(resulting.reason);
-  return validateResult(resulting, applied.value);
+  // Value rules judge the result against what the host drafted, not against the result itself.
+  return validateResult({ ...resulting, accepts: described.accepts }, applied.value);
 }
 
 /*** Hold the changed draft to its structure and to the value rules a structure cannot express. */
 function validateResult(
-  described: Extract<ReturnType<typeof createAnkhAuthoringDraftDescriptor>, { readonly ok: true }>,
+  described: Omit<
+    Extract<ReturnType<typeof createAnkhAuthoringDraftDescriptor>, { readonly ok: true }>,
+    'accepts'
+  > & { readonly accepts: ((value: unknown) => boolean) | undefined },
   value: StructureValue,
 ): ApplyAnkhAuthoringDraftMutationResult {
   const validation = validateValue(described.accepted ?? described.structure, value, {
@@ -95,8 +99,13 @@ function resultingSelection(current: unknown, next: unknown) {
     const target: unknown = isRecord(draft) ? readOwnProperty(draft, 'target') : undefined;
     return isRecord(target) ? readOwnProperty(target, key) : undefined;
   };
+  const capability = invocation(next, 'capability');
+  const input = invocation(current, 'input');
   return {
-    target: { capability: invocation(next, 'capability'), input: invocation(current, 'input') },
+    target: {
+      ...(capability === undefined ? {} : { capability }),
+      ...(input === undefined ? {} : { input }),
+    },
   };
 }
 
