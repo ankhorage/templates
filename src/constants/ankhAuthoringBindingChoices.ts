@@ -57,3 +57,12 @@ export const ANKH_AUTHORING_BINDING_INITIAL_VALUES = {
   [BindingExpression.id]: EMPTY_TEXT,
   [BindingLookupCase.id]: { key: '', value: EMPTY_TEXT },
 } as const;
+
+/*** Event target forms that start from a valid value without any host capability. */
+export const ANKH_AUTHORING_SEARCH_TARGET_CHOICES: readonly StructurePresentationChoice[] = [
+  {
+    label: 'Federated search',
+    initialValue: { identity: { field: '' }, query: EMPTY_TEXT, result: '', rules: [] },
+  },
+  { label: 'Search continuation', initialValue: { continueSearch: '' } },
+];
