@@ -1,5 +1,15 @@
 # @ankhorage/templates
 
+## 13.64.0
+
+### Minor Changes
+
+- eca0a41: Connect the Urban Water Monitor event, bioassay, and BGI screens to the published Projects scenario and effect operations, preserving sourced inputs, scientific result states, and acknowledged estimate storage.
+
+### Patch Changes
+
+- c36e3b6: Acquisition: deploy with the Workers compatibility date 2026-12-31, which supports the trusted transport's redirect rejection, and omit the canton from provider searches when no canton or All cantons is selected.
+
 ## 13.63.0
 
 ### Minor Changes
