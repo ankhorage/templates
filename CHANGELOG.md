@@ -1,5 +1,12 @@
 # @ankhorage/templates
 
+## 13.61.0
+
+### Minor Changes
+
+- a8ebdaf: Author federated searches and search continuations from an ordinary event-binding draft, and offer
+  event targets and read sources only to capabilities whose `binding.bindableAs` permits them.
+
 ## 13.60.18
 
 ### Patch Changes
