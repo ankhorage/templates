@@ -22,6 +22,7 @@ import type {
 } from '../types/ankh-authoring-inputs.js';
 import type { AnkhAuthoringProjections } from '../types/ankh-authoring-projections.js';
 import type {
+  AnkhAuthoringMasterDetailContext,
   AnkhAuthoringMutationActions,
   AnkhAuthoringMutationCapabilities,
   AnkhAuthoringMutationContext,
@@ -42,7 +43,9 @@ import { createAnkhMediaPoolInputs } from './createAnkhMediaPoolInputs.js';
 import { createAnkhMediaPoolProjection } from './createAnkhMediaPoolProjection.js';
 import { createAnkhScreenBrowser } from './createAnkhScreenBrowser.js';
 import { createAnkhScreenCreationInputs } from './createAnkhScreenCreationInputs.js';
+import { createMasterDetailProjection } from './createMasterDetailProjection.js';
 import { materializeScreenRequirements } from './materializeScreenRequirements.js';
+import { optionalProjectionBindings } from './optionalProjectionBindings.js';
 import { projectAnkhAuthoringStructure } from './projectAnkhAuthoringStructure.js';
 import { projectAnkhAuthoringTheme } from './projectAnkhAuthoringTheme.js';
 
@@ -50,6 +53,7 @@ export interface CreateAnkhAuthoringConfigurationInput {
   readonly statePaths: {
     readonly theme: readonly string[];
     readonly componentDataBindingRegistry?: readonly string[];
+    readonly masterDetail?: readonly string[];
     readonly screenMetadata?: readonly string[];
     readonly screenRegistry?: readonly string[];
     readonly screenRequirements?: readonly string[];
@@ -61,6 +65,7 @@ export interface CreateAnkhAuthoringConfigurationInput {
   readonly componentDataBindingRegistry?: ComponentDataBindingRegistry;
   /*** Route-selected component recipe, as named by `listComponentRecipeDescriptors`. */
   readonly componentRecipeName?: string;
+  readonly masterDetail?: AnkhAuthoringMasterDetailContext;
   /*** Host draft required for the URL registration controls of the media pool. */
   readonly mediaDraft?: AnkhAuthoringMediaDraftContext;
   /*** Actual owner-supplied manifest used to derive the media registry, references, and usage context. */
@@ -128,12 +133,11 @@ export function createAnkhAuthoringConfiguration(
       ...projections.themeSpacing?.bindings,
       ...projections.themeRadii?.bindings,
       ...projections.themeShadows?.bindings,
-      ...(projections.componentRecipe && 'node' in projections.componentRecipe
-        ? projections.componentRecipe.bindings
-        : {}),
+      ...optionalProjectionBindings(projections.componentRecipe),
       ...projections.screenRegistry?.bindings,
       ...projections.uiNode?.bindings,
       ...projections.componentDataBindingRegistry?.bindings,
+      ...optionalProjectionBindings(projections.masterDetail),
       ...actionConfiguration.bindings,
       ...inputs.bindings,
       ...media.bindings,
@@ -193,6 +197,7 @@ function createProjections(input: CreateAnkhAuthoringConfigurationInput): AnkhAu
   return {
     componentDataBindingRegistry,
     componentRecipe,
+    masterDetail: createMasterDetailProjection(input),
     media:
       input.mediaManifest === undefined
         ? undefined
@@ -279,6 +284,7 @@ function manifestMutationCapabilities(
     capabilities.mediaRemove,
     capabilities.mediaImport,
     capabilities.mediaReplace,
+    capabilities.masterDetail,
   ].filter((capability): capability is Capability['id'] => capability !== undefined);
 }
 

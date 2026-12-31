@@ -23,7 +23,6 @@ const configuration = () =>
 
 test('projects canonical screen and theme configuration with Runtime state bindings', () => {
   const authored = configuration();
-
   expect(authored.routes.map(({ id }) => id)).toEqual([
     'screens',
     'screen-detail',
@@ -38,6 +37,7 @@ test('projects canonical screen and theme configuration with Runtime state bindi
     'theme-pattern',
     'properties',
     'bindings',
+    'master-detail',
   ]);
   expect(authored.routes.find(({ id }) => id === 'screen-detail')).toMatchObject({
     availability: 'manifest-ready',
@@ -48,11 +48,10 @@ test('projects canonical screen and theme configuration with Runtime state bindi
       .filter(({ id }) => id === 'theme-component' || id === 'theme-pattern')
       .map(({ pathname }) => pathname),
   ).toEqual(['/ankh/theme/components/:recipeName', '/ankh/theme/patterns/:recipeName']);
-  expect(authored.screens['screen-detail']).toMatchObject({
-    id: 'ankh-screen-detail',
-    type: 'Screen',
+  expect(authored.screens).toMatchObject({
+    'screen-detail': { id: 'ankh-screen-detail', type: 'Screen' },
+    theme: { id: 'ankh-theme', type: 'Screen' },
   });
-  expect(authored.screens.theme).toMatchObject({ id: 'ankh-theme', type: 'Screen' });
   expect(findNode(authored.screens['screen-detail'], 'ankh-screen-metadata/id:control')).toEqual({
     id: 'ankh-screen-metadata/id:control',
     type: 'Text',

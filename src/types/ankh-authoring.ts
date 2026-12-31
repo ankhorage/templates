@@ -1,4 +1,4 @@
-import type { BindingExpression, BindingInputMap } from '@ankhorage/contracts';
+import type { AppManifest, BindingExpression, BindingInputMap } from '@ankhorage/contracts';
 import type { UiNode } from '@ankhorage/contracts';
 import type { Capability } from '@ankhorage/contracts/capability';
 import type { StructurePresentationVariant } from '@ankhorage/zora/structure-projection';
@@ -6,6 +6,7 @@ import type { StructurePresentationVariant } from '@ankhorage/zora/structure-pro
 /*** ZORA value-path variants for each Structure-projected authoring surface. */
 export interface AnkhAuthoringStructurePresentationVariants {
   readonly componentDataBindingRegistry?: Readonly<Record<string, StructurePresentationVariant>>;
+  readonly masterDetail?: Readonly<Record<string, StructurePresentationVariant>>;
   readonly metadata?: Readonly<Record<string, StructurePresentationVariant>>;
   readonly requirements?: Readonly<Record<string, StructurePresentationVariant>>;
   readonly theme?: Readonly<Record<string, StructurePresentationVariant>>;
@@ -21,6 +22,7 @@ export interface AnkhAuthoringStructurePresentationVariants {
 
 export type AnkhAuthoringRouteId =
   | 'bindings'
+  | 'master-detail'
   | 'media'
   | 'properties'
   | 'screen-detail'
@@ -50,6 +52,7 @@ export interface AnkhAuthoringMutationCapabilities {
   readonly bindingPropRemove?: Capability['id'];
   readonly bindingPropUpsert?: Capability['id'];
   readonly instancePropertyUpdate?: Capability['id'];
+  readonly masterDetail?: Capability['id'];
   /*** Host operation that picks a device file, stores it and registers it as a new media asset. */
   readonly mediaImport?: Capability['id'];
   readonly mediaRemove?: Capability['id'];
@@ -91,6 +94,15 @@ export interface AnkhAuthoringMutationContext {
 export interface AnkhAuthoringScreenSelection {
   readonly capability: Capability['id'];
   readonly context?: AnkhAuthoringMutationContext;
+}
+
+/***
+ * The Stack whose master-detail relationship is authored. `navigatorPath` names the routes leading
+ * from the root navigator to that Stack; an empty path is the root navigator itself.
+ */
+export interface AnkhAuthoringMasterDetailContext {
+  readonly manifest: AppManifest;
+  readonly navigatorPath: readonly string[];
 }
 
 /***
@@ -197,6 +209,7 @@ export type AnkhAuthoringScreens = Readonly<
   Partial<
     Record<
       | 'bindings'
+      | 'master-detail'
       | 'media'
       | 'properties'
       | 'screen-detail'

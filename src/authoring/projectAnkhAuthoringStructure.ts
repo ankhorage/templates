@@ -26,6 +26,8 @@ export function projectAnkhAuthoringStructure(input: {
   readonly presentation?: StructureProjectionInput['presentation'];
   readonly presentationVariants?:
     Readonly<Record<string, StructurePresentationVariant>> | undefined;
+  /*** Member of a published descriptor to project; otherwise `descriptorId` selects the structure. */
+  readonly structure?: StructureProjectionInput['structure'];
 }): Projection {
   const projection = projectStructure({
     idPrefix: input.idPrefix ?? `ankh-${input.statePath.join('-')}`,
@@ -39,7 +41,7 @@ export function projectAnkhAuthoringStructure(input: {
     ...(input.presentation === undefined && input.presentationVariants === undefined
       ? {}
       : { presentation: withVariants(input.presentation, input.presentationVariants) }),
-    structure: structure(input.descriptorId),
+    structure: input.structure ?? structure(input.descriptorId),
     value: toStructureValue(input.value),
   });
   if (!projection.ok) {

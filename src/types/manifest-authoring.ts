@@ -209,3 +209,34 @@ export type UrlMediaRegistrationResult =
 export type UrlMediaAssetResult =
   | { readonly asset: MediaAsset; readonly ok: true }
   | { readonly error: 'invalid-url'; readonly ok: false };
+
+/*** One master-detail projection request with the route-name path of the Stack it edits. */
+export type AnkhAuthoringMasterDetailMutationRequest = StructureMutation & {
+  readonly navigatorPath: readonly string[];
+};
+
+export interface ApplyManifestMasterDetailMutationInput {
+  readonly mutation: StructureMutation;
+  readonly navigatorPath: readonly string[];
+}
+
+export interface ManifestMasterDetailMutationDiagnostic {
+  readonly code:
+    | 'invalid-manifest'
+    | 'invalid-mutation'
+    | 'missing-stack'
+    | 'out-of-scope-mutation'
+    | 'structure-mutation-rejected';
+  readonly message: string;
+}
+
+export type ApplyManifestMasterDetailMutationResult =
+  | {
+      readonly diagnostics: readonly [];
+      readonly manifest: AppManifest;
+      readonly status: 'updated';
+    }
+  | {
+      readonly diagnostics: readonly ManifestMasterDetailMutationDiagnostic[];
+      readonly status: 'rejected';
+    };

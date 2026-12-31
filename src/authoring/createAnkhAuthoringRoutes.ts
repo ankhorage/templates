@@ -17,6 +17,7 @@ export function createAnkhAuthoringRoutes(input: {
         readonly tokenDiagnostic?: string;
       }
     | { readonly reason: string };
+  readonly masterDetail: undefined | { readonly node: UiNode } | { readonly reason: string };
   readonly media: UiNode | undefined;
   /*** Whether the host supplied both device import and stored-asset replacement with context. */
   readonly mediaStorageOperations: boolean;
@@ -88,6 +89,7 @@ function routes(
           '/ankh/bindings/:nodeId',
           'The owner has not supplied a selected binding registry value and Runtime state path.',
         ),
+    masterDetailRoute(input),
   ];
 }
 
@@ -115,6 +117,7 @@ function ownerGaps(
           },
         ]),
     ...missingScreenDetailGap(input),
+    ...masterDetailGaps(input),
     ...themeSectionGaps(input),
     ...componentRecipeGaps(input),
     { routeIds: ['theme-pattern'], summary: 'Published pattern recipe metadata is required.' },
@@ -133,6 +136,31 @@ function ownerGaps(
       ['bindings'],
       'An owner-supplied ComponentDataBindingRegistry value and Runtime state path are required.',
     ),
+  ];
+}
+
+const MASTER_DETAIL_UNSUPPLIED =
+  'An owner-supplied manifest Stack and Runtime state path are required.';
+
+/*** Make master-detail authoring available only for a projected, host-selected Stack. */
+function masterDetailRoute(
+  input: Parameters<typeof createAnkhAuthoringRoutes>[0],
+): AnkhAuthoringRoute {
+  const { masterDetail } = input;
+  const pathname = '/ankh/navigation/master-detail';
+  if (masterDetail && 'node' in masterDetail)
+    return { availability: 'manifest-ready', id: 'master-detail', pathname };
+  return unavailable('master-detail', pathname, masterDetail?.reason ?? MASTER_DETAIL_UNSUPPLIED);
+}
+
+/*** Report why the master-detail relationship of the selected Stack cannot be authored. */
+function masterDetailGaps(
+  input: Parameters<typeof createAnkhAuthoringRoutes>[0],
+): readonly AnkhAuthoringOwnerGap[] {
+  const { masterDetail } = input;
+  if (masterDetail && 'node' in masterDetail) return [];
+  return [
+    { routeIds: ['master-detail'], summary: masterDetail?.reason ?? MASTER_DETAIL_UNSUPPLIED },
   ];
 }
 
