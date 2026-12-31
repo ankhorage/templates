@@ -27,6 +27,7 @@ export type {
   AnkhAuthoringBindingPropUpsertAction,
   AnkhAuthoringInstancePropertyUpdateAction,
   AnkhAuthoringManifestMutationOperation,
+  AnkhAuthoringMasterDetailContext,
   AnkhAuthoringMutationActions,
   AnkhAuthoringMutationCapabilities,
   AnkhAuthoringMutationContext,
@@ -64,13 +65,17 @@ export type {
   CreateAnkhLayerTreeInput,
 } from '../types/layer-tree.js';
 export type {
+  AnkhAuthoringMasterDetailMutationRequest,
   AnkhAuthoringScreenMutationRequest,
   AnkhAuthoringThemeMutationRequest,
+  ApplyManifestMasterDetailMutationInput,
+  ApplyManifestMasterDetailMutationResult,
   ApplyManifestScreenMutationInput,
   ApplyManifestScreenMutationResult,
   ApplyManifestThemeMutationInput,
   ApplyManifestThemeMutationResult,
   InsertManifestUiNodeInput,
+  ManifestMasterDetailMutationDiagnostic,
   ManifestScreenMutationDiagnostic,
   ManifestScreenMutationDiagnosticCode,
   ManifestThemeMutationDiagnostic,
@@ -94,12 +99,14 @@ export { appendBindingEvent } from './appendBindingEvent.js';
 export { applyAnkhAuthoringDraftMutation } from './applyAnkhAuthoringDraftMutation.js';
 export { applyAnkhMediaDraftMutation } from './applyAnkhMediaDraftMutation.js';
 export { applyAnkhScreenDraftMutation } from './applyAnkhScreenDraftMutation.js';
+export { applyManifestMasterDetailMutation } from './applyManifestMasterDetailMutation.js';
 export { applyManifestScreenMutation } from './applyManifestScreenMutation.js';
 export { applyManifestThemeMutation } from './applyManifestThemeMutation.js';
 export { collectMediaAssetUsages } from './collectMediaAssetUsages.js';
 export { createAnkhAuthoringConfiguration } from './createAnkhAuthoringConfiguration.js';
 export type { CreateAnkhAuthoringConfigurationInput } from './createAnkhAuthoringConfiguration.js';
 export { createAnkhComponentPicker } from './createAnkhComponentPicker.js';
+export { createManifestMasterDetailMutationInput } from './createManifestMasterDetailMutationInput.js';
 export { createManifestScreenMutationInput } from './createManifestScreenMutationInput.js';
 export { createManifestThemeMutationInput } from './createManifestThemeMutationInput.js';
 export { createMediaAssetId } from './createMediaAssetId.js';

@@ -10,6 +10,7 @@ export interface AnkhAuthoringProjection {
 export interface AnkhAuthoringProjections {
   readonly componentDataBindingRegistry: AnkhAuthoringProjection | undefined;
   readonly componentRecipe: ReturnType<typeof createComponentRecipeProjection> | undefined;
+  readonly masterDetail: AnkhAuthoringProjection | undefined | { readonly reason: string };
   readonly media: UiNode | undefined;
   readonly metadata: AnkhAuthoringProjection | undefined;
   readonly requirements: AnkhAuthoringProjection | undefined;

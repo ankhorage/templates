@@ -27,6 +27,7 @@ export function createAnkhAuthoringScreens(
     ...componentRecipe(projections),
     ...properties(projections, actions.properties),
     ...bindings(projections, actions.bindings),
+    ...masterDetail(projections),
   };
 }
 
@@ -108,6 +109,18 @@ function bindings(
         bindings: screen('ankh-bindings', 'Bindings', [
           projections.componentDataBindingRegistry.node,
           ...actions,
+        ]),
+      }
+    : {};
+}
+
+/*** Render the master-detail relationship of the host-selected Stack. */
+function masterDetail(projections: AnkhAuthoringProjections): Readonly<Record<string, UiNode>> {
+  const relationship = projections.masterDetail;
+  return relationship && 'node' in relationship
+    ? {
+        'master-detail': screen('ankh-master-detail-screen', 'Master-detail navigation', [
+          relationship.node,
         ]),
       }
     : {};
