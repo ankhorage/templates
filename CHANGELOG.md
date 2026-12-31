@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.61.2
+
+### Patch Changes
+
+- 5d10983: Update dependencies: `@ankhorage/data-sources`, `@ankhorage/doctor`, `@ankhorage/runtime`, `@ankhorage/zora`.
+
 ## 13.61.1
 
 ### Patch Changes
