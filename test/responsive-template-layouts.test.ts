@@ -37,6 +37,8 @@ test('every published template plans navigation at every supported responsive si
 const expectedWidths = {
   'business_productivity/acquisition': {
     acquisition: 'wide',
+    'acquisition-company': 'wide',
+    'acquisition-list-company': 'wide',
     'acquisition-list': 'wide',
     'sign-in': 'default',
   },

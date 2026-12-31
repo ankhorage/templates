@@ -25,10 +25,17 @@ test('Acquisition delegates responsive workspace navigation to Navigator without
     implementation: 'headless',
     presentation: 'responsive',
     responsive: { compact: 'bottom', expanded: 'sidebar', medium: 'rail' },
-    appearance: { branding: { logo: { mediaId: 'acquisition-flow-mark' } } },
+    appearance: { branding: { logo: { mediaId: 'acquisition-target' }, label: 'Acquisition' } },
   });
   expect(JSON.stringify(manifest.screens.acquisition)).not.toContain('acquisition-sidebar');
-  expect(JSON.stringify(manifest.screens.acquisition)).toContain('acquisition-master-detail');
+  expect(workspace?.routes.map((route) => route.navigator?.type)).toEqual(['stack', 'stack']);
+  expect(workspace?.routes[0]?.navigator).toMatchObject({
+    masterDetail: {
+      masterRouteName: 'companies',
+      detailRouteName: 'company',
+      presentation: { compact: 'stack', expanded: 'split', medium: 'split' },
+    },
+  });
   expect(workspaceTabs('compact')).toMatchObject({ presentation: 'bottom' });
   expect(workspaceTabs('expanded')).toMatchObject({ presentation: 'sidebar' });
 });

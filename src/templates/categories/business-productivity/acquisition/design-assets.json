@@ -6,10 +6,7 @@
       "sourcePath": "assets/images/svg/acquisition-target.svg",
       "targetPath": "assets/images/svg/acquisition-target.svg",
       "contentType": "image/svg+xml",
-      "usages": [
-        "/screens/acquisition/root/children/1/children/0/children/0/props/source",
-        "/screens/acquisition-list/root/children/1/children/0/props/source"
-      ]
+      "usages": ["/navigator/routes/1/navigator/appearance/branding/logo"]
     },
     {
       "mediaId": "company-placeholder",
@@ -18,18 +15,10 @@
       "targetPath": "assets/images/svg/company-placeholder.svg",
       "contentType": "image/svg+xml",
       "usages": [
-        "/screens/acquisition/root/children/3/children/1/children/1/children/0/props/source",
-        "/screens/acquisition-list/root/children/2/children/0/children/1/children/0/children/0/children/0/children/0/props/source",
-        "/screens/acquisition-list/root/children/2/children/1/children/1/children/0/props/source"
+        "/screens/acquisition-company/root/children/1/children/0/children/0/children/0/props/source",
+        "/screens/acquisition-list/root/children/1/children/1/children/0/children/0/children/0/children/0/props/source",
+        "/screens/acquisition-list-company/root/children/1/children/0/children/0/children/0/props/source"
       ]
-    },
-    {
-      "mediaId": "acquisition-flow-mark",
-      "role": "icon",
-      "sourcePath": "assets/images/svg/acquisition-flow-mark.svg",
-      "targetPath": "assets/images/svg/acquisition-flow-mark.svg",
-      "contentType": "image/svg+xml",
-      "usages": ["/navigator/routes/1/navigator/appearance/branding/logo"]
     },
     {
       "mediaId": "acquisition-sidebar-wave",

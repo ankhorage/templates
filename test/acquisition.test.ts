@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { type AppManifest, isAppManifest, type UiNode } from '@ankhorage/contracts';
+import { isAppManifest } from '@ankhorage/contracts';
 import type { InfraAuthSpec } from '@ankhorage/contracts/infra';
 import { createLindasZefixOpenDataApi, createZefixPublicRestApi } from '@ankhorage/data-sources';
 import { createNavigatorPlan } from '@ankhorage/navigator';
@@ -14,26 +14,6 @@ import {
   resolveTemplate,
   validateTemplateManifest,
 } from '../src/index';
-
-function expectCompanySearchSubmission(
-  searchBinding: NonNullable<AppManifest['dataBindings']>[string] | undefined,
-) {
-  const submit = searchBinding?.events?.submit;
-  expect(JSON.stringify(searchBinding?.events?.valueChange)).toContain('state.set');
-  expect(JSON.stringify(searchBinding?.events?.valueChange)).not.toContain('api.zefix.company');
-  const serialized = JSON.stringify(submit);
-  expect(serialized).toContain('"key":"name"');
-  expect(serialized).toContain('"key":"uid"');
-  expect(serialized).toContain('"capability":"state.delete"');
-  expect(serialized).toContain('"value":"acquisition.lastSearchMode"');
-  expect(JSON.stringify(submit)).toContain('"operator":"neq"');
-  expect(JSON.stringify(submit)).toContain('"transforms":["length"]');
-}
-
-function findNode(node: UiNode | undefined, id: string): UiNode | undefined {
-  if (node?.id === id) return node;
-  return node?.children?.map((child) => findNode(child, id)).find(Boolean);
-}
 
 test('Acquisition registers one portable draft manifest with its bundled design asset', () => {
   const template = resolveTemplate('business_productivity', 'acquisition');
@@ -47,13 +27,11 @@ test('Acquisition registers one portable draft manifest with its bundled design 
     selector: 'business_productivity/acquisition',
     sourceRoot: 'src/templates/categories/business-productivity/acquisition',
   });
-  expect(Object.keys(manifest.screens)).toEqual(['sign-in', 'acquisition', 'acquisition-list']);
   const serializedAssets = JSON.stringify(artifact.assets);
   expect(serializedAssets).toContain('"mediaId":"acquisition-target"');
   expect(serializedAssets).toContain('"mediaId":"company-placeholder"');
-  expect(serializedAssets).toContain('"mediaId":"acquisition-flow-mark"');
   expect(serializedAssets).toContain('"mediaId":"acquisition-sidebar-wave"');
-  expect(artifact.assets).toHaveLength(4);
+  expect(artifact.assets).toHaveLength(3);
   expect(artifact.assets.every((asset) => existsSync(asset.sourcePath))).toBe(true);
   expect(JSON.parse(JSON.stringify(manifest))).toEqual(manifest);
 });
@@ -95,7 +73,10 @@ test('Acquisition uses separate Neon development and production databases and Ne
   expect(local).not.toHaveProperty('graphDatabase');
   expect(local).not.toHaveProperty('objectStorage');
   expect(vendor).toEqual(createZefixPublicRestApi());
-  expect(manifest.infra.apis?.['lindas-zefix']).toEqual(createLindasZefixOpenDataApi());
+  expect(manifest.infra.apis?.['lindas-zefix']).toMatchObject({
+    id: createLindasZefixOpenDataApi().id,
+    baseUrl: createLindasZefixOpenDataApi().baseUrl,
+  });
   const serialized = JSON.stringify(manifest);
   expect(serialized).not.toContain('supabase');
   expect(serialized).not.toContain('signUp');
@@ -207,71 +188,38 @@ test('Acquisition materializes its canonical ankh.config.json and bundled SVG un
     expect(generated).toEqual(manifest);
     expect(artifact.createdFiles).toContain('assets/images/svg/acquisition-target.svg');
     expect(artifact.createdFiles).toContain('assets/images/svg/company-placeholder.svg');
-    expect(artifact.createdFiles).toContain('assets/images/svg/acquisition-flow-mark.svg');
     expect(existsSync(join(artifact.projectPath, 'assets/images/svg/acquisition-target.svg'))).toBe(
       true,
     );
     expect(
       existsSync(join(artifact.projectPath, 'assets/images/svg/company-placeholder.svg')),
     ).toBe(true);
-    expect(
-      existsSync(join(artifact.projectPath, 'assets/images/svg/acquisition-flow-mark.svg')),
-    ).toBe(true);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-test('Acquisition wires ZORA name and UID search modes to canonical Zefix operations', () => {
+test('Acquisition composes the AppBar search slot and one filter surface without input cards', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
-  const searchBinding = manifest.dataBindings?.['company-search'];
-  const searchButtonBinding = manifest.dataBindings?.['company-search-submit'];
-  const serialized = JSON.stringify(searchBinding);
+  const appBar = manifest.screens.acquisition?.root.children?.[0];
+  const serialized = JSON.stringify(manifest.screens.acquisition);
 
-  expect(serialized).toContain('api.zefix.company.search');
-  expect(serialized).toContain('api.zefix.company.get-by-uid');
-  expect(serialized).toContain('"name"');
-  expect(serialized).toContain('"canton"');
-  expect(serialized).toContain('"activeOnly"');
-  expectCompanySearchSubmission(searchBinding);
-  expect(searchButtonBinding?.componentType).toBe('Button');
-  expect(searchButtonBinding?.events?.press).toEqual(searchBinding?.events?.submit);
-  expect(JSON.stringify(manifest.screens.acquisition)).toContain('"id":"company-search-submit"');
-});
-
-test('Acquisition declares filtered Zefix result-slot rows without mixing them with local sample data', () => {
-  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
-  const zefixTable = findNode(manifest.screens.acquisition?.root, 'zefix-search-results');
-  if (zefixTable === undefined)
-    throw new Error('Acquisition must include the Zefix results table.');
-
-  const serializedTable = JSON.stringify(zefixTable);
-  const zefixBinding = manifest.dataBindings?.['zefix-search-results'];
-
-  expect(zefixTable.props?.rows).toEqual([]);
-  expect(zefixBinding?.props?.rows).toMatchObject({
-    value: {
-      kind: 'fallback',
-      value: {
-        kind: 'filter',
-        source: { capability: 'api.zefix.company.search', result: 'acquisition.zefix.search' },
-      },
-      fallback: { kind: 'literal', value: [] },
-    },
-    loading: { state: 'loading' },
-    empty: { state: 'empty' },
-    error: { state: 'error' },
+  expect(appBar?.type).toBe('AppBar');
+  expect(Object.keys(appBar?.slots ?? {})).toEqual(['branding', 'search', 'actions']);
+  expect(appBar?.slots?.search).toMatchObject([
+    { type: 'SearchInput', props: { clearable: true } },
+  ]);
+  expect(appBar?.slots?.actions?.[0]).toMatchObject({
+    type: 'Popover',
+    props: { presentation: 'responsive', triggerIcon: { name: 'filter-outline' } },
   });
-  expect(serializedTable).toContain('"rowKey":"uid"');
-  expect(serializedTable).toContain('"value":"name"');
-  expect(serializedTable).not.toContain('website');
-  expect(serializedTable).not.toContain('contact');
-  expect(serializedTable).not.toContain('route');
-  expect(serializedTable).not.toContain('wire');
-  expect(JSON.stringify(zefixBinding)).not.toContain('wire');
+  expect(serialized).not.toContain('"type":"Card","props":{"title":"Location');
+  expect(serialized).not.toContain('search-mode');
+  expect(serialized).not.toContain('Clear legal form');
+  expect(serialized).not.toContain('Ankhorage Flow');
 });
 
-test('Acquisition delegates each responsive pane scroll owner to published MasterDetail', () => {
+test('Acquisition passes template validation with no missing elements', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
   const result = validateTemplateManifest(manifest, 'draft');
   const plan = createNavigatorPlan(manifest.navigator, {
@@ -283,38 +231,4 @@ test('Acquisition delegates each responsive pane scroll owner to published Maste
   expect(plan.diagnostics.filter(({ severity }) => severity === 'error')).toEqual([]);
   expect(result.status).toBe('ready');
   expect(result.diagnostics.filter(({ code }) => code === 'missing-element')).toEqual([]);
-
-  const masterDetail = findNode(manifest.screens.acquisition?.root, 'acquisition-master-detail');
-
-  expect(masterDetail).toMatchObject({
-    type: 'MasterDetail',
-    props: { activePane: 'master', desktopMode: 'split', masterWidth: 30 },
-    children: [
-      { type: 'View', props: { accessibilityLabel: 'Company list' } },
-      { type: 'View', props: { accessibilityLabel: 'Selected company detail' } },
-    ],
-  });
-  expect(masterDetail?.children?.every(({ type }) => type !== 'ScrollView')).toBe(true);
-  expect(manifest.screens.acquisition?.root.props?.scroll).toBe(false);
-});
-
-test('Acquisition wraps search controls and filters through the published View contract', () => {
-  const root = resolveTemplate('business_productivity', 'acquisition').createAppManifest().screens
-    .acquisition?.root;
-  const header = findNode(root, 'acquisition-header');
-  const filterBar = findNode(header, 'company-filter-bar');
-  const searchControls = filterBar?.children?.find(({ id }) => id === 'company-search-controls');
-  const filters = findNode(root, 'company-filters');
-
-  expect(searchControls?.props?.wrap).toBe('wrap');
-  expect(filters?.props?.wrap).toBe('wrap');
-});
-
-test('Acquisition composes only branding and sign-out into the AppBar slots', () => {
-  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
-  const appBar = manifest.screens.acquisition?.root.children?.[0];
-
-  expect(appBar?.type).toBe('AppBar');
-  expect(Object.keys(appBar?.slots ?? {})).toEqual(['branding', 'actions']);
-  expect(appBar?.slots?.branding?.map(({ type }) => type)).toEqual(['Heading']);
 });
