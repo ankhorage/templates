@@ -3,7 +3,7 @@
 
 # @ankhorage/templates
 
-![license: MIT](././docs/badges/license.svg) ![npm: v13.61.3](././docs/badges/npm.svg) ![runtime: bun](././docs/badges/runtime.svg) ![typescript: strict](././docs/badges/typescript.svg) ![eslint: configured](././docs/badges/eslint.svg) ![prettier: configured](././docs/badges/prettier.svg) ![build: checked](././docs/badges/build.svg) ![tests: configured](././docs/badges/tests.svg) ![docs: paradox](././docs/badges/docs.svg)
+![license: MIT](././docs/badges/license.svg) ![npm: v13.62.0](././docs/badges/npm.svg) ![runtime: bun](././docs/badges/runtime.svg) ![typescript: strict](././docs/badges/typescript.svg) ![eslint: configured](././docs/badges/eslint.svg) ![prettier: configured](././docs/badges/prettier.svg) ![build: checked](././docs/badges/build.svg) ![tests: configured](././docs/badges/tests.svg) ![docs: paradox](././docs/badges/docs.svg)
 
 Portable Ankhorage app templates, presets, and manifest authoring helpers.
 
@@ -30,6 +30,7 @@ bunx @ankhorage/templates
 - [compareBioassayEffectEstimates sequence](././docs/diagrams/sequences/compare-bioassay-effect-estimates.mmd)
 - [createBlankScreenSpec sequence](././docs/diagrams/sequences/create-blank-screen-spec.mmd)
 - [createComponentNode sequence](././docs/diagrams/sequences/create-component-node.mmd)
+- [createManifestMasterDetailMutationInput sequence](././docs/diagrams/sequences/create-manifest-master-detail-mutation-input.mmd)
 - [createManifestScreenMutationInput sequence](././docs/diagrams/sequences/create-manifest-screen-mutation-input.mmd)
 - [createMediaAssetId sequence](././docs/diagrams/sequences/create-media-asset-id.mmd)
 - [createUrlMediaAsset sequence](././docs/diagrams/sequences/create-url-media-asset.mmd)

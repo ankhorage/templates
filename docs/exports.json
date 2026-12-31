@@ -915,6 +915,104 @@
     "structuredRows": []
   },
   {
+    "name": "applyManifestMasterDetailMutation",
+    "description": "Apply one ZORA-emitted mutation to the master-detail relationship of a manifest Stack. Routes,\nscreens and every other navigator member stay as they are.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/applyManifestMasterDetailMutation.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/applyManifestMasterDetailMutation.ts",
+      "line": 23,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ApplyManifestMasterDetailMutationInput",
+      "ApplyManifestMasterDetailMutationResult"
+    ],
+    "signatures": [
+      {
+        "label": "(manifest: AppManifest, input: ApplyManifestMasterDetailMutationInput) => ApplyManifestMasterDetailMutationResult",
+        "parameters": [
+          {
+            "name": "input",
+            "type": "ApplyManifestMasterDetailMutationInput",
+            "required": true,
+            "description": null
+          },
+          {
+            "name": "manifest",
+            "type": "AppManifest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ApplyManifestMasterDetailMutationResult",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "ApplyManifestMasterDetailMutationInput",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 218,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "mutation",
+        "kind": "property",
+        "type": "StructureMutation",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "navigatorPath",
+        "kind": "property",
+        "type": "readonly string[]",
+        "required": true,
+        "description": null
+      }
+    ],
+    "structuredRows": []
+  },
+  {
+    "name": "ApplyManifestMasterDetailMutationResult",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "unknown",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 233,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "applyManifestScreenMutation",
     "description": "Apply one screen-detail Structure mutation to a single screen without changing its identity or UI tree.",
     "isReadme": false,
@@ -2611,6 +2709,42 @@
     "structuredRows": []
   },
   {
+    "name": "createManifestMasterDetailMutationInput",
+    "description": "Strip host context from one projection request for `applyManifestMasterDetailMutation`.",
+    "isReadme": false,
+    "examples": [],
+    "kind": "function",
+    "modulePath": "src/authoring/createManifestMasterDetailMutationInput.ts",
+    "sourceLocation": {
+      "filePath": "src/authoring/createManifestMasterDetailMutationInput.ts",
+      "line": 9,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [
+      "ApplyManifestMasterDetailMutationInput"
+    ],
+    "signatures": [
+      {
+        "label": "(request: AnkhAuthoringMasterDetailMutationRequest) => ApplyManifestMasterDetailMutationInput",
+        "parameters": [
+          {
+            "name": "request",
+            "type": "AnkhAuthoringMasterDetailMutationRequest",
+            "required": true,
+            "description": null
+          }
+        ],
+        "returnType": "ApplyManifestMasterDetailMutationInput",
+        "returnDescription": null
+      }
+    ],
+    "members": [],
+    "structuredRows": []
+  },
+  {
     "name": "createManifestScreenMutationInput",
     "description": "Rebase one screen-detail projection request onto ScreenSpec for `applyManifestScreenMutation`.",
     "isReadme": false,
@@ -3277,6 +3411,41 @@
       }
     ],
     "members": [],
+    "structuredRows": []
+  },
+  {
+    "name": "ManifestMasterDetailMutationDiagnostic",
+    "description": null,
+    "isReadme": false,
+    "examples": [],
+    "kind": "type",
+    "modulePath": "src/types/manifest-authoring.ts",
+    "sourceLocation": {
+      "filePath": "src/types/manifest-authoring.ts",
+      "line": 223,
+      "column": 1
+    },
+    "exportPaths": [
+      "src/index.ts"
+    ],
+    "relatedSymbols": [],
+    "signatures": [],
+    "members": [
+      {
+        "name": "code",
+        "kind": "property",
+        "type": "\"invalid-manifest\" | \"invalid-mutation\" | \"missing-stack\" | \"out-of-scope-mutation\" | \"structure-mutation-rejected\"",
+        "required": true,
+        "description": null
+      },
+      {
+        "name": "message",
+        "kind": "property",
+        "type": "string",
+        "required": true,
+        "description": null
+      }
+    ],
     "structuredRows": []
   },
   {

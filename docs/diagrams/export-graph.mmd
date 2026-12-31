@@ -6,6 +6,7 @@ graph LR
   module_src_authoring_applyAnkhScreenDraftMutation_ts["src/authoring/applyAnkhScreenDraftMutation.ts"]
   module_src_authoring_applyAnkhValueDraftMutation_ts["src/authoring/applyAnkhValueDraftMutation.ts"]
   module_src_authoring_applyComponentRecipeMutation_ts["src/authoring/applyComponentRecipeMutation.ts"]
+  module_src_authoring_applyManifestMasterDetailMutation_ts["src/authoring/applyManifestMasterDetailMutation.ts"]
   module_src_authoring_applyManifestScreenMutation_ts["src/authoring/applyManifestScreenMutation.ts"]
   module_src_authoring_applyManifestThemeMutation_ts["src/authoring/applyManifestThemeMutation.ts"]
   module_src_authoring_collectAnkhBindingPositions_ts["src/authoring/collectAnkhBindingPositions.ts"]
@@ -44,8 +45,10 @@ graph LR
   module_src_authoring_createColorContract_ts["src/authoring/createColorContract.ts"]
   module_src_authoring_createColorPresentation_ts["src/authoring/createColorPresentation.ts"]
   module_src_authoring_createComponentRecipeProjection_ts["src/authoring/createComponentRecipeProjection.ts"]
+  module_src_authoring_createManifestMasterDetailMutationInput_ts["src/authoring/createManifestMasterDetailMutationInput.ts"]
   module_src_authoring_createManifestScreenMutationInput_ts["src/authoring/createManifestScreenMutationInput.ts"]
   module_src_authoring_createManifestThemeMutationInput_ts["src/authoring/createManifestThemeMutationInput.ts"]
+  module_src_authoring_createMasterDetailProjection_ts["src/authoring/createMasterDetailProjection.ts"]
   module_src_authoring_createMediaAssetId_ts["src/authoring/createMediaAssetId.ts"]
   module_src_authoring_createMediaAssetReference_ts["src/authoring/createMediaAssetReference.ts"]
   module_src_authoring_createPropertyContract_ts["src/authoring/createPropertyContract.ts"]
@@ -54,6 +57,7 @@ graph LR
   module_src_authoring_createThemeProjections_ts["src/authoring/createThemeProjections.ts"]
   module_src_authoring_createUrlMediaAsset_ts["src/authoring/createUrlMediaAsset.ts"]
   module_src_authoring_findRejectedColorReference_ts["src/authoring/findRejectedColorReference.ts"]
+  module_src_authoring_findStackNavigator_ts["src/authoring/findStackNavigator.ts"]
   module_src_authoring_index_ts["src/authoring/index.ts"]
   module_src_authoring_insert_manifest_ui_node_ts["src/authoring/insert-manifest-ui-node.ts"]
   module_src_authoring_isComponentRecipeFieldValue_ts["src/authoring/isComponentRecipeFieldValue.ts"]
@@ -64,6 +68,7 @@ graph LR
   module_src_authoring_materializeScreenRequirements_ts["src/authoring/materializeScreenRequirements.ts"]
   module_src_authoring_move_manifest_ui_node_ts["src/authoring/move-manifest-ui-node.ts"]
   module_src_authoring_moveBindingEvent_ts["src/authoring/moveBindingEvent.ts"]
+  module_src_authoring_optionalProjectionBindings_ts["src/authoring/optionalProjectionBindings.ts"]
   module_src_authoring_projectAnkhAuthoringStructure_ts["src/authoring/projectAnkhAuthoringStructure.ts"]
   module_src_authoring_projectAnkhAuthoringTheme_ts["src/authoring/projectAnkhAuthoringTheme.ts"]
   module_src_authoring_registerUrlMediaAsset_ts["src/authoring/registerUrlMediaAsset.ts"]
@@ -72,6 +77,7 @@ graph LR
   module_src_authoring_removeBindingProp_ts["src/authoring/removeBindingProp.ts"]
   module_src_authoring_removeMediaAsset_ts["src/authoring/removeMediaAsset.ts"]
   module_src_authoring_removeScreen_ts["src/authoring/removeScreen.ts"]
+  module_src_authoring_replaceMasterDetail_ts["src/authoring/replaceMasterDetail.ts"]
   module_src_authoring_resolve_manifest_ui_node_ts["src/authoring/resolve-manifest-ui-node.ts"]
   module_src_authoring_resolveContractReference_ts["src/authoring/resolveContractReference.ts"]
   module_src_authoring_resolveRecipeTokenOptions_ts["src/authoring/resolveRecipeTokenOptions.ts"]
@@ -90,6 +96,7 @@ graph LR
   module_src_authoring_visitScreenNodes_ts["src/authoring/visitScreenNodes.ts"]
   module_src_authoring_visitUiNode_ts["src/authoring/visitUiNode.ts"]
   module_src_authoring_writeComponentDataBinding_ts["src/authoring/writeComponentDataBinding.ts"]
+  module_src_authoring_writeMasterDetail_ts["src/authoring/writeMasterDetail.ts"]
   module_src_capabilities_index_ts["src/capabilities/index.ts"]
   module_src_catalog_ts["src/catalog.ts"]
   module_src_cli_index_ts["src/cli/index.ts"]
@@ -98,6 +105,7 @@ graph LR
   module_src_commands_ts["src/commands.ts"]
   module_src_constants_ankhAuthoringBindingChoices_ts["src/constants/ankhAuthoringBindingChoices.ts"]
   module_src_constants_ankhAuthoringDraft_ts["src/constants/ankhAuthoringDraft.ts"]
+  module_src_constants_ankhAuthoringMasterDetail_ts["src/constants/ankhAuthoringMasterDetail.ts"]
   module_src_design_category_source_ts["src/design/category-source.ts"]
   module_src_design_category_types_ts["src/design/category-types.ts"]
   module_src_features_component_authoring_domain_createComponentNode_ts["src/features/component-authoring/domain/createComponentNode.ts"]
@@ -387,6 +395,14 @@ graph LR
   export_ApplyAnkhScreenDraftMutationInput -.-> export_AnkhAuthoringScreenDraftContext
   export_ApplyAnkhScreenDraftMutationResult["ApplyAnkhScreenDraftMutationResult"]
   module_src_types_ankh_authoring_inputs_ts --> export_ApplyAnkhScreenDraftMutationResult
+  export_applyManifestMasterDetailMutation["applyManifestMasterDetailMutation"]
+  module_src_authoring_applyManifestMasterDetailMutation_ts --> export_applyManifestMasterDetailMutation
+  export_applyManifestMasterDetailMutation -.-> export_ApplyManifestMasterDetailMutationInput
+  export_applyManifestMasterDetailMutation -.-> export_ApplyManifestMasterDetailMutationResult
+  export_ApplyManifestMasterDetailMutationInput["ApplyManifestMasterDetailMutationInput"]
+  module_src_types_manifest_authoring_ts --> export_ApplyManifestMasterDetailMutationInput
+  export_ApplyManifestMasterDetailMutationResult["ApplyManifestMasterDetailMutationResult"]
+  module_src_types_manifest_authoring_ts --> export_ApplyManifestMasterDetailMutationResult
   export_applyManifestScreenMutation["applyManifestScreenMutation"]
   module_src_authoring_applyManifestScreenMutation_ts --> export_applyManifestScreenMutation
   export_applyManifestScreenMutation -.-> export_ApplyManifestScreenMutationInput
@@ -500,6 +516,9 @@ graph LR
   export_createComponentPickerCatalog["createComponentPickerCatalog"]
   module_src_features_component_authoring_domain_createComponentPickerCatalog_ts --> export_createComponentPickerCatalog
   export_createComponentPickerCatalog -.-> export_ComponentPickerCatalogEntry
+  export_createManifestMasterDetailMutationInput["createManifestMasterDetailMutationInput"]
+  module_src_authoring_createManifestMasterDetailMutationInput_ts --> export_createManifestMasterDetailMutationInput
+  export_createManifestMasterDetailMutationInput -.-> export_ApplyManifestMasterDetailMutationInput
   export_createManifestScreenMutationInput["createManifestScreenMutationInput"]
   module_src_authoring_createManifestScreenMutationInput_ts --> export_createManifestScreenMutationInput
   export_createManifestScreenMutationInput -.-> export_AnkhAuthoringScreenMutationRequest
@@ -556,6 +575,8 @@ graph LR
   export_listTemplates["listTemplates"]
   module_src_templates_catalog_ts --> export_listTemplates
   export_listTemplates -.-> export_TemplateCatalogEntry
+  export_ManifestMasterDetailMutationDiagnostic["ManifestMasterDetailMutationDiagnostic"]
+  module_src_types_manifest_authoring_ts --> export_ManifestMasterDetailMutationDiagnostic
   export_ManifestScreenMutationDiagnostic["ManifestScreenMutationDiagnostic"]
   module_src_types_manifest_authoring_ts --> export_ManifestScreenMutationDiagnostic
   export_ManifestScreenMutationDiagnostic -.-> export_ManifestScreenMutationDiagnosticCode

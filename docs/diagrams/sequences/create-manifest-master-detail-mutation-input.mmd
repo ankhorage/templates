@@ -1,0 +1,5 @@
+sequenceDiagram
+  participant participant_createManifestMasterDetailMutationInput as createManifestMasterDetailMutationInput
+  participant participant_toStructureMutation as toStructureMutation
+  participant_createManifestMasterDetailMutationInput->>participant_toStructureMutation: toStructureMutation()
+  participant_toStructureMutation-->>participant_createManifestMasterDetailMutationInput: return

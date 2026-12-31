@@ -346,6 +346,41 @@ Source: `src/types/ankh-authoring-inputs.ts:135:1`
 
 The next screen draft for the host to store, or why nothing changed.
 
+## applyManifestMasterDetailMutation
+
+Kind: `function`
+Module: `src/authoring/applyManifestMasterDetailMutation.ts`
+Source: `src/authoring/applyManifestMasterDetailMutation.ts:23:1`
+
+Apply one ZORA-emitted mutation to the master-detail relationship of a manifest Stack. Routes,
+screens and every other navigator member stay as they are.
+
+### Signatures
+
+- `(manifest: AppManifest, input: ApplyManifestMasterDetailMutationInput) => ApplyManifestMasterDetailMutationResult`
+  - input: `ApplyManifestMasterDetailMutationInput`
+  - manifest: `AppManifest`
+  - returns: `ApplyManifestMasterDetailMutationResult`
+
+## ApplyManifestMasterDetailMutationInput
+
+Kind: `type`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:218:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| mutation | property | `StructureMutation` | yes |  |
+| navigatorPath | property | `readonly string[]` | yes |  |
+
+## ApplyManifestMasterDetailMutationResult
+
+Kind: `unknown`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:233:1`
+
 ## applyManifestScreenMutation
 
 Kind: `function`
@@ -879,6 +914,20 @@ List every authorable component for a picker, ordered by label and then componen
 - `() => readonly ComponentPickerCatalogEntry[]`
   - returns: `readonly ComponentPickerCatalogEntry[]`
 
+## createManifestMasterDetailMutationInput
+
+Kind: `function`
+Module: `src/authoring/createManifestMasterDetailMutationInput.ts`
+Source: `src/authoring/createManifestMasterDetailMutationInput.ts:9:1`
+
+Strip host context from one projection request for `applyManifestMasterDetailMutation`.
+
+### Signatures
+
+- `(request: AnkhAuthoringMasterDetailMutationRequest) => ApplyManifestMasterDetailMutationInput`
+  - request: `AnkhAuthoringMasterDetailMutationRequest`
+  - returns: `ApplyManifestMasterDetailMutationInput`
+
 ## createManifestScreenMutationInput
 
 Kind: `function`
@@ -1132,6 +1181,19 @@ List the standalone templates discovered from the canonical template directory t
 - `(category?: "books_reading" | "business_productivity" | "developer_tools" | "education_learning" | "entertainment_media" | "finance_money" | "food_drink" | "games" | "graphics_design" | "health_fitness" | "kids_family" | "lifestyle" | "medical" | "music_audio" | "navigation_travel" | "news_magazines" | "photo_video" | "reference" | "shopping_commerce" | "social_community" | "sports" | "utilities_tools" | "weather" | undefined) => readonly TemplateCatalogEntry[]`
   - category: `"books_reading" | "business_productivity" | "developer_tools" | "education_learning" | "entertainment_media" | "finance_money" | "food_drink" | "games" | "graphics_design" | "health_fitness" | "kids_family" | "lifestyle" | "medical" | "music_audio" | "navigation_travel" | "news_magazines" | "photo_video" | "reference" | "shopping_commerce" | "social_community" | "sports" | "utilities_tools" | "weather" | undefined` (optional)
   - returns: `readonly TemplateCatalogEntry[]`
+
+## ManifestMasterDetailMutationDiagnostic
+
+Kind: `type`
+Module: `src/types/manifest-authoring.ts`
+Source: `src/types/manifest-authoring.ts:223:1`
+
+### Members
+
+| Name | Kind | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| code | property | `"invalid-manifest" \| "invalid-mutation" \| "missing-stack" \| "out-of-scope-mutation" \| "structure-mutation-rejected"` | yes |  |
+| message | property | `string` | yes |  |
 
 ## ManifestScreenMutationDiagnostic
 

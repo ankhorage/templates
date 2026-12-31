@@ -39,6 +39,14 @@ graph TD
   module_src_authoring_applyComponentRecipeMutation_ts --> module_src_authoring_resolveContractReference_ts
   module_src_authoring_applyComponentRecipeMutation_ts --> module_src_authoring_toStructureValue_ts
   module_src_authoring_applyComponentRecipeMutation_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_applyManifestMasterDetailMutation_ts["src/authoring/applyManifestMasterDetailMutation.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_applyManifestMasterDetailMutation_ts
+  module_src_authoring_applyManifestMasterDetailMutation_ts --> module_src_authoring_findStackNavigator_ts
+  module_src_authoring_applyManifestMasterDetailMutation_ts --> module_src_authoring_isStructureMutation_ts
+  module_src_authoring_applyManifestMasterDetailMutation_ts --> module_src_authoring_toStructureValue_ts
+  module_src_authoring_applyManifestMasterDetailMutation_ts --> module_src_authoring_writeMasterDetail_ts
+  module_src_authoring_applyManifestMasterDetailMutation_ts --> module_src_constants_ankhAuthoringMasterDetail_ts
+  module_src_authoring_applyManifestMasterDetailMutation_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_applyManifestScreenMutation_ts["src/authoring/applyManifestScreenMutation.ts"]
   package__ankhorage_templates -.-> module_src_authoring_applyManifestScreenMutation_ts
   module_src_authoring_applyManifestScreenMutation_ts --> module_src_authoring_isStructureMutation_ts
@@ -95,7 +103,9 @@ graph TD
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhMediaPoolProjection_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhScreenBrowser_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createAnkhScreenCreationInputs_ts
+  module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_createMasterDetailProjection_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_materializeScreenRequirements_ts
+  module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_optionalProjectionBindings_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_projectAnkhAuthoringStructure_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_authoring_projectAnkhAuthoringTheme_ts
   module_src_authoring_createAnkhAuthoringConfiguration_ts --> module_src_types_ankh_authoring_inputs_ts
@@ -255,6 +265,10 @@ graph TD
   module_src_authoring_createComponentRecipeProjection_ts --> module_src_authoring_resolveContractReference_ts
   module_src_authoring_createComponentRecipeProjection_ts --> module_src_authoring_toStructureValue_ts
   module_src_authoring_createComponentRecipeProjection_ts --> module_src_types_component_recipe_authoring_ts
+  module_src_authoring_createManifestMasterDetailMutationInput_ts["src/authoring/createManifestMasterDetailMutationInput.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createManifestMasterDetailMutationInput_ts
+  module_src_authoring_createManifestMasterDetailMutationInput_ts --> module_src_authoring_toStructureMutation_ts
+  module_src_authoring_createManifestMasterDetailMutationInput_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_createManifestScreenMutationInput_ts["src/authoring/createManifestScreenMutationInput.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createManifestScreenMutationInput_ts
   module_src_authoring_createManifestScreenMutationInput_ts --> module_src_authoring_toStructureMutation_ts
@@ -263,6 +277,14 @@ graph TD
   package__ankhorage_templates -.-> module_src_authoring_createManifestThemeMutationInput_ts
   module_src_authoring_createManifestThemeMutationInput_ts --> module_src_authoring_toStructureMutation_ts
   module_src_authoring_createManifestThemeMutationInput_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_createMasterDetailProjection_ts["src/authoring/createMasterDetailProjection.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_createMasterDetailProjection_ts
+  module_src_authoring_createMasterDetailProjection_ts --> module_src_authoring_findStackNavigator_ts
+  module_src_authoring_createMasterDetailProjection_ts --> module_src_authoring_projectAnkhAuthoringStructure_ts
+  module_src_authoring_createMasterDetailProjection_ts --> module_src_authoring_writeMasterDetail_ts
+  module_src_authoring_createMasterDetailProjection_ts --> module_src_constants_ankhAuthoringMasterDetail_ts
+  module_src_authoring_createMasterDetailProjection_ts --> module_src_types_ankh_authoring_projections_ts
+  module_src_authoring_createMasterDetailProjection_ts --> module_src_types_ankh_authoring_ts
   module_src_authoring_createMediaAssetId_ts["src/authoring/createMediaAssetId.ts"]
   package__ankhorage_templates -.-> module_src_authoring_createMediaAssetId_ts
   module_src_authoring_createMediaAssetReference_ts["src/authoring/createMediaAssetReference.ts"]
@@ -287,6 +309,8 @@ graph TD
   module_src_authoring_createUrlMediaAsset_ts --> module_src_types_manifest_authoring_ts
   module_src_authoring_findRejectedColorReference_ts["src/authoring/findRejectedColorReference.ts"]
   package__ankhorage_templates -.-> module_src_authoring_findRejectedColorReference_ts
+  module_src_authoring_findStackNavigator_ts["src/authoring/findStackNavigator.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_findStackNavigator_ts
   module_src_authoring_index_ts["src/authoring/index.ts"]
   package__ankhorage_templates -.-> module_src_authoring_index_ts
   module_src_authoring_insert_manifest_ui_node_ts["src/authoring/insert-manifest-ui-node.ts"]
@@ -324,6 +348,9 @@ graph TD
   module_src_authoring_moveBindingEvent_ts["src/authoring/moveBindingEvent.ts"]
   package__ankhorage_templates -.-> module_src_authoring_moveBindingEvent_ts
   module_src_authoring_moveBindingEvent_ts --> module_src_authoring_writeComponentDataBinding_ts
+  module_src_authoring_optionalProjectionBindings_ts["src/authoring/optionalProjectionBindings.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_optionalProjectionBindings_ts
+  module_src_authoring_optionalProjectionBindings_ts --> module_src_types_ankh_authoring_projections_ts
   module_src_authoring_projectAnkhAuthoringStructure_ts["src/authoring/projectAnkhAuthoringStructure.ts"]
   package__ankhorage_templates -.-> module_src_authoring_projectAnkhAuthoringStructure_ts
   module_src_authoring_projectAnkhAuthoringStructure_ts --> module_src_authoring_resolveContractReference_ts
@@ -360,6 +387,8 @@ graph TD
   module_src_authoring_removeScreen_ts["src/authoring/removeScreen.ts"]
   package__ankhorage_templates -.-> module_src_authoring_removeScreen_ts
   module_src_authoring_removeScreen_ts --> module_src_types_manifest_authoring_ts
+  module_src_authoring_replaceMasterDetail_ts["src/authoring/replaceMasterDetail.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_replaceMasterDetail_ts
   module_src_authoring_resolve_manifest_ui_node_ts["src/authoring/resolve-manifest-ui-node.ts"]
   package__ankhorage_templates -.-> module_src_authoring_resolve_manifest_ui_node_ts
   module_src_authoring_resolve_manifest_ui_node_ts --> module_src_authoring_visitUiNode_ts
@@ -417,6 +446,10 @@ graph TD
   module_src_authoring_visitUiNode_ts --> module_src_authoring_ui_node_lists_ts
   module_src_authoring_writeComponentDataBinding_ts["src/authoring/writeComponentDataBinding.ts"]
   package__ankhorage_templates -.-> module_src_authoring_writeComponentDataBinding_ts
+  module_src_authoring_writeMasterDetail_ts["src/authoring/writeMasterDetail.ts"]
+  package__ankhorage_templates -.-> module_src_authoring_writeMasterDetail_ts
+  module_src_authoring_writeMasterDetail_ts --> module_src_authoring_findStackNavigator_ts
+  module_src_authoring_writeMasterDetail_ts --> module_src_authoring_replaceMasterDetail_ts
   module_src_capabilities_index_ts["src/capabilities/index.ts"]
   package__ankhorage_templates -.-> module_src_capabilities_index_ts
   module_src_catalog_ts["src/catalog.ts"]
@@ -445,6 +478,8 @@ graph TD
   package__ankhorage_templates -.-> module_src_constants_ankhAuthoringBindingChoices_ts
   module_src_constants_ankhAuthoringDraft_ts["src/constants/ankhAuthoringDraft.ts"]
   package__ankhorage_templates -.-> module_src_constants_ankhAuthoringDraft_ts
+  module_src_constants_ankhAuthoringMasterDetail_ts["src/constants/ankhAuthoringMasterDetail.ts"]
+  package__ankhorage_templates -.-> module_src_constants_ankhAuthoringMasterDetail_ts
   module_src_design_category_source_ts["src/design/category-source.ts"]
   package__ankhorage_templates -.-> module_src_design_category_source_ts
   module_src_design_category_source_ts --> module_src_design_category_types_ts
