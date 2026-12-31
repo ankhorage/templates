@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.64.5
+
+### Patch Changes
+
+- 7253e37: Update dependencies: `@ankhorage/runtime`.
+
 ## 13.64.4
 
 ### Patch Changes
