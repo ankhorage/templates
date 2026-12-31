@@ -251,3 +251,10 @@ test('offers only source capabilities to read inside a search', () => {
   expect(read('runtime.search')).toBe('updated');
   expect(read('host.books')).toBe('rejected');
 });
+
+test('adds the declared schedule of a federated search', () => {
+  const created = operate(NORMAL, 'target', isSearch);
+  const scheduled = operate(created, 'target.schedule');
+
+  expect(scheduled.target).toHaveProperty('schedule.kind', 'debounce');
+});
