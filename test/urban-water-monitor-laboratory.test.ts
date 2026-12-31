@@ -86,6 +86,8 @@ test('laboratory host calls use the published Projects operation contracts', () 
     'api.urban-water-monitor.projects.uwm.lab.import',
     'api.urban-water-monitor.projects.uwm.files.upload',
     'api.urban-water-monitor.projects.uwm.files.download',
+    'api.urban-water-monitor.projects.uwm.effects.predict',
+    'api.urban-water-monitor.projects.uwm.effects.compare',
   ]);
 });
 

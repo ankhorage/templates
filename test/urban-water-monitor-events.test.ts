@@ -43,6 +43,8 @@ const HOST_OPERATION_IDS = [
   'projects.uwm.events.candidates',
   'projects.uwm.events.evidence',
   'projects.uwm.measurements.compare',
+  'projects.uwm.scenarios.calculate',
+  'projects.uwm.scenarios.compare',
 ];
 
 const window = { basis: 'study protocol', minutesAfter: 60, minutesBefore: 0 };

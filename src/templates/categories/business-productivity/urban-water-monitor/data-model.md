@@ -153,6 +153,24 @@ server-derived actors and record ids. These gaps remain:
 | One record per operation, no cross-operation transaction   | `@ankhorage/api`                                  | A sample and its first custody event are written separately.                                                                                                |
 | JSON arrays are bound as SQL arrays                        | `@ankhorage/db-postgres`                          | JSON fields accept objects only.                                                                                                                            |
 
+## Scientific calculations
+
+The event results screen sends explicitly entered, sourced baseline and changed precipitation
+assumptions to `projects.uwm.scenarios.calculate` and `projects.uwm.scenarios.compare`. Each
+scenario identifies its event, pollutant, interval, model version, source basis, concentration
+range and catchment runoff range with units. Results remain model estimates in kilograms. A
+separate save action requests host persistence and refreshes the estimate list only after the
+host acknowledges the stored record.
+
+The bioassay screen selects visible samples, measured bioassays and stored model estimates. It
+sends the researcher's versioned calibration, domain, relation, uncertainty and provenance to
+`projects.uwm.effects.predict`; `projects.uwm.effects.compare` compares the selected measured
+bioassay with a selected persisted prediction. The BGI detail screen selects two visible sample
+and bioassay records. Its pairing input takes intervals from the selected sample records and
+requires an explicit shared coverage and flow basis before `projects.uwm.effects.bgi.compare`.
+Missing, incompatible and out-of-domain results are not measurements, zero effects, pollutant
+removal, health findings or compliance outcomes.
+
 ## Data exchange
 
 `createDataExchangeFeature.ts` returns the screens, routes and bindings under `/data`. Nothing is
