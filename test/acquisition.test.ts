@@ -36,6 +36,30 @@ test('Acquisition registers one portable draft manifest with its bundled design 
   expect(JSON.parse(JSON.stringify(manifest))).toEqual(manifest);
 });
 
+test('Acquisition branding mark uses the sidebar foreground in both themes', () => {
+  const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
+  const svg = readFileSync(
+    join(
+      import.meta.dir,
+      '../src/templates/categories/business-productivity/acquisition/assets/images/svg/acquisition-target.svg',
+    ),
+    'utf8',
+  );
+
+  expect(manifest.themes.acquisition?.colors?.definitions['sidebar-text']).toBe('#F8F7FF');
+  expect(manifest.themes.acquisition?.navigation?.light?.foreground).toEqual({
+    color: 'sidebar-text',
+    step: 500,
+  });
+  expect(manifest.themes.acquisition?.navigation?.dark?.foreground).toEqual({
+    color: 'sidebar-text',
+    step: 500,
+  });
+  expect(svg).toContain('stroke="#F8F7FF"');
+  expect(svg).toContain('fill="#F8F7FF"');
+  expect(svg).not.toContain('currentColor');
+});
+
 test('Acquisition uses separate Neon development and production databases and Neon Auth without Vault or public sign-up', () => {
   const manifest = resolveTemplate('business_productivity', 'acquisition').createAppManifest();
   const vendor = manifest.infra.apis?.zefix;
