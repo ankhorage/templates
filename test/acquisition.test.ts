@@ -46,7 +46,7 @@ test('Acquisition branding mark uses the sidebar foreground in both themes', () 
     'utf8',
   );
 
-  expect(manifest.themes.acquisition.colors.definitions['sidebar-text']).toBe('#F8F7FF');
+  expect(manifest.themes.acquisition?.colors?.definitions['sidebar-text']).toBe('#F8F7FF');
   expect(manifest.themes.acquisition?.navigation?.light?.foreground).toEqual({
     color: 'sidebar-text',
     step: 500,
