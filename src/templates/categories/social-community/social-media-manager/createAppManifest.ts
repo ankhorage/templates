@@ -2876,7 +2876,7 @@ function connectionControls(prefix: string, connectId: string): readonly UiNode[
       },
     },
     view(`${prefix}-connection-actions`, { direction: 'row', wrap: true, gap: 's' }, [
-      action(connectId, 'Connect account', { variant: 'soft' }),
+      action(connectId, 'Connect account', { color: 'primary' }),
       action(`${prefix}-check-status`, 'Check status', { variant: 'ghost' }),
     ]),
     view(`${prefix}-authorization`, { gap: 'xs', when: false }, [
@@ -8186,8 +8186,43 @@ const manifest = {
     'studio-social': {
       id: 'studio-social',
       name: 'Studio Social',
-      light: { primaryColor: '#6D28D9', harmony: 'analogous' },
-      dark: { primaryColor: '#6D28D9', harmony: 'analogous' },
+      light: { primaryColor: '#2563EB', harmony: 'analogous' },
+      dark: { primaryColor: '#2563EB', harmony: 'analogous' },
+      colors: {
+        definitions: { 'studio-violet': '#6D28D9' },
+        mapping: {
+          light: {
+            strategy: 'manual',
+            roles: { secondary: { color: 'studio-violet', step: 500 } },
+          },
+          dark: {
+            strategy: 'manual',
+            roles: { secondary: { color: 'studio-violet', step: 500 } },
+          },
+        },
+      },
+      navigation: {
+        light: {
+          background: { color: 'studio-violet', step: 800 },
+          foreground: { color: 'neutral', step: 50 },
+          divider: { color: 'neutral', step: 50, alpha: 0.18 },
+          selected: { color: 'studio-violet', step: 400, alpha: 0.75 },
+          hover: { color: 'neutral', step: 50, alpha: 0.14 },
+          pressed: { color: 'neutral', step: 50, alpha: 0.22 },
+          disabled: { color: 'neutral', step: 50, alpha: 0.42 },
+          focus: { color: 'studio-violet', step: 100 },
+        },
+        dark: {
+          background: { color: 'studio-violet', step: 900 },
+          foreground: { color: 'neutral', step: 50 },
+          divider: { color: 'neutral', step: 50, alpha: 0.18 },
+          selected: { color: 'studio-violet', step: 400, alpha: 0.75 },
+          hover: { color: 'neutral', step: 50, alpha: 0.14 },
+          pressed: { color: 'neutral', step: 50, alpha: 0.22 },
+          disabled: { color: 'neutral', step: 50, alpha: 0.42 },
+          focus: { color: 'studio-violet', step: 100 },
+        },
+      },
       tokens: {
         spacing: { none: 0, xs: 4, s: 8, m: 16, l: 24, xl: 32, xxl: 48 },
         radii: { none: 0, s: 8, m: 12, l: 24, full: 9999 },
@@ -8203,8 +8238,8 @@ const manifest = {
         components: {
           Button: { color: 'primary', size: 'm', variant: 'solid' },
           Card: { compact: true, padding: 'm', radius: 'l', tone: 'default' },
-          Heading: { color: 'neutral', emphasis: 'default', weight: 'bold' },
-          Text: { color: 'neutral', emphasis: 'default' },
+          Heading: { emphasis: 'default', weight: 'bold' },
+          Text: { emphasis: 'default' },
         },
       },
     },

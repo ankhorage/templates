@@ -119,3 +119,16 @@ The reference set is intentionally design evidence, not a proposed product expan
 Every desktop and mobile reference uses the same indigo/lavender shell, Social Media Manager name, typography scale, image treatment, icon vocabulary, and navigation. Desktop uses its existing sidebar; compact navigation has the root tabs Calendar, Content, Approvals, and More. More is never presented as a Calendar child. Audit and Automation are More children and use the AppBar back affordance to return there.
 
 The Content table and Approvals MasterDetail remain the approved compositions. The composer shows automatic saving and an approval request, never a manual save action or an editable publication status. Onboarding exposes only the existing local fields and optional provider connection. Audit is plain capability information; Automation plainly states that it is unavailable.
+
+## Theme follow-up — issue #1868
+
+The preceding reference evidence documents the earlier violet-primary direction. The current manifest
+uses the existing blue anchor `#2563EB` for primary actions and retains the approved `#6D28D9` as
+the secondary palette anchor and navigation artwork color. Both modes use the released semantic
+mapping; navigation uses violet step 800 in light mode and step 900 in dark mode, neutral step 50
+for readable labels, and violet step 400 at 0.75 alpha for the selected background. This preserves
+both label contrast and a distinguishable selected fill over the opaque navigation surface. The Connect account action
+uses the solid primary treatment, while supporting actions retain their existing hierarchy.
+Heading and Text inherit the default semantic content foreground rather than forcing the neutral
+action role. The reference images were not regenerated and are not evidence of acceptance of this
+new runtime palette.
