@@ -103,7 +103,7 @@ test('Social Media Manager compiles readable action, navigation and default head
 /*** Verify owner-resolved content and action colors for one theme mode. */
 function expectCompiledMode(
   compiled: ReturnType<typeof compileZoraTheme>,
-  mode: 'light' | 'dark',
+  mode: 'dark' | 'light',
 ): void {
   const { themeConfig } = compiled;
   const { semantics } = (mode === 'light' ? compiled.light : compiled.dark).surfaceTheme;
@@ -127,7 +127,7 @@ function expectCompiledMode(
 /*** Verify the selected and focused row contrast against the navigation surface. */
 function expectNavigationPaints(
   compiled: ReturnType<typeof compileZoraTheme>,
-  mode: 'light' | 'dark',
+  mode: 'dark' | 'light',
 ): void {
   const { themeConfig } = compiled;
   const navigation =

@@ -8174,6 +8174,16 @@ function illustration(key: string, name: string, width = 96, height = 72) {
   };
 }
 
+const navigationPaints = {
+  foreground: { color: 'neutral', step: 50 },
+  divider: { color: 'neutral', step: 50, alpha: 0.18 },
+  selected: { color: 'studio-violet', step: 400, alpha: 0.75 },
+  hover: { color: 'neutral', step: 50, alpha: 0.14 },
+  pressed: { color: 'neutral', step: 50, alpha: 0.22 },
+  disabled: { color: 'neutral', step: 50, alpha: 0.42 },
+  focus: { color: 'studio-violet', step: 100 },
+} as const;
+
 const manifest = {
   metadata: {
     name: 'Social Media Manager',
@@ -8204,23 +8214,11 @@ const manifest = {
       navigation: {
         light: {
           background: { color: 'studio-violet', step: 800 },
-          foreground: { color: 'neutral', step: 50 },
-          divider: { color: 'neutral', step: 50, alpha: 0.18 },
-          selected: { color: 'studio-violet', step: 400, alpha: 0.75 },
-          hover: { color: 'neutral', step: 50, alpha: 0.14 },
-          pressed: { color: 'neutral', step: 50, alpha: 0.22 },
-          disabled: { color: 'neutral', step: 50, alpha: 0.42 },
-          focus: { color: 'studio-violet', step: 100 },
+          ...navigationPaints,
         },
         dark: {
           background: { color: 'studio-violet', step: 900 },
-          foreground: { color: 'neutral', step: 50 },
-          divider: { color: 'neutral', step: 50, alpha: 0.18 },
-          selected: { color: 'studio-violet', step: 400, alpha: 0.75 },
-          hover: { color: 'neutral', step: 50, alpha: 0.14 },
-          pressed: { color: 'neutral', step: 50, alpha: 0.22 },
-          disabled: { color: 'neutral', step: 50, alpha: 0.42 },
-          focus: { color: 'studio-violet', step: 100 },
+          ...navigationPaints,
         },
       },
       tokens: {
