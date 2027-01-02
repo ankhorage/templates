@@ -1,5 +1,11 @@
 # @ankhorage/templates
 
+## 13.64.9
+
+### Patch Changes
+
+- 8370e14: Use the approved light sidebar color for the Acquisition target SVG so its existing branding media remains legible in both themes.
+
 ## 13.64.8
 
 ### Patch Changes
